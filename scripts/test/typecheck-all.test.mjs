@@ -5,7 +5,15 @@
 //  - on a fixture workspace, a stale dist/*.d.ts CANNOT mask a downstream
 //    type error (tsc reads src),
 //  - a consistent fixture passes and nothing is written to dist/.
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync, readdirSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  writeFileSync,
+  readFileSync,
+  existsSync,
+  rmSync,
+  readdirSync,
+} from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
@@ -14,6 +22,7 @@ import {
   typeTestConfigFor,
   listTypeTestFiles,
   runTypecheckAll,
+  SRC_PATHS,
   TS_BUILD_DIR,
 } from '../typecheck-all.mjs';
 
@@ -39,11 +48,11 @@ const PKG_TSCONFIG = {
 /** @type {string} */
 let root;
 
-function pkg(dir, { src, staleDistTypes = null } = {}) {
+function pkg(dir, { src, staleDistTypes = null, tsconfig = null } = {}) {
   const base = join(root, 'packages', dir);
   mkdirSync(join(base, 'src'), { recursive: true });
   writeFileSync(join(base, 'package.json'), JSON.stringify({ name: `@zenith/${dir}` }));
-  writeFileSync(join(base, 'tsconfig.json'), JSON.stringify(PKG_TSCONFIG));
+  writeFileSync(join(base, 'tsconfig.json'), JSON.stringify(tsconfig ?? PKG_TSCONFIG));
   writeFileSync(join(base, 'src', 'index.ts'), src);
   if (staleDistTypes !== null) {
     mkdirSync(join(base, 'dist'), { recursive: true });
@@ -84,7 +93,14 @@ describe('typecheck-all (#26)', () => {
     expect(cfg.compilerOptions.declarationMap).toBe(false);
     expect(cfg.compilerOptions.sourceMap).toBe(false);
     expect(cfg.compilerOptions.rootDir).toBe('..');
-    expect(cfg.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src']);
+    // نمای typecheck همیشه Bundler است (حتی برای پکیج‌های NodeNext مثل
+    // language-server) — وگرنه سورسِ وابستگی‌ها زیر NodeNext TS2835 می‌گیرند.
+    expect(cfg.compilerOptions.module).toBe('ESNext');
+    expect(cfg.compilerOptions.moduleResolution).toBe('Bundler');
+    // NOTE: a FILE target — under moduleResolution NodeNext a directory
+    // target never resolves to index.ts (see SRC_PATHS comment in
+    // typecheck-all.mjs); CI 2026-12-03 failed exactly on that.
+    expect(cfg.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src/index.ts']);
     expect(cfg.compilerOptions.paths['@zenith/service-worker/sw']).toEqual([
       '../packages/service-worker/src/sw.ts',
     ]);
@@ -94,6 +110,25 @@ describe('typecheck-all (#26)', () => {
     ]);
     expect(cfg.compilerOptions.paths['@zenith/schema/json-schema']).toEqual([
       '../packages/schema/src/json-schema.ts',
+    ]);
+    // زیرمسیرهای @zenith/ui (هر ده‌تا؛ runtime سه‌تایش را import می‌کند).
+    expect(cfg.compilerOptions.paths['@zenith/ui/date-picker']).toEqual([
+      '../packages/ui/src/date-picker.ts',
+    ]);
+    expect(cfg.compilerOptions.paths['@zenith/ui/portal']).toEqual([
+      '../packages/ui/src/portal.ts',
+    ]);
+    expect(cfg.compilerOptions.paths['@zenith/ui/position']).toEqual([
+      '../packages/ui/src/position.ts',
+    ]);
+    expect(cfg.compilerOptions.paths['@zenith/ui/dialog']).toEqual([
+      '../packages/ui/src/dialog.ts',
+    ]);
+    expect(cfg.compilerOptions.paths['@zenith/mock/worker']).toEqual([
+      '../packages/mock/src/worker.ts',
+    ]);
+    expect(cfg.compilerOptions.paths['@zenith/zenith/presets/full']).toEqual([
+      '../packages/zenith/src/presets/full.ts',
     ]);
   });
 
@@ -134,7 +169,7 @@ describe('typecheck-all (#26)', () => {
     expect(cfg.include).toEqual(['../packages/*/test/**/*.test-d.ts']);
     expect(cfg.compilerOptions.noEmit).toBe(true);
     expect(cfg.compilerOptions.declaration).toBe(false);
-    expect(cfg.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src']);
+    expect(cfg.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src/index.ts']);
     // زیرمسیرها هم مثل pass اول src-resolvedاند (dist روی CI ساخته نمی‌شود).
     expect(cfg.compilerOptions.paths['@zenith/schema/attr']).toEqual([
       '../packages/schema/src/attr.ts',
@@ -205,6 +240,57 @@ it('maps State internal and its self-root facade to source for implementation an
     expect(config.compilerOptions.paths['@zenith/state/internal']).toEqual([
       '../packages/state/src/internal.ts',
     ]);
-    expect(config.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src']);
+    expect(config.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src/index.ts']);
   }
+});
+
+it('every exported subpath with a src file is in SRC_PATHS (CI 2026-12-03: the missing @zenith/ui/* entries failed typecheck on a fresh checkout)', () => {
+  // Runs against the real repo layout (vitest cwd is the repo root); skip
+  // when the layout is absent so the fixture-only runs stay hermetic.
+  const packagesDir = join(process.cwd(), 'packages');
+  let dirs;
+  try {
+    dirs = readdirSync(packagesDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory())
+      .map((e) => e.name);
+  } catch {
+    return;
+  }
+  const missing = [];
+  for (const dir of dirs) {
+    let manifest;
+    try {
+      manifest = JSON.parse(readFileSync(join(packagesDir, dir, 'package.json'), 'utf8'));
+    } catch {
+      continue;
+    }
+    for (const key of Object.keys(manifest.exports ?? {})) {
+      if (!key.startsWith('./') || key === './package.json') continue;
+      const sub = key.slice(2);
+      const spec = `@zenith/${dir}/${sub}`;
+      if (!existsSync(join(packagesDir, dir, 'src', `${sub}.ts`))) continue;
+      if (!Object.prototype.hasOwnProperty.call(SRC_PATHS, spec)) missing.push(spec);
+    }
+  }
+  expect(missing).toEqual([]);
+});
+
+it('a NodeNext package resolves a bare @zenith/* import to src with an empty dist (regression: language-server + @zenith/compiler, CI 2026-12-03 — the generated pass normalizes moduleResolution to Bundler, so the dependency sources are not subjected to NodeNext explicit-extension rules)', () => {
+  pkg('a', { src: 'export const x = 1;\n' });
+  const nodeNextTsconfig = {
+    compilerOptions: {
+      ...PKG_TSCONFIG.compilerOptions,
+      module: 'NodeNext',
+      moduleResolution: 'NodeNext',
+    },
+    include: ['src/**/*'],
+  };
+  pkg('ls', {
+    src: "import { x } from '@zenith/a';\nexport const n: number = x;\n",
+    tsconfig: nodeNextTsconfig,
+  });
+
+  const result = runTypecheckAll(root);
+  expect(result.failed).toBe(0);
+  expect(listDist('a')).toEqual([]);
 });

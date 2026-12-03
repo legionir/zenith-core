@@ -32,10 +32,24 @@ export const TS_BUILD_DIR = '.tsbuild';
 /**
  * نگاشت یکتای `@zenith/*` → src برای همهٔ passهای typecheck (هرگز dist).
  * زیرمسیرها باید همراه پکیج‌شان اضافه شوند (زیرمسیرِ ناموجود = شکست CI).
+ *
+ * چرا ورودیِ عام به فایل اشاره می‌کند، نه به دایرکتوری؟
+ * این همان قراردادِ بقیهٔ repo است (check-docs-examples.mjs،
+ * tsconfig.depcruise.json، architecture-layers.test.mjs): نگاشت به
+ * `src/index.ts` زیر Bundler و NodeNext یکسان حل می‌شود، در حالی که
+ * نگاشتِ دایرکتوری تحت NodeNext هرگز به `index.ts` نمی‌رسد (Node ESM
+ * برای دایرکتوری index lookup نمی‌کند). روی checkout تازه (بدون dist)
+ * همین باعث TS2307 برای `@zenith/compiler` در language-server می‌شد،
+ * در حالی که به‌صورت محلی همیشه سبز بود چون dist از بیلدهای قبلی سر
+ * جایش بود. (CI 2026-12-03: نه پکیج، TS2307 برای `@zenith/compiler`
+ * و سه زیرمسیر `@zenith/ui/...`.) توجه: نرمال‌سازیِ moduleResolution
+ * در typecheckConfigFor هم لازم است — وگرنه سورسِ وابستگی‌ها زیر
+ * NodeNext TS2835 می‌گیرند؛ شرحش همان‌جاست.
  */
 export const SRC_PATHS = {
   // Every @zenith/<name> resolves to that package's src entry.
-  '@zenith/*': ['../packages/*/src'],
+  // NOTE: a FILE target (not a directory) — see the comment above.
+  '@zenith/*': ['../packages/*/src/index.ts'],
   // Subpath exports that exist today (see vitest.config.ts #27).
   '@zenith/router/node': ['../packages/router/src/node.ts'],
   '@zenith/errors/internal': ['../packages/errors/src/internal.ts'],
@@ -62,6 +76,29 @@ export const SRC_PATHS = {
   '@zenith/unplugin-zenith/webpack': ['../packages/unplugin-zenith/src/webpack.ts'],
   '@zenith/unplugin-zenith/esbuild': ['../packages/unplugin-zenith/src/esbuild.ts'],
   '@zenith/unplugin-zenith/rspack': ['../packages/unplugin-zenith/src/rspack.ts'],
+  // زیرمسیرهای @zenith/ui — هر ده‌تا در exports map هست؛ runtime سه‌تایش را
+  // import می‌کند (date-picker/portal/position) و بدون این ورودی‌ها زیر
+  // نگاشتِ عام به `packages/ui/<sub>/src` (ناموجود) می‌افتادند.
+  '@zenith/ui/date-picker': ['../packages/ui/src/date-picker.ts'],
+  '@zenith/ui/portal': ['../packages/ui/src/portal.ts'],
+  '@zenith/ui/position': ['../packages/ui/src/position.ts'],
+  '@zenith/ui/dialog': ['../packages/ui/src/dialog.ts'],
+  '@zenith/ui/popover': ['../packages/ui/src/popover.ts'],
+  '@zenith/ui/tooltip': ['../packages/ui/src/tooltip.ts'],
+  '@zenith/ui/tabs': ['../packages/ui/src/tabs.ts'],
+  '@zenith/ui/menu': ['../packages/ui/src/menu.ts'],
+  '@zenith/ui/accordion': ['../packages/ui/src/accordion.ts'],
+  '@zenith/ui/combobox': ['../packages/ui/src/combobox.ts'],
+  // زیرمسیر @zenith/mock/worker.
+  '@zenith/mock/worker': ['../packages/mock/src/worker.ts'],
+  // زیرمسیرهای @zenith/zenith (ورودی‌های فرعیِ بستهٔ اصلی).
+  '@zenith/zenith/core': ['../packages/zenith/src/core.ts'],
+  '@zenith/zenith/ssr': ['../packages/zenith/src/ssr.ts'],
+  '@zenith/zenith/testing': ['../packages/zenith/src/testing.ts'],
+  '@zenith/zenith/browser': ['../packages/zenith/src/browser.ts'],
+  '@zenith/zenith/presets/minimal': ['../packages/zenith/src/presets/minimal.ts'],
+  '@zenith/zenith/presets/spa': ['../packages/zenith/src/presets/spa.ts'],
+  '@zenith/zenith/presets/full': ['../packages/zenith/src/presets/full.ts'],
 };
 
 /**
@@ -83,6 +120,16 @@ export function typecheckConfigFor(dir, parent = 'packages') {
       rootDir: '..',
       outDir: `../${TS_BUILD_DIR}/unused`,
       tsBuildInfoFile: `../${TS_BUILD_DIR}/${dir}.tsbuildinfo`,
+      // این pass یک نمای مصنوعیِ typecheck است، نه بیلد واقعی پکیج: پس
+      // moduleResolution را به Bundler نرمال می‌کنیم. اگر resolution پکیج
+      // (مثلاً NodeNext در language-server) به ارث برسد، سورسِ وابستگی‌ها
+      // هم زیر همان قواعد چک می‌شوند — و آن سورس‌ها برای Bundler نوشته
+      // شده‌اند (import نسبی بدون پسوند)، پس NodeNext روی آن‌ها TS2835
+      // کاذب می‌دهد و exportهاشان خالی می‌شود (TS2305/TS7006 آبشاری؛
+      // CI 2026-12-03). سازگاریِ NodeNext خودِ پکیج را بیلد واقعی‌اش
+      // (tsc با tsconfig خودش در build-package.mjs) ثابت می‌کند، نه این pass.
+      module: 'ESNext',
+      moduleResolution: 'Bundler',
       // Relative paths in `paths` (no baseUrl) resolve against this config's
       // own directory, i.e. the repo root's `.tsbuild/`.
       paths: SRC_PATHS,
