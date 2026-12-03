@@ -35,7 +35,7 @@ export function mockFetch(
     if (res instanceof Response) return res;
     return respond({ status: res?.status ?? 200, headers: { 'Content-Type': 'application/json', ...(res?.headers ?? {}) }, json: res && 'data' in res ? res.data : res ?? {} });
   })]);
-  const release = installFetchMock(server, { onRequest(request, input, init) {
+  const release = installFetchMock(server, { onRequest(request, { input, init }) {
     const url = typeof input === 'string' ? input : input instanceof URL ? input.toString() : input.url;
     const call = { url, init: init ?? {} }; calls.push(call); requests.set(request, call);
   } });

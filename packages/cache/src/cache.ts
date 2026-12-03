@@ -20,6 +20,7 @@ import { invariant } from '@zenith/shared';
 import { getSignalAdapter, registerCache, unregisterCache } from './registry';
 import type {
   Cache,
+  CacheLoadOptions,
   CacheOptions,
   CachePredicate,
   CacheStats,
@@ -284,8 +285,16 @@ export function createCache<V = unknown, K = string>(
     return promise;
   }
 
-  function getOrLoad(key: K, loader: () => V | Promise<V>, opts?: EntryOptions): Promise<V> {
+  function getOrLoad(
+    key: K,
+    loaderOrOptions: (() => V | Promise<V>) | CacheLoadOptions<V>,
+    opts?: EntryOptions,
+  ): Promise<V> {
     checkAlive();
+    // A loader is always a function and the options bag never is, so the
+    // two call shapes are unambiguous.
+    const loader = typeof loaderOrOptions === 'function' ? loaderOrOptions : loaderOrOptions.loader;
+    const resolvedOpts = typeof loaderOrOptions === 'function' ? opts : loaderOrOptions;
 
     const entry = entries.get(key);
     if (entry && expired(entry)) {
@@ -296,7 +305,7 @@ export function createCache<V = unknown, K = string>(
       // rejection ساخته نمی‌شود.
       staleHits++;
       if (!pending.has(key))
-        void startLoad(key, loader, opts, bumps.get(key) ?? 0).catch(() => undefined);
+        void startLoad(key, loader, resolvedOpts, bumps.get(key) ?? 0).catch(() => undefined);
       return Promise.resolve(entry.v);
     } else if (entry) {
       touch(key, entry);
@@ -308,7 +317,7 @@ export function createCache<V = unknown, K = string>(
     const inflight = pending.get(key);
     if (inflight) return inflight;
     misses++;
-    return startLoad(key, loader, opts, bumps.get(key) ?? 0);
+    return startLoad(key, loader, resolvedOpts, bumps.get(key) ?? 0);
   }
 
   const cache: Cache<V, K> = {

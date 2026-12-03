@@ -24,7 +24,19 @@ export function sameUIValue(left: unknown, right: unknown): boolean {
 }
 
 /** Track option reads, not arbitrary state read by configuration callbacks. */
-export function watchUIOptions<T extends object>(source: ReactiveUIOptions<T>, resolve: (input: unknown) => T, initial: T, apply: (next: T, previous: T) => void): Cleanup {
+/** Options for `watchUIOptions(source, options)`. */
+export interface WatchUIOptions<T extends object> {
+  resolve: (input: unknown) => T;
+  initial: T;
+  apply: (next: T, previous: T) => void;
+}
+export function watchUIOptions<T extends object>(source: ReactiveUIOptions<T>, options: WatchUIOptions<T>): Cleanup;
+/** @deprecated Use `watchUIOptions(source, { resolve, initial, apply })` instead. */
+export function watchUIOptions<T extends object>(source: ReactiveUIOptions<T>, resolve: (input: unknown) => T, initial: T, apply: (next: T, previous: T) => void): Cleanup;
+export function watchUIOptions<T extends object>(source: ReactiveUIOptions<T>, resolveOrOptions: ((input: unknown) => T) | WatchUIOptions<T>, initialArg?: T, applyArg?: (next: T, previous: T) => void): Cleanup {
+  const resolve = typeof resolveOrOptions === 'function' ? resolveOrOptions : resolveOrOptions.resolve;
+  const initial = (typeof resolveOrOptions === 'function' ? initialArg : resolveOrOptions.initial) as T;
+  const apply = typeof resolveOrOptions === 'function' ? applyArg! : resolveOrOptions.apply;
   let previous = initial;
   return effect(() => {
     const next = resolveUIOptions(source, resolve);

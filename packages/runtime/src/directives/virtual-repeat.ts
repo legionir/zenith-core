@@ -42,11 +42,9 @@ import { findScrollContainer, buildVirtualLayout } from './virtual-layout';
  * the cloned item element, a local context (with `$item` and `$index`), and
  * an item-specific disposes array.
  */
-export type VirtualProcessChildren = (
-  itemEl: HTMLElement,
-  localContext: Record<string, unknown>,
-  itemDisposes: (() => void)[],
-) => void;
+export interface VirtualProcessChildren {
+  (itemEl: HTMLElement, options: { localContext: Record<string, unknown>; itemDisposes: (() => void)[] }): void;
+}
 
 interface VisibleRow {
   el: HTMLElement;
@@ -215,7 +213,7 @@ export function processVirtualRepeat(
 
       const rowDisposes: (() => void)[] = [];
       try {
-        processChildren(clone, localContext, rowDisposes);
+        processChildren(clone, { localContext, itemDisposes: rowDisposes });
       } catch (err) {
         reportError(err as Error, 'directive', { expression: forExpr, element: clone });
       }

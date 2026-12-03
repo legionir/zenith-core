@@ -417,10 +417,35 @@ export function createI18n(input: I18nOptions = {}): I18n {
       },
     },
 
-    t(key: string, params: I18nParams = {}, o?: TCallOptions): string {
-      const localeCode = o?.locale ?? localeSig.get();
+    t(
+      key: string,
+      paramsOrOptions: I18nParams | (TCallOptions & { params?: I18nParams }) = {},
+      o?: TCallOptions,
+    ): string {
+      // #55 — canonical `t(key, { params, ...o })` vs legacy `t(key, params, o)`.
+      // The two object forms overlap, so dispatch on shape: a 3rd argument is
+      // always legacy; otherwise the bag is canonical iff it carries `params`,
+      // or its keys are all option keys (`locale`/`default`/`count`) with at
+      // least one of `locale`/`default` present. A bare `{count}` bag is
+      // behaviourally identical under both readings (count ≡ params.count),
+      // so it stays legacy. Edge case: a legacy params record with a single
+      // `locale`/`default` key would be misread as options — no such caller
+      // exists in-repo (verified 2026-12-03).
+      const bag = paramsOrOptions as Record<string, unknown>;
+      const canonical =
+        o === undefined &&
+        typeof bag === 'object' &&
+        bag !== null &&
+        ('params' in bag ||
+          (('locale' in bag || 'default' in bag) &&
+            Object.keys(bag).every((k) => k === 'locale' || k === 'default' || k === 'count' || k === 'params')));
+      const params: I18nParams = canonical
+        ? ((paramsOrOptions as TCallOptions & { params?: I18nParams }).params ?? {})
+        : (paramsOrOptions as I18nParams);
+      const opts: TCallOptions | undefined = canonical ? (paramsOrOptions as TCallOptions) : o;
+      const localeCode = opts?.locale ?? localeSig.get();
       let template = locateMessage(key, localeCode);
-      if (template === undefined) return missingFor(key, localeCode, o);
+      if (template === undefined) return missingFor(key, localeCode, opts);
       const cacheKey = `tpl:${localeCode}:${key}:${template.length}`;
       if (template.startsWith('@:')) {
         template = templateCache.get(cacheKey) ?? template;
@@ -496,9 +521,21 @@ export function createI18n(input: I18nOptions = {}): I18n {
       throw createReservedError('ZEN-1313', { details: { locale: nextLocale } });
     },
 
-    addMessages(newLocale: string, msgs: Messages, o?: { merge?: boolean }): Cleanup {
+    addMessages(
+      newLocale: string,
+      msgsOrOptions: Messages & { merge?: boolean },
+      o?: { merge?: boolean },
+    ): Cleanup {
       if (warnIfDisposed('addMessages')) return () => {};
-      const merge = o?.merge !== false;
+      // #55 — canonical `addMessages(locale, { ...messages, merge })` vs
+      // legacy `addMessages(locale, messages, { merge })`. A top-level boolean
+      // `merge` key is not a valid Messages value, so it unambiguously marks
+      // the canonical form; without it (or with a 3rd argument) this is the
+      // legacy form, and both default merge to true.
+      const { merge: mergeFlag, ...rest } = msgsOrOptions as Messages & { merge?: boolean };
+      const canonical = o === undefined && typeof mergeFlag === 'boolean';
+      const msgs: Messages = canonical ? (rest as Messages) : (msgsOrOptions as Messages);
+      const merge = canonical ? mergeFlag : o?.merge !== false;
       const prev = messagesByLocale.get(newLocale);
       if (merge && prev) {
         messagesByLocale.set(newLocale, mergeMessages(prev, msgs));

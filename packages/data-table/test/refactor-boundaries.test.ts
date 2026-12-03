@@ -21,7 +21,7 @@ it('keeps one live set of owner signals through derived views, selection and edi
   expect(table.data).toBe(data); expect(table.selectedRows).toBe(selection); expect(table.pageData).toBe(view);
 });
 it('validates canonical filter configuration and preserves legacy default semantics with one bridge warning', () => {
-  const diagnostics: string[] = []; releases.push(setHostPrinter((_severity, text) => { diagnostics.push(text); }));
+  const diagnostics: string[] = []; releases.push(setHostPrinter((_severity, { title: text }) => { diagnostics.push(text); }));
   const table = owned(() => createDataTable({ data: [{ id: 1, name: 'One' }, { id: 2, name: 'Two' }], columns: [{ key: 'name', title: 'Name' }] }));
   table.setColumnFilter('name', { value: 'One', operator: 'equals' }); expect(diagnostics.some(text => text.includes('ZEN-DEPR-089'))).toBe(false); expect(table.filteredData.get()).toHaveLength(1);
   table.setColumnFilter('name', 'Two'); table.setColumnFilter('name', 'One', undefined);

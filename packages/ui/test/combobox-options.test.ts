@@ -22,7 +22,7 @@ it('aborts an obsolete loader when its source option changes, rejecting its late
   const controller = createCombobox(el, { options }); releases.push(controller.dispose); const pending = controller.search(''); options.set([{ label: 'New', value: 'new' }]); flushSync(); expect(firstSignal!.aborted).toBe(true); complete([{ label: 'Old', value: 'old' }]); await pending; expect(el.querySelector('[role="option"]')).toBeNull(); await controller.search(''); expect(el.querySelector('[role="option"]')!.textContent).toBe('New');
 });
 it('does not retain generated-row actions or filter callbacks after reentrant disposal', async () => {
-  const el = root(); let count = 0; let controller!: ReturnType<typeof createCombobox>; controller = createCombobox(el, { options: [{ label: 'A', value: 'a' }, { label: 'B', value: 'b' }], filter: () => { count++; controller.dispose(); return true; } }); releases.push(controller.dispose);
+  const el = root(); let count = 0; const controller = createCombobox(el, { options: [{ label: 'A', value: 'a' }, { label: 'B', value: 'b' }], filter: () => { count++; controller.dispose(); return true; } }); releases.push(controller.dispose);
   await controller.search(''); expect(count).toBe(1); expect(el.querySelector('[role="option"]')).toBeNull(); expect(el.querySelector('b')!.textContent).toBe('Original');
 });
 it('ignores composition keys and does not submit stale rows for a changed query', async () => {

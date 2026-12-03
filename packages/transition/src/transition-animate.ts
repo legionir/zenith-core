@@ -188,10 +188,24 @@ export function animateLeave(
  * #133: اجرای انتقال بین دو صفحهٔ مسیریاب (`mode: 'out-in' | 'in-out'`) با رعایت `prefersReducedMotion`.
  */
 export async function runRouteTransition(
+  elements: { outEl: HTMLElement | null; inEl: HTMLElement | null },
+  options?: { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
+): Promise<void>;
+/** @deprecated Use `runRouteTransition({ outEl, inEl }, options)`. */
+export async function runRouteTransition(
   outEl: HTMLElement | null,
   inEl: HTMLElement | null,
-  options: { name?: string; duration?: number; mode?: 'out-in' | 'in-out' } = {},
+  options?: { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
+): Promise<void>;
+export async function runRouteTransition(
+  outElOrElements: HTMLElement | null | { outEl: HTMLElement | null; inEl: HTMLElement | null },
+  inElOrOptions?: HTMLElement | null | { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
+  legacyOptions?: { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
 ): Promise<void> {
+  const isOptionsForm = outElOrElements !== null && typeof outElOrElements === 'object' && !(outElOrElements instanceof HTMLElement) && 'outEl' in outElOrElements && 'inEl' in outElOrElements;
+  const outEl = isOptionsForm ? (outElOrElements as { outEl: HTMLElement | null }).outEl : (outElOrElements as HTMLElement | null);
+  const inEl = isOptionsForm ? (outElOrElements as { inEl: HTMLElement | null }).inEl : (inElOrOptions as HTMLElement | null);
+  const options = isOptionsForm ? ((inElOrOptions as { name?: string; duration?: number; mode?: 'out-in' | 'in-out' } | undefined) ?? {}) : (legacyOptions ?? {});
   const { name = 'fade', duration = 200, mode = 'out-in' } = options;
   const controller = createTransition(name, { duration });
   try {

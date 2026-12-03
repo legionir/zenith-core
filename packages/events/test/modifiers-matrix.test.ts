@@ -151,7 +151,7 @@ describe('#136 behavior modifiers: prevent / stop / immediate / self', () => {
 
   it('#55 accepts { element, listenerIsPassive } with the same result and warns once on the positional form (ZEN-DEPR-071)', () => {
     const messages: string[] = [];
-    const release = setHostPrinter((_severity, title) => messages.push(title));
+    const release = setHostPrinter((_severity, { title }) => messages.push(title));
     try {
       const el = document.createElement('div');
       document.body.appendChild(el);

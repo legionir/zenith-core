@@ -5,15 +5,18 @@ export function isPlainStateObject(value: unknown): value is Record<PropertyKey,
   const prototype: unknown = Object.getPrototypeOf(value); return prototype === null || prototype === Object.prototype;
 }
 const DEEP_MERGE_MAX_DEPTH = 10;
-export function deepMerge<T>(target: T, source: Partial<T>, depth = 0): T {
-  const result = { ...target } as Record<PropertyKey, unknown>;
-  if (depth >= DEEP_MERGE_MAX_DEPTH || !source || typeof source !== 'object') return result as T;
-  for (const key of Reflect.ownKeys(source)) {
-    if (!isSafeStateKey(key)) continue;
-    const value: unknown = Reflect.get(source, key), previous = result[key];
-    Object.defineProperty(result, key, { value: isPlainStateObject(value) && isPlainStateObject(previous) ? deepMerge(previous, value, depth + 1) : value, writable: true, enumerable: true, configurable: true });
-  }
-  return result as T;
+export function deepMerge<T>(target: T, source: Partial<T>): T {
+  const merge = <U>(current: U, patch: Partial<U>, depth: number): U => {
+    const result = { ...current } as Record<PropertyKey, unknown>;
+    if (depth >= DEEP_MERGE_MAX_DEPTH || !patch || typeof patch !== 'object') return result as U;
+    for (const key of Reflect.ownKeys(patch)) {
+      if (!isSafeStateKey(key)) continue;
+      const value: unknown = Reflect.get(patch, key), previous = result[key];
+      Object.defineProperty(result, key, { value: isPlainStateObject(value) && isPlainStateObject(previous) ? merge(previous, value, depth + 1) : value, writable: true, enumerable: true, configurable: true });
+    }
+    return result as U;
+  };
+  return merge(target, source, 0);
 }
 const mutating = new Set<PropertyKey>(['push', 'pop', 'shift', 'unshift', 'splice', 'sort', 'reverse', 'fill', 'copyWithin']);
 /** Per-store identity cache; cycles/aliases retain one live proxy and one owner. */

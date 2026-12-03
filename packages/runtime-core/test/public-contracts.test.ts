@@ -13,8 +13,8 @@ it('keeps unknown-valued extension boundaries and preserves explicit Store/Resou
   const resource = app.run(() => createResource<{ id: number }>('typed-resource', { url: '/api' })); expectTypeOf(resource.data).toEqualTypeOf<{ id: number } | null>(); app.dispose();
 });
 it('does not infer arbitrary actions/getters when those definitions are absent', () => {
-  const use = defineStore('without-extensions', { state: () => ({ count: 1 }) });
-  type Value = ReturnType<typeof use>;
+  const _use = defineStore('without-extensions', { state: () => ({ count: 1 }) });
+  type Value = ReturnType<typeof _use>;
   expectTypeOf<'missingAction' extends keyof Value ? true : false>().toEqualTypeOf<false>();
   expectTypeOf<Value['dispose']>().toEqualTypeOf<() => void>();
 });

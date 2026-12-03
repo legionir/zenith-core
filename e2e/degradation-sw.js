@@ -3,5 +3,6 @@
 // real page it could serve nothing stale. Controls only
 // /e2e/__degradation_scope__/ (a path with no pages) and unregisters itself
 // after the fixture records the registration.
+/* global self: readonly */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', (event) => event.waitUntil(self.clients.claim()));

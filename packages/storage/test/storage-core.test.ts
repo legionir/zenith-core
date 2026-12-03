@@ -139,7 +139,7 @@ describe('createStorage — core API', () => {
 
   it('#55 driverByName accepts { cookie, indexedDB } with the same drivers and warns once on the positional form (ZEN-DEPR-106)', () => {
     const messages: string[] = [];
-    const release = setHostPrinter((_severity, title) => messages.push(title));
+    const release = setHostPrinter((_severity, { title }) => messages.push(title));
     try {
       expect(driverByName('cookie', { cookie: { path: '/', secure: true } }).name).toBe('cookie');
       expect(driverByName('indexeddb', { indexedDB: { db: 'zenith-storage' } }).name).toBe('indexeddb');

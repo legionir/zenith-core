@@ -5,7 +5,7 @@ import { FormStore, defineRule, clearCustomRules } from '../src';
 const cleanups: Array<() => void> = [];
 afterEach(() => { for (const stop of cleanups.splice(0).reverse()) stop(); clearCustomRules(); resetDeprecationWarnings(); });
 it('uses unambiguous canonical field bags and preserves opaque initial-value identity through reset', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const form = new FormStore({ rows: { initial: ['one', 'two'] } }); cleanups.push(() => form.dispose());
   const payload = { initial: 'an actual payload property', rules: 'not configuration' };
   form.addField({ name: 'payload', initial: payload }); expect(form.getValue('payload')).toBe(payload);
@@ -16,7 +16,7 @@ it('uses unambiguous canonical field bags and preserves opaque initial-value ide
   expect(messages.some(message => /ZEN-DEPR-(099|100)/.test(message))).toBe(false);
 });
 it('retains positional object-valued initials, once-only warnings and the old fractional-index path', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const form = new FormStore({ rows: { initial: ['one', 'two', 'three'] } }); cleanups.push(() => form.dispose());
   const payload = { name: 'payload', initial: 1 }; form.addField('legacy', payload, undefined); form.addField('other', undefined, undefined);
   expect(form.getValue('legacy')).toBe(payload); expect(form.signal.peek().fields).toHaveProperty('other');

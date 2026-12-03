@@ -132,6 +132,8 @@ export interface StorageSignal<T = unknown> extends Readable<T>, Disposable {
 /** قرارداد SPEC §۲.۵ — `ZenithStorage` یک `Disposable` است. */
 export interface ZenithStorage extends Disposable {
   get<T = unknown>(key: string, def?: T): T | undefined;
+  set<T = unknown>(key: string, options: { value: T; opts?: SetOptions }): void;
+  /** @deprecated #55 — positional form; use `set(key, { value, opts })`. */
   set<T = unknown>(key: string, value: T, opts?: SetOptions): void;
   remove(key: string): boolean;
   has(key: string): boolean;

@@ -43,7 +43,14 @@ function vlq(value: number): string {
   } while (v > 0);
   return out;
 }
-export function htmlSourceMap(original: string, generated: string, source: string, moduleName: string): HtmlSourceMap {
+/** Options for `htmlSourceMap(original, options)`. */
+export interface HtmlSourceMapOptions {
+  generated: string;
+  source: string;
+  moduleName: string;
+}
+export function htmlSourceMap(original: string, options: HtmlSourceMapOptions): HtmlSourceMap {
+  const { generated, source, moduleName } = options;
   const injectedMarker = `src="/${moduleName}"`;
   const genLines = generated.split('\n');
   const segments: string[] = [];
@@ -69,18 +76,35 @@ export function htmlSourceMap(original: string, generated: string, source: strin
  * Transform یک فایل HTML: compile directiveها به JS و حذف آن‌ها از HTML.
  *
  * @param html محتوای HTML.
- * @param htmlPath مسیر فایل (برای نام‌گذاری ماژول).
+ * @param options.htmlPath مسیر فایل (برای نام‌گذاری ماژول).
  * @param options گزینه‌های compile. `#111`: کلید `stateTypes` (قرارداد
  *   `TemplateStateTypes` از `@zenith/compiler`) خارج از schema منجمد #52
  *   پذیرفته می‌شود — قبل از resolve جدا و مستقیم به `compileTemplate`
  *   داده می‌شود (با `strict` build را می‌شکند، وگرنه warning).
  * @returns نتیجه‌ی transform.
  */
+/** Options for `transformHtml(html, options)` — `htmlPath` moves into the options bag. @public */
+export interface TransformHtmlOptions extends CompileOptions {
+  htmlPath: string;
+  stateTypes?: TemplateStateTypes;
+}
+export async function transformHtml(
+  html: string,
+  options: TransformHtmlOptions,
+): Promise<TransformResult>;
+/** @deprecated Use `transformHtml(html, { htmlPath, ...options })` instead. */
 export async function transformHtml(
   html: string,
   htmlPath: string,
-  options: CompileOptions & { stateTypes?: TemplateStateTypes } = {},
+  options?: CompileOptions & { stateTypes?: TemplateStateTypes },
+): Promise<TransformResult>;
+export async function transformHtml(
+  html: string,
+  htmlPathOrOptions: string | TransformHtmlOptions,
+  legacyOptions: CompileOptions & { stateTypes?: TemplateStateTypes } = {},
 ): Promise<TransformResult> {
+  const htmlPath = typeof htmlPathOrOptions === 'string' ? htmlPathOrOptions : htmlPathOrOptions.htmlPath;
+  const options = typeof htmlPathOrOptions === 'string' ? legacyOptions : htmlPathOrOptions;
   // #111 — stateTypes خارج از schema است (validate «unknown option» می‌دهد)؛
   // پس قبل از resolve جدا می‌شود تا اعتبارسنجی #52 دست‌نخورده بماند.
   const { stateTypes, ...compileOpts } = options;
@@ -102,7 +126,7 @@ export async function transformHtml(
     const moduleName = getModuleName(htmlPath);
     const emptyResult: TransformResult = {
       html,
-      map: htmlSourceMap(html, html, htmlPath, moduleName),
+      map: htmlSourceMap(html, { generated: html, source: htmlPath, moduleName }),
       js: null,
       moduleName,
       directiveCount: 0,
@@ -172,7 +196,7 @@ export async function transformHtml(
     // در حالت غیر strict، fallback به runtime walker
     return {
       html,
-      map: htmlSourceMap(html, html, htmlPath, getModuleName(htmlPath)),
+      map: htmlSourceMap(html, { generated: html, source: htmlPath, moduleName: getModuleName(htmlPath) }),
       js: null,
       moduleName: getModuleName(htmlPath),
       directiveCount: directives.length,
@@ -232,7 +256,7 @@ export async function transformHtml(
 
   const finalResult: TransformResult = {
     html: strippedHtml,
-    map: htmlSourceMap(html, strippedHtml, htmlPath, moduleName),
+    map: htmlSourceMap(html, { generated: strippedHtml, source: htmlPath, moduleName }),
     js: jsCode,
     moduleName,
     directiveCount: directives.length,

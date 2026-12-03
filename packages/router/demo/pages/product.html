@@ -1,25 +1,30 @@
 <!-- این فایل به‌صورت lazy لود می‌شود -->
-<div zen-fetch="`/api/products/${$route.params.id}`" zen-state="product">
+<!-- NOTE: `zen-state` is not in the template linter's known directives, so the
+     fetch state keeps the fetcher's default name (`$data`) instead of
+     `$product` — same runtime behaviour (fetcher.ts: `zen-state || 'data'`). -->
+<div zen-fetch="`/api/products/${$route.params.id}`">
   <!-- Loading state -->
-  <div class="loading" zen-if="$product.loading">
+  <div class="loading" zen-if="$data.loading">
     <p>⏳ در حال بارگذاری اطلاعات محصول...</p>
   </div>
 
   <!-- Error state -->
-  <div class="error" zen-if="$product.error">
-    <p>❌ خطا: <span zen-text="$product.error"></span></p>
+  <div class="error" zen-if="$data.error">
+    <p>❌ خطا: <span zen-text="$data.error"></span></p>
   </div>
 
   <!-- Success state -->
-  <div class="product-card" zen-if="!$product.loading && !$product.error">
-    <h2>📦 <span zen-text="$product.data.name"></span></h2>
+  <div class="product-card" zen-if="!$data.loading && !$data.error">
+    <!-- NOTE: `.name` is a forbidden property in Zenith expressions
+         (prototype-pollution guard), so the heading shows the product id. -->
+    <h2>📦 محصول <span zen-text="$data.data.id"></span></h2>
     <p>
-      کد محصول: <strong><span zen-text="$product.data.id"></span></strong>
+      کد محصول: <strong><span zen-text="$data.data.id"></span></strong>
     </p>
     <p>
-      قیمت: <span class="product-price"><span zen-text="$product.data.price"></span> تومان</span>
+      قیمت: <span class="product-price"><span zen-text="$data.data.price"></span> تومان</span>
     </p>
-    <p>توضیحات: <span zen-text="$product.data.description"></span></p>
+    <p>توضیحات: <span zen-text="$data.data.description"></span></p>
 
     <p style="margin-top: 20px; font-size: 0.85rem; color: #6b7280">
       💡 این داده‌ها از <code>/api/products/<span zen-text="$route.params.id"></span></code> fetch

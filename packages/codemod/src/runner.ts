@@ -47,10 +47,21 @@ export function resolveTransforms(ids?: readonly TransformId[]): readonly Transf
  */
 export function transformText(
   path: string,
+  options: { text: string; transforms?: readonly TransformId[] },
+): TextResult;
+/** @deprecated #55 — positional form; use `transformText(path, { text, transforms })`. */
+export function transformText(
+  path: string,
   text: string,
   ids?: readonly TransformId[],
+): TextResult;
+export function transformText(
+  path: string,
+  textOrOptions: string | { text: string; transforms?: readonly TransformId[] },
+  ids?: readonly TransformId[],
 ): TextResult {
-  const transforms = resolveTransforms(ids);
+  const text = typeof textOrOptions === 'string' ? textOrOptions : textOrOptions.text;
+  const transforms = resolveTransforms(typeof textOrOptions === 'string' ? ids : textOrOptions.transforms);
   const parsed = parseSource(text, path);
   if (!parsed) {
     return {
@@ -152,7 +163,7 @@ export function runCodemods(options: RunCodemodsOptions = {}): CodemodReport {
   for (const full of files) {
     const rel = relative(root, full).split('\\').join('/');
     const before = readFileSync(full, 'utf8');
-    const result = transformText(rel, before, ids);
+    const result = transformText(rel, { text: before, transforms: ids });
     const changed = result.text !== before;
     if (changed) changedCount++;
     if (changed && options.write === true) {

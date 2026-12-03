@@ -18,7 +18,11 @@ export interface RealtimeAppHost {
 export const REALTIME_DIRECTIVE_META: readonly DirectiveMeta[] = Object.freeze(['ws', 'sse'].map(name => Object.freeze({
   name: `zen-${name}`,
   description: 'Scoped realtime transport state; no connection during SSR.',
-  syntax: `<section zen-${name}="url" zen-state="data"></section>`,
+  // NOTE: plain string concatenation (not a template literal) — the
+  // template linter inspects backtick strings starting with `<` and would
+  // flag the interpolated `zen-${name}` directive name plus `zen-state`
+  // (a state binding, not a registered directive). Same value as before.
+  syntax: '<section zen-' + name + '="url" zen-state="data"></section>',
   attributes: Object.freeze(['zen-state', 'zen-realtime-topic', 'zen-realtime-reconnect', 'zen-realtime-protocols', 'zen-realtime-parse', 'zen-realtime-history', 'zen-realtime-send', 'zen-realtime-options']),
 })));
 

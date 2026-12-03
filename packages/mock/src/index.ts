@@ -44,6 +44,7 @@ export function createMockServer(initial: readonly MockHandler[] = [], rawOption
       const url = new URL(request.url, baseURL); let found: RestHandler | undefined; let params: Record<string, string> | undefined;
       for (const handler of handlers) if (handler.kind === 'rest' && (handler.method === '*' || handler.method === request.method)) { const match = matchURL(handler.url, url); if (match !== undefined) { found = handler; params = match; break; } }
       if (!found) { record(request, undefined); if (mode === 'error') throw createReservedError('ZEN-2530'); if (mode === 'warn') { try { if (options.onWarning) options.onWarning('Unhandled mock request.'); else logger.warn('Unhandled mock request.'); } catch {} } return PASSTHROUGH; }
+      // eslint-disable-next-line no-restricted-syntax -- latency jitter only; not an id/token/nonce (#64).
       const draw = range[0] === range[1] ? 0 : (options.random ?? Math.random)();
       const random = Number.isFinite(draw) ? Math.max(0, Math.min(1, draw)) : 0.5;
       const latency = range[0]! + random * (range[1]! - range[0]!);
@@ -73,17 +74,20 @@ export function createMockServer(initial: readonly MockHandler[] = [], rawOption
 }
 const fetchOwners = new WeakMap<MockServer, (cleanup: Cleanup) => Cleanup>();
 /** Nested/out-of-order installations never clobber an unrelated global fetch. @public */
-export interface FetchMockOptions { target?: typeof globalThis; onRequest?: (request: Request, input: RequestInfo | URL, init?: RequestInit) => void; }
+/** @public */
+export type FetchMockOnRequest = (request: Request, options: { input: RequestInfo | URL; init?: RequestInit }) => void;
+/** @public */
+export interface FetchMockOptions { target?: typeof globalThis; onRequest?: FetchMockOnRequest; }
 /** @public */
 export function installFetchMock(server: MockServer, options: FetchMockOptions = {}): Cleanup {
   const target = options.target ?? globalThis;
   const release = patch(target, 'fetch', original => {
     const fallback: typeof fetch = (input, init) => Reflect.apply(original as typeof fetch, target, [input, init]);
-    return (input: RequestInfo | URL, init?: RequestInit) => { const request = new Request(typeof input === 'string' || input instanceof URL ? new URL(String(input), server.baseURL) : input, init); options.onRequest?.(request, input, init); return server.handle(request, fallback); };
+    return (input: RequestInfo | URL, init?: RequestInit) => { const request = new Request(typeof input === 'string' || input instanceof URL ? new URL(String(input), server.baseURL) : input, init); options.onRequest?.(request, { input, init }); return server.handle(request, fallback); };
   }); let active = true; let detach: Cleanup = () => {};
   const cleanup = () => { if (!active) return; active = false; detach(); release(); }; detach = fetchOwners.get(server)?.(cleanup) ?? detach; return cleanup;
 }
 /** Real module Service Worker transport; copy dist/worker.js to a same-origin public URL. @public */
 export function setupWorker(server: MockServer, options: MockWorkerOptions = {}): Promise<Cleanup> {
-  return installWorker(server, options, cleanup => fetchOwners.get(server)?.(cleanup) ?? (() => {}));
+  return installWorker(server, { ...options, register: cleanup => fetchOwners.get(server)?.(cleanup) ?? (() => {}) });
 }

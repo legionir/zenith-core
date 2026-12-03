@@ -28,7 +28,12 @@ export function removeItem(this: FormStore, fieldName: string, index: number): v
   }
 
   /** Move یک آیتم در array. */
-export function moveItem(this: FormStore, fieldName: string, from: number, to: number): void {
+export function moveItem(this: FormStore, fieldName: string, options: { from: number; to: number }): void;
+  /** @deprecated Use `moveItem(fieldName, { from, to })` (ZEN-DEPR-099; removal in 2.0). */
+export function moveItem(this: FormStore, fieldName: string, from: number, to: number): void;
+export function moveItem(this: FormStore, fieldName: string, fromOrOptions: number | { from: number; to: number }, to?: number): void {
+    const from = typeof fromOrOptions === 'object' ? fromOrOptions.from : fromOrOptions;
+    const toValue = typeof fromOrOptions === 'object' ? fromOrOptions.to : to!;
     const value = this.getValue(fieldName);
     if (!Array.isArray(value)) {
       logger.error(`[Zenith] moveItem: "${fieldName}" is not an array`);
@@ -36,14 +41,14 @@ export function moveItem(this: FormStore, fieldName: string, from: number, to: n
     }
     const arr: unknown[] = [...value];
     // FIX (BUG-FRM-03): اعتبارسنجی indexها با خطای مشخص.
-    if (from < 0 || from >= arr.length || to < 0 || to >= arr.length) {
+    if (from < 0 || from >= arr.length || toValue < 0 || toValue >= arr.length) {
       logger.error(
-        `[Zenith] moveItem: index out of bounds for "${fieldName}" (length=${arr.length}, from=${from}, to=${to})`,
+        `[Zenith] moveItem: index out of bounds for "${fieldName}" (length=${arr.length}, from=${from}, to=${toValue})`,
       );
       return;
     }
     const [item] = arr.splice(from, 1);
-    arr.splice(to, 0, item);
+    arr.splice(toValue, 0, item);
     this.setValue(fieldName, arr);
   }
 

@@ -256,14 +256,29 @@ function fail(el: HTMLElement, name: string, error: unknown): void {
  */
 export function processLazyDirective(
   name: string,
+  options: { el: HTMLElement; disposes: Array<() => void>; invoke: LazyDirectiveInvoke },
+): void;
+/** @deprecated #55 — positional form; use `processLazyDirective(name, { el, disposes, invoke })`. */
+export function processLazyDirective(
+  name: string,
   el: HTMLElement,
   disposes: Array<() => void>,
   invoke: LazyDirectiveInvoke,
+): void;
+export function processLazyDirective(
+  name: string,
+  elOrOptions: HTMLElement | { el: HTMLElement; disposes: Array<() => void>; invoke: LazyDirectiveInvoke },
+  disposes?: Array<() => void>,
+  invoke?: LazyDirectiveInvoke,
 ): void {
+  const isLegacy = disposes !== undefined;
+  const el = isLegacy ? (elOrOptions as HTMLElement) : (elOrOptions as { el: HTMLElement }).el;
+  const resolvedDisposes = isLegacy ? disposes : (elOrOptions as { disposes: Array<() => void> }).disposes;
+  const resolvedInvoke = isLegacy ? invoke! : (elOrOptions as { invoke: LazyDirectiveInvoke }).invoke;
   if (!registry.has(name) || isLazyBound(el, name)) return;
   let disposed = false;
   let bound: (() => void) | undefined;
-  disposes.push(() => {
+  resolvedDisposes.push(() => {
     disposed = true;
     bound?.();
   });
@@ -273,7 +288,7 @@ export function processLazyDirective(
       return;
     }
     try {
-      const cleanup = invoke(module);
+      const cleanup = resolvedInvoke(module);
       if (typeof cleanup === 'function') bound = cleanup;
       el.setAttribute('data-zen-lazy-bound', name);
     } catch (error) {

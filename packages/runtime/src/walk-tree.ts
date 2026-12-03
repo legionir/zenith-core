@@ -39,12 +39,11 @@ function walk(
 
     const processChildren = (
       newNode: HTMLElement,
-      localContext: Record<string, unknown>,
-      itemDisposes: (() => void)[],
+      options: { localContext: Record<string, unknown>; itemDisposes: (() => void)[] },
     ): void => {
-      processNodeDirectives(newNode, { context: localContext, state, disposes: itemDisposes });
+      processNodeDirectives(newNode, { context: options.localContext, state, disposes: options.itemDisposes });
       for (const child of Array.from(newNode.children)) {
-        walk(child, localContext, state, itemDisposes);
+        walk(child, options.localContext, state, options.itemDisposes);
       }
     };
 

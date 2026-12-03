@@ -31,12 +31,24 @@ function isDiagnosticData(data: unknown): data is ZenithDiagnosticData {
  */
 export function codeActionsFor(
   text: string,
+  options: { uri: LspDocumentUri; diagnostics: readonly LspDiagnostic[] },
+): LspCodeAction[];
+/** @deprecated #55 — positional form; use `codeActionsFor(text, { uri, diagnostics })`. */
+export function codeActionsFor(
+  text: string,
   uri: LspDocumentUri,
   diagnostics: readonly LspDiagnostic[],
+): LspCodeAction[];
+export function codeActionsFor(
+  text: string,
+  uriOrOptions: LspDocumentUri | { uri: LspDocumentUri; diagnostics: readonly LspDiagnostic[] },
+  diagnostics?: readonly LspDiagnostic[],
 ): LspCodeAction[] {
+  const uri = typeof uriOrOptions === 'string' ? uriOrOptions : uriOrOptions.uri;
+  const resolvedDiagnostics = typeof uriOrOptions === 'string' ? diagnostics! : uriOrOptions.diagnostics;
   const actions: LspCodeAction[] = [];
   const attributes = scanZenithAttributes(text);
-  for (const diagnostic of diagnostics) {
+  for (const diagnostic of resolvedDiagnostics) {
     if (!isDiagnosticData(diagnostic.data)) continue;
     const data = diagnostic.data;
     if (data.kind === 'unknown-directive') {

@@ -57,11 +57,34 @@ export interface StreamOptions extends RenderOptions {
  *   }
  *   res.end();
  */
-export async function* renderToStream(
+export function renderToStream(
+  html: string,
+  options: StreamOptions & { state: Record<string, unknown> },
+): AsyncGenerator<StreamChunk>;
+/** @deprecated Use renderToStream(html, { state, ...options }) (removal in 2.0). */
+export function renderToStream(
   html: string,
   state: Record<string, unknown>,
-  options: StreamOptions = {},
+  options?: StreamOptions,
+): AsyncGenerator<StreamChunk>;
+export async function* renderToStream(
+  html: string,
+  stateOrOptions: Record<string, unknown> | (StreamOptions & { state: Record<string, unknown> }),
+  legacyOptions: StreamOptions = {},
 ): AsyncGenerator<StreamChunk> {
+  // Canonical form carries the state inside the options object, so the
+  // presence of a `state` key distinguishes it from a legacy state record
+  // (legacy callers pass state positionally and options as a 3rd argument;
+  // a legacy state record with its own top-level `state` key would be
+  // misread as canonical — none exists in the repo).
+  const isCanonical =
+    stateOrOptions !== null && typeof stateOrOptions === 'object' && 'state' in stateOrOptions;
+  const state = isCanonical
+    ? (stateOrOptions as StreamOptions & { state: Record<string, unknown> }).state
+    : (stateOrOptions as Record<string, unknown>);
+  const options = isCanonical
+    ? (stateOrOptions as StreamOptions & { state: Record<string, unknown> })
+    : legacyOptions;
   if (options.signal?.aborted) throw createAbortError();
   const controller = new AbortController(), signal = controller.signal;
   const externalAbort = () => controller.abort();
@@ -74,6 +97,7 @@ export async function* renderToStream(
   const stateCleanup = createDisposer(); let streamState: Record<string, unknown> = state;
   let releaseDOM: (() => void) | undefined, rendering: Promise<void> | undefined;
   let failure: unknown, failed = false, primaryFailure = false, result: SSRResult | undefined, root: HTMLElement | undefined;
+  let cleanupError: unknown, hasCleanupError = false;
   const check = () => { if (failed) throw failure; if (signal.aborted) throw createAbortError(); };
   const start = async () => {
     if (root || result) return;
@@ -132,6 +156,7 @@ export async function* renderToStream(
     // A primary render/transport failure must not be replaced by teardown errors.
     releaseDOM?.();
     if (rendering) { try { await rendering; } catch { /* already observed above */ } }
-    try { stateCleanup.dispose(); } catch (error) { if (!primaryFailure) throw error; }
+    try { stateCleanup.dispose(); } catch (error) { if (!primaryFailure) { cleanupError = error; hasCleanupError = true; } }
   }
+  if (hasCleanupError) throw cleanupError;
 }

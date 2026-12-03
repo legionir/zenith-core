@@ -28,9 +28,21 @@ export function signalNameAt(text: string, offset: number): string | null {
  */
 export function findSignalReferences(
   text: string,
+  options: { uri: LspDocumentUri; name: string },
+): LspLocation[];
+/** @deprecated Use `findSignalReferences(text, { uri, name })`. */
+export function findSignalReferences(
+  text: string,
   uri: LspDocumentUri,
   name: string,
+): LspLocation[];
+export function findSignalReferences(
+  text: string,
+  uriOrOptions: LspDocumentUri | { uri: LspDocumentUri; name: string },
+  name?: string,
 ): LspLocation[] {
+  const uri = typeof uriOrOptions === 'object' ? uriOrOptions.uri : uriOrOptions;
+  name = typeof uriOrOptions === 'object' ? uriOrOptions.name : name!;
   return scanSignalOccurrences(text)
     .filter((occurrence) => occurrence.name === name)
     .map((occurrence) => ({
@@ -63,10 +75,21 @@ export function findSignalReferencesInDocuments(
  */
 export function findSignalDefinition(
   text: string,
+  options: { uri: LspDocumentUri; name: string },
+): LspLocation | null;
+/** @deprecated Use `findSignalDefinition(text, { uri, name })`. */
+export function findSignalDefinition(
+  text: string,
   uri: LspDocumentUri,
   name: string,
+): LspLocation | null;
+export function findSignalDefinition(
+  text: string,
+  uriOrOptions: LspDocumentUri | { uri: LspDocumentUri; name: string },
+  name?: string,
 ): LspLocation | null {
-  return findSignalReferences(text, uri, name)[0] ?? null;
+  const { uri, name: resolvedName } = typeof uriOrOptions === 'object' ? uriOrOptions : { uri: uriOrOptions, name: name! };
+  return findSignalReferences(text, uri, resolvedName)[0] ?? null;
 }
 
 /** Rename outcome: edits, or a validation error. @public */
@@ -81,7 +104,12 @@ export type ZenithRenameOutcome =
  *
  * @public
  */
-export function renameSignal(text: string, name: string, newName: string): ZenithRenameOutcome {
+export function renameSignal(text: string, options: { name: string; newName: string }): ZenithRenameOutcome;
+/** @deprecated Use `renameSignal(text, { name, newName })`. */
+export function renameSignal(text: string, name: string, newName: string): ZenithRenameOutcome;
+export function renameSignal(text: string, nameOrOptions: string | { name: string; newName: string }, newName?: string): ZenithRenameOutcome {
+  const { name, newName: resolvedNewName } = typeof nameOrOptions === 'object' ? nameOrOptions : { name: nameOrOptions, newName: newName! };
+  newName = resolvedNewName;
   if (!/^[a-zA-Z_][a-zA-Z0-9_]*$/.test(newName)) {
     return { ok: false, error: `'${newName}' is not a valid signal name.` };
   }

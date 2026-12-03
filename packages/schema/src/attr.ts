@@ -42,12 +42,19 @@ export interface ParseJsonAttrOptions<T> {
  * `onError` و برگشت `fallback`؛ عدم تطابق schema ⇒ ZEN-1001 و برگشت `fallback`.
  *
  * @param el عنصری که attribute روی آن است.
- * @param attr نام attribute (مثل `zen-chart-options`).
- * @param options `{ fallback, schema?, onError? }`.
+ * @param options `{ attr, fallback, schema?, onError? }`.
  * @returns مقدار parse‌شده یا `fallback`.
  * @public
  */
-export function parseJsonAttr<T>(el: Element, attr: string, options: ParseJsonAttrOptions<T>): T {
+export function parseJsonAttr<T>(el: Element, options: ParseJsonAttrOptions<T> & { attr: string }): T;
+/**
+ * @deprecated Use parseJsonAttr(el, { attr, ...options }) (removal in 2.0).
+ * @public
+ */
+export function parseJsonAttr<T>(el: Element, attr: string, options: ParseJsonAttrOptions<T>): T;
+export function parseJsonAttr<T>(el: Element, attrOrOptions: string | (ParseJsonAttrOptions<T> & { attr: string }), legacyOptions?: ParseJsonAttrOptions<T>): T {
+  const attr = typeof attrOrOptions === 'string' ? attrOrOptions : attrOrOptions.attr;
+  const options = typeof attrOrOptions === 'string' ? legacyOptions! : attrOrOptions;
   const raw = el.getAttribute(attr);
   if (raw === null || raw.trim() === '') return options.fallback;
   let parsed: unknown;

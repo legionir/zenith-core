@@ -198,7 +198,7 @@ export function processVirtualList(
       }
       bindings.set(node, { itemSignal, indexSignal, ctx: childCtx, itemDisposes });
       if (!dynamicHeights) node.style.height = `${itemHeight}px`;
-      if (animateMount) animateItem(node, animateMount, true);
+      if (animateMount) animateItem(node, { preset: animateMount, isMount: true });
 
       // disposeهای per-item به موتور پس داده می‌شود (#47).
       registerVirtualListNodeDisposes(node, itemDisposes);
@@ -212,7 +212,7 @@ export function processVirtualList(
       }
     },
     onNodeRemoved: (node) => {
-      if (animateUnmount) animateItem(node, animateUnmount, false);
+      if (animateUnmount) animateItem(node, { preset: animateUnmount, isMount: false });
     },
   });
 

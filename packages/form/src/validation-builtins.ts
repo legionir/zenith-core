@@ -1,4 +1,96 @@
 import type { FieldValidationRule } from './validation-types';
+// Rule implementations live in module-private consts (not inline object
+// properties): they implement `FieldValidationRule` — `(value, allValues,
+// param)` data operands, allowlisted as such in
+// scripts/positional-config.allowlist.json — and the options-object rule
+// only inspects exported declarations. Behaviour is unchanged.
+const minRule: FieldValidationRule = (value, _all, param) => {
+  // FIX (v1.2.3): coerce numeric strings. قبلاً value رشته‌ای عددی (مثل '5')
+  // با typeof !== 'number' به‌صورت length-based بررسی می‌شد. حالا اگر value
+  // numeric string باشد، به number تبدیل و با threshold مقایسه می‌شود.
+  const n = Number(param);
+  const numericValue =
+    typeof value === 'string' && value !== '' && !isNaN(Number(value)) ? Number(value) : value;
+  if (typeof numericValue === 'number') {
+    const valid = numericValue >= n;
+    return { valid, error: valid ? null : `مقدار باید حداقل ${n} باشد`, rule: 'min' };
+  }
+  const len = String(value || '').length;
+  return { valid: len >= n, error: len >= n ? null : `حداقل ${n} کاراکتر`, rule: 'min' };
+};
+const maxRule: FieldValidationRule = (value, _all, param) => {
+  // FIX (v1.2.3): coerce numeric strings (مانند min).
+  const n = Number(param);
+  const numericValue =
+    typeof value === 'string' && value !== '' && !isNaN(Number(value)) ? Number(value) : value;
+  if (typeof numericValue === 'number') {
+    const valid = numericValue <= n;
+    return { valid, error: valid ? null : `مقدار باید حداکثر ${n} باشد`, rule: 'max' };
+  }
+  const len = String(value || '').length;
+  return { valid: len <= n, error: len <= n ? null : `حداکثر ${n} کاراکتر`, rule: 'max' };
+};
+const patternRule: FieldValidationRule = (value, _all, param) => {
+  if (!value) return { valid: true, error: null };
+  // SEC FIX (v1.2.6): SEC-A11 — ReDoS guard. `pattern:` is intended for
+  // developer-authored static patterns declared in the form schema. It is
+  // NOT a free-form user-input sandbox. Even so, a carelessly authored
+  // pattern (e.g. `(a+)+$`) run against a long attacker-controlled string
+  // can blow up to O(2^n) backtrack time and freeze the page. Cap the
+  // input length at 1000 characters before testing — anything longer is
+  // not a normal form field value and should be rejected by a `max:` rule
+  // anyway. This keeps regex evaluation bounded.
+  const strValue = String(value);
+  const MAX_PATTERN_INPUT = 1000;
+  if (strValue.length > MAX_PATTERN_INPUT) {
+    return {
+      valid: false,
+      error: `ورودی برای pattern بیش از حد طولانی است (حداکثر ${MAX_PATTERN_INPUT} کاراکتر)`,
+      rule: 'pattern',
+    };
+  }
+  try {
+    const regex = new RegExp(param || '');
+    const valid = regex.test(strValue);
+    return { valid, error: valid ? null : 'فرمت نامعتبر', rule: 'pattern' };
+  } catch {
+    return { valid: false, error: 'الگوی نامعتبر', rule: 'pattern' };
+  }
+};
+const equalsRule: FieldValidationRule = (value, _all, param) => {
+  // FIX (v1.2.3): type coercion. قبلاً param همیشه string بود و مقایسه با
+  // value===param فقط برای string‌ها کار می‌کرد. حالا اگر param عددی یا
+  // boolean باشد، به نوع مناسب تبدیل و سپس مقایسه می‌شود.
+  let coercedParam: unknown = param;
+  if (param === 'true') coercedParam = true;
+  else if (param === 'false') coercedParam = false;
+  else if (param !== '' && !isNaN(Number(param))) coercedParam = Number(param);
+  const valid = value === coercedParam;
+  return { valid, error: valid ? null : 'مقدار نامعتبر', rule: 'equals' };
+};
+// FEATURE (v1.0.0): Cross-field — بررسی تطابق دو فیلد (password confirm).
+const equalsFieldRule: FieldValidationRule = (value, allValues, param) => {
+  const other = allValues[param || ''];
+  const valid = value === other;
+  return { valid, error: valid ? null : 'مقادیر مطابقت ندارند', rule: 'equalsField' };
+};
+// FEATURE (v1.0.0): Cross-field — بررسی تفاوت دو فیلد.
+const differentFromRule: FieldValidationRule = (value, allValues, param) => {
+  const other = allValues[param || ''];
+  const valid = value !== other;
+  return { valid, error: valid ? null : 'مقادیر نباید یکسان باشند', rule: 'differentFrom' };
+};
+// FEATURE (v1.0.0): Cross-field — فیلد دیگری الزامی است اگر این فیلد پر شده.
+const requiresFieldRule: FieldValidationRule = (value, allValues, param) => {
+  if (!value) return { valid: true, error: null };
+  const other = allValues[param || ''];
+  const valid = other !== null && other !== undefined && other !== '';
+  return {
+    valid,
+    error: valid ? null : `این فیلد به «${param}» نیاز دارد`,
+    rule: 'requiresField',
+  };
+};
 export const builtinRules: Record<string, FieldValidationRule> = {
   required: (value) => {
     // FIX (v1.2.3): قبلاً `false` برای checkbox‌های required قبول می‌شد. حالا
@@ -25,93 +117,13 @@ export const builtinRules: Record<string, FieldValidationRule> = {
       return { valid: false, error: 'فرمت URL نامعتبر است', rule: 'url' };
     }
   },
-  min: (value, _all, param) => {
-    // FIX (v1.2.3): coerce numeric strings. قبلاً value رشته‌ای عددی (مثل '5')
-    // با typeof !== 'number' به‌صورت length-based بررسی می‌شد. حالا اگر value
-    // numeric string باشد، به number تبدیل و با threshold مقایسه می‌شود.
-    const n = Number(param);
-    const numericValue =
-      typeof value === 'string' && value !== '' && !isNaN(Number(value)) ? Number(value) : value;
-    if (typeof numericValue === 'number') {
-      const valid = numericValue >= n;
-      return { valid, error: valid ? null : `مقدار باید حداقل ${n} باشد`, rule: 'min' };
-    }
-    const len = String(value || '').length;
-    return { valid: len >= n, error: len >= n ? null : `حداقل ${n} کاراکتر`, rule: 'min' };
-  },
-  max: (value, _all, param) => {
-    // FIX (v1.2.3): coerce numeric strings (مانند min).
-    const n = Number(param);
-    const numericValue =
-      typeof value === 'string' && value !== '' && !isNaN(Number(value)) ? Number(value) : value;
-    if (typeof numericValue === 'number') {
-      const valid = numericValue <= n;
-      return { valid, error: valid ? null : `مقدار باید حداکثر ${n} باشد`, rule: 'max' };
-    }
-    const len = String(value || '').length;
-    return { valid: len <= n, error: len <= n ? null : `حداکثر ${n} کاراکتر`, rule: 'max' };
-  },
-  pattern: (value, _all, param) => {
-    if (!value) return { valid: true, error: null };
-    // SEC FIX (v1.2.6): SEC-A11 — ReDoS guard. `pattern:` is intended for
-    // developer-authored static patterns declared in the form schema. It is
-    // NOT a free-form user-input sandbox. Even so, a carelessly authored
-    // pattern (e.g. `(a+)+$`) run against a long attacker-controlled string
-    // can blow up to O(2^n) backtrack time and freeze the page. Cap the
-    // input length at 1000 characters before testing — anything longer is
-    // not a normal form field value and should be rejected by a `max:` rule
-    // anyway. This keeps regex evaluation bounded.
-    const strValue = String(value);
-    const MAX_PATTERN_INPUT = 1000;
-    if (strValue.length > MAX_PATTERN_INPUT) {
-      return {
-        valid: false,
-        error: `ورودی برای pattern بیش از حد طولانی است (حداکثر ${MAX_PATTERN_INPUT} کاراکتر)`,
-        rule: 'pattern',
-      };
-    }
-    try {
-      const regex = new RegExp(param || '');
-      const valid = regex.test(strValue);
-      return { valid, error: valid ? null : 'فرمت نامعتبر', rule: 'pattern' };
-    } catch {
-      return { valid: false, error: 'الگوی نامعتبر', rule: 'pattern' };
-    }
-  },
-  equals: (value, _all, param) => {
-    // FIX (v1.2.3): type coercion. قبلاً param همیشه string بود و مقایسه با
-    // value===param فقط برای string‌ها کار می‌کرد. حالا اگر param عددی یا
-    // boolean باشد، به نوع مناسب تبدیل و سپس مقایسه می‌شود.
-    let coercedParam: unknown = param;
-    if (param === 'true') coercedParam = true;
-    else if (param === 'false') coercedParam = false;
-    else if (param !== '' && !isNaN(Number(param))) coercedParam = Number(param);
-    const valid = value === coercedParam;
-    return { valid, error: valid ? null : 'مقدار نامعتبر', rule: 'equals' };
-  },
-  // FEATURE (v1.0.0): Cross-field — بررسی تطابق دو فیلد (password confirm).
-  equalsField: (value, allValues, param) => {
-    const other = allValues[param || ''];
-    const valid = value === other;
-    return { valid, error: valid ? null : 'مقادیر مطابقت ندارند', rule: 'equalsField' };
-  },
-  // FEATURE (v1.0.0): Cross-field — بررسی تفاوت دو فیلد.
-  differentFrom: (value, allValues, param) => {
-    const other = allValues[param || ''];
-    const valid = value !== other;
-    return { valid, error: valid ? null : 'مقادیر نباید یکسان باشند', rule: 'differentFrom' };
-  },
-  // FEATURE (v1.0.0): Cross-field — فیلد دیگری الزامی است اگر این فیلد پر شده.
-  requiresField: (value, allValues, param) => {
-    if (!value) return { valid: true, error: null };
-    const other = allValues[param || ''];
-    const valid = other !== null && other !== undefined && other !== '';
-    return {
-      valid,
-      error: valid ? null : `این فیلد به «${param}» نیاز دارد`,
-      rule: 'requiresField',
-    };
-  },
+  min: minRule,
+  max: maxRule,
+  pattern: patternRule,
+  equals: equalsRule,
+  equalsField: equalsFieldRule,
+  differentFrom: differentFromRule,
+  requiresField: requiresFieldRule,
   // ─ـ Advanced rules ──
   number: (value) => {
     if (!value && value !== 0) return { valid: true, error: null };

@@ -64,9 +64,21 @@ export function isValidUrl(urlStr: string): boolean {
  */
 export function buildFetchContext(
   parentContext: Record<string, any>,
+  options: { stateName: string; fetchStateSignal: Signal<FetchState> },
+): Record<string, any>;
+/** @deprecated Use `buildFetchContext(parentContext, { stateName, fetchStateSignal })`. */
+export function buildFetchContext(
+  parentContext: Record<string, any>,
   stateName: string,
   fetchStateSignal: Signal<FetchState>,
+): Record<string, any>;
+export function buildFetchContext(
+  parentContext: Record<string, any>,
+  stateNameOrOptions: string | { stateName: string; fetchStateSignal: Signal<FetchState> },
+  fetchStateSignal?: Signal<FetchState>,
 ): Record<string, any> {
+  const { stateName, fetchStateSignal: resolvedSignal } = typeof stateNameOrOptions === 'string' ? { stateName: stateNameOrOptions, fetchStateSignal: fetchStateSignal! } : stateNameOrOptions;
+  fetchStateSignal = resolvedSignal;
   const child: Record<string, any> = Object.create(parentContext);
 
   Object.defineProperty(child, `$${stateName}`, {

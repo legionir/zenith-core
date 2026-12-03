@@ -277,11 +277,33 @@ export function createStorage(options: StorageOptions = {}): ZenithStorage {
       const value = readValue(key) as T | undefined;
       return value === undefined ? def : value;
     },
-    set<T = unknown>(key: string, value: T, setOpts?: SetOptions): void {
+    set<T = unknown>(
+      key: string,
+      valueOrOptions: T | { value: T; opts?: SetOptions },
+      setOpts?: SetOptions,
+    ): void {
       if (disposed) return;
+      // #55 — canonical `set(key, { value, opts })` vs legacy
+      // `set(key, value, opts?)`. A bag shaped exactly `{value}` /
+      // `{value, opts}` is the canonical form; a legacy stored object with
+      // that exact shape would be misread — no such caller exists in-repo
+      // (verified 2026-12-03).
+      const bag = valueOrOptions as Record<string, unknown>;
+      const canonical =
+        setOpts === undefined &&
+        typeof bag === 'object' &&
+        bag !== null &&
+        'value' in bag &&
+        Object.keys(bag).every((k) => k === 'value' || k === 'opts');
+      const value: T = canonical
+        ? (valueOrOptions as { value: T }).value
+        : (valueOrOptions as T);
+      const opts: SetOptions | undefined = canonical
+        ? (valueOrOptions as { opts?: SetOptions }).opts
+        : setOpts;
       let ttlMs: number | null = defaultTtlMs;
-      if (setOpts?.ttl !== undefined) {
-        ttlMs = setOpts.ttl === 'never' ? null : validateTtl(setOpts.ttl);
+      if (opts?.ttl !== undefined) {
+        ttlMs = opts.ttl === 'never' ? null : validateTtl(opts.ttl);
       }
       writeValue(key, value, ttlMs, true);
     },

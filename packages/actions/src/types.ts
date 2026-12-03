@@ -53,14 +53,13 @@ export type ActionFn = (ctx: ActionContext) => void | Promise<void>;
  * اگر `next()` صدا زده نشود، Action اصلی اجرا نمی‌شود.
  *
  * @param name  نام Action در حال اجرا.
- * @param ctx   Context اکشن (قابل تغییر).
- * @param next  تابع مرحله بعدی زنجیره.
+ * @param options  Context اکشن (قابل تغییر) و تابع مرحله بعدی زنجیره.
  */
-export type ActionMiddleware = (
-  name: string,
-  ctx: ActionContext,
-  next: () => void | Promise<void>,
-) => void | Promise<void>;
+export interface ActionMiddleware {
+  (name: string, options: { ctx: ActionContext; next: () => void | Promise<void> }): void | Promise<void>;
+  /** @deprecated #55 — positional form; use `middleware(name, { ctx, next })`. */
+  (name: string, ctx: ActionContext, next: () => void | Promise<void>): void | Promise<void>;
+}
 
 /**
  * FEATURE (v1.3.0): متادیتای اختیاری برای Action.

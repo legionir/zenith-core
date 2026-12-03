@@ -43,7 +43,11 @@ export interface NodeHandlerOptions {
   static?: StaticOptions & { root: string };
   compression?: Compression; etag?: boolean;
   routes?: string[] | ((path: string) => boolean);
-  onError?: (error: unknown, req: IncomingMessage, res: ServerResponse) => void;
+  onError?: {
+    (error: unknown, options: { req: IncomingMessage; res: ServerResponse }): void;
+    /** @deprecated #55 — positional form; use `(error, { req, res })`. */
+    (error: unknown, req: IncomingMessage, res: ServerResponse): void;
+  };
   onAbort?: (req: IncomingMessage) => void;
   logger?: { info(message: string, fields: Record<string, unknown>): void; error(message: string, fields: Record<string, unknown>): void };
 }

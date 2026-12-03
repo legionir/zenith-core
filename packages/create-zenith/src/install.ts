@@ -21,13 +21,17 @@ export const CREATE_PACKAGE_MANAGERS: readonly CreatePackageManager[] = [
 
 /** @public Spawn surface (injectable for tests; production uses `execFile`). */
 export interface SpawnHost {
+  run(cmd: string, options: { args: readonly string[]; cwd: string }): { status: number };
+  /** @deprecated Use `run(cmd, { args, cwd })`. */
   run(cmd: string, args: readonly string[], cwd: string): { status: number };
 }
 
 const nodeSpawn: SpawnHost = {
-  run: (cmd, args, cwd) => {
+  run: (cmd, argsOrOptions: readonly string[] | { args: readonly string[]; cwd: string }, cwd?: string) => {
+    const args = 'args' in argsOrOptions ? argsOrOptions.args : argsOrOptions;
+    const resolvedCwd = 'args' in argsOrOptions ? argsOrOptions.cwd : cwd!;
     try {
-      execFileSync(cmd, [...args], { cwd, stdio: 'ignore', timeout: 300_000 });
+      execFileSync(cmd, [...args], { cwd: resolvedCwd, stdio: 'ignore', timeout: 300_000 });
       return { status: 0 };
     } catch (error) {
       const code =
@@ -78,10 +82,21 @@ export function buildInstallArgs(_pm: CreatePackageManager): readonly string[] {
  */
 export function runInstall(
   pm: CreatePackageManager,
+  options: { cwd: string; spawn?: SpawnHost },
+): number;
+/** @deprecated Use `runInstall(pm, { cwd, spawn })`. */
+export function runInstall(
+  pm: CreatePackageManager,
   cwd: string,
+  spawn?: SpawnHost,
+): number;
+export function runInstall(
+  pm: CreatePackageManager,
+  cwdOrOptions: string | { cwd: string; spawn?: SpawnHost },
   spawn: SpawnHost = nodeSpawn,
 ): number {
-  return spawn.run(pm, buildInstallArgs(pm), cwd).status;
+  const { cwd, spawn: resolvedSpawn } = typeof cwdOrOptions === 'object' ? { cwd: cwdOrOptions.cwd, spawn: cwdOrOptions.spawn ?? spawn } : { cwd: cwdOrOptions, spawn };
+  return resolvedSpawn.run(pm, buildInstallArgs(pm), cwd).status;
 }
 
 /**

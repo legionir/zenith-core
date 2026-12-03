@@ -57,7 +57,7 @@ describe('@zenith/ssr true streaming, template cache, and render timeout (#91)',
 
   it('#55 raceWithTimeout accepts { timeoutMs } with the same result and warns once on the positional form (ZEN-DEPR-068)', async () => {
     const messages: string[] = [];
-    const release = setHostPrinter((_severity, title) => messages.push(title));
+    const release = setHostPrinter((_severity, { title }) => messages.push(title));
     try {
       await expect(raceWithTimeout(Promise.resolve('ok'), { timeoutMs: 50 })).resolves.toBe('ok');
       expect(messages.some((message) => message.includes('ZEN-DEPR-068'))).toBe(false);

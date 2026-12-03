@@ -7,7 +7,7 @@ let warnings: string[];
 const request = new Request('https://example.test/api');
 beforeEach(() => {
   warnings = []; resetDeprecationWarnings();
-  stopPrinter = setHostPrinter((_level, title) => { warnings.push(title); });
+  stopPrinter = setHostPrinter((_level, { title }) => { warnings.push(title); });
   vi.stubGlobal('__ZENITH_DEV__', true);
   const entries = new Map<string, Map<string, Response>>();
   vi.stubGlobal('caches', { open: vi.fn(async (name: string) => {

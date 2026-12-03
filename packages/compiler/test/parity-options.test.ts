@@ -6,7 +6,7 @@ const cleanups: Array<() => void> = [];
 afterEach(() => { for (const stop of cleanups.splice(0).reverse()) stop(); resetDeprecationWarnings(); });
 const suite: ParityTestSuite = { name: 'identity', directive: 'zen-text', cases: [{ state: { value: { count: 1 } }, html: '<p>text</p>' }] };
 it('uses canonical runner bags without emitting a bridge warning or replacing case/state identity', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const seen: ParityTestContext[] = [];
   const runtimeRunner = (ctx: ParityTestContext) => { seen.push(ctx); return ` ${ctx.html} `; };
   const compilerRunner = (ctx: ParityTestContext) => { seen.push(ctx); return ctx.html; };
@@ -17,7 +17,7 @@ it('uses canonical runner bags without emitting a bridge warning or replacing ca
   expect(messages.some(message => /ZEN-DEPR-09[01]/.test(message))).toBe(false);
 });
 it('warns once for each retained bridge and preserves report equivalence', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const runtimeRunner = (ctx: ParityTestContext) => ctx.html, compilerRunner = () => '<i>different</i>';
   const expected = runParityTest(suite, { runtimeRunner, compilerRunner });
   expect(runParityTest(suite, runtimeRunner, compilerRunner)).toEqual(expected);

@@ -46,11 +46,15 @@ test('the real Resource demo backend serves both public HTTP and Resource consum
     const { installResourceBackend } = await import(backendURL) as { installResourceBackend(options: { latency: number }): { server: { calls: readonly unknown[] }; reset(): void; dispose(): void } };
     const { http } = await import(httpURL) as typeof import('../packages/http/src'), { Resource } = await import(resourceURL) as typeof import('../packages/resource/src');
     const original = window.fetch, backend = installResourceBackend({ latency: 0 }), resource = new Resource<Array<{ id: number; name: string; price: number }>>({ url: '/api/items', retryCount: 0 });
-    try {
-      const initial = await resource.list(), created = await http.post<{ id: number }>('/api/items', { name: 'Fixture item', price: 9 });
-      const updated = await http.put<{ price: number }>(`/api/items/${created.data!.id}`, { price: 10 }); await http.delete(`/api/items/${created.data!.id}`); backend.reset();
-      const reset = await resource.list(true); return { initial: initial.data?.length, created: created.status, price: updated.data?.price, reset: reset.data?.length };
-    } finally { resource.dispose(); backend.dispose(); if (window.fetch !== original) throw new Error('Demo leaked its fetch lease.'); }
+    const outcome = await (async () => {
+      try {
+        const initial = await resource.list(), created = await http.post<{ id: number }>('/api/items', { name: 'Fixture item', price: 9 });
+        const updated = await http.put<{ price: number }>(`/api/items/${created.data!.id}`, { price: 10 }); await http.delete(`/api/items/${created.data!.id}`); backend.reset();
+        const reset = await resource.list(true); return { initial: initial.data?.length, created: created.status, price: updated.data?.price, reset: reset.data?.length };
+      } finally { resource.dispose(); backend.dispose(); }
+    })();
+    if (window.fetch !== original) throw new Error('Demo leaked its fetch lease.');
+    return outcome;
   });
   expect(result).toEqual({ initial: 3, created: 201, price: 10, reset: 3 }); expectNoConsoleErrors(page);
 });

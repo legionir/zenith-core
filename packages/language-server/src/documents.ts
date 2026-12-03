@@ -23,6 +23,8 @@ export interface ZenithDocumentStore {
     version: number;
     languageId?: string;
   }): void;
+  change(uri: LspDocumentUri, options: { text: string; version: number }): boolean;
+  /** @deprecated Use `change(uri, { text, version })`. */
   change(uri: LspDocumentUri, text: string, version: number): boolean;
   close(uri: LspDocumentUri): boolean;
   get(uri: LspDocumentUri): ZenithTextDocument | undefined;
@@ -48,11 +50,12 @@ export function createDocumentStore(): ZenithDocumentStore {
         text: document.text,
       });
     },
-    change(uri, text, version) {
+    change(uri, textOrOptions: string | { text: string; version: number }, version?: number) {
       const current = documents.get(uri);
       if (current === undefined) return false;
-      if (version < current.version) return false;
-      documents.set(uri, { ...current, text, version });
+      const { text, version: resolvedVersion } = typeof textOrOptions === 'string' ? { text: textOrOptions, version: version! } : textOrOptions;
+      if (resolvedVersion < current.version) return false;
+      documents.set(uri, { ...current, text, version: resolvedVersion });
       return true;
     },
     close(uri) {

@@ -8,7 +8,7 @@ import { clearCustomDirectivesInternal, getCustomDirectiveRegistration } from '.
 import { assertParity, reportParityDivergence, setStrictParity, clearParityWarnings } from '../src/parity-check';
 const diagnostics: string[] = []; const divergences: string[] = []; let releasePrinter: () => void; let releaseErrors: () => void;
 const getDeprecationWarnings = () => diagnostics.flatMap(message => message.match(/ZEN-DEPR-\d{3}/g) ?? []);
-beforeEach(() => { diagnostics.length = 0; divergences.length = 0; releaseErrors = onError(error => { if (error.message.startsWith('Parity divergence detected')) divergences.push(error.message); }); releasePrinter = setHostPrinter((_severity, title) => { diagnostics.push(title); }); resetDeprecationWarnings(); clearParityWarnings(); clearCustomDirectivesInternal(); });
+beforeEach(() => { diagnostics.length = 0; divergences.length = 0; releaseErrors = onError(error => { if (error.message.startsWith('Parity divergence detected')) divergences.push(error.message); }); releasePrinter = setHostPrinter((_severity, { title }) => { diagnostics.push(title); }); resetDeprecationWarnings(); clearParityWarnings(); clearCustomDirectivesInternal(); });
 afterEach(() => { releaseErrors(); releasePrinter(); clearCustomDirectivesInternal(); setStrictParity(false); clearParityWarnings(); resetDeprecationWarnings(); vi.restoreAllMocks(); });
 it('accepts canonical options without a compatibility warning and resolves the default attribute', () => {
   const handler = vi.fn(); const stop = registerCustomDirective('ZEN-CONFIG', { handler });

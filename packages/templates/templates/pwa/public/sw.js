@@ -1,5 +1,6 @@
 // Zenith Service Worker — PWA Support
 // Production Readiness #32
+/* global self, caches, fetch, URL, location */
 //
 // استراتژی‌های caching:
 //   - App Shell (HTML/CSS/JS): stale-while-revalidate

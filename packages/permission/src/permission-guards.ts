@@ -97,14 +97,25 @@ export function requireRole(
  *   if (!guard()) { Zen.navigate('/login'); }
  *
  * @param permissionOrRole permission یا role مورد نیاز.
- * @param type 'permission' یا 'role'.
+ * @param options نوع گارد (`type`: 'permission' یا 'role') و `failOpen`.
  * @returns تابع guard.
  */
 export function createGuard(
   permissionOrRole: string,
-  type: 'permission' | 'role' = 'permission',
+  options?: { type?: 'permission' | 'role'; failOpen?: boolean },
+): () => boolean;
+/** @deprecated #55 — positional form; use `createGuard(permissionOrRole, { type, failOpen })`. */
+export function createGuard(
+  permissionOrRole: string,
+  type: 'permission' | 'role',
+  options?: { failOpen?: boolean },
+): () => boolean;
+export function createGuard(
+  permissionOrRole: string,
+  typeOrOptions: 'permission' | 'role' | { type?: 'permission' | 'role'; failOpen?: boolean } = 'permission',
   options: { failOpen?: boolean } = {},
 ): () => boolean {
+  const type = typeof typeOrOptions === 'string' ? typeOrOptions : (typeOrOptions.type ?? 'permission');
   // SEC FIX (v1.2.6): SEC-A5 — fail-closed by default. Previously, when no
   // PermissionManager had been created (e.g. before auth bootstrapped), the
   // guard returned `true` and granted access to anyone. That is a foot-gun:
@@ -112,7 +123,7 @@ export function createGuard(
   // silently disable every guard in the app. The default is now `false`
   // (deny). Callers that genuinely want the legacy fail-open behaviour can
   // pass `{ failOpen: true }`.
-  const failOpen = options.failOpen === true;
+  const failOpen = (typeof typeOrOptions === 'string' ? options.failOpen : typeOrOptions.failOpen) === true;
   return () => {
     const manager = getPermissionManager();
     if (!manager) {

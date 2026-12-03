@@ -25,11 +25,11 @@ import { developerError, deprecate, onGlobalReset } from '@zenith/errors';
  * Built-in modifier ها (`prevent`, `stop`, `immediate`, `self`, `enter`,
  * `escape`, ...) توسط فریم‌ورک مدیریت می‌شوند و قابل override نیستند.
  */
-export type EventModifierHandler = (
-  event: Event,
-  modifiers: string[],
-  element: HTMLElement,
-) => boolean | void;
+export interface EventModifierHandler {
+  (event: Event, options: { modifiers: string[]; element: HTMLElement }): boolean | void;
+  /** @deprecated #55 — positional form; use `handler(event, { modifiers, element })`. */
+  (event: Event, modifiers: string[], element: HTMLElement): boolean | void;
+}
 
 /**
  * FEATURE (v1.3.0): Registry از Event Modifier های سفارشی.

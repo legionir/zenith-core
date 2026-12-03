@@ -105,14 +105,16 @@ export function clearBindingCache(): void {
  *   3) در غیر این صورت، روی attributes بچرخ و binding را پیدا کن.
  *   4) نتیجه را در cache ذخیره کن.
  *
- * @param el        عنصری که target.closest('[zen-action…]') روی آن applica شده.
- * @param eventName نام رویداد فعلی (مثلاً 'click', 'keydown').
+ * @param el عنصری که target.closest('[zen-action…]') روی آن applica شده.
+ * @param options.eventName نام رویداد فعلی (مثلاً 'click', 'keydown').
  */
-export function findBinding(
-  el: HTMLElement,
-  eventName: string,
-  phase: DelegationPhase = 'any',
-): BindingMatch | null {
+/** Options for `findBinding(el, options)`. */
+export interface FindBindingOptions {
+  eventName: string;
+  phase?: DelegationPhase;
+}
+export function findBinding(el: HTMLElement, options: FindBindingOptions): BindingMatch | null {
+  const { eventName, phase = 'any' } = options;
   // ── FEATURE (v1.3.0): Binding Cache lookup ──
   const sig = computeBindingSignature(el);
   let cached = _bindingCache.get(el);
@@ -181,22 +183,27 @@ export function findBinding(
  * FEATURE (v1.3.0): پارامتر `root` برای stop کردن walk در مرز root.
  * این برای Shadow DOM و subtree delegation ضروری است.
  *
- * @param target    عنصر target رویداد.
- * @param eventName نام رویداد فعلی.
- * @param root      ریشه‌ی delegation (Document/ShadowRoot/HTMLElement).
+ * @param target عنصر target رویداد.
+ * @param options.eventName نام رویداد فعلی.
+ * @param options.root ریشه‌ی delegation (Document/ShadowRoot/HTMLElement).
  *                  walk در این مرز متوقف می‌شود.
  * @returns اولین HTMLElement که zen-action برای این رویداد دارد، یا null.
  */
+/** Options for `findClosestActionElement(target, options)`. */
+export interface FindClosestActionElementOptions {
+  eventName: string;
+  root?: Document | ShadowRoot | HTMLElement;
+  phase?: DelegationPhase;
+}
 export function findClosestActionElement(
   target: Element,
-  eventName: string,
-  root: Document | ShadowRoot | HTMLElement = document,
-  phase: DelegationPhase = 'any',
+  options: FindClosestActionElementOptions,
 ): HTMLElement | null {
+  const { eventName, root = document, phase = 'any' } = options;
   let current: Element | null = target;
   while (current && current instanceof HTMLElement) {
     // zen-action="..." (click only) or zen-action:<event>[.modifiers]="..." for this phase
-    if (findBinding(current, eventName, phase)) return current;
+    if (findBinding(current, { eventName, phase })) return current;
 
     // FEATURE (v1.3.0): stop در مرز root.
     // اگر current خود root HTMLElement است، نباید بالاتر برویم.

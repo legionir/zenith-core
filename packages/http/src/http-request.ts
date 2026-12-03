@@ -318,18 +318,85 @@ export async function request<T = unknown>(
 // Convenience Methods
 // ============================================================
 
+/**
+ * POST with a JSON payload, `(url, options?)` form: pass the payload as
+ * `options.data`; every other field is `HttpRequestOptions`.
+ *
+ * NOTE: a legacy 2-argument call whose payload is itself an object with a
+ * top-level `data` property is indistinguishable from the new form and is
+ * read as new-form (`{ data }` is the payload). Use the 3-argument legacy
+ * form for such payloads.
+ */
+function httpPost<T = unknown>(url: string, options?: HttpRequestOptions & { data?: unknown }): Promise<HttpResponse<T>>;
+/** @deprecated #55 — positional form; use `http.post(url, { data, ...options })`. */
+function httpPost<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+function httpPost<T = unknown>(url: string, dataOrOptions?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>> {
+  if (
+    options !== undefined ||
+    dataOrOptions === undefined ||
+    typeof dataOrOptions !== 'object' ||
+    dataOrOptions === null ||
+    !('data' in dataOrOptions)
+  ) {
+    return request<T>(url, { ...options, method: 'POST', body: JSON.stringify(dataOrOptions) });
+  }
+  const { data, ...rest } = dataOrOptions as HttpRequestOptions & { data?: unknown };
+  return request<T>(url, { ...rest, method: 'POST', body: JSON.stringify(data) });
+}
+
+/**
+ * PUT with a JSON payload, `(url, options?)` form: pass the payload as
+ * `options.data`; every other field is `HttpRequestOptions`. (Same
+ * payload-with-`data`-property caveat as `httpPost`.)
+ */
+function httpPut<T = unknown>(url: string, options?: HttpRequestOptions & { data?: unknown }): Promise<HttpResponse<T>>;
+/** @deprecated #55 — positional form; use `http.put(url, { data, ...options })`. */
+function httpPut<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+function httpPut<T = unknown>(url: string, dataOrOptions?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>> {
+  if (
+    options !== undefined ||
+    dataOrOptions === undefined ||
+    typeof dataOrOptions !== 'object' ||
+    dataOrOptions === null ||
+    !('data' in dataOrOptions)
+  ) {
+    return request<T>(url, { ...options, method: 'PUT', body: JSON.stringify(dataOrOptions) });
+  }
+  const { data, ...rest } = dataOrOptions as HttpRequestOptions & { data?: unknown };
+  return request<T>(url, { ...rest, method: 'PUT', body: JSON.stringify(data) });
+}
+
+/**
+ * PATCH with a JSON payload, `(url, options?)` form: pass the payload as
+ * `options.data`; every other field is `HttpRequestOptions`. (Same
+ * payload-with-`data`-property caveat as `httpPost`.)
+ */
+function httpPatch<T = unknown>(url: string, options?: HttpRequestOptions & { data?: unknown }): Promise<HttpResponse<T>>;
+/** @deprecated #55 — positional form; use `http.patch(url, { data, ...options })`. */
+function httpPatch<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+function httpPatch<T = unknown>(url: string, dataOrOptions?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>> {
+  if (
+    options !== undefined ||
+    dataOrOptions === undefined ||
+    typeof dataOrOptions !== 'object' ||
+    dataOrOptions === null ||
+    !('data' in dataOrOptions)
+  ) {
+    return request<T>(url, { ...options, method: 'PATCH', body: JSON.stringify(dataOrOptions) });
+  }
+  const { data, ...rest } = dataOrOptions as HttpRequestOptions & { data?: unknown };
+  return request<T>(url, { ...rest, method: 'PATCH', body: JSON.stringify(data) });
+}
+
 export const http = {
   get: <T = unknown>(url: string, options?: HttpRequestOptions) =>
     request<T>(url, { ...options, method: 'GET' }),
 
-  post: <T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions) =>
-    request<T>(url, { ...options, method: 'POST', body: JSON.stringify(data) }),
+  post: httpPost,
 
-  put: <T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions) =>
-    request<T>(url, { ...options, method: 'PUT', body: JSON.stringify(data) }),
+  put: httpPut,
 
-  patch: <T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions) =>
-    request<T>(url, { ...options, method: 'PATCH', body: JSON.stringify(data) }),
+  patch: httpPatch,
 
   delete: <T = unknown>(url: string, options?: HttpRequestOptions) =>
     request<T>(url, { ...options, method: 'DELETE' }),

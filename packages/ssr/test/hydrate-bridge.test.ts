@@ -8,7 +8,7 @@ afterEach(() => { resetDeprecationWarnings(); });
 
 it('#56 legacy ssr hydrate bridge warns once (ZEN-DEPR-108) and keeps its result shape', async () => {
   const messages: string[] = [];
-  const release = setHostPrinter((_severity, title) => messages.push(title));
+  const release = setHostPrinter((_severity, { title }) => messages.push(title));
   try {
     const root = document.createElement('main');
     const first = await hydrate(root);

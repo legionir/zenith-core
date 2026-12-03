@@ -75,10 +75,28 @@ export interface Ctx {
 
 export function check(
   node: SchemaNode,
+  options: { value: unknown; path: (string | number)[]; ctx: Ctx },
+): { ok: boolean; value: unknown };
+/** @deprecated Use `check(node, { value, path, ctx })`. */
+export function check(
+  node: SchemaNode,
   value: unknown,
   path: (string | number)[],
   ctx: Ctx,
+): { ok: boolean; value: unknown };
+export function check(
+  node: SchemaNode,
+  valueOrOptions: unknown,
+  path?: (string | number)[],
+  ctx?: Ctx,
 ): { ok: boolean; value: unknown } {
+  // The options form carries `value`, `path` and `ctx` together; a validated
+  // value is arbitrary data and is never expected to carry all three.
+  const isOptions = (v: unknown): v is { value: unknown; path: (string | number)[]; ctx: Ctx } =>
+    typeof v === 'object' && v !== null && 'value' in v && 'path' in v && 'ctx' in v;
+  const value = isOptions(valueOrOptions) ? valueOrOptions.value : valueOrOptions;
+  path = isOptions(valueOrOptions) ? valueOrOptions.path : path!;
+  ctx = isOptions(valueOrOptions) ? valueOrOptions.ctx : ctx!;
   const add = (i: Issue): { ok: false; value: unknown } => {
     ctx.issues.push(i);
     if (ctx.opts.abortEarly) ctx.stop = true;

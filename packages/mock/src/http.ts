@@ -58,10 +58,17 @@ export function raceAbort<T>(work: Promise<T>, signal: AbortSignal): Promise<T> 
   });
 }
 /** One response channel per resolver, including double callback/return protection. @internal */
-export async function resolveRequest(handler: RestHandler, request: Request, params: Record<string, string>, signal: AbortSignal = request.signal): Promise<Response | typeof PASSTHROUGH> {
-  if (signal.aborted) throw new DOMException('Mock request was cancelled.', 'AbortError');
+export async function resolveRequest(handler: RestHandler, options: { request: Request; params: Record<string, string>; signal?: AbortSignal }): Promise<Response | typeof PASSTHROUGH>;
+/** @deprecated #55 — positional form; use `resolveRequest(handler, { request, params, signal })`. @internal */
+export async function resolveRequest(handler: RestHandler, request: Request, params: Record<string, string>, signal?: AbortSignal): Promise<Response | typeof PASSTHROUGH>;
+export async function resolveRequest(handler: RestHandler, requestOrOptions: Request | { request: Request; params: Record<string, string>; signal?: AbortSignal }, params?: Record<string, string>, signal?: AbortSignal): Promise<Response | typeof PASSTHROUGH> {
+  const isLegacy = params !== undefined;
+  const request = isLegacy ? (requestOrOptions as Request) : (requestOrOptions as { request: Request }).request;
+  const resolvedParams = isLegacy ? params : (requestOrOptions as { params: Record<string, string> }).params;
+  const resolvedSignal = signal ?? (isLegacy ? undefined : (requestOrOptions as { signal?: AbortSignal }).signal) ?? request.signal;
+  if (resolvedSignal.aborted) throw new DOMException('Mock request was cancelled.', 'AbortError');
   let sent: Response | undefined;
-  const value = await raceAbort(Promise.resolve(handler.resolver({ request, url: new URL(request.url), params, signal, respond(options) { if (sent) throw createReservedError('ZEN-2531'); sent = respond(options); return sent; } })), signal);
+  const value = await raceAbort(Promise.resolve(handler.resolver({ request, url: new URL(request.url), params: resolvedParams, signal: resolvedSignal, respond(options) { if (sent) throw createReservedError('ZEN-2531'); sent = respond(options); return sent; } })), resolvedSignal);
   if (sent && value !== undefined && value !== sent) throw createReservedError('ZEN-2531');
   const response = value ?? sent; if (!response) throw new TypeError('Mock resolver must return a response or passthrough().'); return response;
 }

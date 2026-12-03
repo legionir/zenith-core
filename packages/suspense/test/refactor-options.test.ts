@@ -13,12 +13,12 @@ it('keeps controller/context/directive/promise function identities through the e
   expect(createSuspense).toBe(Controller); expect(createSuspenseContext).toBe(Context); expect(processSuspense).toBe(Directive); expect(withTimeout).toBe(Timeout);
 });
 it('uses canonical defaults without legacy warnings in direct and production controller construction', () => {
-  const messages: string[] = []; releases.push(setHostPrinter((_severity, title) => { messages.push(title); }));
+  const messages: string[] = []; releases.push(setHostPrinter((_severity, { title }) => { messages.push(title); }));
   const context = createSuspenseContext(), controller = createSuspense(); releases.push(() => context.reset(), () => controller.dispose());
   expect(context.signal.get().pendingCount).toBe(0); expect(messages.some(message => message.includes('ZEN-DEPR-065'))).toBe(false);
 });
 it('validates canonical context options while retaining explicit undefined legacy timeout/callback arity', () => {
-  const messages: string[] = []; releases.push(setHostPrinter((_severity, title) => { messages.push(title); }));
+  const messages: string[] = []; releases.push(setHostPrinter((_severity, { title }) => { messages.push(title); }));
   // @ts-expect-error Deliberately invalid JavaScript configuration.
   expect(() => createSuspenseContext({ timeoutMs: '1' })).toThrow();
   const events: boolean[] = [], legacy = createSuspenseContext(undefined, settled => events.push(settled)); releases.push(() => legacy.reset());
@@ -42,7 +42,7 @@ it('validates canonical tracking capabilities and timer messages without changin
   expect(() => withTimeout(original, { ms: 0, message: 1 })).toThrow();
 });
 it('keeps directive children on inherited unknown context and does not warn for its internal canonical registration', () => {
-  const messages: string[] = []; releases.push(setHostPrinter((_severity, title) => { messages.push(title); }));
+  const messages: string[] = []; releases.push(setHostPrinter((_severity, { title }) => { messages.push(title); }));
   const element = document.createElement('zen-suspense'); element.innerHTML = '<b>content</b>'; document.body.append(element); const parent = { payload: { id: 1 } }, contexts: Array<Record<string, unknown>> = [], disposes: Array<() => void> = [];
   const stop = processSuspense(element, (_node, context) => { contexts.push(context); }, parent, disposes); releases.push(stop);
   expect(contexts).toHaveLength(1); expect(Object.getPrototypeOf(contexts[0])).toBe(parent); expect(contexts[0]?.payload).toBe(parent.payload); expect(messages.some(message => message.includes('ZEN-DEPR-065'))).toBe(false);

@@ -55,7 +55,7 @@ export function setupSW(config: SWRuntimeConfig): void {
     const precachePromise = (async () => {
       const cacheStore = typeof caches !== 'undefined' ? caches : null;
       if (!cacheStore || cfg.precache.length === 0) return;
-      const cache = await cacheStore.open(versionedCacheName(cfg.cachePrefix!, 'precache'));
+      const cache = await cacheStore.open(versionedCacheName(cfg.cachePrefix!, { baseName: 'precache' }));
       await Promise.all(
         cfg.precache.map(async (url) => {
           try {
@@ -90,14 +90,14 @@ export function setupSW(config: SWRuntimeConfig): void {
       const keepNames = new Set<string>();
       // BUG-SW-04 FIX (v1.3.0): از versionedCacheName
       // استفاده کن تا cacheهای نسخه‌های قبلی SW حذف شوند.
-      keepNames.add(versionedCacheName(cfg.cachePrefix!, 'precache'));
+      keepNames.add(versionedCacheName(cfg.cachePrefix!, { baseName: 'precache' }));
       for (const route of cfg.routes) {
         if (route.cacheName) {
-          keepNames.add(versionedCacheName(cfg.cachePrefix!, route.cacheName));
+          keepNames.add(versionedCacheName(cfg.cachePrefix!, { baseName: route.cacheName }));
         }
       }
-      keepNames.add(versionedCacheName(cfg.cachePrefix!, cfg.defaultCacheName!));
-      keepNames.add(versionedCacheName(cfg.cachePrefix!, cfg.backgroundSyncQueueName!));
+      keepNames.add(versionedCacheName(cfg.cachePrefix!, { baseName: cfg.defaultCacheName! }));
+      keepNames.add(versionedCacheName(cfg.cachePrefix!, { baseName: cfg.backgroundSyncQueueName! }));
 
       const existingNames = await cacheStore.keys();
       await Promise.all(
@@ -132,10 +132,9 @@ export function setupSW(config: SWRuntimeConfig): void {
     if (typeof event.respondWith !== 'function') return;
 
     if (matchedRoute) {
-      const cacheName = versionedCacheName(
-        cfg.cachePrefix!,
-        matchedRoute.cacheName || cfg.defaultCacheName!,
-      );
+      const cacheName = versionedCacheName(cfg.cachePrefix!, {
+        baseName: matchedRoute.cacheName || cfg.defaultCacheName!,
+      });
       event.respondWith(
         applyStrategy(matchedRoute.strategy, request, { cacheName, timeout: matchedRoute.timeout }).catch(
           (err) => {
@@ -161,7 +160,7 @@ export function setupSW(config: SWRuntimeConfig): void {
     }
 
     // defaultStrategy برای GET های unmatched.
-    const defaultCacheName = versionedCacheName(cfg.cachePrefix!, cfg.defaultCacheName!);
+    const defaultCacheName = versionedCacheName(cfg.cachePrefix!, { baseName: cfg.defaultCacheName! });
     event.respondWith(applyStrategy(cfg.defaultStrategy!, request, { cacheName: defaultCacheName }));
   });
 

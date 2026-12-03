@@ -14,7 +14,7 @@
  */
 import ts from 'typescript';
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { collectPublicExports } from './lib/public-exports.mjs';
 import { PUBLIC_SUBPATHS, subpathKey } from './lib/exports-shape.mjs';

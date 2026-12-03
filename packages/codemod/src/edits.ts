@@ -119,13 +119,25 @@ export function isNameTaken(source: ts.SourceFile, name: string): boolean {
  * آیا این شناسه دقیقاً به گرهٔ import داده‌شده resolve می‌شود؟
  * (محافظ shadowing: پارامتر/متغیر محلیِ هم‌نام هرگز match نمی‌شود.)
  */
+export function resolvesTo(id: ts.Identifier, options: { checker: ts.TypeChecker; target: ts.Node }): boolean;
+/** @deprecated #55 — positional form; use `resolvesTo(id, { checker, target })`. */
+export function resolvesTo(checker: ts.TypeChecker, id: ts.Identifier, target: ts.Node): boolean;
 export function resolvesTo(
-  checker: ts.TypeChecker,
-  id: ts.Identifier,
-  target: ts.Node,
+  checkerOrId: ts.TypeChecker | ts.Identifier,
+  idOrOptions: ts.Identifier | { checker: ts.TypeChecker; target: ts.Node },
+  target?: ts.Node,
 ): boolean {
+  const checker = target !== undefined ? (checkerOrId as ts.TypeChecker) : (idOrOptions as { checker: ts.TypeChecker }).checker;
+  const id = target !== undefined ? (idOrOptions as ts.Identifier) : (checkerOrId as ts.Identifier);
+  const resolvedTarget = target ?? (idOrOptions as { target: ts.Node }).target;
   const symbol = checker.getSymbolAtLocation(id);
-  return symbol?.declarations?.includes(target as ts.Declaration) ?? false;
+  // The symbol's declaration is the ImportSpecifier itself, while callers
+  // pass either that specifier or its `.name` identifier; match both.
+  return (
+    symbol?.declarations?.some(
+      (decl) => decl === resolvedTarget || (ts.isImportSpecifier(decl) && decl.name === resolvedTarget),
+    ) ?? false
+  );
 }
 
 /**
@@ -138,12 +150,26 @@ export function resolvesTo(
  */
 export function ensureNamedImports(
   source: ts.SourceFile,
+  options: { text: string; module: string; wants: ReadonlyArray<{ imported: string; local: string }> },
+): TextEdit[];
+/** @deprecated #55 — positional form; use `ensureNamedImports(source, { text, module, wants })`. */
+export function ensureNamedImports(
+  source: ts.SourceFile,
   text: string,
   module: string,
   wants: ReadonlyArray<{ imported: string; local: string }>,
+): TextEdit[];
+export function ensureNamedImports(
+  source: ts.SourceFile,
+  textOrOptions: string | { text: string; module: string; wants: ReadonlyArray<{ imported: string; local: string }> },
+  module?: string,
+  wants?: ReadonlyArray<{ imported: string; local: string }>,
 ): TextEdit[] {
-  const existing = namedImportsFrom(source, module);
-  const missing = wants.filter(
+  const text = typeof textOrOptions === 'string' ? textOrOptions : textOrOptions.text;
+  const mod = typeof textOrOptions === 'string' ? module! : textOrOptions.module;
+  const wanted = typeof textOrOptions === 'string' ? wants! : textOrOptions.wants;
+  const existing = namedImportsFrom(source, mod);
+  const missing = wanted.filter(
     (want) => !existing.some((imp) => imp.imported === want.imported),
   );
   if (missing.length === 0) return [];
@@ -160,7 +186,7 @@ export function ensureNamedImports(
     {
       start: prefix.length,
       end: prefix.length,
-      text: `${prefix}import { ${clause} } from '${module}';\n`,
+      text: `${prefix}import { ${clause} } from '${mod}';\n`,
     },
   ];
 }
@@ -170,12 +196,27 @@ export function ensureNamedImports(
  */
 export function ensureNamedImport(
   source: ts.SourceFile,
+  options: { text: string; module: string; name: string; local?: string },
+): TextEdit[];
+/** @deprecated #55 — positional form; use `ensureNamedImport(source, { text, module, name, local })`. */
+export function ensureNamedImport(
+  source: ts.SourceFile,
   text: string,
   module: string,
   name: string,
-  local: string = name,
+  local?: string,
+): TextEdit[];
+export function ensureNamedImport(
+  source: ts.SourceFile,
+  textOrOptions: string | { text: string; module: string; name: string; local?: string },
+  module?: string,
+  name?: string,
+  local?: string,
 ): TextEdit[] {
-  return ensureNamedImports(source, text, module, [{ imported: name, local }]);
+  if (typeof textOrOptions === 'string') {
+    return ensureNamedImports(source, { text: textOrOptions, module: module!, wants: [{ imported: name!, local: local ?? name! }] });
+  }
+  return ensureNamedImports(source, { text: textOrOptions.text, module: textOrOptions.module, wants: [{ imported: textOrOptions.name, local: textOrOptions.local ?? textOrOptions.name }] });
 }
 
 /**
@@ -184,19 +225,33 @@ export function ensureNamedImport(
  */
 export function removeImportSpecifier(
   source: ts.SourceFile,
+  options: { text: string; spec: ts.ImportSpecifier; parent: ts.ImportDeclaration },
+): TextEdit[];
+/** @deprecated #55 — positional form; use `removeImportSpecifier(source, { text, spec, parent })`. */
+export function removeImportSpecifier(
+  source: ts.SourceFile,
   text: string,
   spec: ts.ImportSpecifier,
   parent: ts.ImportDeclaration,
+): TextEdit[];
+export function removeImportSpecifier(
+  source: ts.SourceFile,
+  textOrOptions: string | { text: string; spec: ts.ImportSpecifier; parent: ts.ImportDeclaration },
+  spec?: ts.ImportSpecifier,
+  parent?: ts.ImportDeclaration,
 ): TextEdit[] {
-  const bindings = parent.importClause?.namedBindings;
+  const text = typeof textOrOptions === 'string' ? textOrOptions : textOrOptions.text;
+  const resolvedSpec = typeof textOrOptions === 'string' ? spec! : textOrOptions.spec;
+  const resolvedParent = typeof textOrOptions === 'string' ? parent! : textOrOptions.parent;
+  const bindings = resolvedParent.importClause?.namedBindings;
   if (!bindings || !ts.isNamedImports(bindings) || bindings.elements.length <= 1) {
-    const start = parent.getStart(source);
-    let end = parent.end;
+    const start = resolvedParent.getStart(source);
+    let end = resolvedParent.end;
     if (text[end] === '\n') end++;
     else if (text[end] === '\r') end += text[end + 1] === '\n' ? 2 : 1;
     return [{ start, end, text: '' }];
   }
-  return [{ start: spec.getStart(source), end: spec.end, text: '__CODEMOD_REMOVE__' }];
+  return [{ start: resolvedSpec.getStart(source), end: resolvedSpec.end, text: '__CODEMOD_REMOVE__' }];
 }
 
 /**
@@ -223,12 +278,24 @@ export function cleanupRemovedSpecifiers(text: string): string {
  */
 export function removeSpecifiers(
   source: ts.SourceFile,
+  options: { text: string; items: ReadonlyArray<{ element: ts.ImportSpecifier; parent: ts.ImportDeclaration }> },
+): TextEdit[];
+/** @deprecated #55 — positional form; use `removeSpecifiers(source, { text, items })`. */
+export function removeSpecifiers(
+  source: ts.SourceFile,
   text: string,
   items: ReadonlyArray<{ element: ts.ImportSpecifier; parent: ts.ImportDeclaration }>,
+): TextEdit[];
+export function removeSpecifiers(
+  source: ts.SourceFile,
+  textOrOptions: string | { text: string; items: ReadonlyArray<{ element: ts.ImportSpecifier; parent: ts.ImportDeclaration }> },
+  items?: ReadonlyArray<{ element: ts.ImportSpecifier; parent: ts.ImportDeclaration }>,
 ): TextEdit[] {
+  const text = typeof textOrOptions === 'string' ? textOrOptions : textOrOptions.text;
+  const resolvedItems = typeof textOrOptions === 'string' ? items! : textOrOptions.items;
   const edits: TextEdit[] = [];
   const byParent = new Map<ts.ImportDeclaration, ts.ImportSpecifier[]>();
-  for (const item of items) {
+  for (const item of resolvedItems) {
     const list = byParent.get(item.parent) ?? [];
     list.push(item.element);
     byParent.set(item.parent, list);
@@ -249,7 +316,7 @@ export function removeSpecifiers(
       edits.push({ start, end, text: '' });
     } else {
       for (const element of elements) {
-        edits.push(...removeImportSpecifier(source, text, element, parent));
+        edits.push(...removeImportSpecifier(source, { text, spec: element, parent }));
       }
     }
   }
@@ -259,10 +326,26 @@ export function removeSpecifiers(
 /** سازندهٔ مورد manual. */
 export function manual(
   file: string,
+  options: { source: ts.SourceFile; pos: number; transform: TransformId; message: string },
+): ManualItem;
+/** @deprecated #55 — positional form; use `manual(file, { source, pos, transform, message })`. */
+export function manual(
+  file: string,
   source: ts.SourceFile,
   pos: number,
   transform: TransformId,
   message: string,
+): ManualItem;
+export function manual(
+  file: string,
+  sourceOrOptions: ts.SourceFile | { source: ts.SourceFile; pos: number; transform: TransformId; message: string },
+  pos?: number,
+  transform?: TransformId,
+  message?: string,
 ): ManualItem {
-  return { file, line: lineOf(source, pos), transform, message };
+  if (pos === undefined) {
+    const options = sourceOrOptions as { source: ts.SourceFile; pos: number; transform: TransformId; message: string };
+    return { file, line: lineOf(options.source, options.pos), transform: options.transform, message: options.message };
+  }
+  return { file, line: lineOf(sourceOrOptions as ts.SourceFile, pos), transform: transform!, message: message! };
 }

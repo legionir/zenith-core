@@ -55,7 +55,12 @@ function* tokens(root: Node, size: number, check: () => void): Generator<string>
   }
 }
 /** UTF-16 chunk boundaries keep pairs intact for independent UTF-8 encoding. */
-export function* serializeDOMChunks(root: Element, size = 16384, check: () => void = () => {}): Generator<string> {
+export function serializeDOMChunks(root: Element, options?: { size?: number; check?: () => void }): Generator<string>;
+/** @deprecated Use serializeDOMChunks(root, { size, check }) (removal in 2.0). */
+export function serializeDOMChunks(root: Element, size?: number, check?: () => void): Generator<string>;
+export function* serializeDOMChunks(root: Element, sizeOrOptions: number | { size?: number; check?: () => void } = 16384, legacyCheck: () => void = () => {}): Generator<string> {
+  const size = typeof sizeOrOptions === 'number' ? sizeOrOptions : (sizeOrOptions.size ?? 16384);
+  const check = typeof sizeOrOptions === 'number' ? legacyCheck : (sizeOrOptions.check ?? (() => {}));
   const limit = Number.isFinite(size) && size > 0 ? Math.max(1, Math.floor(size)) : 16384;
   // Custom XML DOMs retain their native serialization contract. HTML SSR uses
   // the incremental walker; no DOM globals or constructor identities are read.

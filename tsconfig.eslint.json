@@ -21,6 +21,7 @@
   "include": [
     "packages/*/src/**/*.ts",
     "packages/*/test/**/*.ts",
+    "packages/templates/templates/**/*.ts",
     "tools/*/src/**/*.ts",
     "tools/*/test/**/*.ts",
     "scripts/**/*.mjs",

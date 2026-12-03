@@ -1,5 +1,5 @@
 import { expectTypeOf } from 'vitest';
-import { Zen, registerCustomDirective, type CustomDirectiveHandler, type CustomDirectiveOptions, type Hydrator, type ParityAssertionOptions } from '../src';
+import { registerCustomDirective, type CustomDirectiveHandler, type CustomDirectiveOptions, type Hydrator, type ParityAssertionOptions, type Zen } from '../src';
 import type { CompiledExpr } from '../src/hydrate';
 import { createContext } from '../src/context';
 expectTypeOf<NonNullable<Parameters<typeof Zen.start>[1]>>().toEqualTypeOf<Record<string, unknown>>();

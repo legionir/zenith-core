@@ -24,6 +24,7 @@ it('does not acquire browser motion/geometry or open a client-only floating surf
   const controller = createPopover(el, { trigger: anchor, transition: 'fade' }); releases.push(controller.dispose); controller.open(); anchor.click(); expect(controller.state.peek()).toBe(false); expect(el.hidden).toBe(true); expect(media).not.toHaveBeenCalled(); expect(rect).not.toHaveBeenCalled();
 });
 it('does not resurrect a dialog disposed by a custom-element reconnect during reactive portal movement', () => {
+  // eslint-disable-next-line prefer-const -- assigned after append; the reconnect hook reads this binding during append, so a const would be in TDZ.
   let controller: ReturnType<typeof createDialog> | undefined;
   class ReentrantDialog extends HTMLElement { connectedCallback() { if (this.parentElement?.id === 'reentrant-destination') controller?.dispose(); } }
   if (!customElements.get('zen-reentrant-surface-move')) customElements.define('zen-reentrant-surface-move', ReentrantDialog);

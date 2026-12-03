@@ -11,7 +11,11 @@ export interface MockWorkerOptions {
   signal?: AbortSignal;
 }
 /** No page fetch patch, no unregister of a registration shared with another owner. @internal */
-export async function installWorker(server: MockServer, options: MockWorkerOptions, register: (cleanup: Cleanup) => Cleanup): Promise<Cleanup> {
+/** Options for `installWorker(server, options)`; `register` wires the worker cleanup into the caller-owned registry. @internal */
+export interface InstallWorkerOptions extends MockWorkerOptions {
+  register: (cleanup: Cleanup) => Cleanup;
+}
+export async function installWorker(server: MockServer, options: InstallWorkerOptions): Promise<Cleanup> {
   const container = options.serviceWorker ?? (typeof navigator === 'undefined' ? undefined : navigator.serviceWorker);
   if (!container) throw new Error('Service Worker is unavailable.');
   const timeout = options.activationTimeout ?? 5000;
@@ -39,7 +43,7 @@ export async function installWorker(server: MockServer, options: MockWorkerOptio
     } finally { clearTimeout(timer); }
   };
   // Server close owns setup even while registration/activation is unresolved.
-  detach = register(cleanup);
+  detach = options.register(cleanup);
   options.signal?.addEventListener('abort', externalAbort, { once: true });
   own(() => options.signal?.removeEventListener('abort', externalAbort));
   try {

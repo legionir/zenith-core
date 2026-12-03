@@ -27,15 +27,58 @@ export function uiValueBinding(context: ValueContext) {
   };
 }
 /** Install both directions as one closed owner; programmatic sync never echoes user events. */
-export function bindUIValue(el: HTMLElement, binding: ReturnType<typeof uiValueBinding>, controller: { dispose(): void }, apply: (value: unknown) => void, events: Record<string, (event: Event) => unknown>) {
-  const scope = cleanupScope(); scope.add(controller); let syncing = false;
+export function bindUIValue(
+  el: HTMLElement,
+  options: {
+    binding: ReturnType<typeof uiValueBinding>;
+    controller: { dispose(): void };
+    apply: (value: unknown) => void;
+    events: Record<string, (event: Event) => unknown>;
+  },
+): { dispose: () => void };
+/** @deprecated #55 — positional form; use `bindUIValue(el, { binding, controller, apply, events })`. */
+export function bindUIValue(
+  el: HTMLElement,
+  binding: ReturnType<typeof uiValueBinding>,
+  controller: { dispose(): void },
+  apply: (value: unknown) => void,
+  events: Record<string, (event: Event) => unknown>,
+): { dispose: () => void };
+export function bindUIValue(
+  el: HTMLElement,
+  bindingOrOptions:
+    | ReturnType<typeof uiValueBinding>
+    | {
+        binding: ReturnType<typeof uiValueBinding>;
+        controller: { dispose(): void };
+        apply: (value: unknown) => void;
+        events: Record<string, (event: Event) => unknown>;
+      },
+  controller?: { dispose(): void },
+  apply?: (value: unknown) => void,
+  events?: Record<string, (event: Event) => unknown>,
+): { dispose: () => void } {
+  const isLegacy = controller !== undefined;
+  const binding = isLegacy
+    ? (bindingOrOptions as ReturnType<typeof uiValueBinding>)
+    : (bindingOrOptions as { binding: ReturnType<typeof uiValueBinding> }).binding;
+  const resolvedController = isLegacy
+    ? controller!
+    : (bindingOrOptions as { controller: { dispose(): void } }).controller;
+  const resolvedApply = isLegacy
+    ? apply!
+    : (bindingOrOptions as { apply: (value: unknown) => void }).apply;
+  const resolvedEvents = isLegacy
+    ? events!
+    : (bindingOrOptions as { events: Record<string, (event: Event) => unknown> }).events;
+  const scope = cleanupScope(); scope.add(resolvedController); let syncing = false;
   try {
     if (binding) {
-      for (const [name, decode] of Object.entries(events)) {
+      for (const [name, decode] of Object.entries(resolvedEvents)) {
         const handler = (event: Event) => { if (!scope.disposed && !syncing && event.target === el) { const value = decode(event); if (value !== undefined) binding.write(value); } };
         el.addEventListener(name, handler); scope.add(() => el.removeEventListener(name, handler));
       }
-      scope.add(effect(() => { const value = binding.read(); if (scope.disposed) return; syncing = true; try { untrack(() => apply(value)); } finally { syncing = false; } }));
+      scope.add(effect(() => { const value = binding.read(); if (scope.disposed) return; syncing = true; try { untrack(() => resolvedApply(value)); } finally { syncing = false; } }));
     }
     return { dispose: scope.dispose };
   } catch (error) { try { scope.dispose(); } catch {} throw error; }

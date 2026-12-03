@@ -42,7 +42,13 @@ const UNMOUNT_PRESETS: Record<string, Keyframe[]> = {
   ],
 };
 
-export function animateItem(el: HTMLElement, preset: string, isMount: boolean): void {
+/** Options for `animateItem(el, options)`. */
+export interface AnimateItemOptions {
+  preset: string;
+  isMount: boolean;
+}
+export function animateItem(el: HTMLElement, options: AnimateItemOptions): void {
+  const { preset, isMount } = options;
   const presets = isMount ? MOUNT_PRESETS : UNMOUNT_PRESETS;
   const keyframes = presets[preset];
   if (!keyframes || typeof el.animate !== 'function') return;

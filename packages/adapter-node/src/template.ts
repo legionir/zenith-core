@@ -4,7 +4,12 @@ import { generateHydrationScript, type StreamMetadata } from '@zenith/ssr';
 import { createReservedError } from '@zenith/errors';
 
 /** Parsed templates are exclusive to one request and never execute scripts. */
-export function prepareTemplate(html: string, url: URL, nonce?: string) {
+export function prepareTemplate(html: string, options: { url: URL; nonce?: string }): { source: string; shell: { open(result: StreamMetadata): string; metadataOnly: true; close: string }; dispose: () => void };
+/** @deprecated Use `prepareTemplate(html, { url, nonce })`. */
+export function prepareTemplate(html: string, url: URL, nonce?: string): { source: string; shell: { open(result: StreamMetadata): string; metadataOnly: true; close: string }; dispose: () => void };
+export function prepareTemplate(html: string, urlOrOptions: URL | { url: URL; nonce?: string }, nonce?: string) {
+  const { url, nonce: resolvedNonce } = urlOrOptions instanceof URL ? { url: urlOrOptions, nonce } : urlOrOptions;
+  nonce = resolvedNonce;
   const invalid = () => createReservedError('ZEN-1802');
   if (typeof html !== 'string') throw invalid();
   const dom = new JSDOM(html, { url: url.href });
