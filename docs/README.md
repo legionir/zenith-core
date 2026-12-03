@@ -23,7 +23,7 @@ Zenith یک فریم‌ورک فرانت‌اند نوآورانه با رویک
 
 ### مرجع کامل
 - [فهرست کامل API پکیج‌ها (تولیدشده، `#103`)](./api/INDEX.md)
-- [نسخهٔ وب مرجع API (TypeDoc، روی Pages)](https://legionir.github.io/zenith-v1.4.0/api/)
+- [نسخهٔ وب مرجع API (TypeDoc، روی Pages)](https://legionir.github.io/zenith-core/api/)
 
 ### قراردادها
 - [📐 قرارداد API (API-CONVENTIONS) — نام‌گذاری، الگوی ساخت، فعل‌ها، ورودی واکنشی](./API-CONVENTIONS.md)
@@ -39,7 +39,7 @@ Zenith یک فریم‌ورک فرانت‌اند نوآورانه با رویک
 
 ## 🚀 شروع سریع
 
-> **حداقل نسخهٔ Node:** `>=18.19` (تمام ۴۱ پکیج npm‌نشدهٔ ورک‌اسپیس + ریشه؛ DEC-007، #141/#142/#143/#144/#146).
+> **حداقل نسخهٔ Node:** `>=18.19` (تمام ۶۳ پکیج npm‌نشدهٔ ورک‌اسپیس + ریشه؛ DEC-007، #141/#142/#143/#144/#146).
 > `process.getBuiltinModule` برای ایزولاسیون per-request روتر در SSR به همین
 > نسخه نیاز دارد. CI روی ماتریس Node 18 (به‌عنوان کف) و 22 (LTS) اجرا می‌شود.
 
@@ -112,7 +112,12 @@ Zen.start('#app', { count, double });
 CI (`.github/workflows/main.yml`) در هر پوش/PR هر gate را در یک job موازی جدا اجرا می‌کند: lint، format، typecheck، unit+coverage، audit، dependency-graph، build (Node 18/22)، publint، size-budget و browser-e2e؛ جزئیات در `.github/CI.md` و تصمیم در `docs/decisions/DEC-004-ci-pipeline.md` (همچنین DEC-003 و DEC-002).
 
 ## 🤝 مشارکت
-برای گزارش باگ یا درخواست ویژگی از Issue Tracker استفاده کنید.
+برای گزارش باگ یا درخواست ویژگی از Issue Tracker استفاده کنید. راهنمای کامل
+مشارکت در [`CONTRIBUTING.md`](../CONTRIBUTING.md) آمده است.
+
+اسناد جامعه و حکمرانی: [آیین‌نامهٔ رفتار](../CODE_OF_CONDUCT.md) ·
+[حاکمیت پروژه](../GOVERNANCE.md) · [نقشهٔ راه](../ROADMAP.md) ·
+[نگه‌دارندگان](../MAINTAINERS.md)
 
 🔒 برای گزارش **آسیب‌پذیری امنیتی** هرگز issue عمومی باز نکنید؛ سیاست و کانال
 گزارش خصوصی در [`SECURITY.md`](../SECURITY.md) آمده است. مراحل دستی باقی‌مانده
