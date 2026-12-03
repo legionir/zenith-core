@@ -26,6 +26,17 @@ export interface ActionRegisterOptions {
   metadata?: ActionMetadata;
 }
 
+/**
+ * #53: پیش‌فرض‌های منجمد برای `@zenith/actions` (`ActionRegisterOptions`).
+ * این Options هیچ پیش‌فرض اسکالری ندارد (`fn` اجباری است و `metadata`
+ * اختیاری بدون مقدار پیش‌فرض می‌ماند)؛ ثابت خالی قرارداد #53 را کامل می‌کند.
+ * @default {}
+ * @since 1.5.0
+ * @public
+ */
+export const DEFAULTS = /* @__PURE__ */ Object.freeze({});
+
+/** @public */
 export class ActionRegistry implements Disposable {
   // #116: فلگ dispose برای idempotency (alias destroy همان را می‌خواند).
   private _disposed = false;
@@ -124,10 +135,13 @@ export class ActionRegistry implements Disposable {
    * @returns `this` برای method chaining.
    */
   register(name: string, fn: ActionFn, metadata?: ActionMetadata): this;
-  register(name: string, fnOrOptions: ActionFn | ActionRegisterOptions, metadata?: ActionMetadata): this {
+  register(
+    name: string,
+    fnOrOptions: ActionFn | ActionRegisterOptions,
+    metadata?: ActionMetadata,
+  ): this {
     const fn = typeof fnOrOptions === 'function' ? fnOrOptions : fnOrOptions.fn;
-    const resolvedMetadata =
-      typeof fnOrOptions === 'function' ? metadata : fnOrOptions.metadata;
+    const resolvedMetadata = typeof fnOrOptions === 'function' ? metadata : fnOrOptions.metadata;
     this._validateName(name);
     this._validateFn(fn);
     if (this._actions.has(name)) {

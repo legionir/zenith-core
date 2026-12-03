@@ -66,7 +66,9 @@ describe('@zenith/ssr true streaming, template cache, and render timeout (#91)',
       expect(messages.filter((message) => message.includes('ZEN-DEPR-068'))).toHaveLength(1);
       expect(messages[0]).toContain('raceWithTimeout(promise, { timeoutMs })');
       await expect(
-        raceWithTimeout(new Promise<string>((resolve) => setTimeout(() => resolve('late'), 200)), { timeoutMs: 20 }),
+        raceWithTimeout(new Promise<string>((resolve) => setTimeout(() => resolve('late'), 200)), {
+          timeoutMs: 20,
+        }),
       ).rejects.toSatisfy((err: unknown) => err instanceof ZenithError && err.code === 'ZEN-1801');
     } finally {
       release();

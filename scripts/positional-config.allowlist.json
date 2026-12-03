@@ -238,11 +238,7 @@
         {
           "pkg": "data",
           "name": "setCachedData",
-          "params": [
-            "url: string",
-            "data: unknown",
-            "options?: FetchCacheWriteOptions"
-          ]
+          "params": ["url: string", "data: unknown", "options?: FetchCacheWriteOptions"]
         },
         {
           "pkg": "devtools-core",
@@ -442,29 +438,17 @@
         {
           "pkg": "adapter-node",
           "name": "ExpressMiddleware",
-          "params": [
-            "req: unknown",
-            "res: unknown",
-            "next: (error?: unknown) => void"
-          ]
+          "params": ["req: unknown", "res: unknown", "next: (error?: unknown) => void"]
         },
         {
           "pkg": "adapter-node",
           "name": "StaticHandler",
-          "params": [
-            "req: IncomingMessage",
-            "res: ServerResponse",
-            "next?: () => void"
-          ]
+          "params": ["req: IncomingMessage", "res: ServerResponse", "next?: () => void"]
         },
         {
           "pkg": "ui",
           "name": "DatePickerElement.attributeChangedCallback",
-          "params": [
-            "name: string",
-            "oldValue: string | null",
-            "newValue: string | null"
-          ]
+          "params": ["name: string", "oldValue: string | null", "newValue: string | null"]
         },
         {
           "pkg": "errors",
@@ -474,6 +458,10 @@
             "title: string",
             "payload?: Record<string, unknown>"
           ]
+        },
+        {
+          "pkg": "schema",
+          "name": "check"
         }
       ]
     },
@@ -485,11 +473,7 @@
         {
           "pkg": "data-table",
           "name": "ColumnDef.render",
-          "params": [
-            "value: unknown",
-            "row: T",
-            "index: number"
-          ]
+          "params": ["value: unknown", "row: T", "index: number"]
         },
         {
           "pkg": "runtime",
@@ -531,29 +515,17 @@
         {
           "pkg": "state",
           "name": "WatchCallback",
-          "params": [
-            "newValue: V",
-            "oldValue: OV",
-            "onCleanup: WatchCleanupRegistrar"
-          ]
+          "params": ["newValue: V", "oldValue: OV", "onCleanup: WatchCleanupRegistrar"]
         },
         {
           "pkg": "state",
           "name": "SignalObserver.onChange",
-          "params": [
-            "sig: Signal<T>",
-            "oldValue: T",
-            "newValue: T"
-          ]
+          "params": ["sig: Signal<T>", "oldValue: T", "newValue: T"]
         },
         {
           "pkg": "form",
           "name": "FieldValidationRule",
-          "params": [
-            "value: unknown",
-            "allValues: Record<string, unknown>",
-            "param?: string"
-          ]
+          "params": ["value: unknown", "allValues: Record<string, unknown>", "param?: string"]
         },
         {
           "pkg": "form",
@@ -568,47 +540,27 @@
         {
           "pkg": "form",
           "name": "FormValidationLifecycle.onFieldChange",
-          "params": [
-            "name: string",
-            "value: unknown",
-            "allValues: Record<string, unknown>"
-          ]
+          "params": ["name: string", "value: unknown", "allValues: Record<string, unknown>"]
         },
         {
           "pkg": "form",
           "name": "FormValidationLifecycle.onFieldError",
-          "params": [
-            "name: string",
-            "error: string",
-            "allValues: Record<string, unknown>"
-          ]
+          "params": ["name: string", "error: string", "allValues: Record<string, unknown>"]
         },
         {
           "pkg": "devtools-core",
           "name": "recordStateChange",
-          "params": [
-            "sig: UntypedSignal<T>",
-            "oldValue: unknown",
-            "newValue: unknown"
-          ]
+          "params": ["sig: UntypedSignal<T>", "oldValue: unknown", "newValue: unknown"]
         },
         {
           "pkg": "cache",
           "name": "Cache.set",
-          "params": [
-            "key: K",
-            "value: V",
-            "opts?: EntryOptions"
-          ]
+          "params": ["key: K", "value: V", "opts?: EntryOptions"]
         },
         {
           "pkg": "cache",
           "name": "CacheOptions.onEvict",
-          "params": [
-            "key: K",
-            "value: V | undefined",
-            "reason: EvictReason"
-          ]
+          "params": ["key: K", "value: V | undefined", "reason: EvictReason"]
         },
         {
           "pkg": "components",
@@ -622,11 +574,7 @@
         {
           "pkg": "data",
           "name": "MutationOptions.onSettled",
-          "params": [
-            "data: TData | undefined",
-            "error: TError | null",
-            "variables: TVariables"
-          ]
+          "params": ["data: TData | undefined", "error: TError | null", "variables: TVariables"]
         },
         {
           "pkg": "runtime",

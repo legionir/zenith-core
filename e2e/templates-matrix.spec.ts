@@ -18,8 +18,17 @@ import { attachDiags } from './helpers';
 
 test.describe.configure({ mode: 'serial', timeout: 120_000 });
 
-const APPS = resolve(process.cwd(), process.env.ZENITH_TEMPLATE_APPS ?? join('e2e', 'template-apps'));
-const PORTS: Record<string, number> = { spa: 8091, ssr: 8092, pwa: 8093, dashboard: 8094, minimal: 8095 };
+const APPS = resolve(
+  process.cwd(),
+  process.env.ZENITH_TEMPLATE_APPS ?? join('e2e', 'template-apps'),
+);
+const PORTS: Record<string, number> = {
+  spa: 8091,
+  ssr: 8092,
+  pwa: 8093,
+  dashboard: 8094,
+  minimal: 8095,
+};
 
 function fixtureDir(kind: string): string {
   const dir = join(APPS, kind);
@@ -52,11 +61,15 @@ async function startServer(kind: string): Promise<string> {
   const dir = fixtureDir(kind);
   const port = PORTS[kind]!;
   const isSsr = kind === 'ssr';
-  const child = spawn('npm', isSsr ? ['start'] : ['run', 'preview', '--', '--port', String(port), '--strictPort'], {
-    cwd: dir,
-    env: { ...process.env, PORT: String(port) },
-    stdio: 'pipe',
-  });
+  const child = spawn(
+    'npm',
+    isSsr ? ['start'] : ['run', 'preview', '--', '--port', String(port), '--strictPort'],
+    {
+      cwd: dir,
+      env: { ...process.env, PORT: String(port) },
+      stdio: 'pipe',
+    },
+  );
   servers.push(child);
   await waitForPort(port);
   return `http://127.0.0.1:${port}/`;
@@ -133,13 +146,18 @@ test('pwa template registers its service worker and serves a manifest', async ({
   );
   expect(scope).toContain(`127.0.0.1:${PORTS.pwa}`);
   const manifest = await page.evaluate(() =>
-    fetch('/manifest.json').then((r) => r.json()).catch(() => null),
+    fetch('/manifest.json')
+      .then((r) => r.json())
+      .catch(() => null),
   );
   expect(manifest?.display).toBe('standalone');
   expect(diags.pageErrors).toEqual([]);
 });
 
-test('pwa template boots offline from cache and applies an sw update', async ({ page, context }) => {
+test('pwa template boots offline from cache and applies an sw update', async ({
+  page,
+  context,
+}) => {
   const diags = attachDiags(page);
   await page.goto(`http://127.0.0.1:${PORTS.pwa}/`);
   await expect(page.locator('#app .counter span')).toHaveText('0', { timeout: 15_000 });
@@ -156,9 +174,8 @@ test('pwa template boots offline from cache and applies an sw update', async ({ 
   expect(before).toContain("CACHE_VERSION = 'v1'");
   writeFileSync(swPath, before.replace("CACHE_VERSION = 'v1'", "CACHE_VERSION = 'v2'"));
   await page.reload();
-  await page.waitForFunction(
-    async () => (await caches.keys()).some((k) => k.includes('-v2')),
-    { timeout: 30_000 },
-  );
+  await page.waitForFunction(async () => (await caches.keys()).some((k) => k.includes('-v2')), {
+    timeout: 30_000,
+  });
   expect(diags.pageErrors).toEqual([]);
 });

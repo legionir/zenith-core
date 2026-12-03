@@ -62,9 +62,7 @@ export function extractRelativeLinks(text) {
 /** slug heading به قاعدهٔ GitHub (unicode-aware). */
 export function slugifyHeading(raw) {
   const text = raw.replace(/`/g, '').trim().toLowerCase();
-  return text
-    .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '')
-    .replace(/ +/g, '-');
+  return text.replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '').replace(/ +/g, '-');
 }
 
 /** مجموعهٔ slugهای headingهای یک متن markdown. */

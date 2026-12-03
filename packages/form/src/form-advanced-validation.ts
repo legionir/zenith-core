@@ -4,7 +4,11 @@ import type { Signal } from '@zenith/state';
 import type { AdvancedFormOptions } from './form-types';
 import type { FormScope } from './form-scope';
 
-async function evaluateField<T extends Record<string, unknown>, K extends keyof T>(key: K, currentValues: T, options: AdvancedFormOptions<T>): Promise<string | null> {
+async function evaluateField<T extends Record<string, unknown>, K extends keyof T>(
+  key: K,
+  currentValues: T,
+  options: AdvancedFormOptions<T>,
+): Promise<string | null> {
   const { schema, rules: stringRules, validation: ruleValidation, validate } = options;
   const name = String(key);
   const fieldValue = currentValues[key];
@@ -29,7 +33,10 @@ async function evaluateField<T extends Record<string, unknown>, K extends keyof 
   const strRule = stringRules?.[key];
   if (strRule) {
     const normalizedRule = strRule.replace(/\|/g, ',');
-    const res = await validateFieldAsync(fieldValue, { rules: normalizedRule, allValues: currentValues });
+    const res = await validateFieldAsync(fieldValue, {
+      rules: normalizedRule,
+      allValues: currentValues,
+    });
     if (!res.valid) {
       const msg = res.error || 'Invalid value';
       return msg;
@@ -87,20 +94,38 @@ export interface AdvancedValidation {
 }
 
 /** Snapshot/field-generation leases gate writes, never decode validator results. @internal */
-export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T> & { state: AdvancedValidationState<T> }): AdvancedValidation;
+export function createAdvancedValidation<T extends Record<string, unknown>>(
+  scope: FormScope,
+  options: AdvancedFormOptions<T> & { state: AdvancedValidationState<T> },
+): AdvancedValidation;
 /** @deprecated Use createAdvancedValidation(scope, { ...options, state }) (removal in 2.0). @internal */
-export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T>, state: AdvancedValidationState<T>): AdvancedValidation;
-export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T> & { state?: AdvancedValidationState<T> }, legacyState?: AdvancedValidationState<T>): AdvancedValidation {
+export function createAdvancedValidation<T extends Record<string, unknown>>(
+  scope: FormScope,
+  options: AdvancedFormOptions<T>,
+  state: AdvancedValidationState<T>,
+): AdvancedValidation;
+export function createAdvancedValidation<T extends Record<string, unknown>>(
+  scope: FormScope,
+  options: AdvancedFormOptions<T> & { state?: AdvancedValidationState<T> },
+  legacyState?: AdvancedValidationState<T>,
+): AdvancedValidation {
   const state = legacyState ?? options.state!;
   const { values, errors, formError, validating } = state;
+  // BUG-FRM-02: generation lease برای هر فیلد — نتیجهٔ async validation قدیمی
+  // (stale) نادیده گرفته می‌شود تا race condition در اعتبارسنجی async رخ ندهد.
   const generations = new Map<string, number>();
   let validationRun = 0;
   function begin(name: string) {
-    const snapshot = values.peek(), version = scope.version;
+    const snapshot = values.peek(),
+      version = scope.version;
     const generation = (generations.get(name) ?? 0) + 1;
     generations.set(name, generation);
-    const current = () => !scope.disposed && scope.version === version && values.peek() === snapshot && generations.get(name) === generation;
-    const result = evaluateField(name as keyof T, snapshot, options).then(error => {
+    const current = () =>
+      !scope.disposed &&
+      scope.version === version &&
+      values.peek() === snapshot &&
+      generations.get(name) === generation;
+    const result = evaluateField(name as keyof T, snapshot, options).then((error) => {
       if (current()) errors.set({ ...errors.peek(), [name]: error });
       return error;
     });
@@ -112,13 +137,25 @@ export function createAdvancedValidation<T extends Record<string, unknown>>(scop
   }
   async function validateAll(): Promise<boolean> {
     if (scope.disposed) return false;
-    const run = ++validationRun, snapshot = values.peek(), version = scope.version;
-    const current = () => !scope.disposed && run === validationRun && scope.version === version && values.peek() === snapshot;
+    const run = ++validationRun,
+      snapshot = values.peek(),
+      version = scope.version;
+    const current = () =>
+      !scope.disposed &&
+      run === validationRun &&
+      scope.version === version &&
+      values.peek() === snapshot;
     validating.set(true);
     try {
-      const fields = Object.keys({ ...options.initialValues, ...options.rules, ...options.validation, ...options.validate, ...snapshot }).map(begin);
-      const results = await Promise.all(fields.map(field => field.result));
-      const accepted = () => current() && fields.every(field => field.current());
+      const fields = Object.keys({
+        ...options.initialValues,
+        ...options.rules,
+        ...options.validation,
+        ...options.validate,
+        ...snapshot,
+      }).map(begin);
+      const results = await Promise.all(fields.map((field) => field.result));
+      const accepted = () => current() && fields.every((field) => field.current());
       if (!accepted()) return false;
       if (options.validateForm) {
         const result = await options.validateForm(snapshot);
@@ -129,7 +166,7 @@ export function createAdvancedValidation<T extends Record<string, unknown>>(scop
         }
       }
       formError.set(null);
-      return results.every(result => result === null);
+      return results.every((result) => result === null);
     } finally {
       if (!scope.disposed && run === validationRun) validating.set(false);
     }
@@ -137,12 +174,18 @@ export function createAdvancedValidation<T extends Record<string, unknown>>(scop
   function checkInBackground(name: string): void {
     if (scope.disposed) return;
     const field = begin(name);
-    void field.result.catch(error => {
-      if (field.current()) formError.set(error instanceof Error ? error.message : 'Validation failed');
+    void field.result.catch((error) => {
+      if (field.current())
+        formError.set(error instanceof Error ? error.message : 'Validation failed');
     });
   }
-  function supersedeField(name: string): void { generations.set(name, (generations.get(name) ?? 0) + 1); }
-  function invalidate(): void { validationRun++; generations.clear(); }
+  function supersedeField(name: string): void {
+    generations.set(name, (generations.get(name) ?? 0) + 1);
+  }
+  function invalidate(): void {
+    validationRun++;
+    generations.clear();
+  }
   scope.onDispose(invalidate);
   return { checkField, checkInBackground, validateAll, invalidate, supersedeField };
 }

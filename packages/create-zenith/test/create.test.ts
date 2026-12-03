@@ -29,7 +29,11 @@ function silent() {
 
 function okSpawn(calls: { cmd: string; args: readonly string[]; cwd: string }[]): SpawnHost {
   return {
-    run: (cmd, argsOrOptions: readonly string[] | { args: readonly string[]; cwd: string }, cwd?: string) => {
+    run: (
+      cmd,
+      argsOrOptions: readonly string[] | { args: readonly string[]; cwd: string },
+      cwd?: string,
+    ) => {
       const args = 'args' in argsOrOptions ? argsOrOptions.args : argsOrOptions;
       const resolvedCwd = 'args' in argsOrOptions ? argsOrOptions.cwd : cwd!;
       calls.push({ cmd, args, cwd: resolvedCwd });
@@ -171,7 +175,13 @@ describe('create-zenith runs', () => {
       const io2 = silent();
       expect(runCreate(['kept'], { ...io2, cwd: dir, spawn: failing })).toBe(1);
       const io3 = silent();
-      expect(runCreate(['kept', '--force', '--no-install', '--no-git'], { ...io3, cwd: dir, spawn: failing })).toBe(0);
+      expect(
+        runCreate(['kept', '--force', '--no-install', '--no-git'], {
+          ...io3,
+          cwd: dir,
+          spawn: failing,
+        }),
+      ).toBe(0);
     } finally {
       rmSync(dir, { recursive: true, force: true });
     }

@@ -13,10 +13,17 @@ const LEADING_CONTROL_OR_SPACE = /^[\s\x00-\x20]+/;
 const CONTROL_OR_SPACE = /[\s\x00-\x20]+/g;
 
 /** @internal */
-export function isAttributeDangerous(attrName: string, options: { value: string; el?: Element }): boolean;
+export function isAttributeDangerous(
+  attrName: string,
+  options: { value: string; el?: Element },
+): boolean;
 /** @deprecated #55 — positional form; use `isAttributeDangerous(attrName, { value, el })`. @internal */
 export function isAttributeDangerous(attrName: string, attrValue: string, el?: Element): boolean;
-export function isAttributeDangerous(attrName: string, valueOrOptions: string | { value: string; el?: Element }, el?: Element): boolean {
+export function isAttributeDangerous(
+  attrName: string,
+  valueOrOptions: string | { value: string; el?: Element },
+  el?: Element,
+): boolean {
   const attrValue = typeof valueOrOptions === 'string' ? valueOrOptions : valueOrOptions.value;
   el = typeof valueOrOptions === 'string' ? el : valueOrOptions.el;
   const lowerName = attrName.toLowerCase();

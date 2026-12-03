@@ -9,7 +9,13 @@ import { addSink, bufferSink } from '@zenith/logger';
 import type { LogSink } from '@zenith/logger';
 import { resetDeprecationWarnings } from '@zenith/errors';
 import { setHostPrinter } from '@zenith/errors/internal';
-import { createStorage, driverByName, memoryDriver, isStorageAvailable, DEFAULTS } from '../src/index';
+import {
+  createStorage,
+  driverByName,
+  memoryDriver,
+  isStorageAvailable,
+  DEFAULTS,
+} from '../src/index';
 import type { StorageDriver, SyncBus } from '../src/types';
 
 function fakeClock(start = 1_000_000) {
@@ -50,7 +56,10 @@ beforeEach(() => {
   removeSink = addSink(sink);
   resetDeprecationWarnings();
 });
-afterEach(() => { removeSink(); resetDeprecationWarnings(); });
+afterEach(() => {
+  removeSink();
+  resetDeprecationWarnings();
+});
 
 function loggedText(): string {
   return sink
@@ -142,7 +151,9 @@ describe('createStorage — core API', () => {
     const release = setHostPrinter((_severity, { title }) => messages.push(title));
     try {
       expect(driverByName('cookie', { cookie: { path: '/', secure: true } }).name).toBe('cookie');
-      expect(driverByName('indexeddb', { indexedDB: { db: 'zenith-storage' } }).name).toBe('indexeddb');
+      expect(driverByName('indexeddb', { indexedDB: { db: 'zenith-storage' } }).name).toBe(
+        'indexeddb',
+      );
       expect(driverByName('memory').name).toBe('memory');
       expect(messages.some((message) => message.includes('ZEN-DEPR-106'))).toBe(false);
       expect(driverByName('cookie', { path: '/', secure: true }).name).toBe('cookie');

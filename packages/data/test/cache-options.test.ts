@@ -4,21 +4,36 @@ import { readFetchCache } from '../src/fetch-cache';
 import { resetDeprecationWarnings } from '@zenith/errors';
 import { setHostPrinter } from '@zenith/errors/internal';
 const printerReleases: Array<() => void> = [];
-afterEach(() => { clearFetchCache(); vi.useRealTimers(); for (const release of printerReleases.splice(0).reverse()) release(); resetDeprecationWarnings(); });
-function diagnostics(): string[] { const messages: string[] = []; printerReleases.push(setHostPrinter((_severity, { title }) => messages.push(title))); return messages; }
+afterEach(() => {
+  clearFetchCache();
+  vi.useRealTimers();
+  for (const release of printerReleases.splice(0).reverse()) release();
+  resetDeprecationWarnings();
+});
+function diagnostics(): string[] {
+  const messages: string[] = [];
+  printerReleases.push(setHostPrinter((_severity, { title }) => messages.push(title)));
+  return messages;
+}
 it('preserves data identity, age boundary, and caller-defined tags in the options form', () => {
-  vi.useFakeTimers(); vi.setSystemTime(1000);
-  const data = { id: 1 }; setCachedData('/users/1', data, { tags: ['users'] });
+  vi.useFakeTimers();
+  vi.setSystemTime(1000);
+  const data = { id: 1 };
+  setCachedData('/users/1', data, { tags: ['users'] });
   expect(getCachedData('/users/1', { ttl: 20 })).toBe(data);
-  vi.advanceTimersByTime(20); expect(getCachedData('/users/1', { ttl: 20 })).toBeNull();
-  setCachedData('/users/1', data, { tags: ['users'] }); invalidateFetchCache('users');
+  vi.advanceTimersByTime(20);
+  expect(getCachedData('/users/1', { ttl: 20 })).toBeNull();
+  setCachedData('/users/1', data, { tags: ['users'] });
+  invalidateFetchCache('users');
   expect(getCachedData('/users/1', { ttl: 100 })).toBeNull();
 });
 it('retains numeric TTL and tags-array compatibility, including legacy infinite TTL', () => {
-  const data = ['one']; setCachedData('/legacy', data, ['legacy']);
+  const data = ['one'];
+  setCachedData('/legacy', data, ['legacy']);
   expect(getCachedData('/legacy', Infinity)).toBe(data);
   expect(getCachedData('/legacy', -1)).toBeNull();
-  invalidateFetchCache('legacy'); expect(getCachedData('/legacy', Infinity)).toBeNull();
+  invalidateFetchCache('legacy');
+  expect(getCachedData('/legacy', Infinity)).toBeNull();
 });
 it('rejects invalid canonical config before mutating a cache entry', () => {
   setCachedData('/existing', 1);

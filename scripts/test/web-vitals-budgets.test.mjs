@@ -38,7 +38,10 @@ describe('#90 — budgets match the acceptance criterion', () => {
 
 describe('#90 — verdict logic (pure)', () => {
   it('passes a clean page view', () => {
-    expect(checkVitals({ lcpMs: 1800, inpMs: 120, cls: 0.05 })).toEqual({ pass: true, failures: [] });
+    expect(checkVitals({ lcpMs: 1800, inpMs: 120, cls: 0.05 })).toEqual({
+      pass: true,
+      failures: [],
+    });
   });
 
   it('passes exactly on the boundary values', () => {

@@ -9,7 +9,14 @@ import type { CrudEngineConfig } from './types';
 import type { CrudScope, CrudHost } from './scope';
 import { buildComputeds, markComputedAsSignalLike, disposeComputeds } from './computed';
 import { registerActions, guardAction } from './actions';
-import { buildHTML, buildToolbar, buildTable, buildPagination, escapeHtml, escapeAttr } from './html';
+import {
+  buildHTML,
+  buildToolbar,
+  buildTable,
+  buildPagination,
+  escapeHtml,
+  escapeAttr,
+} from './html';
 import { wirePermissions, cleanupRender } from './dom';
 /** CRUD owner; helper capabilities forward to this instance. @public */
 export class CrudEngine implements Disposable {
@@ -234,7 +241,6 @@ export class CrudEngine implements Disposable {
     this.dispose();
   }
 
-
   private buildState(): Record<string, unknown> {
     return {
       searchQuery: this.searchQuery,
@@ -253,47 +259,139 @@ export class CrudEngine implements Disposable {
     };
   }
 
-  private buildComputeds(): void { buildComputeds.call(this.helperScope); }
-  private markComputedAsSignalLike<T>(c: ReadonlySignal<T>): void { markComputedAsSignalLike(c); }
-  private disposeComputeds(): void { disposeComputeds.call(this.helperScope); }
-  private registerActions(): void { registerActions.call(this.helperScope); }
-  private guardAction(fn: ActionFn, permission?: string): ActionFn { return guardAction.call(this.helperScope, fn, permission); }
-  private buildHTML(): string { return buildHTML.call(this.helperScope); }
-  private buildToolbar(): string { return buildToolbar.call(this.helperScope); }
-  private buildTable(): string { return buildTable.call(this.helperScope); }
-  private buildPagination(): string { return buildPagination.call(this.helperScope); }
-  private escapeHtml(s: string): string { return escapeHtml.call(this.helperScope, s); }
-  private escapeAttr(s: string): string { return escapeAttr.call(this.helperScope, s); }
-  private wirePermissions(): void { wirePermissions.call(this.helperScope); }
-  private cleanupRender(): void { cleanupRender.call(this.helperScope); }
+  private buildComputeds(): void {
+    buildComputeds.call(this.helperScope);
+  }
+  private markComputedAsSignalLike<T>(c: ReadonlySignal<T>): void {
+    markComputedAsSignalLike(c);
+  }
+  private disposeComputeds(): void {
+    disposeComputeds.call(this.helperScope);
+  }
+  private registerActions(): void {
+    registerActions.call(this.helperScope);
+  }
+  private guardAction(fn: ActionFn, permission?: string): ActionFn {
+    return guardAction.call(this.helperScope, fn, permission);
+  }
+  private buildHTML(): string {
+    return buildHTML.call(this.helperScope);
+  }
+  private buildToolbar(): string {
+    return buildToolbar.call(this.helperScope);
+  }
+  private buildTable(): string {
+    return buildTable.call(this.helperScope);
+  }
+  private buildPagination(): string {
+    return buildPagination.call(this.helperScope);
+  }
+  private escapeHtml(s: string): string {
+    return escapeHtml.call(this.helperScope, s);
+  }
+  private escapeAttr(s: string): string {
+    return escapeAttr.call(this.helperScope, s);
+  }
+  private wirePermissions(): void {
+    wirePermissions.call(this.helperScope);
+  }
+  private cleanupRender(): void {
+    cleanupRender.call(this.helperScope);
+  }
   private _helperScope?: CrudScope;
   private static buildHelperScope(engine: CrudEngine): CrudScope {
     return {
-      get config() { return engine.config; },
-      get host() { return engine.host; },
-      get resource() { return engine.resource; },
-      get searchQuery() { return engine.searchQuery; },
-      get currentPage() { return engine.currentPage; },
-      get pageSize() { return engine.pageSize; },
-      get activeFilters() { return engine.activeFilters; },
-      get sortBy() { return engine.sortBy; },
-      get sortDir() { return engine.sortDir; },
-      get viewData() { return engine.viewData; }, set viewData(value) { engine.viewData = value; },
-      get totalItems() { return engine.totalItems; }, set totalItems(value) { engine.totalItems = value; },
-      get totalPages() { return engine.totalPages; }, set totalPages(value) { engine.totalPages = value; },
-      get startIdx() { return engine.startIdx; }, set startIdx(value) { engine.startIdx = value; },
-      get endIdx() { return engine.endIdx; }, set endIdx(value) { engine.endIdx = value; },
-      get currentViewPage() { return engine.currentViewPage; }, set currentViewPage(value) { engine.currentViewPage = value; },
-      get permissionDisposes() { return engine.permissionDisposes; }, set permissionDisposes(value) { engine.permissionDisposes = value; },
-      get registeredActions() { return engine.registeredActions; }, set registeredActions(value) { engine.registeredActions = value; },
-      get rendered() { return engine.rendered; }, set rendered(value) { engine.rendered = value; },
+      get config() {
+        return engine.config;
+      },
+      get host() {
+        return engine.host;
+      },
+      get resource() {
+        return engine.resource;
+      },
+      get searchQuery() {
+        return engine.searchQuery;
+      },
+      get currentPage() {
+        return engine.currentPage;
+      },
+      get pageSize() {
+        return engine.pageSize;
+      },
+      get activeFilters() {
+        return engine.activeFilters;
+      },
+      get sortBy() {
+        return engine.sortBy;
+      },
+      get sortDir() {
+        return engine.sortDir;
+      },
+      get viewData() {
+        return engine.viewData;
+      },
+      set viewData(value) {
+        engine.viewData = value;
+      },
+      get totalItems() {
+        return engine.totalItems;
+      },
+      set totalItems(value) {
+        engine.totalItems = value;
+      },
+      get totalPages() {
+        return engine.totalPages;
+      },
+      set totalPages(value) {
+        engine.totalPages = value;
+      },
+      get startIdx() {
+        return engine.startIdx;
+      },
+      set startIdx(value) {
+        engine.startIdx = value;
+      },
+      get endIdx() {
+        return engine.endIdx;
+      },
+      set endIdx(value) {
+        engine.endIdx = value;
+      },
+      get currentViewPage() {
+        return engine.currentViewPage;
+      },
+      set currentViewPage(value) {
+        engine.currentViewPage = value;
+      },
+      get permissionDisposes() {
+        return engine.permissionDisposes;
+      },
+      set permissionDisposes(value) {
+        engine.permissionDisposes = value;
+      },
+      get registeredActions() {
+        return engine.registeredActions;
+      },
+      set registeredActions(value) {
+        engine.registeredActions = value;
+      },
+      get rendered() {
+        return engine.rendered;
+      },
+      set rendered(value) {
+        engine.rendered = value;
+      },
       guardAction: (fn, permission) => engine.guardAction(fn, permission),
       markComputedAsSignalLike: <T>(c: ReadonlySignal<T>) => engine.markComputedAsSignalLike(c),
-      buildToolbar: () => engine.buildToolbar(), buildTable: () => engine.buildTable(), buildPagination: () => engine.buildPagination(),
-      escapeHtml: s => engine.escapeHtml(s), escapeAttr: s => engine.escapeAttr(s),
+      buildToolbar: () => engine.buildToolbar(),
+      buildTable: () => engine.buildTable(),
+      buildPagination: () => engine.buildPagination(),
+      escapeHtml: (s) => engine.escapeHtml(s),
+      escapeAttr: (s) => engine.escapeAttr(s),
     };
   }
   private get helperScope(): CrudScope {
-    return this._helperScope ??= CrudEngine.buildHelperScope(this);
+    return (this._helperScope ??= CrudEngine.buildHelperScope(this));
   }
 }

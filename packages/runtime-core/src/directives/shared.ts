@@ -13,11 +13,21 @@ function setStyleProp(el: HTMLElement, prop: string, value: unknown): void {
 
 export const createEvalContext = createBindingContext;
 
-export function evalExpr(expr: string, options: { ctx: Record<string, unknown>; app: App }): unknown;
+export function evalExpr(
+  expr: string,
+  options: { ctx: Record<string, unknown>; app: App },
+): unknown;
 /** @deprecated #55 — positional form; use `evalExpr(expr, { ctx, app })`. */
 export function evalExpr(expr: string, ctx: Record<string, unknown>, app: App): unknown;
-export function evalExpr(expr: string, ctxOrOptions: Record<string, unknown> | { ctx: Record<string, unknown>; app: App }, app?: App): unknown {
-  const ctx = app !== undefined ? (ctxOrOptions as Record<string, unknown>) : (ctxOrOptions as { ctx: Record<string, unknown> }).ctx;
+export function evalExpr(
+  expr: string,
+  ctxOrOptions: Record<string, unknown> | { ctx: Record<string, unknown>; app: App },
+  app?: App,
+): unknown {
+  const ctx =
+    app !== undefined
+      ? (ctxOrOptions as Record<string, unknown>)
+      : (ctxOrOptions as { ctx: Record<string, unknown> }).ctx;
   const resolvedApp = app ?? (ctxOrOptions as { app: App }).app;
   try {
     return evaluateExpression(expr, ctx);
@@ -27,7 +37,10 @@ export function evalExpr(expr: string, ctxOrOptions: Record<string, unknown> | {
   }
 }
 
-export function resolveRawTarget(expr: string, options: { state: Record<string, unknown>; locals: Record<string, unknown> }): unknown;
+export function resolveRawTarget(
+  expr: string,
+  options: { state: Record<string, unknown>; locals: Record<string, unknown> },
+): unknown;
 /** @deprecated #55 — positional form; use `resolveRawTarget(expr, { state, locals })`. */
 export function resolveRawTarget(
   expr: string,
@@ -36,10 +49,14 @@ export function resolveRawTarget(
 ): unknown;
 export function resolveRawTarget(
   expr: string,
-  stateOrOptions: Record<string, unknown> | { state: Record<string, unknown>; locals: Record<string, unknown> },
+  stateOrOptions:
+    Record<string, unknown> | { state: Record<string, unknown>; locals: Record<string, unknown> },
   locals?: Record<string, unknown>,
 ): unknown {
-  const state = locals !== undefined ? (stateOrOptions as Record<string, unknown>) : (stateOrOptions as { state: Record<string, unknown> }).state;
+  const state =
+    locals !== undefined
+      ? (stateOrOptions as Record<string, unknown>)
+      : (stateOrOptions as { state: Record<string, unknown> }).state;
   const resolvedLocals = locals ?? (stateOrOptions as { locals: Record<string, unknown> }).locals;
   const trimmed = expr.trim().replace(/^\$/, '');
   if (trimmed in resolvedLocals) return resolvedLocals[trimmed];
@@ -47,10 +64,17 @@ export function resolveRawTarget(
   return undefined;
 }
 
-export function applyAttributeBinding(el: HTMLElement, options: { attr: string; val: unknown }): void;
+export function applyAttributeBinding(
+  el: HTMLElement,
+  options: { attr: string; val: unknown },
+): void;
 /** @deprecated #55 — positional form; use `applyAttributeBinding(el, { attr, val })`. */
 export function applyAttributeBinding(el: HTMLElement, attr: string, val: unknown): void;
-export function applyAttributeBinding(el: HTMLElement, attrOrOptions: string | { attr: string; val: unknown }, value?: unknown): void {
+export function applyAttributeBinding(
+  el: HTMLElement,
+  attrOrOptions: string | { attr: string; val: unknown },
+  value?: unknown,
+): void {
   const attr = typeof attrOrOptions === 'string' ? attrOrOptions : attrOrOptions.attr;
   const val = typeof attrOrOptions === 'string' ? value : attrOrOptions.val;
   if (attr === 'class') {
@@ -92,4 +116,3 @@ export function applyAttributeBinding(el: HTMLElement, attrOrOptions: string | {
     el.setAttribute(attr, String(val));
   }
 }
-

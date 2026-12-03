@@ -167,7 +167,9 @@ describe('#136 behavior modifiers: prevent / stop / immediate / self', () => {
       expect(applyBehaviorModifiers(selfEvent(), ['self'], el)).toBe(true);
       expect(applyBehaviorModifiers(selfEvent(), ['self'], el, false)).toBe(true);
       expect(messages.filter((message) => message.includes('ZEN-DEPR-071'))).toHaveLength(1);
-      expect(messages[0]).toContain('applyBehaviorModifiers(event, modifiers, { element, listenerIsPassive })');
+      expect(messages[0]).toContain(
+        'applyBehaviorModifiers(event, modifiers, { element, listenerIsPassive })',
+      );
       el.remove();
     } finally {
       release();

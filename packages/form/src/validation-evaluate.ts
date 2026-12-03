@@ -56,7 +56,8 @@ export async function evaluateFieldAsync(
 ): Promise<FieldValidation>;
 export async function evaluateFieldAsync(
   value: unknown,
-  rulesOrOptions: string | { rules: string; allValues?: Record<string, unknown>; signal?: AbortSignal },
+  rulesOrOptions:
+    string | { rules: string; allValues?: Record<string, unknown>; signal?: AbortSignal },
   allValues: Record<string, unknown> = {},
   signal?: AbortSignal,
 ): Promise<FieldValidation> {
@@ -132,8 +133,15 @@ export async function evaluateFormAsync(
   signal?: AbortSignal,
 ): Promise<FormValidation> {
   // A rules map is Record<string, string>; the options form carries `rules` as an object value.
-  const isOptions = (v: typeof rulesOrOptions): v is { rules: Record<string, string>; signal?: AbortSignal } =>
-    typeof v === 'object' && v !== null && 'rules' in v && typeof (v as { rules?: unknown }).rules === 'object' && (v as { rules?: unknown }).rules !== null && Object.keys(v).every((k) => k === 'rules' || k === 'signal');
+  const isOptions = (
+    v: typeof rulesOrOptions,
+  ): v is { rules: Record<string, string>; signal?: AbortSignal } =>
+    typeof v === 'object' &&
+    v !== null &&
+    'rules' in v &&
+    typeof (v as { rules?: unknown }).rules === 'object' &&
+    (v as { rules?: unknown }).rules !== null &&
+    Object.keys(v).every((k) => k === 'rules' || k === 'signal');
   const rules = isOptions(rulesOrOptions) ? rulesOrOptions.rules : rulesOrOptions;
   signal = isOptions(rulesOrOptions) ? (rulesOrOptions.signal ?? signal) : signal;
   const fields: Record<string, FieldValidation> = {};
@@ -148,8 +156,6 @@ export async function evaluateFormAsync(
 
   return { valid: Object.values(fields).every((f) => f.valid), fields };
 }
-
-
 
 /**
  * اجرای validation با lifecycle hooks.
@@ -168,11 +174,15 @@ export async function evaluateWithLifecycle(
 ): Promise<FormValidation>;
 export async function evaluateWithLifecycle(
   values: Record<string, unknown>,
-  rulesOrOptions: Record<string, string> | { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean },
+  rulesOrOptions:
+    | Record<string, string>
+    | { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean },
   lifecycle?: FormValidationLifecycle,
   async: boolean = false,
 ): Promise<FormValidation> {
-  const isOptions = (v: typeof rulesOrOptions): v is { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean } =>
+  const isOptions = (
+    v: typeof rulesOrOptions,
+  ): v is { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean } =>
     typeof v === 'object' && v !== null && 'rules' in v && 'lifecycle' in v;
   const rules = isOptions(rulesOrOptions) ? rulesOrOptions.rules : rulesOrOptions;
   lifecycle = isOptions(rulesOrOptions) ? rulesOrOptions.lifecycle : lifecycle!;
@@ -216,4 +226,3 @@ export async function evaluateWithLifecycle(
 }
 
 // ── Schema System ──
-
