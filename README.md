@@ -1,6 +1,6 @@
 <p align="center">
   <img alt="Zenith" src="https://img.shields.io/badge/Zenith-v1.4.0-6c5ce7?style=for-the-badge">
-  <a href="https://github.com/legionir/zenith-v1.4.0/actions/workflows/main.yml"><img alt="CI" src="https://github.com/legionir/zenith-v1.4.0/workflows/CI/badge.svg?branch=main"></a>
+  <a href="https://github.com/legionir/zenith-core/actions/workflows/main.yml"><img alt="CI" src="https://github.com/legionir/zenith-core/workflows/CI/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <a href="docs/decisions/DEC-007-node-floor.md"><img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518.19-brightgreen"></a>
 </p>
@@ -192,7 +192,7 @@ CI کامل (۱۱ job موازی: lint/format/typecheck/unit+coverage/audit/deps
 
 ## 🤝 مشارکت و امنیت
 
-- مشارکت: [docs/README.md](docs/README.md) · گزارش باگ/ویژگی: [Issues](https://github.com/legionir/zenith-v1.4.0/issues) (CONTRIBUTING.md کامل → [#107](https://github.com/legionir/zenith-v1.4.0/issues/107))
+- مشارکت: [docs/README.md](docs/README.md) · گزارش باگ/ویژگی: [Issues](https://github.com/legionir/zenith-core/issues) (CONTRIBUTING.md کامل → [#107](https://github.com/legionir/zenith-core/issues/107))
 - 🔒 **آسیب‌پذیری امنیتی را عمومی report نکنید** → [SECURITY.md](SECURITY.md)
 - مراحل دستی باقی‌مانده برای مالکین: [docs/MANUAL-STEPS.md](docs/MANUAL-STEPS.md)
 
@@ -200,9 +200,10 @@ CI کامل (۱۱ job موازی: lint/format/typecheck/unit+coverage/audit/deps
 
 - [شروع سریع و آموزش گام‌به‌گام](docs/GETTING-STARTED.md) · [کتاب آشپزی (Cookbook)](docs/COOKBOOK.md)
 - [سیاست پشتیبانی و چرخهٔ عمر نسخه‌ها](SUPPORT.md) · [مشارکت در پروژه](CONTRIBUTING.md)
+- [آیین‌نامهٔ رفتار](CODE_OF_CONDUCT.md) · [حاکمیت پروژه](GOVERNANCE.md) · [نقشهٔ راه](ROADMAP.md) · [نگه‌دارندگان](MAINTAINERS.md)
 - [راهنمای مهاجرت](docs/migration-guide.md) · [CHANGELOG](docs/CHANGELOG.md)
 - [راهنمای LLM/دستیار کدنویسی](docs/LLM-GUIDE.md) · [بنچمارک‌ها](docs/BENCHMARKS.md)
-- [مرجع کامل API پکیج‌ها](docs/api/INDEX.md) · [نسخهٔ وب مرجع API (TypeDoc، روی Pages)](https://legionir.github.io/zenith-v1.4.0/api/)
+- [مرجع کامل API پکیج‌ها](docs/api/INDEX.md) · [نسخهٔ وب مرجع API (TypeDoc، روی Pages)](https://legionir.github.io/zenith-core/api/)
 - [معیارهای آماده‌به‌تولید](docs/reports/PRODUCTION-READINESS.md) · [طرح استانداردسازی](docs/reports/STANDARDIZATION-PLAN.md)
 
 ## مجوز

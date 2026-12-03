@@ -10,8 +10,8 @@
 - **npm**: نسخهٔ ۱۰ یا بالاتر (پکیج‌ها در قالب npm workspaces مدیریت می‌شوند)
 
 ```bash
-git clone https://github.com/legionir/zenith-v1.4.0.git
-cd zenith-v1.4.0
+git clone https://github.com/legionir/zenith-core.git
+cd zenith-core
 npm ci
 ```
 
@@ -19,7 +19,7 @@ npm ci
 
 ```bash
 npm test                 # اجرای تمام تست‌های واحد و اسکریپت‌های گیت با Vitest
-npm run typecheck        # بررسی تایپ تمام ۴۴ پکیج بدون تولید فایل اضافی
+npm run typecheck        # بررسی تایپ تمام ۶۳ پکیج بدون تولید فایل اضافی
 npm run lint             # اجرای ESLint 9
 npm run format:check     # بررسی فرمت کد با Prettier
 npm run deps             # بررسی قوانین لایه‌بندی L0–L5 با dependency-cruiser
