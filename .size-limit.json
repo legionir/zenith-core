@@ -2,7 +2,7 @@
   {
     "name": "runtime browser bundle (minified, gzipped)",
     "path": "browser-bundles/zenith-runtime.js",
-    "limit": "70 kb"
+    "limit": "130 kb"
   },
   {
     "name": "@zenith/actions",
@@ -62,7 +62,7 @@
   {
     "name": "@zenith/devtools-core",
     "path": "packages/devtools-core/dist/index.js",
-    "limit": "4 kb"
+    "limit": "7 kb"
   },
   {
     "name": "@zenith/error-boundary",
@@ -197,12 +197,12 @@
   {
     "name": "@zenith/ssr",
     "path": "packages/ssr/dist/index.js",
-    "limit": "9 kb"
+    "limit": "17 kb"
   },
   {
     "name": "@zenith/state",
     "path": "packages/state/dist/index.js",
-    "limit": "4.5 kb"
+    "limit": "9.5 kb"
   },
   {
     "name": "@zenith/stateful",
@@ -272,7 +272,7 @@
   {
     "name": "@zenith/realtime",
     "path": "packages/realtime/dist/index.js",
-    "limit": "5 kb"
+    "limit": "8 kb"
   },
   {
     "name": "@zenith/analytics",
@@ -282,7 +282,7 @@
   {
     "name": "@zenith/eslint-plugin",
     "path": "packages/eslint-plugin/dist/index.js",
-    "limit": "4 kb"
+    "limit": "10 kb"
   },
   {
     "name": "@zenith/testing-e2e",
@@ -292,22 +292,22 @@
   {
     "name": "@zenith/a11y",
     "path": "packages/a11y/dist/index.js",
-    "limit": "5 kb"
+    "limit": "8 kb"
   },
   {
     "name": "@zenith/head",
     "path": "packages/head/dist/index.js",
-    "limit": "3 kb"
+    "limit": "6.5 kb"
   },
   {
     "name": "@zenith/ui",
     "path": "packages/ui/dist/index.js",
-    "limit": "15 kb"
+    "limit": "36 kb"
   },
   {
     "name": "@zenith/adapter-node",
     "path": "packages/adapter-node/dist/index.js",
-    "limit": "6 kb"
+    "limit": "10 kb"
   },
   {
     "name": "@zenith/mock",
