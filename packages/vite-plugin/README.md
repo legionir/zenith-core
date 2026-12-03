@@ -15,7 +15,7 @@ npm install @zenith/vite-plugin --save-dev
 
 ## Vite support and security migration (#13)
 
-Supported peer versions: **Vite `^6.4.4 || ^7.3.7`**. Vite 5 and earlier patches
+Supported peer versions: **Vite `^6.4.6 || ^7.3.8`**. Vite 5 and earlier patches
 of 6/7 are no longer supported because the previous development toolchain had
 open advisories. Upgrade Vite before installing this plugin; do not bypass the
 peer check with `--force` or `--legacy-peer-deps`. Vite 7 needs Node 20.19+ or

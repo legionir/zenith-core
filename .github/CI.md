@@ -130,7 +130,7 @@ version coherence) and `e2e/browser-bundle.spec.ts` (loads the bundle through
 
 ### Vite integration (#13)
 
-Two jobs run the built plugin against Vite 6.4.4 and 7.3.7 using
+Two jobs run the built plugin against Vite 6.4.6 and 7.3.8 using
 `node scripts/vite-plugin-integration.mjs 6|7`. They build a real directive-bearing
 HTML entry and fetch a real dev server response. Negative peer-install tests use
 isolated local tarball metadata and expect npm ERESOLVE for incompatible/unsafe

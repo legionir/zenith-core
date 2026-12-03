@@ -106,11 +106,11 @@
     "typedoc": "^0.26.11",
     "typescript": "^5.6.0",
     "typescript-eslint": "^8.71.1",
-    "vite": "^7.3.7",
+    "vite": "^7.3.8",
     "vitest": "^4.1.11",
     "webpack": "^5.112.0",
     "@rspack/core": "^2.2.9",
-    "ws": "^8.21.1",
+    "ws": "^8.23.1",
     "@microsoft/api-extractor": "7.59.4",
     "@vscode/vsce": "4.0.0",
     "@types/ws": "^8.18.1",
@@ -139,6 +139,23 @@
   "overrides": {
     "@arethetypeswrong/core": {
       "typescript": "$typescript"
+    },
+    "miniflare": {
+      "sharp": "0.35.6",
+      "undici": "7.30.3",
+      "ws": "$ws"
+    },
+    "@microsoft/api-extractor": {
+      "minimatch": "11.0.8"
+    },
+    "@typescript-eslint/typescript-estree": {
+      "minimatch": "11.0.8"
+    },
+    "@vscode/vsce": {
+      "minimatch": "11.0.8"
+    },
+    "typedoc": {
+      "minimatch": "11.0.8"
     }
   }
 }
