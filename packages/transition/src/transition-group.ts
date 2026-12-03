@@ -7,7 +7,6 @@ import { deprecate } from '@zenith/errors';
 import { createTransition } from './transition-core';
 import type { TransitionDirection } from './transition-types';
 
-
 // ── CSS Transition Names ──
 export const TRANSITION_NAMES = new Set<string>(['fade', 'slide', 'scale', 'slide-fade']);
 
@@ -91,11 +90,16 @@ export function animateGroup(
           staggerDelay: directionOrOptions.staggerDelay ?? 50,
         };
   const { direction, name, duration, staggerDelay } = options;
-  if (typeof directionOrOptions === 'string') deprecate(
-    'ZEN-DEPR-004',
-    'animateGroup(elements, direction, name, duration, staggerDelay)',
-    'animateGroup(elements, { direction, name, duration, staggerDelay }) یا createTransition',
-  );
+  // ZEN-DEPR-004: خودِ animateGroup منسوخ است (جایگزین: createTransition)؛
+  // شکل positional علاوه بر آن به شکل options-object ارجاع می‌دهد (#55).
+  // فقط یک deprecate() در هر فراخوانی — پیام شاخهٔ positional اولویت دارد.
+  if (typeof directionOrOptions === 'string')
+    deprecate(
+      'ZEN-DEPR-004',
+      'animateGroup(elements, direction, name, duration, staggerDelay)',
+      'animateGroup(elements, { direction, name, duration, staggerDelay }) یا createTransition',
+    );
+  else deprecate('ZEN-DEPR-004', 'animateGroup', 'createTransition(name) shared controller');
   return new Promise((resolve) => {
     let remaining = elements.length;
     if (remaining === 0) {

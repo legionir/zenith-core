@@ -23,6 +23,10 @@ import {
   type SpawnHost,
 } from './install';
 
+// Re-exported so library consumers (and the detection tests) can import
+// the detector from the side-effect-free program entry point.
+export { detectPackageManager };
+
 /** Resolve the installed scaffolder version (mirrors `@zenith/cli` versioning). @public */
 export function getCreateVersion(): string {
   const candidates: string[] = [];
@@ -256,8 +260,16 @@ export function runCreate(
   argv: readonly string[],
   host?: Partial<CreateHost> & { cwd?: string },
 ): number {
-  const out = host?.out ?? ((line: string): void => { process.stdout.write(line + '\n'); });
-  const err = host?.err ?? ((line: string): void => { process.stderr.write(line + '\n'); });
+  const out =
+    host?.out ??
+    ((line: string): void => {
+      process.stdout.write(line + '\n');
+    });
+  const err =
+    host?.err ??
+    ((line: string): void => {
+      process.stderr.write(line + '\n');
+    });
   const spawn = host?.spawn;
   const cwd = host?.cwd ?? process.cwd();
 
@@ -281,9 +293,13 @@ export function runCreate(
 
   let scaffolded;
   try {
-    scaffolded = scaffoldProject(
-      { name: plan.name, kind: plan.kind, cwd: plan.cwd, force: plan.force, dryRun: plan.dryRun },
-    );
+    scaffolded = scaffoldProject({
+      name: plan.name,
+      kind: plan.kind,
+      cwd: plan.cwd,
+      force: plan.force,
+      dryRun: plan.dryRun,
+    });
   } catch (error) {
     err(error instanceof Error ? error.message : String(error));
     return error instanceof ScaffoldError ? error.exitCode : 2;
@@ -323,7 +339,7 @@ export function runCreate(
   } else if (!plan.dryRun) {
     out(`[DONE] Project "${plan.name}" created successfully!`);
     out(`  cd ${plan.name}`);
-    if (!installed) out(`  ${(plan.pm === 'npm' ? 'npm install' : `${plan.pm} install`)}`);
+    if (!installed) out(`  ${plan.pm === 'npm' ? 'npm install' : `${plan.pm} install`}`);
     out(`  ${plan.pm === 'npm' ? 'npm run' : plan.pm} dev`);
   } else {
     out(`[DRY-RUN] Would create "${plan.name}" (${plan.kind}) with ${result.files.length} files.`);

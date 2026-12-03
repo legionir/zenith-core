@@ -2,10 +2,16 @@ import { createFormScope, createFormSignal } from './form-scope';
 import type { FormOptions, ReactiveFormApi } from './form-types';
 
 /** With an actual initial object, retain its known field contract. @public */
-export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions<T> & { initialValues: T }): ReactiveFormApi<T>;
+export function createReactiveForm<T extends Record<string, unknown>>(
+  options: FormOptions<T> & { initialValues: T },
+): ReactiveFormApi<T>;
 /** Optional initial data cannot promise that all fields of T actually exist. @public */
-export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions<T>): ReactiveFormApi<T | Record<string, unknown>>;
-export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions<T>): ReactiveFormApi<T | Record<string, unknown>> {
+export function createReactiveForm<T extends Record<string, unknown>>(
+  options: FormOptions<T>,
+): ReactiveFormApi<T | Record<string, unknown>>;
+export function createReactiveForm<T extends Record<string, unknown>>(
+  options: FormOptions<T>,
+): ReactiveFormApi<T | Record<string, unknown>> {
   const scope = createFormScope();
   try {
     return scope.run(() => {
@@ -26,5 +32,8 @@ export function createReactiveForm<T extends Record<string, unknown>>(options: F
       }
       return { values, errors, submitting, startSubmit, endSubmit, dispose: () => scope.dispose() };
     });
-  } catch (error) { scope.dispose(); throw error; }
+  } catch (error) {
+    scope.dispose();
+    throw error;
+  }
 }

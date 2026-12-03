@@ -55,7 +55,9 @@ export { isOptionsParamText } from '../packages/eslint-plugin/src/rules/options-
 import { isOptionsParamText } from '../packages/eslint-plugin/src/rules/options-object.js';
 
 /** Source-export inventory includes classes, interfaces and object methods. */
-function exportedFunctions(file) { return collectSourceSignatures(file, readFileSync(file, 'utf8')); }
+function exportedFunctions(file) {
+  return collectSourceSignatures(file, readFileSync(file, 'utf8'));
+}
 
 /**
  * ممیزی کامل.
@@ -80,7 +82,10 @@ export function auditPositionalConfig(opts = {}) {
         const flagged =
           fn.params.length > 2 &&
           !fn.deprecated &&
-          !signatureAllowed({ pkg, ...fn, file: relative(root, file).split('\\').join('/') }, allowlist);
+          !signatureAllowed(
+            { pkg, ...fn, file: relative(root, file).split('\\').join('/') },
+            allowlist,
+          );
         signatures.push({
           pkg,
           file: relative(root, file).split('\\').join('/'),
@@ -106,7 +111,13 @@ export function auditPositionalConfig(opts = {}) {
     .map((e) => `${e.pkg}:${e.name}`)
     .sort();
 
-  return { scope: 'source-export-inventory', signatures, violations, allowlisted: allowlist.length, stale };
+  return {
+    scope: 'source-export-inventory',
+    signatures,
+    violations,
+    allowlisted: allowlist.length,
+    stale,
+  };
 }
 
 /**
@@ -142,9 +153,25 @@ export function loadAllowlist(root = process.cwd(), path = ALLOWLIST_PATH) {
       if (typeof e.pkg !== 'string' || typeof e.name !== 'string') {
         throw new Error(`positional-config allowlist: عضو نامعتبر در دستهٔ «${category.id}».`);
       }
-      if (e.params !== undefined && (!Array.isArray(e.params) || e.params.some(param => typeof param !== 'string'))) throw new Error('positional-config allowlist: params must be strings.');
-      if (e.file !== undefined && (typeof e.file !== 'string' || e.file.startsWith('/') || e.file.split('/').includes('..'))) throw new Error('positional-config allowlist: file must be workspace-relative.');
-      entries.push({ pkg: e.pkg, name: e.name, ...(e.params ? { params: e.params } : {}), ...(e.file ? { file: e.file } : {}), category: category.id, kind: category.kind, reason: category.reason });
+      if (
+        e.params !== undefined &&
+        (!Array.isArray(e.params) || e.params.some((param) => typeof param !== 'string'))
+      )
+        throw new Error('positional-config allowlist: params must be strings.');
+      if (
+        e.file !== undefined &&
+        (typeof e.file !== 'string' || e.file.startsWith('/') || e.file.split('/').includes('..'))
+      )
+        throw new Error('positional-config allowlist: file must be workspace-relative.');
+      entries.push({
+        pkg: e.pkg,
+        name: e.name,
+        ...(e.params ? { params: e.params } : {}),
+        ...(e.file ? { file: e.file } : {}),
+        category: category.id,
+        kind: category.kind,
+        reason: category.reason,
+      });
     }
   }
   return entries;

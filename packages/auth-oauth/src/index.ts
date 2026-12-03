@@ -1,10 +1,6 @@
 // packages/auth-oauth/src/index.ts — @zenith/auth-oauth (#162) L2 barrel.
 /** @public */
-export {
-  createOAuthClient,
-  oauthAuthAdapter,
-  discover,
-} from './client';
+export { createOAuthClient, oauthAuthAdapter, discover } from './client';
 
 /** @public */
 export {

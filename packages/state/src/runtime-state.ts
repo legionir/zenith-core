@@ -38,9 +38,14 @@ export function _getStateRuntime(): StateRuntime {
   let runtime = globals[RUNTIME_SYMBOL];
   if (!runtime) {
     runtime = {
-      observer: null, legacyHooks: null, priorities: new WeakMap(), effectError: null,
-      registries: new WeakMap(), registryOwners: new WeakMap(),
-      pendingRegistrations: new WeakSet(), nextLegacySignalId: 1,
+      observer: null,
+      legacyHooks: null,
+      priorities: new WeakMap(),
+      effectError: null,
+      registries: new WeakMap(),
+      registryOwners: new WeakMap(),
+      pendingRegistrations: new WeakSet(),
+      nextLegacySignalId: 1,
     };
     globals[RUNTIME_SYMBOL] = runtime;
   }

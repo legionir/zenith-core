@@ -7,7 +7,6 @@ import { domAls } from './dom-context';
 import { ZenithError, deprecate } from '@zenith/errors';
 import type { SSRHeadInput, SSRI18nInput } from './render-serialize';
 
-
 /**
  * #152 / #174: تبدیل ساختار `SSRHeadInput` به تگ‌های امن `<head>` با پشتیبانی از JSON-LD.
  */
@@ -81,19 +80,28 @@ export function renderSSRHead(
     };
   }
 
-  const manager = 'resolve' in head ? head as HeadManager : undefined;
-  const value = manager ? manager.resolve() : head as SSRHeadInput;
+  const manager = 'resolve' in head ? (head as HeadManager) : undefined;
+  const value = manager ? manager.resolve() : (head as SSRHeadInput);
   const result = renderManagedHead(manager ?? value);
-  result.htmlAttrs = renderManagedHead({ htmlAttrs: {
-    ...(effectiveLocale ? { lang: effectiveLocale } : {}), ...(effectiveDir ? { dir: effectiveDir } : {}), ...(value.htmlAttrs ?? {}),
-  } }).htmlAttrs;
+  result.htmlAttrs = renderManagedHead({
+    htmlAttrs: {
+      ...(effectiveLocale ? { lang: effectiveLocale } : {}),
+      ...(effectiveDir ? { dir: effectiveDir } : {}),
+      ...(value.htmlAttrs ?? {}),
+    },
+  }).htmlAttrs;
   return result;
 }
 
 /** Legacy facade: explicit manager or the current isolated render request, never last-created global state. */
 export function useHead(input: SSRHeadInput, head?: HeadManager) {
   const owner = head ?? domAls.getStore()?.head;
-  if (!owner) throw new ZenithError({ code: 'ZEN-1501', category: 'SSR', message: 'useHead requires an explicit manager or isolated SSR request.' });
+  if (!owner)
+    throw new ZenithError({
+      code: 'ZEN-1501',
+      category: 'SSR',
+      message: 'useHead requires an explicit manager or isolated SSR request.',
+    });
   return owner.push(input);
 }
 

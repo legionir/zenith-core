@@ -143,9 +143,17 @@ export function createOwner(parent?: Owner | null): Owner {
   }
   // Binding can fail or dispose the parent: never attach a half-live child.
   let boundDispose: () => void;
-  try { boundDispose = _bindToEffectContext(context, () => disposeOwnerInContext(owner, context)); }
-  catch (error) { owner.disposed = true; owner.parent = null; throw error; }
-  if (owner.parent?.disposed) { owner.parent = null; owner.disposed = true; }
+  try {
+    boundDispose = _bindToEffectContext(context, () => disposeOwnerInContext(owner, context));
+  } catch (error) {
+    owner.disposed = true;
+    owner.parent = null;
+    throw error;
+  }
+  if (owner.parent?.disposed) {
+    owner.parent = null;
+    owner.disposed = true;
+  }
   if (!owner.disposed) {
     const singleton = getStateContextSingleton();
     singleton.ownerDisposers ??= new WeakMap();
@@ -177,7 +185,11 @@ function disposeOwnerInContext(owner: Owner, context: EffectContext): void {
     for (const child of Array.from(owner.children)) disposeOwner(child);
     owner.children.clear();
     for (const fn of Array.from(owner.cleanup)) {
-      try { fn(); } catch { /* teardown remains best-effort */ }
+      try {
+        fn();
+      } catch {
+        /* teardown remains best-effort */
+      }
     }
     owner.cleanup.clear();
     owner.parent?.children.delete(owner);
@@ -200,7 +212,10 @@ function disposeOwnerInContext(owner: Owner, context: EffectContext): void {
 export function onCleanup(fn: () => void): () => void {
   const owner = getOwner();
   if (owner) {
-    if (owner.disposed) { fn(); return () => {}; }
+    if (owner.disposed) {
+      fn();
+      return () => {};
+    }
     owner.cleanup.add(fn);
     let removed = false;
     return () => {
@@ -259,8 +274,11 @@ export function _runInEffectContext<T>(context: EffectContext, fn: () => T): T {
   const singleton = getStateContextSingleton();
   const previous = singleton.executionContext;
   singleton.executionContext = context;
-  try { return fn(); }
-  finally { singleton.executionContext = previous; }
+  try {
+    return fn();
+  } finally {
+    singleton.executionContext = previous;
+  }
 }
 
 /**
@@ -319,7 +337,8 @@ export function setActiveCleanupRegistration(
 
 /** Preserve actual callback results and the creation context without a second implementation. */
 export function _bindToEffectContext<Args extends unknown[], T>(
-  context: EffectContext, callback: (...args: Args) => T,
+  context: EffectContext,
+  callback: (...args: Args) => T,
 ): (...args: Args) => T {
   const scoped = (...args: Args) => _runInEffectContext(context, () => callback(...args));
   const bound = context.bind ? context.bind(scoped) : scoped;

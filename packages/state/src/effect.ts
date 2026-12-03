@@ -183,12 +183,19 @@ export function getCurrentPriority(): Priority {
 export function effect(fn: EffectFn, options?: Priority | EffectOptions): () => void {
   const normalizePriority = (priority: Priority | string): Priority => {
     if (typeof priority === 'number') return priority;
-    const named: Record<string, Priority> = { urgent: Priority.urgent, high: Priority.high, normal: Priority.normal, low: Priority.low, idle: Priority.idle };
+    const named: Record<string, Priority> = {
+      urgent: Priority.urgent,
+      high: Priority.high,
+      normal: Priority.normal,
+      low: Priority.low,
+      idle: Priority.idle,
+    };
     return named[priority] ?? Priority.normal;
   };
   let priority = getCurrentPriority();
   let parent: Owner | null | undefined;
-  if (typeof options === 'number' || typeof options === 'string') priority = normalizePriority(options);
+  if (typeof options === 'number' || typeof options === 'string')
+    priority = normalizePriority(options);
   else if (options) {
     if (options.priority !== undefined) priority = normalizePriority(options.priority);
     parent = options.owner;
@@ -198,10 +205,15 @@ export function effect(fn: EffectFn, options?: Priority | EffectOptions): () => 
   if (owner.disposed) return () => {};
   let cleanupQueue: CleanupFn[] = [];
   const drain = (): void => {
-    const pending = cleanupQueue; cleanupQueue = [];
+    const pending = cleanupQueue;
+    cleanupQueue = [];
     let failure: { error: unknown } | undefined;
     for (const cleanup of pending) {
-      try { cleanup(); } catch (error) { failure ??= { error }; }
+      try {
+        cleanup();
+      } catch (error) {
+        failure ??= { error };
+      }
     }
     if (failure) throw failure.error;
   };
@@ -220,13 +232,18 @@ export function effect(fn: EffectFn, options?: Priority | EffectOptions): () => 
       drain();
       if (owner.disposed) return;
       context.activeEffect = runEffect;
-      context.activeCleanupRegistration = cleanup => {
+      context.activeCleanupRegistration = (cleanup) => {
         // The body can dispose its own scope and then continue synchronously.
         // Signal.get adds before registering cleanup, so unlink immediately.
-        if (owner.disposed) { cleanup(); return () => {}; }
-        cleanupQueue.push(cleanup); let removed = false;
+        if (owner.disposed) {
+          cleanup();
+          return () => {};
+        }
+        cleanupQueue.push(cleanup);
+        let removed = false;
         return () => {
-          if (removed) return; removed = true;
+          if (removed) return;
+          removed = true;
           const index = cleanupQueue.indexOf(cleanup);
           if (index !== -1) cleanupQueue.splice(index, 1);
         };
@@ -234,10 +251,21 @@ export function effect(fn: EffectFn, options?: Priority | EffectOptions): () => 
       fn();
     } catch (error) {
       // A failed effect cannot retain partial subscriptions or live children.
-      try { drain(); } catch { /* retain the original execution failure */ }
+      try {
+        drain();
+      } catch {
+        /* retain the original execution failure */
+      }
       disposeOwner(owner);
-      if (typeof options === 'object' && options.onError) options.onError(error instanceof Error ? error : new Error(String(error)));
-      emitError({ message: error instanceof Error ? error.message : String(error), category: 'reactivity', severity: 'error', stack: error instanceof Error ? error.stack : undefined, context: { effectOwnerId: owner.id } });
+      if (typeof options === 'object' && options.onError)
+        options.onError(error instanceof Error ? error : new Error(String(error)));
+      emitError({
+        message: error instanceof Error ? error.message : String(error),
+        category: 'reactivity',
+        severity: 'error',
+        stack: error instanceof Error ? error.stack : undefined,
+        context: { effectOwnerId: owner.id },
+      });
       markErrorRouted(error);
       const handler = runtime.effectError?.handler;
       if (handler) handler(error, runEffect);
@@ -257,7 +285,11 @@ export function effect(fn: EffectFn, options?: Priority | EffectOptions): () => 
   }
   if (owner.disposed) return () => {};
   owner.cleanup.add(() => {
-    try { drain(); } finally { effectPriorityMap.delete(runEffect); }
+    try {
+      drain();
+    } finally {
+      effectPriorityMap.delete(runEffect);
+    }
   });
   effectPriorityMap.set(runEffect, priority);
   setEffectDisposal(runEffect, () => owner.disposed);

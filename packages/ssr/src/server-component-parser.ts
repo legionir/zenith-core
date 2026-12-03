@@ -6,7 +6,6 @@
 import { logger } from '@zenith/logger';
 import { parseJsonValue } from '@zenith/schema/attr';
 
-
 // ── TAG PARSER (string-based) ──
 
 /**
@@ -191,7 +190,12 @@ function resolveStateExpression(expr: string, state: Record<string, unknown>): u
   current = state[firstKey];
 
   // unwrap signal برای root.
-  if (current != null && (typeof current === 'object' || typeof current === 'function') && 'get' in current && typeof current.get === 'function') {
+  if (
+    current != null &&
+    (typeof current === 'object' || typeof current === 'function') &&
+    'get' in current &&
+    typeof current.get === 'function'
+  ) {
     current = current.get();
   }
 
@@ -201,7 +205,12 @@ function resolveStateExpression(expr: string, state: Record<string, unknown>): u
     current = Reflect.get(Object(current), segments[i]!);
     // Reflect is a host boundary; the traversal value remains unknown.
     // unwrap signal در هر سطح.
-    if (current != null && (typeof current === 'object' || typeof current === 'function') && 'get' in current && typeof current.get === 'function') {
+    if (
+      current != null &&
+      (typeof current === 'object' || typeof current === 'function') &&
+      'get' in current &&
+      typeof current.get === 'function'
+    ) {
       current = current.get();
     }
   }

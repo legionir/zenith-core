@@ -10,4 +10,3 @@ export interface AuthRegistryStore {
   /** Optional change observation; supplied by runtime-core App inventories. */
   subscribe?(listener: (name: string | null) => void): Cleanup;
 }
-

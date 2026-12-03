@@ -197,8 +197,14 @@ describe('typecheck-all (#26)', () => {
 });
 
 it('maps State internal and its self-root facade to source for implementation and type-test passes', () => {
-  for (const config of [typecheckConfigFor('state'), typecheckConfigFor('ssr'), typeTestConfigFor()]) {
-    expect(config.compilerOptions.paths['@zenith/state/internal']).toEqual(['../packages/state/src/internal.ts']);
+  for (const config of [
+    typecheckConfigFor('state'),
+    typecheckConfigFor('ssr'),
+    typeTestConfigFor(),
+  ]) {
+    expect(config.compilerOptions.paths['@zenith/state/internal']).toEqual([
+      '../packages/state/src/internal.ts',
+    ]);
     expect(config.compilerOptions.paths['@zenith/*']).toEqual(['../packages/*/src']);
   }
 });

@@ -162,7 +162,7 @@ describe('سند واقعی + seed مخزن (#173 acceptance)', () => {
 
   it('موارد ناسازگار با شمارهٔ فایل:سطر مستند شده‌اند', () => {
     expect(doc).toContain('packages/crud/src/crud.ts:203');
-    expect(doc).toContain('packages/runtime/src/directives/date-picker.ts:244');
+    expect(doc).toContain('packages/ui/src/date-picker.ts:606');
   });
 
   it('لینک متقابل: API-CONVENTIONS و docs/README به این سند اشاره می‌کنند', () => {

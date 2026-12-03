@@ -15,8 +15,13 @@ describe('Public API surface snapshot, TypeDoc reference, conditional exports & 
     // #158: دو پکیج tooling جدید (create-zenith + templates) ⇒ ۴۹ → ۵۱.
     // #164: پکیج tooling جدید unplugin-zenith ⇒ ۵۱ → ۵۲.
     // #167: پکیج tooling جدید codemod ⇒ ۵۲ → ۵۳.
-    expect(keys.length - subpaths.length).toBe(53);
-    expect(subpaths.length).toBe(Object.values(PUBLIC_SUBPATHS).reduce((sum, entries) => sum + entries.length, 0));
+    // پس از #167 ده پکیج دیگر اضافه شده و شمار به ۶۳ رسیده است؛ مبنا فهرست
+    // زندهٔ `packages/` است (buildApiSurfaceSnapshot همان‌ها را می‌شمارد و
+    // هر ۶۳ پکیج README و صفحهٔ docs/api و بیش از صفر نماد دارند).
+    expect(keys.length - subpaths.length).toBe(63);
+    expect(subpaths.length).toBe(
+      Object.values(PUBLIC_SUBPATHS).reduce((sum, entries) => sum + entries.length, 0),
+    );
     expect(existsSync(join(process.cwd(), 'docs/api/INDEX.md'))).toBe(true);
 
     for (const [, info] of Object.entries(res.surface)) {
@@ -50,8 +55,11 @@ describe('Public API surface snapshot, TypeDoc reference, conditional exports & 
       expect(existsSync(join(process.cwd(), 'docs/api', docFile)), `${key} → ${docFile}`).toBe(
         true,
       );
-      // زیرمسیری که صفر نماد دارد حتماً از پکیج دیگری بازصادر می‌کند.
-      if (info.exports.length === 0) expect(info.reexports?.length).toBeGreaterThan(0);
+      // زیرمسیری که صفر نماد دارد حتماً از پکیج دیگری بازصادر می‌کند —
+      // به‌جز ورودیِ صرفاً side-effect مثل `@zenith/mock/worker` (اسکریپت
+      // service-worker با `export {};`؛ مصنوع منتشرشده رفتار است، نه نماد).
+      if (info.exports.length === 0 && key !== '@zenith/mock/worker')
+        expect(info.reexports?.length).toBeGreaterThan(0);
     }
 
     // INDEX.md باید همهٔ زیرمسیرها را با specifier کامل فهرست کند.
@@ -96,7 +104,10 @@ describe('Public API surface snapshot, TypeDoc reference, conditional exports & 
     expect(res.violations).toEqual([]);
     expect(res.zeroAnyPackagesCount).toBeGreaterThanOrEqual(22);
     expect(res.totalAnyInEntrypoints).toBe(0);
-  });
+    // The audit scans every published declaration and takes ~11s alone, ~23s
+    // under parallel load on a small VM — 120s timeout, same precedent as the
+    // depcruise/tree-shake timeouts; assertions unchanged.
+  }, 120_000);
 
   it('pins the internal-any ratchet (src غیرورودی؛ سقف نزولی به سمت هدف ≤۱۰۰، #38)', () => {
     // #38 (2026-10-15): رتچت داخلی با baseline 478 آغاز شد (مقادیر پس از

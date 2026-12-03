@@ -189,14 +189,18 @@ describe('Wave 5 P1 Batch 1 — New Packages & Peripheral Integration (#150, #15
     const prevDev = globalThis.__ZENITH_DEV__;
     globalThis.__ZENITH_DEV__ = false;
     expect(() => createRealtime({ url: 'ws://evil.example.com/ws', autoConnect: false })).toThrow(
-      /Insecure WebSocket/,
+      /ZEN-1703/,
     );
     expect(() =>
       createRealtime({ url: 'ws://localhost:4000/ws', autoConnect: false }),
     ).not.toThrow();
     globalThis.__ZENITH_DEV__ = prevDev;
     const socket = new FakeSocket();
-    const client = createRealtime({ url: 'wss://safe.example.com/ws', autoConnect: false, webSocketFactory: () => socket });
+    const client = createRealtime({
+      url: 'wss://safe.example.com/ws',
+      autoConnect: false,
+      webSocketFactory: () => socket,
+    });
     client.send({ hello: 1 });
     client.open();
     expect(client.status.get()).toBe('connecting');
@@ -244,13 +248,18 @@ describe('Wave 5 P1 Batch 1 — New Packages & Peripheral Integration (#150, #15
     await nodeHandler(healthReq, healthRes);
     expect(healthRes.end).toHaveBeenCalledWith(JSON.stringify({ status: 'ok' }));
 
-    const fakeApp = () => ({
-      mount(root) {
-        root.innerHTML = '<h1>Dynamic App</h1>';
-        return () => {};
-      },
-      unmount: () => {},
-    });
+    // #174: کارخانهٔ app باید یک App واقعی برگرداند (run/inject/provide/dispose)؛
+    // فقط mount برای محتوای پویا stub می‌شود — شیء mount/unmount خالی را
+    // renderToString در edge.ts با ZEN-1811 رد می‌کند.
+    const fakeApp = () => {
+      const app = createApp({ state: {} });
+      return Object.assign(app, {
+        mount(root) {
+          root.innerHTML = '<h1>Dynamic App</h1>';
+          return () => {};
+        },
+      });
+    };
     const edgeHandler = createFetchHandler({
       template,
       app: fakeApp,

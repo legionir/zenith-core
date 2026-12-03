@@ -24,19 +24,21 @@ export const cacheUnify: Transform = {
       (imp) => imp.imported === 'registerCache',
     );
     // فایلی که از قبل روی `@zenith/cache` است، کش دستیِ عمدی دارد — سکوت.
-    const alreadyUnified =
-      source.statements.some(
-        (statement) =>
-          ts.isImportDeclaration(statement) &&
-          ts.isStringLiteral(statement.moduleSpecifier) &&
-          statement.moduleSpecifier.text === '@zenith/cache',
-      );
+    const alreadyUnified = source.statements.some(
+      (statement) =>
+        ts.isImportDeclaration(statement) &&
+        ts.isStringLiteral(statement.moduleSpecifier) &&
+        statement.moduleSpecifier.text === '@zenith/cache',
+    );
     const targets = imports.map((imp) => imp.node);
     for (const imp of imports) {
       edits.push({
         start: imp.node.getStart(source),
         end: imp.node.end,
-        text: imp.imported === imp.local ? 'registerDevtoolsCache' : `registerDevtoolsCache as ${imp.local}`,
+        text:
+          imp.imported === imp.local
+            ? 'registerDevtoolsCache'
+            : `registerDevtoolsCache as ${imp.local}`,
       });
       changes.add('registerCache import → registerDevtoolsCache');
     }

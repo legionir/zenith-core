@@ -35,7 +35,12 @@ export function _setLegacyRegistryHooks(
  * @public
  */
 export function setSignalObserver(observer: SignalObserver | null): () => void {
-  const lease: ObserverLease = { value: observer, previous: runtime.observer, next: null, disposed: false };
+  const lease: ObserverLease = {
+    value: observer,
+    previous: runtime.observer,
+    next: null,
+    disposed: false,
+  };
   if (lease.previous) lease.previous.next = lease;
   runtime.observer = lease;
   return () => {
@@ -44,7 +49,9 @@ export function setSignalObserver(observer: SignalObserver | null): () => void {
     if (lease.next) lease.next.previous = lease.previous;
     else runtime.observer = lease.previous;
     if (lease.previous) lease.previous.next = lease.next;
-    lease.value = null; lease.previous = null; lease.next = null;
+    lease.value = null;
+    lease.previous = null;
+    lease.next = null;
   };
 }
 

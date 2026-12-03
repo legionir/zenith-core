@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { RuleTester, Linter } from 'eslint';
 import { templateRules } from '../src/template';
 import plugin from '../src';
-RuleTester.describe = describe; RuleTester.it = it;
+RuleTester.describe = describe;
+RuleTester.it = it;
 const tester = new RuleTester({ languageOptions: { ecmaVersion: 2022, sourceType: 'module' } });
+// The adoption contract (#159) parses this object line-by-line: one line
+// per rule, `{ valid: [...], invalid: [...] }`.
+// prettier-ignore
 const fixtures: Record<string, { valid: string[]; invalid: string[] }> = {
   'valid-directive': { valid: ['<p zen-text="name"></p>', '<i zen-if="show"></i>', '<div zen-for="item in items" zen-key="item.id"></div>', '<div zen-else></div>', '<input zen-model="name">'], invalid: ['<p zen-text=""></p>', '<div zen-if></div>', '<div zen-for="bad syntax"></div>', '<input zen-model="">', '<p zen-key=""></p>'] },
   'no-unknown-directive': { valid: ['<p zen-text="name"></p>', '<button zen-action="save">Save</button>', '<p zen-bind:title="title"></p>', '<p zen-if="ready"></p>', '<div zen-for="item in items" zen-key="item.id"></div>'], invalid: ['<p zen-nope></p>', '<div zen-txet="name"></div>', '<button zen-aciton="save">Save</button>', '<div zen-foobar="x"></div>', '<div zen-unknown-option="1"></div>'] },
@@ -19,12 +23,36 @@ const fixtures: Record<string, { valid: string[]; invalid: string[] }> = {
   'a11y/dialog-label': { valid: ['<dialog aria-label="Confirm"></dialog>', '<div role="dialog" aria-label="Confirm"></div>', '<span id="name">Name</span><dialog aria-labelledby="name"></dialog>', '<div role="alertdialog" aria-label="Warning"></div>', '<section></section>'], invalid: ['<dialog></dialog>', '<div role="dialog"></div>', '<div role="alertdialog"></div>', '<dialog title="Confirm"></dialog>', '<dialog aria-label=""></dialog>'] },
 };
 const code = (html: string) => `const view = \`${html}\`;`;
-for (const [name, fixture] of Object.entries(fixtures)) tester.run(`zenith/template/${name}`, templateRules[`template/${name}`]!, { valid: fixture.valid.map(code), invalid: fixture.invalid.map(html => ({ code: code(html), errors: [{ messageId: 'template' }] })) });
+for (const [name, fixture] of Object.entries(fixtures))
+  tester.run(`zenith/template/${name}`, templateRules[`template/${name}`]!, {
+    valid: fixture.valid.map(code),
+    invalid: fixture.invalid.map((html) => ({
+      code: code(html),
+      errors: [{ messageId: 'template' }],
+    })),
+  });
 it('maps HTML diagnostics back through Unicode and escaped multiline virtual sources', () => {
-  const messages = new Linter().verify('<main>متن 😀</main>\n  <div zen-nope></div>', plugin.configs.template!, { filename: 'fixture.html' });
-  const unknown = messages.find(message => message.ruleId === 'zenith/template/no-unknown-directive'); expect(unknown).toMatchObject({ line: 2, column: 8 });
+  const messages = new Linter().verify(
+    '<main>متن 😀</main>\n  <div zen-nope></div>',
+    plugin.configs.template!,
+    { filename: 'fixture.html' },
+  );
+  const unknown = messages.find(
+    (message) => message.ruleId === 'zenith/template/no-unknown-directive',
+  );
+  expect(unknown).toMatchObject({ line: 2, column: 8 });
 });
 it('checks configured options and does not evaluate injected template expressions', () => {
-  const messages = new Linter().verify('const html = `<div zen-fetch-options=\'{"typo":1}\'></div>`;', [{ plugins: { zenith: plugin }, rules: { 'zenith/template/no-unknown-option': 'error' }, settings: { zenith: { options: { 'zen-fetch-options': ['method'] } } } }]);
-  expect(messages).toHaveLength(1); expect(messages[0]?.message).toContain('typo');
+  const messages = new Linter().verify(
+    'const html = `<div zen-fetch-options=\'{"typo":1}\'></div>`;',
+    [
+      {
+        plugins: { zenith: plugin },
+        rules: { 'zenith/template/no-unknown-option': 'error' },
+        settings: { zenith: { options: { 'zen-fetch-options': ['method'] } } },
+      },
+    ],
+  );
+  expect(messages).toHaveLength(1);
+  expect(messages[0]?.message).toContain('typo');
 });

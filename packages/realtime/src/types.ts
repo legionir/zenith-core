@@ -5,9 +5,28 @@ export type RealtimeStatus = 'idle' | 'connecting' | 'open' | 'closing' | 'close
 /** @public */
 export type RealtimeEvent = 'open' | 'message' | 'close' | 'error';
 /** Injectable browser-compatible WebSocket. @public */
-export type SocketTransport = Pick<WebSocket, 'readyState' | 'bufferedAmount' | 'onopen' | 'onerror' | 'onmessage' | 'onclose' | 'send' | 'close'>;
+export type SocketTransport = Pick<
+  WebSocket,
+  | 'readyState'
+  | 'bufferedAmount'
+  | 'onopen'
+  | 'onerror'
+  | 'onmessage'
+  | 'onclose'
+  | 'send'
+  | 'close'
+>;
 /** Injectable browser-compatible EventSource. @public */
-export type SseTransport = Pick<EventSource, 'readyState' | 'onopen' | 'onerror' | 'onmessage' | 'close' | 'addEventListener' | 'removeEventListener'>;
+export type SseTransport = Pick<
+  EventSource,
+  | 'readyState'
+  | 'onopen'
+  | 'onerror'
+  | 'onmessage'
+  | 'close'
+  | 'addEventListener'
+  | 'removeEventListener'
+>;
 /** A deterministic non-security scheduling source. Handles are opaque. @public */
 export interface RealtimeClock {
   setTimeout(callback: () => void, delay: number): unknown;
@@ -34,7 +53,8 @@ export interface RealtimeOptions<T = unknown> {
   /** @default json */ parse?: 'json' | 'text' | ((raw: string) => T);
   serialize?: (data: unknown) => string | ArrayBuffer;
   auth?: () => string | Promise<string>;
-  /** Query auth is only used with this explicit opt-in. @default first-message */ authMode?: 'first-message' | 'subprotocol' | 'query';
+  /** Query auth is only used with this explicit opt-in. @default first-message */ authMode?:
+    'first-message' | 'subprotocol' | 'query';
   queue?: { maxSize?: number; whileDisconnected?: 'buffer' | 'drop' };
   /** @default 50 */ history?: number;
   /** @default 1048576 @unit bytes */ maxMessageSize?: number;

@@ -190,7 +190,10 @@ export function evaluate(node: ASTNode, context: object): unknown {
       if (typeof callee !== 'function') {
         // FIX (B-10): بهبود پیام خطا وقتی object null/undefined است.
         if (thisArg == null) {
-          const propName = (node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier' ? node.callee.property.name : undefined) || 'unknown';
+          const propName =
+            (node.callee.type === 'MemberExpression' && node.callee.property.type === 'Identifier'
+              ? node.callee.property.name
+              : undefined) || 'unknown';
           throw new Error(
             `Cannot read properties of ${thisArg === null ? 'null' : 'undefined'} (reading '${propName}').`,
           );

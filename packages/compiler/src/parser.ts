@@ -14,7 +14,10 @@ export function createParser(): (html: string) => Document | Promise<Document> {
       if (!jsdomPromise) {
         jsdomPromise = import('jsdom')
           .then((mod) => {
-            JSDOMCtor = mod.JSDOM || (mod as { default?: { JSDOM?: typeof mod.JSDOM } }).default?.JSDOM || null;
+            JSDOMCtor =
+              mod.JSDOM ||
+              (mod as { default?: { JSDOM?: typeof mod.JSDOM } }).default?.JSDOM ||
+              null;
           })
           .catch(() => {
             throw new Error(

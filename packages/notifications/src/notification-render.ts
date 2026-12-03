@@ -4,17 +4,8 @@
 // بدون تغییر رفتار (#40، code-first: نوشته‌شده، اجرا نشده).
 
 import type { Cleanup } from '@zenith/shared';
-import type {
-  AlertOptions,
-  ConfirmOptions,
-  Notification,
-} from './notification-types';
-import {
-  dismissNotification,
-  pauseAutoDismiss,
-  resumeAutoDismiss,
-} from './notification-toasts';
-
+import type { AlertOptions, ConfirmOptions, Notification } from './notification-types';
+import { dismissNotification, pauseAutoDismiss, resumeAutoDismiss } from './notification-toasts';
 
 // ============================================================
 // Accessible DOM rendering (#98 / #132)

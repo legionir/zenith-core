@@ -25,7 +25,16 @@
 //      `node scripts/build-demos.mjs --smoke [--stage <dir>] [--port N]`
 // Exit 0 on success; exit 1 prints every failure (any demo failure breaks).
 // Only node builtins are used.
-import { existsSync, readFileSync, writeFileSync, cpSync, mkdirSync, rmSync, readdirSync, statSync } from 'node:fs';
+import {
+  existsSync,
+  readFileSync,
+  writeFileSync,
+  cpSync,
+  mkdirSync,
+  rmSync,
+  readdirSync,
+  statSync,
+} from 'node:fs';
 import { join, dirname, relative, resolve, sep } from 'node:path';
 import { tmpdir } from 'node:os';
 import { createServer } from 'node:http';
@@ -35,20 +44,27 @@ import { fileURLToPath } from 'node:url';
 function isSampleDataUrl(url) {
   try {
     const host = new URL(url).hostname;
-    return host === 'localhost' || host === '127.0.0.1' || host === 'example.com' || host.endsWith('.example.com');
+    return (
+      host === 'localhost' ||
+      host === '127.0.0.1' ||
+      host === 'example.com' ||
+      host.endsWith('.example.com')
+    );
   } catch {
     return false;
   }
 }
 
 const MANIFEST_REL = join('demos', 'manifest.json');
-const FONT_CDN_ALLOW = 'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css';
+const FONT_CDN_ALLOW =
+  'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css';
 
 /** @internal */
 export function loadManifest(rootDir) {
   const raw = readFileSync(join(rootDir, MANIFEST_REL), 'utf8');
   const manifest = JSON.parse(raw);
-  if (manifest.version !== 1) throw new Error(`demos/manifest.json: unsupported version ${manifest.version}`);
+  if (manifest.version !== 1)
+    throw new Error(`demos/manifest.json: unsupported version ${manifest.version}`);
   if (!Array.isArray(manifest.demos) || manifest.demos.length === 0) {
     throw new Error('demos/manifest.json: `demos` must be a non-empty array');
   }
@@ -59,7 +75,8 @@ export function loadManifest(rootDir) {
         throw new Error(`demos/manifest.json: entry is missing string field \`${field}\``);
       }
     }
-    if (slugs.has(entry.slug)) throw new Error(`demos/manifest.json: duplicate slug \`${entry.slug}\``);
+    if (slugs.has(entry.slug))
+      throw new Error(`demos/manifest.json: duplicate slug \`${entry.slug}\``);
     slugs.add(entry.slug);
   }
   return manifest;
@@ -97,25 +114,33 @@ export function auditDemos(rootDir) {
   try {
     manifest = loadManifest(rootDir);
   } catch (error) {
-    return { failures: [`manifest: ${(error instanceof Error ? error.message : String(error))}`], references: [] };
+    return {
+      failures: [`manifest: ${error instanceof Error ? error.message : String(error)}`],
+      references: [],
+    };
   }
 
   // 1. manifest ↔ filesystem sync.
   const demoDirs = readdirSync(join(rootDir, 'demos'), { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name);
-  const manifestSlugs = new Set(manifest.demos.filter((d) => d.path.startsWith('demos/')).map((d) => d.slug));
+  const manifestSlugs = new Set(
+    manifest.demos.filter((d) => d.path.startsWith('demos/')).map((d) => d.slug),
+  );
   for (const dir of demoDirs) {
-    if (!manifestSlugs.has(dir)) failures.push(`orphan demo directory \`demos/${dir}/\` (not in manifest)`);
+    if (!manifestSlugs.has(dir))
+      failures.push(`orphan demo directory \`demos/${dir}/\` (not in manifest)`);
     if (!existsSync(join(rootDir, 'demos', dir, 'index.html'))) {
       failures.push(`demo \`demos/${dir}/\` has no index.html`);
     }
   }
   for (const entry of manifest.demos) {
-    if (!existsSync(join(rootDir, entry.path))) failures.push(`manifest path missing on disk: \`${entry.path}\``);
+    if (!existsSync(join(rootDir, entry.path)))
+      failures.push(`manifest path missing on disk: \`${entry.path}\``);
   }
   for (const hub of [manifest.home, manifest.index]) {
-    if (typeof hub !== 'string' || !existsSync(join(rootDir, hub))) failures.push(`manifest hub missing on disk: \`${hub}\``);
+    if (typeof hub !== 'string' || !existsSync(join(rootDir, hub)))
+      failures.push(`manifest hub missing on disk: \`${hub}\``);
   }
 
   // 2. demos/index.html cards ↔ manifest slugs.
@@ -124,13 +149,19 @@ export function auditDemos(rootDir) {
     const cards = [...cardsHtml.matchAll(/href="([a-z0-9-]+)\/index\.html"/g)].map((m) => m[1]);
     const cardSet = new Set(cards);
     for (const slug of manifestSlugs) {
-      if (!cardSet.has(slug)) failures.push(`manifest slug \`${slug}\` has no card in \`${manifest.index}\``);
+      if (!cardSet.has(slug))
+        failures.push(`manifest slug \`${slug}\` has no card in \`${manifest.index}\``);
     }
     for (const slug of cardSet) {
-      if (!manifestSlugs.has(slug)) failures.push(`card \`${slug}/index.html\` in \`${manifest.index}\` is not in the manifest`);
+      if (!manifestSlugs.has(slug))
+        failures.push(
+          `card \`${slug}/index.html\` in \`${manifest.index}\` is not in the manifest`,
+        );
     }
   } catch (error) {
-    failures.push(`cannot read index cards: ${(error instanceof Error ? error.message : String(error))}`);
+    failures.push(
+      `cannot read index cards: ${error instanceof Error ? error.message : String(error)}`,
+    );
   }
 
   // 3. per-file import/link audit over every demo/app source file.
@@ -156,7 +187,9 @@ export function auditDemos(rootDir) {
       const root = slug.split('/')[0];
       const distMatch = /^\/packages\/([^/]+)\/dist\/(.+)$/.exec(target);
       if (!distMatch || distMatch[1] !== root) {
-        failures.push(`${rel}: importmap \`@zenith/${slug}\` must map to \`/packages/${root}/dist/…\`, got \`${target}\``);
+        failures.push(
+          `${rel}: importmap \`@zenith/${slug}\` must map to \`/packages/${root}/dist/…\`, got \`${target}\``,
+        );
         continue;
       }
       if (!existsSync(join(rootDir, 'packages', root, 'package.json'))) {
@@ -191,7 +224,8 @@ export function auditDemos(rootDir) {
     }
     // 3e. absolute fetches other than the mocked /api/* contract.
     for (const match of text.matchAll(/fetch\(\s*["'](\/[^"']*)["']/g)) {
-      if (!match[1].startsWith('/api/')) failures.push(`${rel}: absolute fetch outside /api/*: \`${match[1]}\``);
+      if (!match[1].startsWith('/api/'))
+        failures.push(`${rel}: absolute fetch outside /api/*: \`${match[1]}\``);
     }
     if (/url\(\s*\//.test(text)) failures.push(`${rel}: root-absolute url() reference`);
   }
@@ -202,7 +236,8 @@ export function auditDemos(rootDir) {
     const text = stripEscapedSamples(readText(rootDir, rel));
     for (const match of text.matchAll(/(?:^|[^\w-])src="(\/[^"]+)"/g)) {
       const target = match[1].slice(1);
-      if (!existsSync(join(rootDir, target))) failures.push(`${rel}: router src target missing: \`${match[1]}\``);
+      if (!existsSync(join(rootDir, target)))
+        failures.push(`${rel}: router src target missing: \`${match[1]}\``);
     }
   }
 
@@ -240,7 +275,8 @@ export function rewriteForStage(text, stagedRel) {
 }
 
 function zenithVersion(rootDir) {
-  return JSON.parse(readFileSync(join(rootDir, 'packages', 'zenith', 'package.json'), 'utf8')).version;
+  return JSON.parse(readFileSync(join(rootDir, 'packages', 'zenith', 'package.json'), 'utf8'))
+    .version;
 }
 
 /**
@@ -305,7 +341,11 @@ export function stageDemos(rootDir, outDir, references) {
   const version = zenithVersion(rootDir);
   writeFileSync(
     join(outDir, 'demo-version.json'),
-    JSON.stringify({ version, builtAt: new Date().toISOString(), demos: manifest.demos.length }, null, 2) + '\n',
+    JSON.stringify(
+      { version, builtAt: new Date().toISOString(), demos: manifest.demos.length },
+      null,
+      2,
+    ) + '\n',
   );
   staged.push('demo-version.json');
   // Post-stage proof: no root-absolute asset reference may remain (except
@@ -330,7 +370,14 @@ export function stageDemos(rootDir, outDir, references) {
   return { staged: staged.sort(), rewrites };
 }
 
-const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.cjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json' };
+const MIME = {
+  '.html': 'text/html',
+  '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.cjs': 'text/javascript',
+  '.css': 'text/css',
+  '.json': 'application/json',
+};
 
 /** Serve a directory over loopback. Returns `{ url, close }`. @internal */
 export function serveDirectory(dir, port = 0) {
@@ -363,14 +410,21 @@ export async function smokeStage(rootDir, stageDir, { port = 0 } = {}) {
   const checked = [];
   const { url, close } = await serveDirectory(stageDir, port);
   try {
-    const paths = ['/', `/${manifest.index}`, ...manifest.demos.map((d) => `/${d.path}`), '/demo-version.json'];
+    const paths = [
+      '/',
+      `/${manifest.index}`,
+      ...manifest.demos.map((d) => `/${d.path}`),
+      '/demo-version.json',
+    ];
     for (const path of paths) {
       checked.push(path);
       let res;
       try {
         res = await fetch(`${url}${path}`);
       } catch (error) {
-        failures.push(`${path}: fetch failed (${error instanceof Error ? error.message : String(error)})`);
+        failures.push(
+          `${path}: fetch failed (${error instanceof Error ? error.message : String(error)})`,
+        );
         continue;
       }
       if (res.status !== 200) {
@@ -379,7 +433,8 @@ export async function smokeStage(rootDir, stageDir, { port = 0 } = {}) {
       }
       const body = await res.text();
       if (body.length === 0) failures.push(`${path}: empty body`);
-      if (path.endsWith('.html') && !body.includes('<title')) failures.push(`${path}: no <title> marker`);
+      if (path.endsWith('.html') && !body.includes('<title'))
+        failures.push(`${path}: no <title> marker`);
       if (body.includes('"/packages/') || body.includes("'/packages/")) {
         failures.push(`${path}: unrewritten root-absolute /packages/ reference`);
       }
@@ -403,7 +458,8 @@ function parseArgs(argv) {
   if (args.stage !== undefined && (args.stage.length === 0 || args.stage.startsWith('--'))) {
     throw new Error('--stage requires a directory');
   }
-  if (!Number.isInteger(args.port) || args.port < 0) throw new Error('--port requires a non-negative integer');
+  if (!Number.isInteger(args.port) || args.port < 0)
+    throw new Error('--port requires a non-negative integer');
   return args;
 }
 
@@ -418,13 +474,18 @@ async function main() {
   const args = parseArgs(process.argv.slice(2));
   const { failures, references } = auditDemos(rootDir);
   if (failures.length > 0) fail(failures);
-  console.log(`✅ audit: ${references.length} workspace artifact reference(s), all demo sources consistent.`);
+  console.log(
+    `✅ audit: ${references.length} workspace artifact reference(s), all demo sources consistent.`,
+  );
 
   const wantsStage = args.smoke || args.stage !== undefined;
   if (args.withDist || wantsStage) {
     const missing = checkDistFiles(rootDir, references);
     if (missing.length > 0) {
-      fail([`missing ${missing.length} built artifact(s) — run \`npm run build\` first:`, ...missing.map((m) => `  ${m}`)]);
+      fail([
+        `missing ${missing.length} built artifact(s) — run \`npm run build\` first:`,
+        ...missing.map((m) => `  ${m}`),
+      ]);
     }
     console.log('✅ dist: every referenced artifact exists.');
   }

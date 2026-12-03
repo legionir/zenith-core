@@ -1,5 +1,10 @@
 import { expectTypeOf } from 'vitest';
-import { createTrustedTypesPolicy, setSafeInnerHTML, type TrustedTypePolicy, type SafeInnerHTMLOptions } from '../src';
+import {
+  createTrustedTypesPolicy,
+  setSafeInnerHTML,
+  type TrustedTypePolicy,
+  type SafeInnerHTMLOptions,
+} from '../src';
 declare const policy: TrustedTypePolicy;
 expectTypeOf(policy.createHTML('')).toEqualTypeOf<unknown>();
 expectTypeOf(policy.createScriptURL('')).toEqualTypeOf<unknown>();

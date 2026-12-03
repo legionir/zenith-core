@@ -137,7 +137,12 @@ export function zenAnimate(
     respectReducedMotion?: boolean;
   } = DEFAULT_ANIMATE_OPTIONS,
 ): Promise<void> {
-  if (Array.isArray(keyframesOrConfig)) deprecate('ZEN-DEPR-085', 'zenAnimate(el, keyframes, options)', 'zenAnimate(el, { keyframes, ...options })');
+  if (Array.isArray(keyframesOrConfig))
+    deprecate(
+      'ZEN-DEPR-085',
+      'zenAnimate(el, keyframes, options)',
+      'zenAnimate(el, { keyframes, ...options })',
+    );
   const keyframes = Array.isArray(keyframesOrConfig)
     ? keyframesOrConfig
     : keyframesOrConfig.keyframes;
@@ -322,7 +327,7 @@ export function parseAnimateAttr(value: string): ParsedAnimateAttr {
 export function processAnimate(
   el: HTMLElement,
   attrValue: string,
-  _context?: Record<string, any>,
+  _context?: Record<string, unknown>,
 ): () => void {
   // حذف attribute برای جلوگیری از re-trigger در walkهای بعدی (مثلاً HMR).
   // این الگو با سایر directiveها (مثل zen-if) یکپارچه است.

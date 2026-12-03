@@ -4,8 +4,13 @@
 // تغییر رفتار (#40، code-first: نوشته‌شده، اجرا نشده).
 
 import { signal } from '@zenith/state';
-import { DEFAULTS, type AlertOptions, type ConfirmOptions, type Notification, type NotifyOptions } from './notification-types';
-
+import {
+  DEFAULTS,
+  type AlertOptions,
+  type ConfirmOptions,
+  type Notification,
+  type NotifyOptions,
+} from './notification-types';
 
 // ============================================================
 // Internal State
@@ -13,7 +18,9 @@ import { DEFAULTS, type AlertOptions, type ConfirmOptions, type Notification, ty
 
 export const notifications = signal<Notification[]>([]);
 export const queuedNotifications = signal<Notification[]>([]);
-export const activeAlerts = signal<Array<{ id: string; options: AlertOptions; resolve: () => void }>>([]);
+export const activeAlerts = signal<
+  Array<{ id: string; options: AlertOptions; resolve: () => void }>
+>([]);
 export const activeConfirms = signal<
   Array<{ id: string; options: ConfirmOptions; resolve: (value: boolean) => void }>
 >([]);

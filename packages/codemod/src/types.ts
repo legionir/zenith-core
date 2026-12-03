@@ -72,3 +72,16 @@ export interface RunCodemodsOptions {
   /** نوشتن روی دیسک (پیش‌فرض false = dry-run). */
   readonly write?: boolean;
 }
+
+/**
+ * #53: پیش‌فرض‌های منجمد برای `@zenith/codemod` (`RunCodemodsOptions`).
+ * `transforms` پیش‌فرض ندارد که ثابت باشد (همهٔ transformها — پویا) و
+ * `files` غایب یعنی اسکن root.
+ * @default { root: '.', write: false }
+ * @since 1.5.0
+ * @public
+ */
+export const DEFAULTS = /* @__PURE__ */ Object.freeze({
+  root: '.',
+  write: false,
+});

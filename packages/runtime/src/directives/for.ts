@@ -1,4 +1,4 @@
-import { effect, signal, type Signal } from '@zenith/state';
+import { effect, getOwner, setOwner, signal, type Signal } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { logger } from '@zenith/logger';
 import { zenForNoZenKeyError, ZenithError, ErrorCode } from '@zenith/errors';
@@ -12,7 +12,35 @@ interface LoopItem {
   disposes: (() => void)[];
 }
 
-/** Keyed/static list binding; child context is dynamic and caller-owned. @public */
+/**
+ * Bind one row's children under a detached owner.
+ *
+ * Child effects created while the for-effect runs would otherwise become
+ * children of the for-effect's owner, and `effect()` disposes all owner
+ * children at the start of every re-run — so a keyed row that is *moved*
+ * (not rebuilt) would keep its DOM but lose its live zen-text/zen-model
+ * bindings the first time the list changes. Row bindings are owned by the
+ * row itself instead: their disposals live in `disposes` and run when the
+ * row is removed or the list is torn down.
+ */
+function bindRowChildren(
+  node: HTMLElement,
+  localContext: Record<string, unknown>,
+  disposes: (() => void)[],
+  processChildren: (
+    node: HTMLElement,
+    localContext: Record<string, unknown>,
+    disposes: (() => void)[],
+  ) => void,
+): void {
+  const previousOwner = getOwner();
+  setOwner(null);
+  try {
+    processChildren(node, localContext, disposes);
+  } finally {
+    setOwner(previousOwner);
+  }
+}
 export function processFor(
   el: HTMLElement,
   expr: string,
@@ -122,10 +150,15 @@ export function processFor(
         const newNode = template.cloneNode(true) as HTMLElement;
 
         // Context ساده با مقادیر مستقیم (بدون Signal، بدون getter).
-        const localContext = createStaticLoopContext(context, { itemName, indexName, item, index: i });
+        const localContext = createStaticLoopContext(context, {
+          itemName,
+          indexName,
+          item,
+          index: i,
+        });
 
         const disposes: (() => void)[] = [];
-        processChildren(newNode, localContext, disposes);
+        bindRowChildren(newNode, localContext, disposes, processChildren);
 
         const loopItem: LoopItem = { node: newNode, disposes };
         staticItems.push(loopItem);
@@ -156,7 +189,13 @@ export function processFor(
       const item = arr[i];
 
       // محاسبه‌ی کلید این آیتم.
-      const key = computeKey(keyEvalFn, { item, index: i, parentContext: context, itemName, indexName });
+      const key = computeKey(keyEvalFn, {
+        item,
+        index: i,
+        parentContext: context,
+        itemName,
+        indexName,
+      });
 
       // BUG FIX (BUG-08): کلیدهای index همیشه یکتا هستند (i یکتا است)،
       // پس این بررسی برای حالت !keyExpr مرده بود. اما برای zen-key،
@@ -199,10 +238,15 @@ export function processFor(
         const indexSignal = signal(i);
 
         // Context محلی که $item و $index روی آن تعریف شده‌اند.
-        const localContext = createLoopContext(context, { itemName, indexName, itemSignal, indexSignal });
+        const localContext = createLoopContext(context, {
+          itemName,
+          indexName,
+          itemSignal,
+          indexSignal,
+        });
 
         const disposes: (() => void)[] = [];
-        processChildren(newNode, localContext, disposes);
+        bindRowChildren(newNode, localContext, disposes, processChildren);
 
         loopItem = { node: newNode, itemSignal, indexSignal, disposes };
         itemsByKey.set(key, loopItem);

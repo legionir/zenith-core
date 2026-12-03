@@ -4,9 +4,14 @@
 
 import { s, defineOptions, type Schema } from '@zenith/schema';
 import { CACHE_STRATEGIES as SW_CACHE_STRATEGIES } from './sw-types';
-import type { RouteConfig, RouteMatcher, RegisterSWOptions, SWConfig, SWRuntimeConfig } from './sw-types';
+import type {
+  RouteConfig,
+  RouteMatcher,
+  RegisterSWOptions,
+  SWConfig,
+  SWRuntimeConfig,
+} from './sw-types';
 import { CACHE_VERSION } from './sw-state';
-
 
 /**
  * FEATURE (v0.4.0): ثبت پیکربندی SW.
@@ -113,8 +118,12 @@ export const registerSWOptions = defineOptions<RegisterSWOptions>(
   'RegisterSWOptions',
   s.object({
     scope: s.default(s.string({ min: 1 }), '/'),
-    onUpdateFound: s.optional(s.fn() as unknown as Schema<(registration: ServiceWorkerRegistration) => void>),
-    onControllerChange: s.optional(s.fn() as unknown as Schema<(controller: ServiceWorker | null) => void>),
+    onUpdateFound: s.optional(
+      s.fn() as unknown as Schema<(registration: ServiceWorkerRegistration) => void>,
+    ),
+    onControllerChange: s.optional(
+      s.fn() as unknown as Schema<(controller: ServiceWorker | null) => void>,
+    ),
     onError: s.optional(s.fn() as unknown as Schema<(error: Error) => void>),
   }),
 );

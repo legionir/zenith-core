@@ -79,6 +79,14 @@ function signalFragment(text: string, offset: number): string | null {
 }
 
 /**
+ * Signal completions for the word at the cursor — the word itself is never
+ * its own completion candidate (completing `$us` to `$us` is a no-op).
+ */
+function completeSignalsForFragment(text: string, fragment: string): LspCompletionItem[] {
+  return completeSignals(text, fragment).filter((item) => item.label !== `$${fragment}`);
+}
+
+/**
  * Route a completion request by cursor context: inside an attribute name →
  * directives; inside an attribute value or after `$` → signals in scope.
  *
@@ -94,9 +102,15 @@ export function completeAt(text: string, offset: number): LspCompletionItem[] {
       if (fragment.includes(':')) return [];
       return completeDirectives(fragment);
     }
-    if (attr.value !== null && attr.valueStart !== null && attr.valueEnd !== null && safe >= attr.valueStart && safe <= attr.valueEnd) {
+    if (
+      attr.value !== null &&
+      attr.valueStart !== null &&
+      attr.valueEnd !== null &&
+      safe >= attr.valueStart &&
+      safe <= attr.valueEnd
+    ) {
       const fragment = signalFragment(attr.value, safe - attr.valueStart);
-      if (fragment !== null) return completeSignals(text, fragment);
+      if (fragment !== null) return completeSignalsForFragment(text, fragment);
       return [];
     }
   }
@@ -106,6 +120,7 @@ export function completeAt(text: string, offset: number): LspCompletionItem[] {
     return completeDirectives(nameFragment);
   }
   const bareSignal = signalFragment(text, safe);
-  if (bareSignal !== null && bareSignal.length > 0) return completeSignals(text, bareSignal);
+  if (bareSignal !== null && bareSignal.length > 0)
+    return completeSignalsForFragment(text, bareSignal);
   return [];
 }

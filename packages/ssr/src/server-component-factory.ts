@@ -5,7 +5,6 @@
 
 import type { ServerComponent } from './server-component-types';
 
-
 // ── FACTORY ──
 
 /**

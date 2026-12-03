@@ -3,12 +3,10 @@
 // ثبت Effect در صف (scheduleEffect/schedule/nextTick/setEffectDisposal) —
 // استخراج مکانیکی از scheduler.ts، بدون تغییر رفتار (#40).
 
-import { deprecate } from '@zenith/errors';
 import { normalizePriority, Priority, type PriorityInput } from './scheduler-priority';
 import { _sched, queue, effectDisposalMap } from './scheduler-state';
 import { _customAdapter } from './scheduler-adapter';
 import { flushQueue } from './scheduler-flush';
-
 
 /**
  * ثبت یک Effect در صف برای اجرا در microtask بعدی.
@@ -54,20 +52,6 @@ export function scheduleEffect(
   if (!_sched.isFlushing && !_sched.flushPromise) {
     _sched.flushPromise = Promise.resolve().then(flushQueue);
   }
-}
-
-/**
- * @deprecated #117 — یک نام مبنا برای ثبت Effect: `scheduleEffect`.
- * `schedule` تنها یک alias سازگار است که یک‌بار ZEN-DEPR-025 هشدار می‌دهد و
- * به `scheduleEffect` delegate می‌کند (حذف در ۲.۰ — DEC-026).
- */
-export function schedule(
-  effectFn: () => void,
-  priority: PriorityInput = Priority.normal,
-  disposed?: () => boolean,
-): void {
-  deprecate('ZEN-DEPR-025', 'schedule()', 'scheduleEffect()');
-  scheduleEffect(effectFn, priority, disposed);
 }
 
 /**

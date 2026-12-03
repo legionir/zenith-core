@@ -39,18 +39,33 @@ export function isStrictParityEnabled(): boolean {
  * @param hint Suggestion on how to avoid the divergence
  */
 /** Parity diagnostic configuration. @public */
-export interface ParityDivergenceOptions { description: string; hint?: string; }
-const divergenceOptions = /* @__PURE__ */ defineOptions<ParityDivergenceOptions>('ParityDivergenceOptions', s.object({ description: s.string(), hint: s.optional(s.string()) }));
+export interface ParityDivergenceOptions {
+  description: string;
+  hint?: string;
+}
+const divergenceOptions = /* @__PURE__ */ defineOptions<ParityDivergenceOptions>(
+  'ParityDivergenceOptions',
+  s.object({ description: s.string(), hint: s.optional(s.string()) }),
+);
 /** @public */
 export function reportParityDivergence(directive: string, options: ParityDivergenceOptions): void;
 /** @public @deprecated Use reportParityDivergence(directive, { description, hint }) (ZEN-DEPR-087). */
 export function reportParityDivergence(directive: string, description: string, hint?: string): void;
-export function reportParityDivergence(directive: string, optionsOrDescription: ParityDivergenceOptions | string, legacyHint?: string): void {
+export function reportParityDivergence(
+  directive: string,
+  optionsOrDescription: ParityDivergenceOptions | string,
+  legacyHint?: string,
+): void {
   let description: string, hint: string | undefined;
   if (typeof optionsOrDescription === 'string' || arguments.length > 2) {
-    deprecate('ZEN-DEPR-087', 'reportParityDivergence(directive, description, hint)', 'reportParityDivergence(directive, { description, hint })');
+    deprecate(
+      'ZEN-DEPR-087',
+      'reportParityDivergence(directive, description, hint)',
+      'reportParityDivergence(directive, { description, hint })',
+    );
     // Explicit legacy arity keeps historical JavaScript/default-argument behavior.
-    description = optionsOrDescription as string; hint = legacyHint;
+    description = optionsOrDescription as string;
+    hint = legacyHint;
   } else {
     ({ description, hint } = divergenceOptions.resolve(optionsOrDescription));
   }
@@ -81,29 +96,58 @@ export function reportParityDivergence(directive: string, optionsOrDescription: 
  * Emits a parity warning if they differ (only in strict mode).
  */
 /** Runtime/compiler operands are unvalidated values, not inferred domain data. @public */
-export interface ParityAssertionOptions { runtimeValue: unknown; expectedCompilerValue: unknown; description: string; }
-const assertionOptions = /* @__PURE__ */ defineOptions<ParityAssertionOptions>('ParityAssertionOptions', s.object({
-  runtimeValue: s.custom<unknown>(() => true, 'runtime value'), expectedCompilerValue: s.custom<unknown>(() => true, 'compiler value'), description: s.string(),
-}));
+export interface ParityAssertionOptions {
+  runtimeValue: unknown;
+  expectedCompilerValue: unknown;
+  description: string;
+}
+const assertionOptions = /* @__PURE__ */ defineOptions<ParityAssertionOptions>(
+  'ParityAssertionOptions',
+  s.object({
+    // Operands are opaque values: `undefined` is a legitimate runtime value
+    // (e.g. an unset binding), so the fields are optional — a required
+    // `s.custom` field could never receive an explicit `undefined` because
+    // `defineOptions.resolve` drops `undefined` entries before validation.
+    runtimeValue: s.optional(s.custom<unknown>(() => true, 'runtime value')),
+    expectedCompilerValue: s.optional(s.custom<unknown>(() => true, 'compiler value')),
+    description: s.string(),
+  }),
+);
 /** @public */
 export function assertParity(directive: string, options: ParityAssertionOptions): boolean;
 /** @public @deprecated Use assertParity(directive, { runtimeValue, expectedCompilerValue, description }) (ZEN-DEPR-088). */
-export function assertParity(directive: string, runtimeValue: unknown, expectedCompilerValue: unknown, description: string): boolean;
-export function assertParity(directive: string, optionsOrValue: unknown, legacyExpected?: unknown, legacyDescription?: string): boolean {
+export function assertParity(
+  directive: string,
+  runtimeValue: unknown,
+  expectedCompilerValue: unknown,
+  description: string,
+): boolean;
+export function assertParity(
+  directive: string,
+  optionsOrValue: unknown,
+  legacyExpected?: unknown,
+  legacyDescription?: string,
+): boolean {
   let runtimeValue: unknown, expectedCompilerValue: unknown, description: string;
   if (arguments.length > 2) {
-    deprecate('ZEN-DEPR-088', 'assertParity(directive, runtime, expected, description)', 'assertParity(directive, { runtimeValue, expectedCompilerValue, description })');
-    runtimeValue = optionsOrValue; expectedCompilerValue = legacyExpected; description = legacyDescription!;
+    deprecate(
+      'ZEN-DEPR-088',
+      'assertParity(directive, runtime, expected, description)',
+      'assertParity(directive, { runtimeValue, expectedCompilerValue, description })',
+    );
+    runtimeValue = optionsOrValue;
+    expectedCompilerValue = legacyExpected;
+    description = legacyDescription!;
   } else {
-    ({ runtimeValue, expectedCompilerValue, description } = assertionOptions.resolve(optionsOrValue));
+    ({ runtimeValue, expectedCompilerValue, description } =
+      assertionOptions.resolve(optionsOrValue));
   }
   const match = JSON.stringify(runtimeValue) === JSON.stringify(expectedCompilerValue);
 
   if (!match) {
-    reportParityDivergence(
-      directive,
-      { description: `${description} — runtime: ${JSON.stringify(runtimeValue)}, expected: ${JSON.stringify(expectedCompilerValue)}` },
-    );
+    reportParityDivergence(directive, {
+      description: `${description} — runtime: ${JSON.stringify(runtimeValue)}, expected: ${JSON.stringify(expectedCompilerValue)}`,
+    });
   }
 
   return match;

@@ -5,7 +5,6 @@
 
 import { isRTL } from './jalali-compat';
 
-
 // ── #100: Comprehensive RTL, Logical Direction & Bidirectional Intl Helpers ──
 
 export const RTL_LOCALES: readonly string[] = /* @__PURE__ */ Object.freeze([

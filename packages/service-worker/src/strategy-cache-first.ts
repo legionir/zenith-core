@@ -4,9 +4,12 @@
 // بدون تغییر رفتار (#40).
 
 import { deprecate } from '@zenith/errors';
-import { resolveStrategyOptions, legacyStrategyOptions, type CacheStrategyOptions } from './strategy-options';
+import {
+  resolveStrategyOptions,
+  legacyStrategyOptions,
+  type CacheStrategyOptions,
+} from './strategy-options';
 import { getCaches, offlineResponse } from './strategy-types';
-
 
 /**
  * FEATURE (v0.4.0): استراتژی Cache-First.
@@ -26,9 +29,19 @@ import { getCaches, offlineResponse } from './strategy-types';
 export function cacheFirst(request: Request, options: CacheStrategyOptions): Promise<Response>;
 /** @public @deprecated Use cacheFirst(request, { cacheName }). */
 export function cacheFirst(request: Request, cacheName: string): Promise<Response>;
-export async function cacheFirst(request: Request, options: CacheStrategyOptions | string): Promise<Response> {
-  if (typeof options === 'string') deprecate('ZEN-DEPR-079', 'cacheFirst(request, cacheName)', 'cacheFirst(request, { cacheName })');
-  const { cacheName } = resolveStrategyOptions(typeof options === 'string' ? legacyStrategyOptions({ cacheName: options }) : options);
+export async function cacheFirst(
+  request: Request,
+  options: CacheStrategyOptions | string,
+): Promise<Response> {
+  if (typeof options === 'string')
+    deprecate(
+      'ZEN-DEPR-079',
+      'cacheFirst(request, cacheName)',
+      'cacheFirst(request, { cacheName })',
+    );
+  const { cacheName } = resolveStrategyOptions(
+    typeof options === 'string' ? legacyStrategyOptions({ cacheName: options }) : options,
+  );
   // SECURITY (v0.5.0): POST guard — جلوگیری از تطبیقِ cache GET با درخواست POST.
   // `cache.match(request)` می‌تواند یک response مربوط به GET را برای POST هم match
   // کند که خطرناک است. mutationها مستقیماً به شبکه می‌روند (networkOnly fallback).

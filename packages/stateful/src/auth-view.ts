@@ -62,9 +62,11 @@ function isAuthLike(value: unknown): value is AuthLike {
   return (
     value !== null &&
     typeof value === 'object' &&
-    'signal' in value && typeof value.signal === 'object' &&
+    'signal' in value &&
+    typeof value.signal === 'object' &&
     value.signal !== null &&
-    'get' in value.signal && typeof value.signal.get === 'function'
+    'get' in value.signal &&
+    typeof value.signal.get === 'function'
   );
 }
 
@@ -75,8 +77,10 @@ function isAuthSignal(value: unknown): value is Pick<Signal<AuthState>, 'get'> {
   return (
     value !== null &&
     typeof value === 'object' &&
-    'get' in value && typeof value.get === 'function' &&
-    'set' in value && typeof value.set === 'function'
+    'get' in value &&
+    typeof value.get === 'function' &&
+    'set' in value &&
+    typeof value.set === 'function'
   );
 }
 

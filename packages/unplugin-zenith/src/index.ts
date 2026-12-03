@@ -27,7 +27,12 @@ export {
   resolveCompileOptions,
 } from './compile-types';
 /** @public */
-export { clearCompileCache, getCompileCacheStats, hasZenithDirectives, getModuleName } from './compile-scan';
+export {
+  clearCompileCache,
+  getCompileCacheStats,
+  hasZenithDirectives,
+  getModuleName,
+} from './compile-scan';
 /** @public */
 export { transformHtml } from './compile-transform';
 /** @public */

@@ -75,8 +75,10 @@ export function createDisposer(): Disposer {
     },
     remove(cleanup: Cleanup | Disposable): boolean {
       if (disposed) return false;
-      const index = cleanups.indexOf(cleanup); if (index < 0) return false;
-      cleanups.splice(index, 1); return true;
+      const index = cleanups.indexOf(cleanup);
+      if (index < 0) return false;
+      cleanups.splice(index, 1);
+      return true;
     },
     isDisposed: () => disposed,
     run,

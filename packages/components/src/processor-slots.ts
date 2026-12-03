@@ -5,7 +5,6 @@
 
 import { logger } from '@zenith/logger';
 
-
 /**
  * پر کردن slotهای داخل قالب کامپوننت با محتوای تگ کامپوننت.
  *
@@ -23,7 +22,10 @@ import { logger } from '@zenith/logger';
  * @param content      DocumentFragment کلون‌شده از قالب کامپوننت.
  * @param slotContents محتوای slotها (از buildSlotContents).
  */
-export function fillSlots(content: DocumentFragment, slotContents: Map<string, HTMLElement[]>): void {
+export function fillSlots(
+  content: DocumentFragment,
+  slotContents: Map<string, HTMLElement[]>,
+): void {
   const slots = content.querySelectorAll('slot');
   // اگر هیچ slotی در قالب نبود، چیزی برای پر کردن نیست.
   if (slots.length === 0) return;

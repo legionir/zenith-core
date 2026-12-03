@@ -78,18 +78,26 @@ describe('lazy binding through the walker (#88)', () => {
   });
 
   it('binds a discovered date-picker asynchronously with markers', async () => {
-    document.body.innerHTML = '<div id="root"><zen-date-picker value="1403/01/01"></zen-date-picker></div>';
+    document.body.innerHTML =
+      '<div id="root"><zen-date-picker value="1403/01/01"></zen-date-picker></div>';
     const el = document.querySelector('zen-date-picker') as HTMLElement;
     const dispose = processDOM(document.getElementById('root')!, {});
     // Synchronous discovery mark: the chunk is on its way.
     expect(el.getAttribute('data-zen-lazy')).toBe('loading');
     expect(isLazyBound(el, 'zen-date-picker')).toBe(false);
-    await tick();
-    await tick();
+    // The chunk is a real dynamic import: its first load pays the
+    // transform/fetch cost (hundreds of ms cold), so poll until bound
+    // instead of assuming a fixed number of macrotasks. The assertions
+    // below are unchanged — only the wait is robust.
+    await vi.waitFor(() => expect(isLazyBound(el, 'zen-date-picker')).toBe(true), {
+      timeout: 10_000,
+    });
     expect(isLazyBound(el, 'zen-date-picker')).toBe(true);
     expect(el.getAttribute('data-zen-lazy')).toBeNull();
     // Parity with the eager path: the same calendar rendered.
-    expect(el.shadowRoot?.querySelector('.zen-date-picker__label')?.textContent).toContain('فروردین');
+    expect(el.shadowRoot?.querySelector('.zen-date-picker__label')?.textContent).toContain(
+      'فروردین',
+    );
     dispose();
     // Re-walk never double-binds.
     const second = processDOM(document.getElementById('root')!, {});
@@ -99,7 +107,8 @@ describe('lazy binding through the walker (#88)', () => {
   });
 });
 
-describe('lazy load lifecycle (#88)', () => {  it('shares one import across concurrent discoveries (single-flight)', async () => {
+describe('lazy load lifecycle (#88)', () => {
+  it('shares one import across concurrent discoveries (single-flight)', async () => {
     const gate = deferred<Record<string, unknown>>();
     const load = vi.fn(() => gate.promise);
     registerLazyDirective({ name: 'zen-fancy', match: { attribute: 'zen-fancy' }, load });
@@ -147,7 +156,11 @@ describe('lazy load lifecycle (#88)', () => {  it('shares one import across conc
 
   it('never binds an element removed before the load finishes', async () => {
     const gate = deferred<Record<string, unknown>>();
-    registerLazyDirective({ name: 'zen-fancy', match: { attribute: 'zen-fancy' }, load: () => gate.promise });
+    registerLazyDirective({
+      name: 'zen-fancy',
+      match: { attribute: 'zen-fancy' },
+      load: () => gate.promise,
+    });
     const el = document.createElement('b'); // detached: isConnected === false
     const disposes: Array<() => void> = [];
     const invoke = vi.fn();
@@ -160,7 +173,11 @@ describe('lazy load lifecycle (#88)', () => {  it('shares one import across conc
 
   it('skips the bind when navigation disposes before the load finishes', async () => {
     const gate = deferred<Record<string, unknown>>();
-    registerLazyDirective({ name: 'zen-fancy', match: { attribute: 'zen-fancy' }, load: () => gate.promise });
+    registerLazyDirective({
+      name: 'zen-fancy',
+      match: { attribute: 'zen-fancy' },
+      load: () => gate.promise,
+    });
     document.body.innerHTML = '<div><b id="a"></b></div>';
     const disposes: Array<() => void> = [];
     const invoke = vi.fn(() => () => undefined);
@@ -174,7 +191,11 @@ describe('lazy load lifecycle (#88)', () => {  it('shares one import across conc
 
   it('binds synchronously once preloaded (SSR path)', async () => {
     const invoke = vi.fn(() => () => undefined);
-    registerLazyDirective({ name: 'zen-fancy', match: { attribute: 'zen-fancy' }, load: async () => ({}) });
+    registerLazyDirective({
+      name: 'zen-fancy',
+      match: { attribute: 'zen-fancy' },
+      load: async () => ({}),
+    });
     await preloadLazyDirectives(['zen-fancy']);
     expect(getLoadedProcessor('zen-fancy')).toBeDefined();
     document.body.innerHTML = '<div><b id="a"></b></div>';

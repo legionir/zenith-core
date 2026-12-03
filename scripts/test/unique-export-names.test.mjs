@@ -71,8 +71,8 @@ describe('#119 — unique public export names', () => {
   // ── تست منفی: نام تکراری تازه باید گیت را قرمز کند ──
   it('یک نام تعریف‌شده در دو پکیج را تخلف می‌داند (probe)', () => {
     const root = makeProbe({
-      alpha: 'export function duplicated(): void {}\n',
-      beta: 'export function duplicated(): void {}\n',
+      alpha: '/** @public */\nexport function duplicated(): void {}\n',
+      beta: '/** @public */\nexport function duplicated(): void {}\n',
     });
     const report = auditUniqueExportNames({ root, allowlist: [] });
     expect(report.collisions).toBe(1);
@@ -83,7 +83,7 @@ describe('#119 — unique public export names', () => {
 
   it('re-export از پکیج دیگر (facade) تخلف نیست (probe)', () => {
     const root = makeProbe({
-      alpha: 'export function sharedHelper(): void {}\n',
+      alpha: '/** @public */\nexport function sharedHelper(): void {}\n',
       beta: "export { sharedHelper } from '@zenith/alpha';\n",
     });
     const report = auditUniqueExportNames({ root, allowlist: [] });
@@ -93,7 +93,7 @@ describe('#119 — unique public export names', () => {
 
   it('alias با JSDoc @deprecated تخلف نیست (probe)', () => {
     const root = makeProbe({
-      alpha: 'export function newName(): void {}\n',
+      alpha: '/** @public */\nexport function newName(): void {}\n',
       beta: '/**\n * @deprecated استفاده از newName\n */\nexport function newName(): void {}\n',
     });
     const report = auditUniqueExportNames({ root, allowlist: [] });
@@ -102,8 +102,8 @@ describe('#119 — unique public export names', () => {
 
   it('ردیف allowlist باید پکیج‌ها را کامل پوشش دهد (probe)', () => {
     const root = makeProbe({
-      alpha: 'export const shared = 1;\n',
-      beta: 'export const shared = 2;\n',
+      alpha: '/** @public */\nexport const shared = 1;\n',
+      beta: '/** @public */\nexport const shared = 2;\n',
     });
     const partial = auditUniqueExportNames({
       root,

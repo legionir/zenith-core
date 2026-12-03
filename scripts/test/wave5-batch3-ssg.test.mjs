@@ -124,8 +124,8 @@ describe('Wave 5 NEW-PACKAGES P2 Batch 3 — Static Site Generation (#163)', () 
     expect(robots).toContain('Sitemap: https://x.dev/sitemap.xml');
   });
 
-  it('CLI: دستور "zenith ssg" در index.ts ثبت شده و runSsg فایل‌ها را می‌نویسد', () => {
-    const cliIndex = readFileSync('packages/cli/src/index.ts', 'utf8');
+  it('CLI: دستور "zenith ssg" در commands/legacy.ts ثبت شده و runSsg فایل‌ها را می‌نویسد', () => {
+    const cliIndex = readFileSync('packages/cli/src/commands/legacy.ts', 'utf8');
     expect(cliIndex).toContain(".command('ssg')");
     expect(cliIndex).toContain('--sitemap-host');
     const cliSsg = readFileSync('packages/cli/src/ssg.ts', 'utf8');

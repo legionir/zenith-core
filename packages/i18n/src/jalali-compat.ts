@@ -17,7 +17,6 @@ import {
   toPersianDigits,
 } from '@zenith/jalali';
 
-
 /** تبدیل اعداد انگلیسی به فارسی. */
 export function toPersianNums(n: number | string): string {
   return toPersianDigits(n);

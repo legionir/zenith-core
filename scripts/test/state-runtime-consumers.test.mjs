@@ -7,7 +7,12 @@ for (const firstFormat of ['esm', 'cjs']) {
   it(`shares real observer/priority/registry channels when ${firstFormat} is loaded first`, () => {
     const directory = join(process.cwd(), 'packages/state/dist');
     const esm = pathToFileURL(join(directory, 'index.js')).href;
-    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+    const result = spawnSync(
+      process.execPath,
+      [
+        '--input-type=module',
+        '-e',
+        `
       import assert from 'node:assert/strict';
       import { createRequire } from 'node:module';
       const require = createRequire(import.meta.url);
@@ -75,7 +80,10 @@ for (const firstFormat of ['esm', 'cjs']) {
       modern.dispose(); early.dispose(); first.clearRegistry();
       // Real shared data channels, not a claim that the two constructors or
       // nominal declaration graphs have become the same JavaScript value.
-    `], { cwd: process.cwd(), encoding: 'utf8', timeout: 15_000 });
+    `,
+      ],
+      { cwd: process.cwd(), encoding: 'utf8', timeout: 15_000 },
+    );
     // No dist/condition skip. These consumers run only in final validation.
     expect(result.error, result.stderr).toBeUndefined();
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);

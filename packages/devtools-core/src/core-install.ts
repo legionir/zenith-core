@@ -24,7 +24,6 @@ import {
   setCurrentConfig,
 } from './core-state';
 
-
 // ── installDevtoolsCore ──
 
 /**
@@ -39,16 +38,25 @@ function installCore(opts?: DevtoolsCoreOptions): Disposable {
   if (isSSRContext()) return { dispose: noopCleanup };
   const resolved = devtoolsCoreOptions.resolve(opts);
   const g = globalThis as Record<string, unknown>;
-  const defaultEnabled = g.__ZENITH_DEV__ !== false;
+  // #57: the dev flag as `globalThis.__ZENITH_DEV__` (not via the `g`
+  // alias) so the production build's esbuild `define` strips it. The
+  // `__ZENITH_DEVTOOLS_HOOK__` read below stays on `g`: it has no define.
+  const defaultEnabled = globalThis.__ZENITH_DEV__ !== false;
   const effectiveEnabled = opts?.enabled !== undefined ? resolved.enabled : defaultEnabled;
 
   const nextConfig = { ...resolved, enabled: effectiveEnabled, redact: [...resolved.redact] };
-  if (!effectiveEnabled) { setCurrentConfig(nextConfig); return { dispose: noopCleanup }; }
+  if (!effectiveEnabled) {
+    setCurrentConfig(nextConfig);
+    return { dispose: noopCleanup };
+  }
 
   // Read only a proven object capability; a failed installation must not apply
   // its new config to an already-live outside observer.
   const existingHook: unknown = g.__ZENITH_DEVTOOLS_HOOK__;
-  if (existingHook !== null && (typeof existingHook === 'object' || typeof existingHook === 'function')) {
+  if (
+    existingHook !== null &&
+    (typeof existingHook === 'object' || typeof existingHook === 'function')
+  ) {
     const version: unknown = Reflect.get(existingHook, 'version');
     if (version !== undefined) assertHookVersion(version);
   }
@@ -65,7 +73,8 @@ function installCore(opts?: DevtoolsCoreOptions): Disposable {
     onDispose(sig) {
       const id = signalToId.get(sig);
       if (id !== undefined) {
-        signalToId.delete(sig); idToInfo.delete(id);
+        signalToId.delete(sig);
+        idToInfo.delete(id);
         hook.emit('signal:dispose', { id });
       }
     },
@@ -86,9 +95,15 @@ function installCore(opts?: DevtoolsCoreOptions): Disposable {
       untrack(() => {
         try {
           if (activeInstallations.size === 0 && g.__ZENITH_DEVTOOLS_HOOK__ === hook) {
-            if (!Reflect.deleteProperty(g, '__ZENITH_DEVTOOLS_HOOK__') && g.__ZENITH_DEVTOOLS_HOOK__ === hook) Reflect.set(g, '__ZENITH_DEVTOOLS_HOOK__', undefined);
+            if (
+              !Reflect.deleteProperty(g, '__ZENITH_DEVTOOLS_HOOK__') &&
+              g.__ZENITH_DEVTOOLS_HOOK__ === hook
+            )
+              Reflect.set(g, '__ZENITH_DEVTOOLS_HOOK__', undefined);
           }
-        } catch { /* observer/token teardown must survive hostile global accessors */ }
+        } catch {
+          /* observer/token teardown must survive hostile global accessors */
+        }
       });
     },
   };

@@ -4,13 +4,7 @@
 // `resetForTesting()` از `@zenith/testing` تبدیل می‌شوند؛ بیرون از تست فقط
 // manual (در کد production نباید صدا زده شوند).
 import ts from 'typescript';
-import {
-  ensureNamedImport,
-  manual,
-  removeSpecifiers,
-  resolvesTo,
-  type TextEdit,
-} from '../edits';
+import { ensureNamedImport, manual, removeSpecifiers, resolvesTo, type TextEdit } from '../edits';
 import type { ManualItem } from '../types';
 import type { Transform, TransformContext } from '../transform';
 

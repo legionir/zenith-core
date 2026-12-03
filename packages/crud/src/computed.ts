@@ -122,9 +122,11 @@ export function buildComputeds(this: CrudScope): void {
 export function markComputedAsSignalLike<T>(c: ReadonlySignal<T>): void {
   const obj = c;
   if (typeof Reflect.get(obj, 'set') !== 'function') {
-    Object.assign(obj, { set: function () {
-      // Legacy no-op marker only: never advertised as a writable Signal.
-    } });
+    Object.assign(obj, {
+      set: function () {
+        // Legacy no-op marker only: never advertised as a writable Signal.
+      },
+    });
   }
 }
 

@@ -160,10 +160,7 @@ describe('@zenith/templates', () => {
   it('every template dependency resolves to a pinned range', () => {
     for (const kind of TEMPLATE_KINDS) {
       const pkg = JSON.parse(getTemplateManifest('deps', kind)['package.json'] as string);
-      for (const name of [
-        ...Object.keys(pkg.dependencies),
-        ...Object.keys(pkg.devDependencies),
-      ]) {
+      for (const name of [...Object.keys(pkg.dependencies), ...Object.keys(pkg.devDependencies)]) {
         if (name.startsWith('@zenith/')) expect(() => dependencyVersion(name)).not.toThrow();
       }
     }
@@ -188,8 +185,8 @@ describe('@zenith/templates', () => {
   it('exposes frozen DEFAULTS', () => {
     expect(Object.isFrozen(DEFAULTS)).toBe(true);
     expect(DEFAULTS.kind).toBe('spa');
-    expect(readFileSync(new URL('../templates/shared/tsconfig.json', import.meta.url), 'utf8')).toContain(
-      '"strict": true',
-    );
+    expect(
+      readFileSync(new URL('../templates/shared/tsconfig.json', import.meta.url), 'utf8'),
+    ).toContain('"strict": true');
   });
 });

@@ -7,7 +7,6 @@ import { createReservedError } from '@zenith/errors';
 import { validate } from './validate-engine';
 import type { Schema } from './s';
 
-
 // ── parseConfigAttr ──
 
 /**

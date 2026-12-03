@@ -12,4 +12,10 @@ export interface CompileSession {
   varCounter: number;
 }
 /** @internal */
-export interface DirectiveInput { session: CompileSession; varName: string; parentVar: string; allDirectives: DirectiveInfo[]; el: Element; }
+export interface DirectiveInput {
+  session: CompileSession;
+  varName: string;
+  parentVar: string;
+  allDirectives: DirectiveInfo[];
+  el: Element;
+}

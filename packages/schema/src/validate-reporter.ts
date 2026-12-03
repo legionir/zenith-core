@@ -5,7 +5,6 @@
 
 import type { Issue } from './types';
 
-
 export function isDev(): boolean {
   return globalThis.__ZENITH_DEV__ !== false;
 }

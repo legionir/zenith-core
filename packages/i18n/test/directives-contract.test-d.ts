@@ -32,8 +32,6 @@ describe('#120 — i18n binder contract stays a subset of the engine contract', 
   });
 
   it('createI18nDirectives() output registers on a real engine app', () => {
-    expectTypeOf<ReturnType<typeof createI18nDirectives>>().toMatchTypeOf<
-      DirectiveDefinition[]
-    >();
+    expectTypeOf<ReturnType<typeof createI18nDirectives>>().toMatchTypeOf<DirectiveDefinition[]>();
   });
 });

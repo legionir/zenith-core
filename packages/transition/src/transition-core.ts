@@ -4,9 +4,20 @@
 // بدون تغییر رفتار (#40).
 
 import { prefersReducedMotion } from './animate';
-import { DEFAULT_CLASSES, classTokens, measureTransitionDuration, addClasses, removeClasses } from './transition-classes';
-import type { TransitionDirection, TransitionClasses, TransitionOptions, TransitionRun, TransitionController } from './transition-types';
-
+import {
+  DEFAULT_CLASSES,
+  classTokens,
+  measureTransitionDuration,
+  addClasses,
+  removeClasses,
+} from './transition-classes';
+import type {
+  TransitionDirection,
+  TransitionClasses,
+  TransitionOptions,
+  TransitionRun,
+  TransitionController,
+} from './transition-types';
 
 /**
  * ساخت یک کنترلر transition قابل استفاده مجدد.
@@ -24,10 +35,14 @@ export function createTransition(
     ...options.classes,
   };
   const activeRuns = new Map<HTMLElement, TransitionRun>();
-  const versions = new WeakMap<HTMLElement, number>(); let sequence = 0;
+  const versions = new WeakMap<HTMLElement, number>();
+  let sequence = 0;
   const duration = options.duration ?? 300;
   let disposed = false;
 
+  // #116/DEC-032: هر دو `cancel` این فایل (run کامل‌شده و run فعال) لغو یک
+  // *اجرای* در حال انجام‌اند (run-scoped)، نه چرخهٔ عمر؛ خودِ controller
+  // متد `dispose()` دارد. در گیت cleanup-hygiene allowlist شده‌اند.
   const createCompletedRun = (): TransitionRun => ({
     finished: Promise.resolve(),
     cancel: () => {},
@@ -36,7 +51,8 @@ export function createTransition(
   function run(element: HTMLElement, direction: TransitionDirection): TransitionRun {
     if (disposed) return createCompletedRun();
 
-    const version = ++sequence; versions.set(element, version);
+    const version = ++sequence;
+    versions.set(element, version);
     activeRuns.get(element)?.cancel();
 
     if (direction === 'enter') options.onBeforeEnter?.(element);
@@ -46,7 +62,11 @@ export function createTransition(
     // transition حرکتی صرف‌نظر می‌کنیم ولی تمام callbackها را بلافاصله فراخوانی می‌کنیم.
     if (disposed || versions.get(element) !== version) return createCompletedRun();
     const view = element.ownerDocument.defaultView;
-    if (!view || (element.ownerDocument as Document & { __zenithSSR__?: boolean }).__zenithSSR__ || prefersReducedMotion(element.ownerDocument)) {
+    if (
+      !view ||
+      (element.ownerDocument as Document & { __zenithSSR__?: boolean }).__zenithSSR__ ||
+      prefersReducedMotion(element.ownerDocument)
+    ) {
       if (direction === 'enter') options.onAfterEnter?.(element);
       else options.onAfterLeave?.(element);
       options.onComplete?.();
@@ -57,8 +77,15 @@ export function createTransition(
     const active = direction === 'enter' ? classes.enterActive : classes.leaveActive;
     const to = direction === 'enter' ? classes.enterTo : classes.leaveTo;
     const hadClassAttribute = element.hasAttribute('class');
-    const originalClasses = new Map([...new Set([name, from, active, to].flatMap(classTokens))].map(token => [token, element.classList.contains(token)]));
-    const requestFrame = view.requestAnimationFrame?.bind(view) ?? ((callback: FrameRequestCallback) => view.setTimeout(() => callback(Date.now()), 16));
+    const originalClasses = new Map(
+      [...new Set([name, from, active, to].flatMap(classTokens))].map((token) => [
+        token,
+        element.classList.contains(token),
+      ]),
+    );
+    const requestFrame =
+      view.requestAnimationFrame?.bind(view) ??
+      ((callback: FrameRequestCallback) => view.setTimeout(() => callback(Date.now()), 16));
     const cancelFrame = view.cancelAnimationFrame?.bind(view) ?? view.clearTimeout.bind(view);
 
     let settled = false;
@@ -92,7 +119,9 @@ export function createTransition(
           else options.onAfterLeave?.(element);
           options.onComplete?.();
         }
-      } finally { resolveFinished(); }
+      } finally {
+        resolveFinished();
+      }
     };
 
     const onEnd = (event: Event) => {

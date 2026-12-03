@@ -49,16 +49,25 @@ export interface GraphSnapshot {
 }
 
 /** Metadata for a graph signal, not a writable Signal capability. @public */
-export interface GraphSignalOptions { name?: string; value?: unknown; }
+export interface GraphSignalOptions {
+  name?: string;
+  value?: unknown;
+}
 /** Directive graph metadata; strings remain data, not executable expressions. @public */
-export interface GraphDirectiveOptions { directiveType: string; elementSelector: string; expression?: string; }
+export interface GraphDirectiveOptions {
+  directiveType: string;
+  elementSelector: string;
+  expression?: string;
+}
 
 const MAX_NODES_PER_TYPE = 500;
 const realmGraphs = new WeakSet<RuntimeGraph>();
 const resetters = new WeakMap<RuntimeGraph, () => void>();
 const generations = new WeakMap<RuntimeGraph, number>();
 function realmObservationAllowed(): boolean {
-  return untrack(() => isGlobalDiagnosticsAllowed() && Reflect.get(globalThis, '__ZENITH_DEVTOOLS__') !== false);
+  return untrack(
+    () => isGlobalDiagnosticsAllowed() && Reflect.get(globalThis, '__ZENITH_DEVTOOLS__') !== false,
+  );
 }
 function canAccessGraph(instance: RuntimeGraph): boolean {
   return !realmGraphs.has(instance) || realmObservationAllowed();
@@ -77,7 +86,9 @@ export class RuntimeGraph {
     generations.set(this, 0);
     resetters.set(this, () => {
       generations.set(this, (generations.get(this) ?? 0) + 1);
-      this.nodes.clear(); this.edgeKeys.clear(); this.edges.length = 0;
+      this.nodes.clear();
+      this.edgeKeys.clear();
+      this.edges.length = 0;
     });
   }
 
@@ -97,7 +108,11 @@ export class RuntimeGraph {
     });
     if (generation !== generations.get(this) || !canAccessGraph(this)) return;
     const existing = this.nodes.get(id);
-    if (existing?.type === 'signal') { existing.label = name || existing.label; existing.value = value; return; }
+    if (existing?.type === 'signal') {
+      existing.label = name || existing.label;
+      existing.value = value;
+      return;
+    }
     if (existing) this.removeNode(id);
     this.evictIfNeeded('signal');
     this.nodes.set(id, { id, type: 'signal', label: name || id, value, createdAt: Date.now() });
@@ -127,27 +142,59 @@ export class RuntimeGraph {
   /** @public */
   addDirective(id: string, options: GraphDirectiveOptions): void;
   /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */
-  addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;
-  addDirective(id: string, input: GraphDirectiveOptions | string, legacySelector?: string, legacyExpression?: string): void {
+  addDirective(
+    id: string,
+    directiveType: string,
+    elementSelector: string,
+    expression?: string,
+  ): void;
+  addDirective(
+    id: string,
+    input: GraphDirectiveOptions | string,
+    legacySelector?: string,
+    legacyExpression?: string,
+  ): void {
     if (!canAccessGraph(this)) return;
     const generation = generations.get(this);
     const { directiveType, elementSelector, expression } = untrack(() => {
       if (typeof input === 'string') {
-        deprecate('ZEN-DEPR-102', 'addDirective(id, type, selector, expression)', 'addDirective(id, { directiveType, elementSelector, expression })');
-        return { directiveType: input, elementSelector: legacySelector ?? '', expression: legacyExpression };
+        deprecate(
+          'ZEN-DEPR-102',
+          'addDirective(id, type, selector, expression)',
+          'addDirective(id, { directiveType, elementSelector, expression })',
+        );
+        return {
+          directiveType: input,
+          elementSelector: legacySelector ?? '',
+          expression: legacyExpression,
+        };
       }
-      return { directiveType: input.directiveType, elementSelector: input.elementSelector, expression: input.expression };
+      return {
+        directiveType: input.directiveType,
+        elementSelector: input.elementSelector,
+        expression: input.expression,
+      };
     });
     if (generation !== generations.get(this) || !canAccessGraph(this)) return;
     const existing = this.nodes.get(id);
     if (existing?.type === 'directive') {
-      existing.directiveType = directiveType; existing.elementSelector = elementSelector;
-      existing.expression = expression; existing.label = `${directiveType}${expression ? `="${expression}"` : ''}`; return;
+      existing.directiveType = directiveType;
+      existing.elementSelector = elementSelector;
+      existing.expression = expression;
+      existing.label = `${directiveType}${expression ? `="${expression}"` : ''}`;
+      return;
     }
     if (existing) this.removeNode(id);
     this.evictIfNeeded('directive');
-    this.nodes.set(id, { id, type: 'directive', label: `${directiveType}${expression ? `="${expression}"` : ''}`,
-      directiveType, elementSelector, expression, createdAt: Date.now() });
+    this.nodes.set(id, {
+      id,
+      type: 'directive',
+      label: `${directiveType}${expression ? `="${expression}"` : ''}`,
+      directiveType,
+      elementSelector,
+      expression,
+      createdAt: Date.now(),
+    });
   }
 
   addDom(id: string, domTag: string): void {
@@ -216,8 +263,13 @@ export class RuntimeGraph {
 
   getGraph(): GraphSnapshot {
     const allowed = canAccessGraph(this);
-    const nodes = allowed ? Array.from(this.nodes.values(), node => ({ ...node, ...(node.deps ? { deps: node.deps.slice() } : {}) })) : [];
-    const edges = allowed ? this.edges.map(edge => ({ ...edge })) : [];
+    const nodes = allowed
+      ? Array.from(this.nodes.values(), (node) => ({
+          ...node,
+          ...(node.deps ? { deps: node.deps.slice() } : {}),
+        }))
+      : [];
+    const edges = allowed ? this.edges.map((edge) => ({ ...edge })) : [];
     let signals = 0;
     let effects = 0;
     let directives = 0;
@@ -259,7 +311,9 @@ realmGraphs.add(runtimeGraph);
 export const graph = runtimeGraph;
 
 /** Explicit process reset bypasses the request-facing singleton policy. @internal */
-export function resetRuntimeGraphInternal(): void { resetters.get(runtimeGraph)?.(); }
+export function resetRuntimeGraphInternal(): void {
+  resetters.get(runtimeGraph)?.();
+}
 
 /** @public */
 export function getRuntimeGraph(): GraphSnapshot {
@@ -291,19 +345,30 @@ function forwardEdge(event: EdgeEvent, operands: [string, string]): boolean {
       try {
         const browser: unknown = Reflect.get(globalThis, 'window');
         const targets: object[] = [globalThis];
-        if (browser !== null && (typeof browser === 'object' || typeof browser === 'function') && browser !== globalThis) targets.push(browser);
+        if (
+          browser !== null &&
+          (typeof browser === 'object' || typeof browser === 'function') &&
+          browser !== globalThis
+        )
+          targets.push(browser);
         for (const target of targets) {
           const hook: unknown = Reflect.get(target, '__ZENITH__');
           if (hook === null || (typeof hook !== 'object' && typeof hook !== 'function')) continue;
           const method: unknown = Reflect.get(hook, event);
-          if (generation !== generations.get(runtimeGraph) || !realmObservationAllowed()) return true;
+          if (generation !== generations.get(runtimeGraph) || !realmObservationAllowed())
+            return true;
           if (typeof method !== 'function') continue;
-          Reflect.apply(method, hook, operands); return true;
+          Reflect.apply(method, hook, operands);
+          return true;
         }
-      } catch { /* a broken diagnostic bridge must not break the caller */ }
+      } catch {
+        /* a broken diagnostic bridge must not break the caller */
+      }
       return generation !== generations.get(runtimeGraph);
     });
-  } finally { forwarding.delete(event); }
+  } finally {
+    forwarding.delete(event);
+  }
 }
 
 /** @public */
@@ -312,9 +377,11 @@ export function recordRead(signalId: string, effectId: string): void {
 }
 /** @public */
 export function recordWrite(effectId: string, directiveId: string): void {
-  if (!forwardEdge('recordWrite', [effectId, directiveId])) runtimeGraph.recordWrite(effectId, directiveId);
+  if (!forwardEdge('recordWrite', [effectId, directiveId]))
+    runtimeGraph.recordWrite(effectId, directiveId);
 }
 /** @public */
 export function recordDomUpdate(directiveId: string, nodeId: string): void {
-  if (!forwardEdge('recordDomUpdate', [directiveId, nodeId])) runtimeGraph.recordDomUpdate(directiveId, nodeId);
+  if (!forwardEdge('recordDomUpdate', [directiveId, nodeId]))
+    runtimeGraph.recordDomUpdate(directiveId, nodeId);
 }

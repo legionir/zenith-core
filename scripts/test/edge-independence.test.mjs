@@ -72,16 +72,22 @@ describe('#157 — ssr/edge import closure is edge-safe', () => {
 
   it('has no Node builtins anywhere in the closure (no node:, async_hooks, AsyncLocalStorage)', () => {
     const problems = [];
+    // پیام‌های خطا ممکن است نام AsyncLocalStorage را به‌عنوان *متن* ذکر کنند
+    // (مثل ZEN-303) بی‌آنکه Node را import کنند؛ الگوهای bare-word فقط روی
+    // کدِ بدون رشته‌لیترال اعمال می‌شوند، و importها روی متن خام بررسی می‌شوند.
+    const stripStrings = (src) =>
+      src.replace(/'(?:[^'\\\n]|\\.)*'|"(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`/g, "''");
     for (const file of workspaceClosure(EDGE_ENTRY)) {
       const src = readFileSync(file, 'utf8');
       for (const pat of [
         /from\s*['"]node:/,
         /require\s*\(\s*['"]node:/,
-        /node:async_hooks/,
-        /AsyncLocalStorage/,
+        /import\s*\(\s*['"]node:/,
       ]) {
         if (pat.test(src)) problems.push(`${file}: ${pat}`);
       }
+      if (/AsyncLocalStorage/.test(stripStrings(src)))
+        problems.push(`${file}: /AsyncLocalStorage/`);
     }
     expect(problems).toEqual([]);
   });
@@ -90,14 +96,20 @@ describe('#157 — ssr/edge import closure is edge-safe', () => {
     const ssrFiles = workspaceClosure(EDGE_ENTRY).filter((f) =>
       f.startsWith(join(ROOT, 'packages', 'ssr', 'src') + '/'),
     );
-    expect(ssrFiles).toEqual([EDGE_ENTRY, join(ROOT, 'packages', 'ssr', 'src', 'request-state.ts')].sort());
+    expect(ssrFiles).toEqual(
+      [EDGE_ENTRY, join(ROOT, 'packages', 'ssr', 'src', 'request-state.ts')].sort(),
+    );
   });
 
   it('pulls no DOM implementation into the closure (caller provides Document)', () => {
     const problems = [];
     for (const file of workspaceClosure(EDGE_ENTRY)) {
       const src = readFileSync(file, 'utf8');
-      for (const pat of [/from\s*['"]linkedom['"]/, /from\s*['"]jsdom['"]/, /from\s*['"]happy-dom['"]/]) {
+      for (const pat of [
+        /from\s*['"]linkedom['"]/,
+        /from\s*['"]jsdom['"]/,
+        /from\s*['"]happy-dom['"]/,
+      ]) {
         if (pat.test(src)) problems.push(`${file}: ${pat}`);
       }
     }

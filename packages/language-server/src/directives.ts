@@ -17,11 +17,7 @@
  * this table records set membership (`compilable`/`runtime`/`core`) as fact
  * and never invents option lists for entries the seed does not document.
  */
-import {
-  COMPILABLE_DIRECTIVES,
-  CORE_DIRECTIVES,
-  RUNTIME_DIRECTIVES,
-} from '@zenith/compiler';
+import { COMPILABLE_DIRECTIVES, CORE_DIRECTIVES, RUNTIME_DIRECTIVES } from '@zenith/compiler';
 
 /** Where a directive is known from. @public */
 export type ZenithDirectiveKind = 'compilable' | 'runtime' | 'core' | 'registered';
@@ -200,7 +196,8 @@ interface DirectiveDoc {
  */
 const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
   'zen-action': {
-    description: 'اتصال یک action از رجیستری @zenith/actions به رویداد؛ form پارامتریک zen-action:<event>.<modifier>.',
+    description:
+      'اتصال یک action از رجیستری @zenith/actions به رویداد؛ form پارامتریک zen-action:<event>.<modifier>.',
     syntax: '<button zen-action="save"> / <button zen-action:click.prevent="save">',
     docs: 'https://zenith.dev/docs/events#zen-action',
   },
@@ -235,7 +232,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/virtual-list#zen-buffer',
   },
   'zen-cloak': {
-    description: 'حذف attribute هنگام mount تا CSS [zen-cloak]{display:none} جلوی FOUC را بگیرد؛ boolean (وجود = فعال).',
+    description:
+      'حذف attribute هنگام mount تا CSS [zen-cloak]{display:none} جلوی FOUC را بگیرد؛ boolean (وجود = فعال).',
     syntax: '<div zen-cloak zen-text="$user.name">…</div>',
     docs: 'https://zenith.dev/docs/runtime#zen-cloak',
   },
@@ -265,8 +263,10 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/runtime-core#zen-else-if',
   },
   'zen-fetch': {
-    description: 'درخواست HTTP از URL و نوشتن نتیجه در state (نام کلید با zen-state، پیش‌فرض data).',
-    syntax: '<div zen-fetch="/api/users" zen-fetch-method="GET" zen-fetch-cache="30000" zen-state="users">…</div>',
+    description:
+      'درخواست HTTP از URL و نوشتن نتیجه در state (نام کلید با zen-state، پیش‌فرض data).',
+    syntax:
+      '<div zen-fetch="/api/users" zen-fetch-method="GET" zen-fetch-cache="30000" zen-state="users">…</div>',
     docs: 'https://zenith.dev/docs/data#zen-fetch',
   },
   'zen-field': {
@@ -295,7 +295,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/components#zen-html-slot',
   },
   'zen-html-trusted': {
-    description: 'رندر HTML بدون Sanitizer؛ فقط برای محتوای واقعاً مورداعتماد (مسئولیت امنیت با کاربر).',
+    description:
+      'رندر HTML بدون Sanitizer؛ فقط برای محتوای واقعاً مورداعتماد (مسئولیت امنیت با کاربر).',
     syntax: '<div zen-html-trusted="$raw.html"></div>',
     docs: 'https://zenith.dev/docs/runtime#zen-html-trusted',
   },
@@ -345,7 +346,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/router#zen-outlet',
   },
   'zen-persist': {
-    description: 'مقدار zen-model را زیر کلید داده‌شده در @zenith/storage ذخیره و هنگام mount بازیابی می‌کند؛ فقط روی المان دارای zen-model معنا دارد.',
+    description:
+      'مقدار zen-model را زیر کلید داده‌شده در @zenith/storage ذخیره و هنگام mount بازیابی می‌کند؛ فقط روی المان دارای zen-model معنا دارد.',
     syntax: '<input zen-model="$form.user" zen-persist="cart.user" zen-persist-driver="local" />',
     docs: 'https://zenith.dev/docs/storage#zen-persist',
   },
@@ -390,7 +392,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/runtime#zen-show',
   },
   'zen-static': {
-    description: 'fast-path برای zen-for: per-item Signal ساخته نمی‌شود و تغییر لیست full re-render می‌کند؛ boolean.',
+    description:
+      'fast-path برای zen-for: per-item Signal ساخته نمی‌شود و تغییر لیست full re-render می‌کند؛ boolean.',
     syntax: '<li zen-for="row in rows" zen-static>…</li>',
     docs: 'https://zenith.dev/docs/runtime#zen-static',
   },
@@ -410,7 +413,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/form#zen-submit',
   },
   'zen-t': {
-    description: 'ترجمهٔ پیام با کلید از @zenith/i18n؛ واکنشی به تغییر locale. همراه: zen-t-params (JSON)، zen-t-count (عدد برای plural)، zen-t-default (متن جایگزین).',
+    description:
+      'ترجمهٔ پیام با کلید از @zenith/i18n؛ واکنشی به تغییر locale. همراه: zen-t-params (JSON)، zen-t-count (عدد برای plural)، zen-t-default (متن جایگزین).',
     syntax: '<span zen-t="greeting" zen-t-params=\'{"name":"علی"}\'></span>',
     docs: 'https://zenith.dev/docs/i18n#zen-t',
   },
@@ -441,7 +445,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
   },
   'zen-date-picker': {
     description: 'تقویم جلالی/میلادی با محدودیت تاریخ، range و مالکیت فرم.',
-    syntax: '<zen-date-picker calendar="gregorian" value="2024-02-29" format="YYYY-MM-DD" name="date"></zen-date-picker>',
+    syntax:
+      '<zen-date-picker calendar="gregorian" value="2024-02-29" format="YYYY-MM-DD" name="date"></zen-date-picker>',
     docs: 'https://zenith.dev/docs/ui#date-picker',
   },
   'zen-dialog': {
@@ -469,7 +474,8 @@ const SEED_DOCS: Readonly<Record<string, DirectiveDoc>> = {
     docs: 'https://zenith.dev/docs/ui#menu',
   },
   'zen-combobox': {
-    description: 'listbox تحت مالکیت با options واکنش‌گرا، مقدار کنترل‌شده و جستجوی ناهمگام قابل لغو.',
+    description:
+      'listbox تحت مالکیت با options واکنش‌گرا، مقدار کنترل‌شده و جستجوی ناهمگام قابل لغو.',
     docs: 'https://zenith.dev/docs/ui#combobox',
   },
   'zen-focus-trap': {

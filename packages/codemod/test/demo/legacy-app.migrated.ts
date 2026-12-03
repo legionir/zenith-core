@@ -15,7 +15,11 @@ export function setup(email: string) {
   const form = createForm({ initialValues: { email } });
   resetForTesting();
   if (days < 0) {
-    throw new ZenithError({ code: '' /* TODO(codemod): set a real ZEN-xxxx code */, category: 'Internal', message: 'negative days' });
+    throw new ZenithError({
+      code: '' /* TODO(codemod): set a real ZEN-xxxx code */,
+      category: 'Internal',
+      message: 'negative days',
+    });
   }
   auth.dispose();
   void count;

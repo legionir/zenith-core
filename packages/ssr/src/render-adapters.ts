@@ -11,7 +11,6 @@ import { createAbortError, raceWithAbort } from './render-abort';
 import type { App } from '@zenith/runtime';
 import type { SSRHeadInput, SSRI18nInput } from './render-serialize';
 
-
 // #156 & #157 — Node & Edge SSR Adapters (createNodeHandler, createFetchHandler)
 // ═══════════════════════════════════════════════════════════════════════════
 
@@ -21,7 +20,8 @@ export interface SSRAdapterOptions {
   template: string;
   app?: () => App;
   state?:
-    Record<string, unknown> | ((url: string) => Record<string, unknown> | Promise<Record<string, unknown>>);
+    | Record<string, unknown>
+    | ((url: string) => Record<string, unknown> | Promise<Record<string, unknown>>);
   timeout?: number;
   health?: string | false;
   cacheControl?: string;
@@ -33,6 +33,8 @@ export interface SSRAdapterOptions {
 
 /**
  * #156: ساخت handler سازگار با Node `http` / Express / Connect / Fastify.
+ * #116/DEC-032: شکل `res` آینهٔ API گرهٔ Node است (`destroyed`/`destroy`)؛
+ * عضو چرخهٔ عمر Zenith نیست — در گیت cleanup-hygiene allowlist شده.
  */
 export function createNodeHandler(options: SSRAdapterOptions) {
   const healthPath = options.health === undefined ? '/healthz' : options.health;
@@ -79,7 +81,10 @@ export function createNodeHandler(options: SSRAdapterOptions) {
     res.on?.('close', onClose);
     if (req.aborted) abort();
     let timedOut = false;
-    const deadline = setTimeout(() => { timedOut = true; abort(); }, options.timeout ?? 10_000);
+    const deadline = setTimeout(() => {
+      timedOut = true;
+      abort();
+    }, options.timeout ?? 10_000);
     const nonce = options.csp?.nonce ? randomBytes(16).toString('base64') : undefined;
 
     try {
@@ -119,9 +124,16 @@ export function createNodeHandler(options: SSRAdapterOptions) {
     } catch (err: unknown) {
       if (abortController.signal.aborted && !timedOut) return;
       const error = timedOut ? createReservedError('ZEN-1801', { cause: err }) : err;
-      try { options.onError?.(error); } catch { /* Observer failure must not prevent a response. */ }
+      try {
+        options.onError?.(error);
+      } catch {
+        /* Observer failure must not prevent a response. */
+      }
       if (res.writableEnded || res.destroyed) return;
-      if (res.headersSent) { res.destroy?.(); return; }
+      if (res.headersSent) {
+        res.destroy?.();
+        return;
+      }
       const code = error && typeof error === 'object' && 'code' in error ? error.code : undefined;
       res.statusCode = timedOut || code === 'ZEN-1801' ? 503 : 500;
       res.setHeader?.('Content-Type', 'text/plain; charset=utf-8');
@@ -157,7 +169,10 @@ export function createFetchHandler(options: SSRAdapterOptions) {
     request.signal.addEventListener('abort', aborted, { once: true });
     if (request.signal.aborted) aborted();
     let timedOut = false;
-    const deadline = setTimeout(() => { timedOut = true; controller.abort(); }, options.timeout ?? 10_000);
+    const deadline = setTimeout(() => {
+      timedOut = true;
+      controller.abort();
+    }, options.timeout ?? 10_000);
     const nonce = options.csp?.nonce ? randomBytes(16).toString('base64') : undefined;
     try {
       if (controller.signal.aborted) throw createAbortError();
@@ -195,12 +210,16 @@ export function createFetchHandler(options: SSRAdapterOptions) {
       return new Response(fullHtml, { status: 200, headers });
     } catch (err) {
       if (request.signal.aborted) throw createAbortError();
-      const status = timedOut || (err instanceof ZenithError && err.code === 'ZEN-1801') ? 503 : 500;
+      const status =
+        timedOut || (err instanceof ZenithError && err.code === 'ZEN-1801') ? 503 : 500;
       return new Response(status === 503 ? 'Render timeout' : 'Internal Server Error', {
         status,
         headers: { 'Content-Type': 'text/plain; charset=utf-8' },
       });
-    } finally { clearTimeout(deadline); request.signal.removeEventListener('abort', aborted); }
+    } finally {
+      clearTimeout(deadline);
+      request.signal.removeEventListener('abort', aborted);
+    }
   };
 }
 

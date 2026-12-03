@@ -66,7 +66,10 @@ export interface FormStoreState {
 /** @public */
 export type ValidationResult = boolean | string | Promise<boolean | string>;
 /** @public */
-export type Validator<T = unknown, Values = Record<string, unknown>> = (value: T, formValues: Values) => ValidationResult;
+export type Validator<T = unknown, Values = Record<string, unknown>> = (
+  value: T,
+  formValues: Values,
+) => ValidationResult;
 
 /** @public */
 export interface FieldState<T = unknown> {
@@ -157,7 +160,10 @@ export interface WizardFormApi<T extends Record<string, unknown>> extends Advanc
  */
 
 /** Native dynamic field definition used by the Store factory/constructor. @public */
-export interface FormFieldDefinition { initial: unknown; rules?: string; }
+export interface FormFieldDefinition {
+  initial: unknown;
+  rules?: string;
+}
 /** Dynamic names do not prove which legacy factory dispatch path will be used. @public */
 export type FormFieldDefinitions = Record<string, FormFieldDefinition>;
 /** Small reactive form; other FormOptions features belong to the advanced API. @public */

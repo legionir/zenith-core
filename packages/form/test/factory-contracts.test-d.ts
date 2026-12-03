@@ -1,7 +1,13 @@
 import { expectTypeOf } from 'vitest';
 import {
-  createForm, createReactiveForm, FormStore, type FormOptions, type AdvancedFormApi,
-  type WizardFormApi, type ReactiveFormApi, type FormFieldDefinitions,
+  createForm,
+  createReactiveForm,
+  FormStore,
+  type FormOptions,
+  type AdvancedFormApi,
+  type WizardFormApi,
+  type ReactiveFormApi,
+  type FormFieldDefinitions,
 } from '../src';
 const initial = { name: 'one', count: 1 };
 const reactive = createReactiveForm({ initialValues: initial });
@@ -25,10 +31,13 @@ const literal = createForm({ name: { initial: 'one' } });
 expectTypeOf(literal).toEqualTypeOf<FormStore>();
 const dynamic: FormFieldDefinitions = {};
 const uncertainFactory = createForm(dynamic);
-expectTypeOf(uncertainFactory).toEqualTypeOf<FormStore | AdvancedFormApi<Record<string, unknown>> | WizardFormApi<Record<string, unknown>>>();
+expectTypeOf(uncertainFactory).toEqualTypeOf<
+  FormStore | AdvancedFormApi<Record<string, unknown>> | WizardFormApi<Record<string, unknown>>
+>();
 // @ts-expect-error Dynamic names can choose legacy options routing, so narrow first.
 uncertainFactory.getValues();
-if (uncertainFactory instanceof FormStore) expectTypeOf(uncertainFactory.getValues()).toEqualTypeOf<Record<string, unknown>>();
+if (uncertainFactory instanceof FormStore)
+  expectTypeOf(uncertainFactory.getValues()).toEqualTypeOf<Record<string, unknown>>();
 // @ts-expect-error Missing initial values cannot promise a concrete wizard payload.
 const fabricated: WizardFormApi<typeof initial> = createForm({ steps: [] });
 void fabricated;

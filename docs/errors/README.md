@@ -134,6 +134,40 @@
 | `ZEN-906` | Internal (کلاسیک) | [ZEN-906](./ZEN-906.md) |
 | `ZEN-907` | Internal (کلاسیک) | [ZEN-907](./ZEN-907.md) |
 | `ZEN-908` | Internal (کلاسیک) | [ZEN-908](./ZEN-908.md) |
+| `ZEN-DEPR-072` | deprecation → `getCachedData(url, { ttl })` | [ZEN-DEPR-072](./ZEN-DEPR-072.md) |
+| `ZEN-DEPR-073` | deprecation → `setCachedData(url, data, { tags })` | [ZEN-DEPR-073](./ZEN-DEPR-073.md) |
+| `ZEN-DEPR-074` | deprecation → `formatLocaleNumber(value, { locale, intl })` | [ZEN-DEPR-074](./ZEN-DEPR-074.md) |
+| `ZEN-DEPR-075` | deprecation → `formatCurrency(value, { locale, currency, intl })` | [ZEN-DEPR-075](./ZEN-DEPR-075.md) |
+| `ZEN-DEPR-076` | deprecation → `formatRelativeTime(value, unit, { locale, intl })` | [ZEN-DEPR-076](./ZEN-DEPR-076.md) |
+| `ZEN-DEPR-077` | deprecation → `formatDateTime(value, { locale, intl })` | [ZEN-DEPR-077](./ZEN-DEPR-077.md) |
+| `ZEN-DEPR-078` | deprecation → `formatList(value, { locale, intl })` | [ZEN-DEPR-078](./ZEN-DEPR-078.md) |
+| `ZEN-DEPR-079` | deprecation → `cacheFirst(request, { cacheName })` | [ZEN-DEPR-079](./ZEN-DEPR-079.md) |
+| `ZEN-DEPR-080` | deprecation → `networkFirst(request, { cacheName, timeout })` | [ZEN-DEPR-080](./ZEN-DEPR-080.md) |
+| `ZEN-DEPR-081` | deprecation → `cacheThenNetwork(request, { cacheName, onUpdate })` | [ZEN-DEPR-081](./ZEN-DEPR-081.md) |
+| `ZEN-DEPR-082` | deprecation → `applyStrategy(name, request, { cacheName, timeout })` | [ZEN-DEPR-082](./ZEN-DEPR-082.md) |
+| `ZEN-DEPR-083` | deprecation → `staleWhileRevalidate(request, { cacheName })` | [ZEN-DEPR-083](./ZEN-DEPR-083.md) |
+| `ZEN-DEPR-084` | deprecation → `cacheOnly(request, { cacheName })` | [ZEN-DEPR-084](./ZEN-DEPR-084.md) |
+| `ZEN-DEPR-085` | deprecation → `zenAnimate(el, { keyframes, ...options })` | [ZEN-DEPR-085](./ZEN-DEPR-085.md) |
+| `ZEN-DEPR-086` | deprecation → `registerCustomDirective(tag, { handler, attributeName })` | [ZEN-DEPR-086](./ZEN-DEPR-086.md) |
+| `ZEN-DEPR-087` | deprecation → `reportParityDivergence(directive, { description, hint })` | [ZEN-DEPR-087](./ZEN-DEPR-087.md) |
+| `ZEN-DEPR-095` | deprecation → `validateField(value, { rules, allValues })` | [ZEN-DEPR-095](./ZEN-DEPR-095.md) |
+| `ZEN-DEPR-096` | deprecation → `validateFieldAsync(value, { rules, allValues, signal })` | [ZEN-DEPR-096](./ZEN-DEPR-096.md) |
+| `ZEN-DEPR-097` | deprecation → `validateFormAsync({ values, rules, signal })` | [ZEN-DEPR-097](./ZEN-DEPR-097.md) |
+| `ZEN-DEPR-098` | deprecation → `validateWithLifecycle(values, { rules, lifecycle, async })` | [ZEN-DEPR-098](./ZEN-DEPR-098.md) |
+| `ZEN-DEPR-099` | deprecation → `moveItem(fieldName, { from, to })` | [ZEN-DEPR-099](./ZEN-DEPR-099.md) |
+| `ZEN-DEPR-101` | deprecation → `addSignal(id, { name, value })` | [ZEN-DEPR-101](./ZEN-DEPR-101.md) |
+| `ZEN-DEPR-104` | deprecation → `addStaticFor(id, { expr, itemCount })` | [ZEN-DEPR-104](./ZEN-DEPR-104.md) |
+| `ZEN-DEPR-105` | deprecation → `recordResourceDestroy(name, { url, stack })` | [ZEN-DEPR-105](./ZEN-DEPR-105.md) |
+| `ZEN-DEPR-103` | deprecation → `recordPanelStateChange(id, { oldValue, newValue, signalName })` | [ZEN-DEPR-103](./ZEN-DEPR-103.md) |
+| `ZEN-DEPR-102` | deprecation → `addDirective(id, { directiveType, elementSelector, expression })` | [ZEN-DEPR-102](./ZEN-DEPR-102.md) |
+| `ZEN-DEPR-100` | deprecation → `addField({ name, initial, rules })` | [ZEN-DEPR-100](./ZEN-DEPR-100.md) |
+| `ZEN-DEPR-093` | deprecation → `render({ template, state, attachToBody })` | [ZEN-DEPR-093](./ZEN-DEPR-093.md) |
+| `ZEN-DEPR-094` | deprecation → `testDirective(directive, { html, state })` | [ZEN-DEPR-094](./ZEN-DEPR-094.md) |
+| `ZEN-DEPR-090` | deprecation → `runParityTest(suite, { runtimeRunner, compilerRunner })` | [ZEN-DEPR-090](./ZEN-DEPR-090.md) |
+| `ZEN-DEPR-091` | deprecation → `runAllParityTests({ runtimeRunner, compilerRunner })` | [ZEN-DEPR-091](./ZEN-DEPR-091.md) |
+| `ZEN-DEPR-092` | deprecation → `setSafeInnerHTML(el, { html, trusted })` | [ZEN-DEPR-092](./ZEN-DEPR-092.md) |
+| `ZEN-DEPR-089` | deprecation → `setColumnFilter(key, { value, operator })` | [ZEN-DEPR-089](./ZEN-DEPR-089.md) |
+| `ZEN-DEPR-088` | deprecation → `assertParity(directive, { runtimeValue, expectedCompilerValue, description })` | [ZEN-DEPR-088](./ZEN-DEPR-088.md) |
 | `ZEN-DEPR-001` | deprecation → `createVirtualList` | [ZEN-DEPR-001](./ZEN-DEPR-001.md) |
 | `ZEN-DEPR-002` | deprecation → `createTransition(name).enter(el)` | [ZEN-DEPR-002](./ZEN-DEPR-002.md) |
 | `ZEN-DEPR-003` | deprecation → `createTransition(name).leave(el)` | [ZEN-DEPR-003](./ZEN-DEPR-003.md) |
@@ -198,6 +232,14 @@
 | `ZEN-DEPR-064` | deprecation → `resetForTesting() (@zenith/testing)` | [ZEN-DEPR-064](./ZEN-DEPR-064.md) |
 | `ZEN-DEPR-065` | deprecation → `createSuspenseContext({ timeoutMs, onSettle })` | [ZEN-DEPR-065](./ZEN-DEPR-065.md) |
 | `ZEN-DEPR-066` | deprecation → `processFetchWithCache(url, { ttl })` | [ZEN-DEPR-066](./ZEN-DEPR-066.md) |
+| `ZEN-DEPR-067` | deprecation → `retryWithBackoff(mutation, { maxRetries })` | [ZEN-DEPR-067](./ZEN-DEPR-067.md) |
+| `ZEN-DEPR-068` | deprecation → `raceWithTimeout(promise, { timeoutMs })` | [ZEN-DEPR-068](./ZEN-DEPR-068.md) |
+| `ZEN-DEPR-069` | deprecation → `te(key, { locale }) / tm(key, { locale })` | [ZEN-DEPR-069](./ZEN-DEPR-069.md) |
+| `ZEN-DEPR-070` | deprecation → `readFetchCache(url, { ttl })` | [ZEN-DEPR-070](./ZEN-DEPR-070.md) |
+| `ZEN-DEPR-071` | deprecation → `applyBehaviorModifiers(event, modifiers, { element, listenerIsPassive })` | [ZEN-DEPR-071](./ZEN-DEPR-071.md) |
+| `ZEN-DEPR-106` | deprecation → `driverByName(name, { cookie, indexedDB })` | [ZEN-DEPR-106](./ZEN-DEPR-106.md) |
+| `ZEN-DEPR-107` | deprecation → `renderSSRHead(head, { i18n, fallbackLocale })` | [ZEN-DEPR-107](./ZEN-DEPR-107.md) |
+| `ZEN-DEPR-108` | deprecation → `hydrate(root, init?) (@zenith/runtime-core)` | [ZEN-DEPR-108](./ZEN-DEPR-108.md) |
 
 ## منابع مرتبط
 

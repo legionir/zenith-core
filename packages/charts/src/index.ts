@@ -1,10 +1,6 @@
 // packages/charts/src/index.ts — @zenith/charts (#169) L2 barrel.
 /** @public */
-export {
-  createChart,
-  renderChartSvg,
-  prefersReducedMotion,
-} from './charts';
+export { createChart, renderChartSvg, prefersReducedMotion } from './charts';
 
 /** @public */
 export {

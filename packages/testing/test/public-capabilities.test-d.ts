@@ -1,5 +1,12 @@
 import { expectTypeOf } from 'vitest';
-import { createMockResource, createMockSignal, render, testDirective, type TestHarness, type FakeTimersController } from '../src';
+import {
+  createMockResource,
+  createMockSignal,
+  render,
+  testDirective,
+  type TestHarness,
+  type FakeTimersController,
+} from '../src';
 expectTypeOf(createMockSignal({ id: 1 }).signal.get()).toEqualTypeOf<{ id: number }>();
 expectTypeOf(createMockResource({ id: 1 }).data.get()).toEqualTypeOf<{ id: number } | null>();
 declare const harness: TestHarness & Disposable;
@@ -10,4 +17,13 @@ expectTypeOf(clock.now()).toEqualTypeOf<number>();
 clock.unref();
 const result = render({ template: '<p></p>', state: { payload: { value: 1 } } });
 expectTypeOf(result.query<HTMLParagraphElement>('p')).toEqualTypeOf<HTMLParagraphElement | null>();
-testDirective({ name: 'typed', bind(_el, ctx) { expectTypeOf(ctx.state.answer).toEqualTypeOf<number>(); expectTypeOf(ctx.eval()).toEqualTypeOf<unknown>(); } }, { html: '<div zen-typed></div>', state: { answer: 42 } });
+testDirective(
+  {
+    name: 'typed',
+    bind(_el, ctx) {
+      expectTypeOf(ctx.state.answer).toEqualTypeOf<number>();
+      expectTypeOf(ctx.eval()).toEqualTypeOf<unknown>();
+    },
+  },
+  { html: '<div zen-typed></div>', state: { answer: 42 } },
+);

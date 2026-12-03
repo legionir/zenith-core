@@ -17,15 +17,38 @@ import { createOptionsObjectRule } from './packages/eslint-plugin/src/rules/opti
 
 // Published implementation, scoped to package sources. The existing reviewed
 // debt remains explicit; it is not an exemption for new names or consumer apps.
-const optionsObjectRule = createOptionsObjectRule({ allowlist: loadAllowlist(process.cwd()), workspaceOnly: true });
-const sourceAliases = Object.fromEntries(readdirSync('packages').filter(name => existsSync(`packages/${name}/package.json`)).flatMap(name => {
-  const manifest = JSON.parse(readFileSync(`packages/${name}/package.json`, 'utf8'));
-  return Object.keys(manifest.exports ?? {}).filter(key => key !== './package.json').map(key => [key === '.' ? manifest.name : `${manifest.name}/${key.slice(2)}`, resolve(`packages/${name}/src/${key === '.' ? 'index' : key.slice(2)}.ts`)]).filter(([, file]) => existsSync(file));
-}).sort(([a], [b]) => b.length - a.length));
+const optionsObjectRule = createOptionsObjectRule({
+  allowlist: loadAllowlist(process.cwd()),
+  workspaceOnly: true,
+});
+const sourceAliases = Object.fromEntries(
+  readdirSync('packages')
+    .filter((name) => existsSync(`packages/${name}/package.json`))
+    .flatMap((name) => {
+      const manifest = JSON.parse(readFileSync(`packages/${name}/package.json`, 'utf8'));
+      return Object.keys(manifest.exports ?? {})
+        .filter((key) => key !== './package.json')
+        .map((key) => [
+          key === '.' ? manifest.name : `${manifest.name}/${key.slice(2)}`,
+          resolve(`packages/${name}/src/${key === '.' ? 'index' : key.slice(2)}.ts`),
+        ])
+        .filter(([, file]) => existsSync(file));
+    })
+    .sort(([a], [b]) => b.length - a.length),
+);
 const sourceLoader = createJiti(import.meta.url, { alias: sourceAliases });
-const { default: publishedPlugin } = await sourceLoader.import('./packages/eslint-plugin/src/index.ts');
-const zenithPlugin = { ...publishedPlugin, rules: { ...publishedPlugin.rules, 'options-object': optionsObjectRule } };
-const templateContractRules = Object.fromEntries(Object.keys(publishedPlugin.rules).filter(name => name.startsWith('template/')).map(name => [`zenith/${name}`, 'error']));
+const { default: publishedPlugin } = await sourceLoader.import(
+  './packages/eslint-plugin/src/index.ts',
+);
+const zenithPlugin = {
+  ...publishedPlugin,
+  rules: { ...publishedPlugin.rules, 'options-object': optionsObjectRule },
+};
+const templateContractRules = Object.fromEntries(
+  Object.keys(publishedPlugin.rules)
+    .filter((name) => name.startsWith('template/'))
+    .map((name) => [`zenith/${name}`, 'error']),
+);
 
 export default tseslint.config(
   {
@@ -69,7 +92,13 @@ export default tseslint.config(
   js.configs.recommended,
   ...tseslint.configs.recommended,
   {
-    files: ['packages/**/src/**/*.ts', 'packages/**/test/**/*.ts', 'tools/**/src/**/*.ts', 'tools/**/test/**/*.ts', 'vitest.config.ts'],
+    files: [
+      'packages/**/src/**/*.ts',
+      'packages/**/test/**/*.ts',
+      'tools/**/src/**/*.ts',
+      'tools/**/test/**/*.ts',
+      'vitest.config.ts',
+    ],
     plugins: { zenith: zenithPlugin },
     languageOptions: {
       ecmaVersion: 2022,
@@ -152,11 +181,14 @@ export default tseslint.config(
     rules: { 'no-console': 'error' },
   },
 
-
   {
     files: ['packages/*/src/**/*.ts', 'tools/*/src/**/*.ts'],
     ignores: ['packages/logger/src/sinks.ts'],
-    rules: { 'zenith/no-console': 'error', 'zenith/no-deprecated-api': 'warn', ...templateContractRules },
+    rules: {
+      'zenith/no-console': 'error',
+      'zenith/no-deprecated-api': 'warn',
+      ...templateContractRules,
+    },
   },
   { files: ['**/*.html'], plugins: { zenith: zenithPlugin }, processor: 'zenith/html' },
   { files: ['**/*.html/*.js'], plugins: { zenith: zenithPlugin }, rules: templateContractRules },

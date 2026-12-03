@@ -14,5 +14,7 @@ export function writeInspectedSignal(signal: object, value: unknown): void {
 export function resolveInspectedWriter(signal: object): (value: unknown) => void {
   const setter: unknown = Reflect.get(signal, 'set');
   if (typeof setter !== 'function') throw new TypeError('Inspected signal has no writable setter.');
-  return value => { Reflect.apply(setter, signal, [value]); };
+  return (value) => {
+    Reflect.apply(setter, signal, [value]);
+  };
 }

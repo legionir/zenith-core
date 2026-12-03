@@ -23,8 +23,13 @@ function listSources(dir, out = []) {
   for (const e of readdirSync(dir)) {
     const p = join(dir, e);
     const st = statSync(p);
-    if (st.isDirectory()) listSources(p, out);
-    else if (
+    // فقط سورس واقعی: فیکسچرها و فایل‌های تست (مثلاً
+    // packages/codemod/test/fixtures/error-class.*.ts با تابع نمونهٔ
+    // loadUser) export عمومی نیستند و نباید در §۶ ثبت شوند.
+    if (st.isDirectory()) {
+      if (e === 'test' || e === 'fixtures') continue;
+      listSources(p, out);
+    } else if (
       e.endsWith('.ts') &&
       !e.endsWith('.d.ts') &&
       !p.includes('node_modules') &&

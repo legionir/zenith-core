@@ -1,14 +1,21 @@
 /** Native dynamic table values; not response decoding. @internal */
 export function getNestedValue(obj: unknown, path: string): unknown {
-  return path.split('.').reduce<unknown>((value, key) => value == null ? undefined : Reflect.get(Object(value), key), obj);
+  return path
+    .split('.')
+    .reduce<unknown>(
+      (value, key) => (value == null ? undefined : Reflect.get(Object(value), key)),
+      obj,
+    );
 }
 
 export function setNestedValue(obj: object, input: { path: string; value: unknown }): void {
   const { path, value } = input;
   const read = (target: unknown, key: string): unknown => Reflect.get(Object(target), key);
   const write = (target: unknown, key: string, next: unknown): void => {
-    if ((typeof target !== 'object' || target === null) && typeof target !== 'function') throw new TypeError('Cannot assign an editor path on a primitive value.');
-    if (!Reflect.set(target, key, next)) throw new TypeError(`Cannot assign editor property ${key}.`);
+    if ((typeof target !== 'object' || target === null) && typeof target !== 'function')
+      throw new TypeError('Cannot assign an editor path on a primitive value.');
+    if (!Reflect.set(target, key, next))
+      throw new TypeError(`Cannot assign editor property ${key}.`);
   };
   const keys = path.split('.');
   let current: unknown = obj;

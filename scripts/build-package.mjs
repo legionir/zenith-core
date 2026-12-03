@@ -18,6 +18,13 @@ import { conditionTarget, distName, isDualEntry } from './lib/exports-shape.mjs'
 import { buildPlatform, needsBrowserGlobal } from './lib/build-target.mjs';
 import { collectTypeOnlyReexports, restoreTypeOnlyReexports } from './lib/dts-bundle.mjs';
 
+// #57 — published artifacts are production builds: dev-only warnings
+// (`__ZENITH_DEV__`) are stripped unless the caller explicitly opts into a
+// development build (NODE_ENV=development). Direct `build-package.mjs`
+// invocations are artifact producers too, so the default lives here as well
+// as in build-all.mjs / build-tools.mjs — not only behind those entry points.
+process.env.NODE_ENV ??= 'production';
+
 /**
  * Packages that run on a Node.js host rather than in the browser.
  *
@@ -62,8 +69,6 @@ let buildCounter = 0;
 async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
   console.log(`🔨 Building @zenith/${pkgName}...`);
 
-
-
   // Peer dependencies are provided by the consumer and must never be bundled.
   // Without this, e.g. @zenith/ssr inlines the whole of jsdom (~3 MB) and
   // defeats its own "is jsdom installed?" runtime check.
@@ -73,10 +78,13 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
   const platform = buildPlatform(pkgJson, '.', pkgName);
 
   const packageVersions = {};
-  if (pkgName === 'cli') for (const name of readdirSync(resolve(pkgPath, '..'))) {
-    const manifest = resolve(pkgPath, '..', name, 'package.json'); if (!existsSync(manifest)) continue;
-    const metadata = JSON.parse(readFileSync(manifest, 'utf8')); if (!metadata.private) packageVersions[metadata.name] = metadata.version;
-  }
+  if (pkgName === 'cli')
+    for (const name of readdirSync(resolve(pkgPath, '..'))) {
+      const manifest = resolve(pkgPath, '..', name, 'package.json');
+      if (!existsSync(manifest)) continue;
+      const metadata = JSON.parse(readFileSync(manifest, 'utf8'));
+      if (!metadata.private) packageVersions[metadata.name] = metadata.version;
+    }
   const sharedOptions = {
     entryPoints: [srcPath],
     platform,
@@ -84,11 +92,27 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
     sourcemap: true,
     minify: true,
     target: 'es2022',
-    external: ['@zenith/*', ...peerDeps, ...(platform === 'node' ? Object.keys(pkgJson.dependencies ?? {}) : [])],
+    external: [
+      '@zenith/*',
+      ...peerDeps,
+      ...(platform === 'node' ? Object.keys(pkgJson.dependencies ?? {}) : []),
+    ],
     define: {
       __ZENITH_PKG_VERSION__: JSON.stringify(pkgJson.version ?? '1.4.0'),
-      ...(pkgName === 'cli' ? { __ZENITH_PACKAGE_VERSIONS__: JSON.stringify(packageVersions) } : {}),
-      ...(process.env.NODE_ENV === 'production' ? { __ZENITH_DEV__: 'false', 'globalThis.__ZENITH_DEV__': 'false' } : {}),
+      ...(pkgName === 'cli'
+        ? { __ZENITH_PACKAGE_VERSIONS__: JSON.stringify(packageVersions) }
+        : {}),
+      // #57: strip `__ZENITH_DEV__` unless the caller explicitly opts into a
+      // development build (NODE_ENV=development). The previous `=== 'production'`
+      // check did not fire when buildPackage is called in-process from a vitest
+      // worker (vitest sets NODE_ENV=test), so side-effects.test.mjs rebuilding
+      // @zenith/errors left `globalThis.__ZENITH_DEV__` in dist and made the
+      // production-dist scan order-dependent (flaky across runs). The documented
+      // contract is opt-out, not opt-in: only an explicit development build
+      // keeps the dev flag.
+      ...(process.env.NODE_ENV !== 'development'
+        ? { __ZENITH_DEV__: 'false', 'globalThis.__ZENITH_DEV__': 'false' }
+        : {}),
     },
   };
 
@@ -161,7 +185,14 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
     });
 
     if (isDualEntry(val)) {
-      await build({ ...sharedOptions, entryPoints: [subEntry], platform: buildPlatform(pkgJson, key, pkgName), outfile: join(outDir, `${name}.cjs`), format: 'cjs', define: { ...sharedOptions.define, 'import.meta': 'undefined' } });
+      await build({
+        ...sharedOptions,
+        entryPoints: [subEntry],
+        platform: buildPlatform(pkgJson, key, pkgName),
+        outfile: join(outDir, `${name}.cjs`),
+        format: 'cjs',
+        define: { ...sharedOptions.define, 'import.meta': 'undefined' },
+      });
     }
 
     // #149: Browser IIFE bundle (window.Zenith) + external sourcemap + SRI
@@ -195,6 +226,9 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
         target: 'es2022',
         minify: true,
         sourcemap: 'external',
+        // #57: the published browser bundle is always a production build —
+        // define unconditionally, like scripts/build-browser-bundle.mjs.
+        define: { __ZENITH_DEV__: 'false', 'globalThis.__ZENITH_DEV__': 'false' },
         plugins: [workspaceSourcePlugin],
       });
       const bytes = readFileSync(iifeOut);

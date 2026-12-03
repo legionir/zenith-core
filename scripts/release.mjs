@@ -125,8 +125,16 @@ export function runRelease(options = {}) {
 
   if (!dryRun) {
     const npmVersion = exec('npm', ['--version'], { cwd: rootDir });
-    const policy = releasePolicy({ env: options.env ?? process.env, version: [...coreVersions][0], npmVersion: npmVersion.status === 0 ? npmVersion.stdout : '', skipChecks, allowDirty, registry });
-    if (policy) return { ok: false, stage: 'release-policy', published: [], skipped, error: policy };
+    const policy = releasePolicy({
+      env: options.env ?? process.env,
+      version: [...coreVersions][0],
+      npmVersion: npmVersion.status === 0 ? npmVersion.stdout : '',
+      skipChecks,
+      allowDirty,
+      registry,
+    });
+    if (policy)
+      return { ok: false, stage: 'release-policy', published: [], skipped, error: policy };
   }
 
   // 4. Preflight quality gates (lint, typecheck, test, build, publint)

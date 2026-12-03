@@ -6,9 +6,10 @@
 import { logger } from '@zenith/logger';
 import { safeScriptValue, isRouteSafe, type SSRResult } from './render-serialize';
 
-
 export function generateHydrationScript(result: SSRResult, nonce?: string): string {
-  const nonceAttr = nonce ? ` nonce="${nonce.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"` : '';
+  const nonceAttr = nonce
+    ? ` nonce="${nonce.replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}"`
+    : '';
   // SEC FIX (v1.2.6): SEC-A1 — apply safeScriptValue to BOTH state AND route,
   // and reject unsafe routes (containing `</`) before emitting them.
   const safeState = safeScriptValue(result.state || '{}');

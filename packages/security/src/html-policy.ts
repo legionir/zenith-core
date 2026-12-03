@@ -121,7 +121,6 @@ export const ALLOWED_TAGS = new Set([
   'TRACK',
 ]);
 
-
 /** @internal */
 export const EVENT_ATTR_REGEX = /^on/i;
 

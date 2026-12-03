@@ -116,12 +116,17 @@ export class FormStore implements Disposable {
           newAllValues[k] = v.value;
         newFields[otherName] = {
           ...otherField,
-          validation: validateField(otherField.value, { rules: otherRules, allValues: newAllValues }),
+          validation: validateField(otherField.value, {
+            rules: otherRules,
+            allValues: newAllValues,
+          }),
         };
       }
     }
 
-    this._valueVersion++; this._validation.invalidate();
+    this._valueVersion++;
+    this._validation.invalidate();
+    // BUG-11: `valid` از newFields محاسبه می‌شود، نه از signal قدیمی (stale data).
     this._signal.set(idleFormValidation(withFieldSummary(state, newFields)));
   }
 
@@ -145,15 +150,18 @@ export class FormStore implements Disposable {
       setTimeout(() => {
         this._asyncValidationTimers.delete(name);
         const version = this._valueVersion;
-        void this._validateFieldAsync(name).catch(error => {
-          if (!this._disposed && version === this._valueVersion) this.setFormError(error instanceof Error ? error.message : 'Validation failed');
+        void this._validateFieldAsync(name).catch((error) => {
+          if (!this._disposed && version === this._valueVersion)
+            this.setFormError(error instanceof Error ? error.message : 'Validation failed');
         });
       }, debounceMs),
     );
   }
 
   /** اجرای async validation روی یک فیلد. */
-  async _validateFieldAsync(name: string): Promise<void> { await this._validation.field(name); }
+  async _validateFieldAsync(name: string): Promise<void> {
+    await this._validation.field(name);
+  }
 
   touch(name: string): void {
     if (this._disposed) return;
@@ -187,7 +195,9 @@ export class FormStore implements Disposable {
   }
 
   /** اعتبارسنجی async کل فرم. */
-  async validateAsync(): Promise<FormValidation> { return this._validation.all(); }
+  async validateAsync(): Promise<FormValidation> {
+    return this._validation.all();
+  }
 
   isValid(): boolean {
     return this._signal.get().valid;
@@ -203,23 +213,40 @@ export class FormStore implements Disposable {
   }
 
   /** Submit handler با auto-validation. */
-  async submit(handler: (values: Record<string, unknown>) => Promise<void> | void): Promise<boolean> {
+  async submit(
+    handler: (values: Record<string, unknown>) => Promise<void> | void,
+  ): Promise<boolean> {
     if (this._disposed) return false;
-    const version = this._valueVersion, run = ++this._submitRun;
-    const current = () => !this._disposed && version === this._valueVersion && run === this._submitRun;
+    const version = this._valueVersion,
+      run = ++this._submitRun;
+    const current = () =>
+      !this._disposed && version === this._valueVersion && run === this._submitRun;
     this.touchAll();
     if (!this.validate().valid) return false;
     try {
-      if (!(await this.validateAsync()).valid || !current() || !this._signal.peek().valid || this._signal.peek().validating) return false;
+      if (
+        !(await this.validateAsync()).valid ||
+        !current() ||
+        !this._signal.peek().valid ||
+        this._signal.peek().validating
+      )
+        return false;
       this.startSubmit();
       await handler(this.getValues());
       if (!current()) return false;
-      this.endSubmit(); return true;
+      this.endSubmit();
+      return true;
     } catch (error) {
-      if (current()) this._signal.set({ ...this._signal.peek(), submitting: false, formError: error instanceof Error ? error.message : String(error) });
+      if (current())
+        this._signal.set({
+          ...this._signal.peek(),
+          submitting: false,
+          formError: error instanceof Error ? error.message : String(error),
+        });
       return false;
     } finally {
-      if (!this._disposed && run === this._submitRun && this._signal.peek().submitting) this._signal.set({ ...this._signal.peek(), submitting: false });
+      if (!this._disposed && run === this._submitRun && this._signal.peek().submitting)
+        this._signal.set({ ...this._signal.peek(), submitting: false });
     }
   }
 
@@ -237,12 +264,22 @@ export class FormStore implements Disposable {
   addField(options: AddFormFieldOptions): void;
   /** @public @deprecated Use addField({ name, initial, rules }) (ZEN-DEPR-100; removal in 2.0). */
   addField(name: string, initial: unknown, rules?: string): void;
-  addField(optionsOrName: AddFormFieldOptions | string, legacyInitial?: unknown, legacyRules?: string): void {
+  addField(
+    optionsOrName: AddFormFieldOptions | string,
+    legacyInitial?: unknown,
+    legacyRules?: string,
+  ): void {
     if (this._disposed) return;
     let name: string, initial: unknown, rules: string | undefined;
     if (typeof optionsOrName === 'string' || arguments.length > 1) {
-      deprecate('ZEN-DEPR-100', 'addField(name, initial, rules)', 'addField({ name, initial, rules })');
-      name = optionsOrName as string; initial = legacyInitial; rules = legacyRules;
+      deprecate(
+        'ZEN-DEPR-100',
+        'addField(name, initial, rules)',
+        'addField({ name, initial, rules })',
+      );
+      name = optionsOrName as string;
+      initial = legacyInitial;
+      rules = legacyRules;
     } else {
       ({ name, initial, rules } = addFormFieldOptions.resolve(optionsOrName));
     }
@@ -251,7 +288,8 @@ export class FormStore implements Disposable {
     this._rules[name] = rules || '';
     this._initialValues[name] = initial;
     const next = createAddedFieldState(state, { name, initial, rules });
-    this._valueVersion++; this._validation.invalidate();
+    this._valueVersion++;
+    this._validation.invalidate();
     this._signal.set(idleFormValidation(next));
   }
 
@@ -264,23 +302,36 @@ export class FormStore implements Disposable {
     delete newFields[name];
     delete this._rules[name];
     delete this._initialValues[name];
-    this._valueVersion++; this._validation.invalidate();
+    this._valueVersion++;
+    this._validation.invalidate();
     const timer = this._asyncValidationTimers.get(name);
     if (timer !== undefined) clearTimeout(timer);
     this._asyncValidationTimers.delete(name);
     this._signal.set(idleFormValidation(withFieldSummary(state, newFields)));
   }
 
-  pushItem(fieldName: string, item: unknown): void { if (!this._disposed) pushItem.call(this, fieldName, item); }
-  removeItem(fieldName: string, index: number): void { if (!this._disposed) removeItem.call(this, fieldName, index); }
+  pushItem(fieldName: string, item: unknown): void {
+    if (!this._disposed) pushItem.call(this, fieldName, item);
+  }
+  removeItem(fieldName: string, index: number): void {
+    if (!this._disposed) removeItem.call(this, fieldName, index);
+  }
   /** @public */
   moveItem(fieldName: string, options: MoveFormItemOptions): void;
   /** @public @deprecated Use moveItem(fieldName, { from, to }) (ZEN-DEPR-099; removal in 2.0). */
   moveItem(fieldName: string, from: number, to: number): void;
-  moveItem(fieldName: string, optionsOrFrom: MoveFormItemOptions | number, legacyTo?: number): void {
+  moveItem(
+    fieldName: string,
+    optionsOrFrom: MoveFormItemOptions | number,
+    legacyTo?: number,
+  ): void {
     if (this._disposed) return;
     if (typeof optionsOrFrom !== 'object' || optionsOrFrom === null || arguments.length > 2) {
-      deprecate('ZEN-DEPR-099', 'moveItem(fieldName, from, to)', 'moveItem(fieldName, { from, to })');
+      deprecate(
+        'ZEN-DEPR-099',
+        'moveItem(fieldName, from, to)',
+        'moveItem(fieldName, { from, to })',
+      );
       moveItem.call(this, fieldName, optionsOrFrom as number, legacyTo!);
     } else {
       const { from, to } = moveFormItemOptions.resolve(optionsOrFrom);
@@ -293,7 +344,9 @@ export class FormStore implements Disposable {
     for (const timer of this._asyncValidationTimers.values()) clearTimeout(timer);
     this._asyncValidationTimers.clear();
 
-    this._valueVersion++; this._submitRun++; this._validation.invalidate();
+    this._valueVersion++;
+    this._submitRun++;
+    this._validation.invalidate();
     this._signal.set(createResetState(this._initialValues, this._rules));
   }
 
@@ -310,10 +363,12 @@ export class FormStore implements Disposable {
   dispose(): void {
     if (this._disposed) return; // #116: idempotency
     this._disposed = true;
-    this._valueVersion++; this._submitRun++;
+    this._valueVersion++;
+    this._submitRun++;
     for (const timer of this._asyncValidationTimers.values()) clearTimeout(timer);
     this._asyncValidationTimers.clear();
-    const off = this._offOwnerCleanup; this._offOwnerCleanup = undefined;
+    const off = this._offOwnerCleanup;
+    this._offOwnerCleanup = undefined;
     let failure: { error: unknown } | undefined;
     for (const cleanup of [
       () => this._validation.dispose(),
@@ -321,7 +376,11 @@ export class FormStore implements Disposable {
       () => this._signal.set({ ...idleFormValidation(this._signal.peek()), submitting: false }),
       () => this._signal.dispose(),
     ]) {
-      try { cleanup(); } catch (error) { failure ??= { error }; }
+      try {
+        cleanup();
+      } catch (error) {
+        failure ??= { error };
+      }
     }
     if (failure) throw failure.error;
   }
@@ -335,4 +394,3 @@ export class FormStore implements Disposable {
     this.dispose();
   }
 }
-

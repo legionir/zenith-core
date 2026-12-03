@@ -25,7 +25,13 @@
 /** @public */
 export type { RouteMatcher, SWRuntimeConfig } from './sw-types';
 /** @public */
-export { routeMatcherOptions, swRuntimeConfigOptions, SW_RUNTIME_CONFIG_DEFAULTS, swRuntimeConfigSchema, resolveSWRuntimeConfig } from './sw-options';
+export {
+  routeMatcherOptions,
+  swRuntimeConfigOptions,
+  SW_RUNTIME_CONFIG_DEFAULTS,
+  swRuntimeConfigSchema,
+  resolveSWRuntimeConfig,
+} from './sw-options';
 /** @public */
 export { setupSW } from './sw-setup';
 /** @public */

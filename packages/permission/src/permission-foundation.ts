@@ -3,7 +3,6 @@
 // Foundation خالص @zenith/permission: deepFreeze و PermissionState.
 // استخراج مکانیکی از permission.ts، بدون تغییر رفتار (#40).
 
-
 /**
  * Deep-freeze an object and all its nested properties. Used by
  * PermissionManager.freeze() (BUG-PRM-01) to make the permission state

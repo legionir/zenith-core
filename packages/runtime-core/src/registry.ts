@@ -1,4 +1,8 @@
-import { createReferenceRegistry, type ReferenceRegistry, type RegistryOwner } from '@zenith/shared';
+import {
+  createReferenceRegistry,
+  type ReferenceRegistry,
+  type RegistryOwner,
+} from '@zenith/shared';
 import { logger } from '@zenith/logger';
 import type { App, DirectiveDefinition, Plugin } from './types';
 
@@ -6,7 +10,9 @@ import type { App, DirectiveDefinition, Plugin } from './types';
 export type Registry<T> = ReferenceRegistry<T>;
 /** @public */
 export function createRegistry<T>(): Registry<T> {
-  return createReferenceRegistry<T>({ onObserverError: () => logger.warn('[Zenith] Registry observer failed.') });
+  return createReferenceRegistry<T>({
+    onObserverError: () => logger.warn('[Zenith] Registry observer failed.'),
+  });
 }
 
 /**
@@ -31,9 +37,15 @@ export interface AppRegistries {
 /** @internal */
 export function createAppRegistries(): AppRegistries & RegistryOwner['registries'] {
   return {
-    actions: createRegistry<Parameters<App['action']>[1]>(), components: createRegistry<HTMLTemplateElement>(), auth: createRegistry<unknown>(),
-    permissions: createRegistry(), resources: createRegistry(), stores: createRegistry(),
-    serverComponents: createRegistry(), directives: createRegistry<DirectiveDefinition>(), plugins: createRegistry<Plugin<unknown>>(),
+    actions: createRegistry<Parameters<App['action']>[1]>(),
+    components: createRegistry<HTMLTemplateElement>(),
+    auth: createRegistry<unknown>(),
+    permissions: createRegistry(),
+    resources: createRegistry(),
+    stores: createRegistry(),
+    serverComponents: createRegistry(),
+    directives: createRegistry<DirectiveDefinition>(),
+    plugins: createRegistry<Plugin<unknown>>(),
     devtools: createRegistry(),
   };
 }

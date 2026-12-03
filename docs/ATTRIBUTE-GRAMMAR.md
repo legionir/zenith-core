@@ -357,7 +357,9 @@ scripts/gen-zenith-meta.mjs [--check]  ← گیت تازگی در CI (متناظ
 - **`data-body`/`data-ids` (crud):** بدنه/آی‌دی به‌جای `zen-crud-options='{…}'`
   از `data-*` خام خوانده می‌شود (`packages/crud/src/crud.ts:203,308`) — با
   §۱.۶ ناسازگار. ⚠️ → **#52**.
-- **رویداد date-picker:** مسیر قدیمی runtime اکنون bridge پکیج UI است.
+- **رویداد date-picker:** مسیر قدیمی runtime اکنون bridge پکیج UI است
+  (`packages/ui/src/date-picker.ts:606` — `emit('zen-date-picker-change')`؛
+  `bubbles/composed` در `emit` همان فایل).
   `zen-date-picker-change` با `bubbles/composed` و detail کامل نوشته شده؛
   `change` برای انتخاب کامل به‌عنوان سازگاری حفظ شده است. صحت این candidate هنوز
   در اجرای نهایی unit/browser بررسی می‌شود، نه با تغییر نام به‌تنهایی.

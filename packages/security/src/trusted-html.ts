@@ -5,7 +5,9 @@ export function sanitizeHTMLTrusted(html: string): string {
   // The logger's configured level controls output; this does not enable a sink
   // or override the framework's silent default. An explicit false dev flag
   // suppresses this marker entirely.
-  if (typeof globalThis !== 'undefined' && Reflect.get(globalThis, '__ZENITH_DEV__') !== false) {
+  // #57: `globalThis.__ZENITH_DEV__` form so the production build's esbuild
+  // `define` replaces it with `false` and strips this marker entirely.
+  if (globalThis.__ZENITH_DEV__ !== false) {
     logger.debug(
       '⚠️ [Zenith] zen-html-trusted: rendering unsanitized HTML. Ensure this content is trusted (e.g. from your own server, sanitized upstream).',
     );

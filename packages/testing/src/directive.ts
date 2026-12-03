@@ -15,7 +15,9 @@ export interface DirectiveTestResult<S extends Record<string, unknown> = Record<
  * #137: ابزار تست ایزولهٔ یک دایرکتیو روی قطعهٔ HTML و وضعیت اولیه.
  * @public
  */
-export interface TestDirectiveDefinition<S extends Record<string, unknown> = Record<string, unknown>> {
+export interface TestDirectiveDefinition<
+  S extends Record<string, unknown> = Record<string, unknown>,
+> {
   name: string;
   bind: (
     el: HTMLElement,
@@ -29,16 +31,35 @@ export interface TestDirectiveDefinition<S extends Record<string, unknown> = Rec
   ) => (() => void) | void;
 }
 /** @public */
-export interface DirectiveTestOptions<S extends Record<string, unknown> = Record<string, unknown>> { html: string; state?: S; }
+export interface DirectiveTestOptions<S extends Record<string, unknown> = Record<string, unknown>> {
+  html: string;
+  state?: S;
+}
 /** @public */
-export function testDirective<S extends Record<string, unknown> = Record<string, unknown>>(directive: TestDirectiveDefinition<S>, options: DirectiveTestOptions<S>): DirectiveTestResult<S>;
+export function testDirective<S extends Record<string, unknown> = Record<string, unknown>>(
+  directive: TestDirectiveDefinition<S>,
+  options: DirectiveTestOptions<S>,
+): DirectiveTestResult<S>;
 /** @public @deprecated Use testDirective(directive, { html, state }) (ZEN-DEPR-094; removal in 2.0). */
-export function testDirective<S extends Record<string, unknown> = Record<string, unknown>>(directive: TestDirectiveDefinition<S>, html: string, state?: S): DirectiveTestResult<S>;
-export function testDirective<S extends Record<string, unknown> = Record<string, unknown>>(directive: TestDirectiveDefinition<S>, optionsOrHTML: DirectiveTestOptions<S> | string, legacyState: S = {} as S): DirectiveTestResult<S> {
+export function testDirective<S extends Record<string, unknown> = Record<string, unknown>>(
+  directive: TestDirectiveDefinition<S>,
+  html: string,
+  state?: S,
+): DirectiveTestResult<S>;
+export function testDirective<S extends Record<string, unknown> = Record<string, unknown>>(
+  directive: TestDirectiveDefinition<S>,
+  optionsOrHTML: DirectiveTestOptions<S> | string,
+  legacyState: S = {} as S,
+): DirectiveTestResult<S> {
   let html: string, state: S;
   if (typeof optionsOrHTML === 'string' || arguments.length > 2) {
-    deprecate('ZEN-DEPR-094', 'testDirective(directive, html, state)', 'testDirective(directive, { html, state })');
-    html = optionsOrHTML as string; state = legacyState;
+    deprecate(
+      'ZEN-DEPR-094',
+      'testDirective(directive, html, state)',
+      'testDirective(directive, { html, state })',
+    );
+    html = optionsOrHTML as string;
+    state = legacyState;
   } else {
     html = directiveTestOptions.resolve(optionsOrHTML).html;
     // S is caller-inferred. The schema checks record capability, not S's domain.
@@ -87,7 +108,9 @@ export function testDirective<S extends Record<string, unknown> = Record<string,
           eval: (expr = expression) => {
             const key = expr.replace(/^\$/, '').trim();
             const val = state[key];
-            return val && typeof val === 'object' && 'get' in val && typeof val.get === 'function' ? val.get() as unknown : val;
+            return val && typeof val === 'object' && 'get' in val && typeof val.get === 'function'
+              ? (val.get() as unknown)
+              : val;
           },
         });
         if (typeof stop === 'function') cleanups.push(stop);

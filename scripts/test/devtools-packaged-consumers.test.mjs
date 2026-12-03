@@ -9,7 +9,12 @@ import { join } from 'node:path';
 // This is the ESM Core/legacy facade boundary, not certification of legacy CJS
 // loading ESM-only dependencies on every supported Node version.
 it('preserves actual Core graph identity through the built Devtools ESM facade', () => {
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `
     import assert from 'node:assert/strict';
     import * as core from '@zenith/devtools-core';
     import * as legacy from '@zenith/devtools';
@@ -37,7 +42,10 @@ it('preserves actual Core graph identity through the built Devtools ESM facade',
       assert.equal(legacy.devtoolsAPI.enabled, true);
       assert.equal(legacy.devtoolsAPI.getSignals()[0].value, actual);
     } finally { legacy.devtoolsAPI.disable(); core.clearDevtoolsRegistryInternal(); }
-  `], { encoding: 'utf8', timeout: 15_000 });
+  `,
+    ],
+    { encoding: 'utf8', timeout: 15_000 },
+  );
   expect(result.error, result.stderr).toBeUndefined();
   expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 });
@@ -47,13 +55,32 @@ it('compiles real ESM package graph/options/readonly declarations without worksp
   const directory = mkdtempSync(join(tmpdir(), 'zenith-devtools-packaged-types-'));
   try {
     mkdirSync(join(directory, 'node_modules/@zenith'), { recursive: true });
-    for (const name of ['state', 'devtools-core', 'devtools']) symlinkSync(join(process.cwd(), 'packages', name), join(directory, 'node_modules/@zenith', name), 'dir');
+    for (const name of ['state', 'devtools-core', 'devtools'])
+      symlinkSync(
+        join(process.cwd(), 'packages', name),
+        join(directory, 'node_modules/@zenith', name),
+        'dir',
+      );
     writeFileSync(join(directory, 'package.json'), '{"private":true,"type":"module"}');
-    writeFileSync(join(directory, 'tsconfig.json'), JSON.stringify({ compilerOptions: {
-      target: 'ES2022', module: 'NodeNext', moduleResolution: 'NodeNext', lib: ['ES2022', 'DOM'],
-      strict: true, types: [], skipLibCheck: false, noEmit: true,
-    }, files: ['consumer.mts'] }));
-    writeFileSync(join(directory, 'consumer.mts'), `
+    writeFileSync(
+      join(directory, 'tsconfig.json'),
+      JSON.stringify({
+        compilerOptions: {
+          target: 'ES2022',
+          module: 'NodeNext',
+          moduleResolution: 'NodeNext',
+          lib: ['ES2022', 'DOM'],
+          strict: true,
+          types: [],
+          skipLibCheck: false,
+          noEmit: true,
+        },
+        files: ['consumer.mts'],
+      }),
+    );
+    writeFileSync(
+      join(directory, 'consumer.mts'),
+      `
 import { signal } from '@zenith/state';
 import { RuntimeGraph, registerSignal, type GraphSignalOptions, type UntypedSignal } from '@zenith/devtools-core';
 import { RuntimeGraph as LegacyGraph, recordPanelStateChange, type PanelStateChangeOptions, type ZenithDevtoolsHook } from '@zenith/devtools';
@@ -73,9 +100,16 @@ graph.addDirective('invalid', { directiveType: 'zen-text', elementSelector: 1 })
 // @ts-expect-error Canonical event options require the next operand.
 recordPanelStateChange(id, { oldValue: 1 });
 actual.dispose();
-`);
-    const result = spawnSync(process.execPath, [require.resolve('typescript/bin/tsc'), '-p', join(directory, 'tsconfig.json')], { cwd: directory, encoding: 'utf8', timeout: 30_000 });
+`,
+    );
+    const result = spawnSync(
+      process.execPath,
+      [require.resolve('typescript/bin/tsc'), '-p', join(directory, 'tsconfig.json')],
+      { cwd: directory, encoding: 'utf8', timeout: 30_000 },
+    );
     expect(result.error, result.stderr).toBeUndefined();
     expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
-  } finally { rmSync(directory, { recursive: true, force: true }); }
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

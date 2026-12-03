@@ -1,4 +1,11 @@
-import { registerAction, unregisterAction, hasAction, clearActions, listActions, getActionMeta } from '@zenith/actions';
+import {
+  registerAction,
+  unregisterAction,
+  hasAction,
+  clearActions,
+  listActions,
+  getActionMeta,
+} from '@zenith/actions';
 import { onError, emitError, getErrorHistory } from '@zenith/state';
 import { navigate, routeSignal } from '@zenith/router';
 import { notificationsAPI } from '@zenith/notifications';
@@ -36,7 +43,11 @@ export const Zen: ZenApi = /* @__PURE__ */ (() => ({
   start(root: HTMLElement, state: Record<string, unknown> = {}, options?: ZenStartOptions): void {
     startRuntime(Zen, { root, state, options });
   },
-  stop(root: HTMLElement): void { stopRuntime(Zen, root); },
+  // #116/DEC-032: `stop` فعل خاموش‌کردن کامل اپ است (teardown سند + فراخوانی
+  // disposeها) — نه چرخهٔ عمر یک نمونه؛ در گیت cleanup-hygiene allowlist شده.
+  stop(root: HTMLElement): void {
+    stopRuntime(Zen, root);
+  },
   action: Object.assign(
     (
       name: string,
@@ -56,10 +67,15 @@ export const Zen: ZenApi = /* @__PURE__ */ (() => ({
   flushSync: createFlush(),
   navigate,
   route: routeSignal,
-  use(plugin: ZenithPlugin, options?: unknown): ZenApi { return usePlugin(Zen, { plugin, options }); },
+  use(plugin: ZenithPlugin, options?: unknown): ZenApi {
+    return usePlugin(Zen, { plugin, options });
+  },
   plugins: installedPluginNames,
   cloakCSS,
-  __injectCloakStyle(): boolean { return injectCloakStyle(Zen); },
+  __injectCloakStyle(): boolean {
+    return injectCloakStyle(Zen);
+  },
   __removeCloakStyle: removeCloakStyle,
+  // IMP-RUNT-11: Zen.perf با mark/measure/clear/getReport.
   perf: createPerformanceMonitor(),
 }))();

@@ -15,7 +15,9 @@ export function createSuspenseContext(
   legacyOnSettle?: (settled: boolean) => void,
 ): SuspenseContext {
   // #55: امضای positional در ۲.۰ حذف می‌شود (DEC-026).
-  const legacy = typeof timeoutOrOptions === 'number' || (arguments.length > 1 && timeoutOrOptions === undefined);
+  const legacy =
+    typeof timeoutOrOptions === 'number' ||
+    (arguments.length > 1 && timeoutOrOptions === undefined);
   if (legacy) {
     deprecate(
       'ZEN-DEPR-065',
@@ -24,7 +26,9 @@ export function createSuspenseContext(
     );
   }
   const resolved = legacy ? undefined : suspenseContextOptions.resolve(timeoutOrOptions);
-  const timeoutMs = legacy ? (timeoutOrOptions as number | undefined) ?? 0 : resolved?.timeoutMs ?? 0;
+  const timeoutMs = legacy
+    ? ((timeoutOrOptions as number | undefined) ?? 0)
+    : (resolved?.timeoutMs ?? 0);
   const onSettle = legacy ? legacyOnSettle : resolved?.onSettle;
   const loadingSet = new Set<string>();
   const sig = signal<SuspenseState>({

@@ -3,7 +3,10 @@ import { buildPlatform, needsBrowserGlobal } from '../lib/build-target.mjs';
 
 describe('per-entry target ownership (#57)', () => {
   it('keeps the Node Playwright root separate from its browser handshake', () => {
-    const manifest = { name: '@zenith/testing-e2e', zenith: { target: 'node', entryTargets: { './browser': 'browser' } } };
+    const manifest = {
+      name: '@zenith/testing-e2e',
+      zenith: { target: 'node', entryTargets: { './browser': 'browser' } },
+    };
     expect(buildPlatform(manifest)).toBe('node');
     expect(buildPlatform(manifest, './browser')).toBe('browser');
     expect(needsBrowserGlobal(manifest, './browser')).toBe(false);
@@ -21,11 +24,21 @@ describe('per-entry target ownership (#57)', () => {
   });
   it('rejects unknown targets instead of silently compiling a fallback', () => {
     expect(() => buildPlatform({ zenith: { target: 'typo' } })).toThrow('Unsupported build target');
-    expect(() => buildPlatform({ zenith: { target: 'node', entryTargets: { './browser': 'typo' } } }, './browser')).toThrow('Unsupported build target');
+    expect(() =>
+      buildPlatform(
+        { zenith: { target: 'node', entryTargets: { './browser': 'typo' } } },
+        './browser',
+      ),
+    ).toThrow('Unsupported build target');
   });
 });
 
 it('overrides the legacy SSR Node host only for its explicit Edge subpath', () => {
-  const manifest = { name: '@zenith/ssr', zenith: { target: 'node', entryTargets: { './edge': 'worker' } } };
-  expect(buildPlatform(manifest, '.', 'ssr')).toBe('node'); expect(buildPlatform(manifest, './edge', 'ssr')).toBe('browser'); expect(needsBrowserGlobal(manifest, './edge')).toBe(false);
+  const manifest = {
+    name: '@zenith/ssr',
+    zenith: { target: 'node', entryTargets: { './edge': 'worker' } },
+  };
+  expect(buildPlatform(manifest, '.', 'ssr')).toBe('node');
+  expect(buildPlatform(manifest, './edge', 'ssr')).toBe('browser');
+  expect(needsBrowserGlobal(manifest, './edge')).toBe(false);
 });

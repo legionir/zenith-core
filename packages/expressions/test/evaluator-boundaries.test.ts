@@ -10,8 +10,18 @@ it('preserves native BigInt arithmetic and unary conversion errors', () => {
 });
 it('preserves native primitive coercion order without eager Number conversions', () => {
   const order: string[] = [];
-  const $a = { valueOf() { order.push('a'); return 4; } };
-  const $b = { valueOf() { order.push('b'); return '2'; } };
+  const $a = {
+    valueOf() {
+      order.push('a');
+      return 4;
+    },
+  };
+  const $b = {
+    valueOf() {
+      order.push('b');
+      return '2';
+    },
+  };
   expect(evaluateExpression('$a + $b', { $a, $b })).toBe('42');
   expect(order).toEqual(['a', 'b']);
   expect(evaluateExpression('$a == $b', { $a: 0, $b: '' })).toBe(true);
@@ -19,7 +29,13 @@ it('preserves native primitive coercion order without eager Number conversions',
   expect(() => evaluateExpression('$a + 1', { $a: Symbol('value') })).toThrow(TypeError);
 });
 it('keeps inherited getter contexts live and member-call receivers unchanged', () => {
-  const owner = { value: 3, increment() { this.value++; return this.value; } };
+  const owner = {
+    value: 3,
+    increment() {
+      this.value++;
+      return this.value;
+    },
+  };
   const getter = vi.fn(() => owner);
   const parent = Object.defineProperty({}, '$owner', { get: getter });
   const child: object = Object.create(parent);
@@ -29,7 +45,9 @@ it('keeps inherited getter contexts live and member-call receivers unchanged', (
   expect(owner.value).toBe(4);
 });
 it('retains logical, nullish, conditional and optional-call short circuits', () => {
-  const $explode = vi.fn(() => { throw new Error('must not evaluate'); });
+  const $explode = vi.fn(() => {
+    throw new Error('must not evaluate');
+  });
   const context = { $explode, $off: false, $on: true, $nothing: null, $value: 7 };
   expect(evaluateExpression('$off && $explode()', context)).toBe(false);
   expect(evaluateExpression('$on || $explode()', context)).toBe(true);

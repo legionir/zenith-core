@@ -12,7 +12,12 @@
 // (`export * from './x'`) را تا ته دنبال می‌کند.
 
 import ts from 'typescript';
-import { releaseMetadata, mergeDeclarationMetadata, exposureMetadata } from './release-tags.mjs';
+import {
+  releaseMetadata,
+  mergeDeclarationMetadata,
+  exposureMetadata,
+  declarationTagNames,
+} from './release-tags.mjs';
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 
@@ -27,7 +32,14 @@ export function zenithPackageOf(spec) {
 /** مسیر فایل ماژول محلی از specifier نسبی. */
 function resolveLocal(fromFile, spec) {
   const base = resolve(dirname(fromFile), spec.replace(/\.(?:mjs|cjs|js)$/, ''));
-  for (const cand of [base, `${base}.ts`, `${base}.tsx`, `${base}.mts`, `${base}.cts`, join(base, 'index.ts')]) {
+  for (const cand of [
+    base,
+    `${base}.ts`,
+    `${base}.tsx`,
+    `${base}.mts`,
+    `${base}.cts`,
+    join(base, 'index.ts'),
+  ]) {
     if (existsSync(cand) && statSync(cand).isFile() && !cand.endsWith('.d.ts')) return cand;
   }
   return null;
@@ -37,10 +49,11 @@ function hasExportModifier(node) {
   return Boolean(node.modifiers?.some((m) => m.kind === ts.SyntaxKind.ExportKeyword));
 }
 
-function releaseTag(node, sourceText) {
-  const ranges = ts.getLeadingCommentRanges(sourceText, node.pos) ?? [];
-  const comments = ranges.map((r) => sourceText.slice(r.pos, r.end)).join('\n');
-  return releaseMetadata([...comments.matchAll(/@(public|beta|alpha|experimental|internal|deprecated)\b/g)].map(match => match[1]));
+function releaseTag(node, sourceText, sf) {
+  // `ts.getJSDocTags` + same-line fallback (see declarationTagNames): a
+  // `/** … */` that follows the previous statement on the same line is
+  // trivia to the parser, so read the raw leading trivia instead.
+  return releaseMetadata(declarationTagNames(node, sf));
 }
 
 function kindOf(node) {
@@ -111,7 +124,8 @@ export function collectPublicExports(entryFile, resolveWorkspace) {
       const previousPriority = priorities.get(name) ?? 0;
       if (existing && previousPriority > priority) return;
       if (existing && previousPriority === priority && existing.origin === 'local') {
-        if (origin === 'local' && existing.kind === 'function' && kind === 'function') Object.assign(existing, mergeDeclarationMetadata([existing, metadata]));
+        if (origin === 'local' && existing.kind === 'function' && kind === 'function')
+          Object.assign(existing, mergeDeclarationMetadata([existing, metadata]));
         return;
       }
       priorities.set(name, priority);
@@ -120,15 +134,25 @@ export function collectPublicExports(entryFile, resolveWorkspace) {
 
     for (const stmt of sf.statements) {
       if (hasExportModifier(stmt) && !ts.isExportDeclaration(stmt)) {
-        if (ts.isFunctionDeclaration(stmt) && stmt.body && sf.statements.some(other => ts.isFunctionDeclaration(other) && !other.body && other.name?.text === stmt.name?.text)) continue;
+        if (
+          ts.isFunctionDeclaration(stmt) &&
+          stmt.body &&
+          sf.statements.some(
+            (other) =>
+              ts.isFunctionDeclaration(other) &&
+              !other.body &&
+              other.name?.text === stmt.name?.text,
+          )
+        )
+          continue;
         if (ts.isVariableStatement(stmt)) {
           for (const decl of stmt.declarationList.declarations) {
             if (ts.isIdentifier(decl.name)) {
-              add(decl.name.text, 'const', releaseTag(stmt, sourceText), 'local');
+              add(decl.name.text, 'const', releaseTag(stmt, sourceText, sf), 'local');
             }
           }
         } else if (stmt.name && ts.isIdentifier(stmt.name)) {
-          add(stmt.name.text, kindOf(stmt), releaseTag(stmt, sourceText), 'local');
+          add(stmt.name.text, kindOf(stmt), releaseTag(stmt, sourceText, sf), 'local');
         }
         continue;
       }
@@ -142,7 +166,13 @@ export function collectPublicExports(entryFile, resolveWorkspace) {
       const localFile = spec && !external && spec.startsWith('.') ? resolveLocal(file, spec) : null;
 
       if (stmt.exportClause && ts.isNamespaceExport(stmt.exportClause)) {
-        add(stmt.exportClause.name.text, 'namespace', releaseTag(stmt, sourceText), external ? 'facade' : 'local', external ?? undefined);
+        add(
+          stmt.exportClause.name.text,
+          'namespace',
+          releaseTag(stmt, sourceText, sf),
+          external ? 'facade' : 'local',
+          external ?? undefined,
+        );
         continue;
       }
 
@@ -153,13 +183,23 @@ export function collectPublicExports(entryFile, resolveWorkspace) {
           if (external) {
             const other = resolveWorkspace(external, spec);
             const inner = other ? walk(other).get(localName) : undefined;
-            add(exported, inner?.kind ?? 'value', inner ? exposureMetadata(inner, releaseTag(stmt, sourceText)) : releaseTag(stmt, sourceText), 'facade', external);
+            add(
+              exported,
+              inner?.kind ?? 'value',
+              inner
+                ? exposureMetadata(inner, releaseTag(stmt, sourceText, sf))
+                : releaseTag(stmt, sourceText, sf),
+              'facade',
+              external,
+            );
           } else if (localFile) {
             const inner = walk(localFile).get(localName);
             add(
               exported,
               inner?.kind ?? 'value',
-              inner ? exposureMetadata(inner, releaseTag(stmt, sourceText)) : releaseTag(stmt, sourceText),
+              inner
+                ? exposureMetadata(inner, releaseTag(stmt, sourceText, sf))
+                : releaseTag(stmt, sourceText, sf),
               inner?.origin ?? 'local',
               inner?.from,
             );
@@ -169,20 +209,40 @@ export function collectPublicExports(entryFile, resolveWorkspace) {
             if (imported?.external) {
               const other = resolveWorkspace(imported.external, imported.spec);
               const inner = other ? walk(other).get(imported.importedName ?? localName) : undefined;
-              add(exported, inner?.kind ?? 'value', inner ? exposureMetadata(inner, releaseTag(stmt, sourceText)) : releaseTag(stmt, sourceText), 'facade', imported.external);
+              add(
+                exported,
+                inner?.kind ?? 'value',
+                inner
+                  ? exposureMetadata(inner, releaseTag(stmt, sourceText, sf))
+                  : releaseTag(stmt, sourceText, sf),
+                'facade',
+                imported.external,
+              );
             } else if (imported?.localFile) {
               const inner = walk(imported.localFile).get(imported.importedName ?? localName);
               add(
                 exported,
                 inner?.kind ?? 'value',
-                inner ? exposureMetadata(inner, releaseTag(stmt, sourceText)) : releaseTag(stmt, sourceText),
+                inner
+                  ? exposureMetadata(inner, releaseTag(stmt, sourceText, sf))
+                  : releaseTag(stmt, sourceText, sf),
                 inner?.origin ?? 'local',
                 inner?.from,
               );
             } else {
               // تعریف‌شده در همین فایل (مثلاً تابع wrapper) — local.
-              const declaration = sf.statements.find(candidate => candidate.name?.text === localName || (ts.isVariableStatement(candidate) && candidate.declarationList.declarations.some(d => d.name?.text === localName)));
-              add(exported, declaration ? kindOf(declaration) : 'value', releaseTag(declaration ?? stmt, sourceText), 'local');
+              const declaration = sf.statements.find(
+                (candidate) =>
+                  candidate.name?.text === localName ||
+                  (ts.isVariableStatement(candidate) &&
+                    candidate.declarationList.declarations.some((d) => d.name?.text === localName)),
+              );
+              add(
+                exported,
+                declaration ? kindOf(declaration) : 'value',
+                releaseTag(declaration ?? stmt, sourceText, sf),
+                'local',
+              );
             }
           }
         }
@@ -194,12 +254,26 @@ export function collectPublicExports(entryFile, resolveWorkspace) {
         const otherEntry = resolveWorkspace(external, spec);
         if (otherEntry) {
           for (const [name, info] of walk(otherEntry)) {
-            add(name, info.kind, { tag: info.tag, deprecated: info.deprecated }, 'facade', external, 1);
+            add(
+              name,
+              info.kind,
+              { tag: info.tag, deprecated: info.deprecated },
+              'facade',
+              external,
+              1,
+            );
           }
         }
       } else if (localFile) {
         for (const [name, info] of walk(localFile)) {
-          add(name, info.kind, { tag: info.tag, deprecated: info.deprecated }, info.origin, info.from, 1);
+          add(
+            name,
+            info.kind,
+            { tag: info.tag, deprecated: info.deprecated },
+            info.origin,
+            info.from,
+            1,
+          );
         }
       }
     }
@@ -222,7 +296,11 @@ export function collectWorkspaceExports(root = process.cwd()) {
     .sort();
 
   const resolveWorkspace = (pkg, spec) => {
-    const suffix = spec?.startsWith('@zenith/') ? spec.split('/').slice(2).join('/') : spec?.startsWith('zenith/') ? spec.slice(7) : '';
+    const suffix = spec?.startsWith('@zenith/')
+      ? spec.split('/').slice(2).join('/')
+      : spec?.startsWith('zenith/')
+        ? spec.slice(7)
+        : '';
     const entry = join(packagesDir, pkg, 'src', suffix ? `${suffix}.ts` : 'index.ts');
     return existsSync(entry) ? entry : null;
   };

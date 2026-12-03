@@ -33,7 +33,6 @@
 //     - Props جدید به‌صورت `$name` روی Context محلی override شوند.
 //     - هیچ کپی سطحی انجام نشود (getter های reactive حفظ می‌شوند).
 
-
 import { getComponent, trackComponentLifecycle } from './registry';
 import { developerError, ErrorCode, reportError } from '@zenith/errors';
 import { logger } from '@zenith/logger';

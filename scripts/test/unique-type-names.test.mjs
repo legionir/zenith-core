@@ -35,7 +35,7 @@ describe('unique public type names (#50)', () => {
     const formSrc = readFileSync(join(ROOT, 'packages/form/src/form.ts'), 'utf8');
     expect(formSrc).toContain('export interface FormOptions');
     expect(formSrc).toMatch(
-      /@deprecated[\s\S]*?export interface AdvancedFormOptions<T extends Record<string, any>> extends FormOptions<T>/,
+      /@deprecated[\s\S]*?export interface AdvancedFormOptions<T extends Record<string, unknown>> extends FormOptions<T>/,
     );
 
     const vlistSrc = readFileSync(join(ROOT, 'packages/virtual-list/src/virtual-list.ts'), 'utf8');

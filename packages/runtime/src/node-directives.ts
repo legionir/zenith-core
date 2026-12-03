@@ -12,8 +12,14 @@ import { processOptimistic } from './directives/optimistic';
 import { processTrack } from './directives/track';
 import { trackDirective } from './walker-telemetry';
 /** Value-directive dispatch operands. @internal */
-export interface NodeDirectiveInput { context: Record<string, unknown>; state: Record<string, unknown>; disposes: (() => void)[]; }
+export interface NodeDirectiveInput {
+  context: Record<string, unknown>;
+  state: Record<string, unknown>;
+  disposes: (() => void)[];
+}
 /** Preserve directive priority, tracking and mutable attribute iteration order. @internal */
+// #116: قرارداد processNodeDirectives آرایهٔ disposes ورودی است (void)، نه
+// Cleanup برگشتی؛ در PROCESS_NAME_ALLOWLIST گیت cleanup-hygiene ثبت شده است.
 export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput): void {
   const { context, state, disposes } = input;
   // ── zen-html-trusted / zen-html / zen-text (فاز ۹ + v0.4.0: فقط یکی از آنها) ──

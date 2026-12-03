@@ -4,8 +4,6 @@
 // استخراج مکانیکی از http.ts بدون تغییر رفتار (#40، code-first:
 // نوشته‌شده، اجرا نشده).
 
-import { createCache, type Cache } from '@zenith/cache';
-import { deprecate } from '@zenith/errors';
 import type {
   ErrorInterceptor,
   HttpRequestOptions,
@@ -13,7 +11,8 @@ import type {
   ResponseInterceptor,
 } from './http-types';
 import { httpRequestOptions } from './http-options';
-
+import { createCache, type Cache } from '@zenith/cache';
+import { deprecate } from '@zenith/errors';
 
 // ============================================================
 // Internal State
@@ -22,13 +21,44 @@ import { httpRequestOptions } from './http-options';
 export const requestInterceptors: RequestInterceptor[] = [];
 export const responseInterceptors: ResponseInterceptor[] = [];
 export const errorInterceptors: ErrorInterceptor[] = [];
+export const pendingRequests = new Map<string, AbortController>();
+export let _mockFetchImpl: typeof fetch | null = null;
+
 // #144: کش پاسخ‌ها از Map دستی به @zenith/cache منتقل شد — TTL به‌ازای هر
 // ورودی با opts.ttl، برچسب‌ها با opts.tags و invalidate. انقضا lazy است
 // (بدون timer ⇒ SSR-safe). wrapper { data } می‌سازیم تا پاسخ `undefined`
 // با «نبود entry» اشتباه گرفته نشود.
-export const httpCache: Cache<{ data: unknown }> = createCache<{ data: unknown }>({ ttl: 'never', maxSize: 200 });
-export const pendingRequests = new Map<string, AbortController>();
-export let _mockFetchImpl: typeof fetch | null = null;
+// #49: اینجا زندگی می‌کند (نه در barrel http.ts) تا http-request.ts بدون
+// چرخهٔ import به آن دسترسی داشته باشد.
+export const httpCache: Cache<{ data: unknown }> = createCache<{ data: unknown }>({
+  ttl: 'never',
+  maxSize: 200,
+});
+
+/**
+ * Clear cached responses, optionally filtered by tags.
+ *
+ * نام یکتا طبق کار #3 از #144 (issue نام‌های تکراری): `clearHttpCache`.
+ */
+export function clearHttpCache(tags?: string[]): void {
+  if (!tags) {
+    httpCache.clear();
+    return;
+  }
+  httpCache.invalidate(tags);
+  // سازگاری با قرارداد قدیمی http: کلیدهایی که خودشان `__tag:<x>` داشتند
+  // (حالا tags واقعی هم پشتیبانی می‌شوند).
+  httpCache.invalidate((key) => tags.some((tag) => key.includes(`__tag:${tag}`)));
+}
+
+/**
+ * @deprecated از `clearHttpCache` استفاده کنید (ZEN-DEPR-005، #144 — رفع
+ * نام تکراری cross-package). این alias در ۲.۰ حذف می‌شود (DEC-026).
+ */
+export function clearCache(tags?: string[]): void {
+  deprecate('ZEN-DEPR-005', 'clearCache (http)', 'clearHttpCache');
+  clearHttpCache(tags);
+}
 
 /**
  * #129: ثبت یک تابع mock برای درخواست‌های HTTP در تست‌ها (بدون نیاز به شبکهٔ واقعی).
@@ -103,35 +133,6 @@ export function addErrorInterceptor(interceptor: ErrorInterceptor): () => void {
     const idx = errorInterceptors.indexOf(interceptor);
     if (idx > -1) errorInterceptors.splice(idx, 1);
   };
-}
-
-// ============================================================
-// Cache Management
-// ============================================================
-
-/**
- * Clear cached responses, optionally filtered by tags.
- *
- * نام یکتا طبق کار #3 از #144 (issue نام‌های تکراری): `clearHttpCache`.
- */
-export function clearHttpCache(tags?: string[]): void {
-  if (!tags) {
-    httpCache.clear();
-    return;
-  }
-  httpCache.invalidate(tags);
-  // سازگاری با قرارداد قدیمی http: کلیدهایی که خودشان `__tag:<x>` داشتند
-  // (حالا tags واقعی هم پشتیبانی می‌شوند).
-  httpCache.invalidate((key) => tags.some((tag) => key.includes(`__tag:${tag}`)));
-}
-
-/**
- * @deprecated از `clearHttpCache` استفاده کنید (ZEN-DEPR-005، #144 — رفع
- * نام تکراری cross-package). این alias در ۲.۰ حذف می‌شود (DEC-026).
- */
-export function clearCache(tags?: string[]): void {
-  deprecate('ZEN-DEPR-005', 'clearCache (http)', 'clearHttpCache');
-  clearHttpCache(tags);
 }
 
 // ============================================================

@@ -2,6 +2,12 @@
   "version": 1,
   "tags": [],
   "globalAttributes": {
+    "zen-accordion": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-accordion`\n\nAPG disclosure collection with controlled selection.\n\nsub-attributes: `zen-accordion-multiple`, `zen-accordion-collapsible`, `zen-accordion-transition`, `zen-accordion-transition-duration`"
+      }
+    },
     "zen-action": {
       "description": {
         "kind": "markdown",
@@ -38,6 +44,12 @@
         }
       ]
     },
+    "zen-announce": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-announce`\n\nText-only reactive live announcement.\n\nsub-attributes: `zen-announce-politeness`, `zen-announce-clear`"
+      }
+    },
     "zen-auth": {
       "description": {
         "kind": "markdown",
@@ -61,6 +73,12 @@
           "url": "https://zenith.dev/docs/stateful#zen-auth-view"
         }
       ]
+    },
+    "zen-autofocus": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-autofocus`\n\nFocus when a boolean expression becomes true."
+      }
     },
     "zen-bind": {
       "description": {
@@ -98,6 +116,12 @@
         }
       ]
     },
+    "zen-combobox": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-combobox`\n\nOwned listbox with reactive options, controlled value and cancellable async search.\n\nsub-attributes: `zen-combobox-options`, `zen-combobox-option-label`, `zen-combobox-option-value`, `zen-combobox-filter`, `zen-combobox-allow-custom`, `zen-combobox-async`, `zen-combobox-debounce`, `zen-combobox-min-chars`, `zen-combobox-multiple`, `zen-combobox-transition`, `zen-combobox-transition-duration`"
+      }
+    },
     "zen-component": {
       "description": {
         "kind": "markdown",
@@ -109,6 +133,24 @@
           "url": "https://zenith.dev/docs/components#zen-component"
         }
       ]
+    },
+    "zen-date-picker": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-date-picker`\n\n```html\n<zen-date-picker calendar=\"gregorian\" value=\"2024-02-29\" format=\"YYYY-MM-DD\" name=\"date\"></zen-date-picker>\n```\n\nتقویم جلالی/میلادی با محدودیت تاریخ، range و مالکیت فرم؛ رویداد canonical همراه bridge رویداد change.\n\nsub-attributes: `value`, `calendar`, `locale`, `min`, `max`, `first-day`, `format`, `disabled`, `readonly`, `required`, `name`, `form`, `range`, `disabled-dates`, `nonce`"
+      },
+      "references": [
+        {
+          "name": "Zenith docs",
+          "url": "https://zenith.dev/docs/ui#date-picker"
+        }
+      ]
+    },
+    "zen-dialog": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-dialog`\n\nModal or nonmodal dialog with owned focus, scroll and two-way open value.\n\nsub-attributes: `zen-dialog-modal`, `zen-dialog-role`, `zen-dialog-close-on-esc`, `zen-dialog-close-on-backdrop`, `zen-dialog-initial-focus`, `zen-dialog-return-focus`, `zen-dialog-scroll-lock`, `zen-dialog-portal`, `zen-dialog-transition`, `zen-dialog-transition-duration`"
+      }
     },
     "zen-dir": {
       "description": {
@@ -182,6 +224,12 @@
         }
       ]
     },
+    "zen-focus-trap": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-focus-trap`\n\nReactive owned focus trap.\n\nsub-attributes: `zen-focus-trap-initial`, `zen-focus-trap-return`, `zen-focus-trap-escape`"
+      }
+    },
     "zen-for": {
       "description": {
         "kind": "markdown",
@@ -205,6 +253,36 @@
           "url": "https://zenith.dev/docs/form#zen-form"
         }
       ]
+    },
+    "zen-head": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-head`\n\nOwned authored title/meta/link/base/JSON-LD head content.\n\nsub-attributes: `zen-head-key`"
+      }
+    },
+    "zen-head-canonical": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-head-canonical`\n\nReactive canonical head entry.\n\nsub-attributes: `zen-head-key`"
+      }
+    },
+    "zen-head-description": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-head-description`\n\nReactive description head entry.\n\nsub-attributes: `zen-head-key`"
+      }
+    },
+    "zen-head-og-image": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-head-og-image`\n\nReactive og-image head entry.\n\nsub-attributes: `zen-head-key`"
+      }
+    },
+    "zen-head-title": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-head-title`\n\nReactive title head entry.\n\nsub-attributes: `zen-head-key`"
+      }
     },
     "zen-html": {
       "description": {
@@ -254,6 +332,12 @@
         }
       ]
     },
+    "zen-inert": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-inert`\n\nReactive owned inert lease."
+      }
+    },
     "zen-intersection": {
       "description": {
         "kind": "markdown",
@@ -302,6 +386,12 @@
         }
       ]
     },
+    "zen-live": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-live`\n\nOwned role, politeness and atomic live-region attributes."
+      }
+    },
     "zen-locale": {
       "description": {
         "kind": "markdown",
@@ -325,6 +415,12 @@
           "url": "https://zenith.dev/docs/runtime-core#zen-memo"
         }
       ]
+    },
+    "zen-menu": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-menu`\n\nKeyboard menu, check/radio items and nested submenus.\n\nsub-attributes: `zen-menu-trigger`, `zen-menu-placement`, `zen-menu-offset`, `zen-menu-flip`, `zen-menu-shift`, `zen-menu-arrow`, `zen-menu-trigger-on`, `zen-menu-return-focus`, `zen-menu-loop`, `zen-menu-typeahead`, `zen-menu-close-on-select`, `zen-menu-transition`, `zen-menu-transition-duration`"
+      }
     },
     "zen-model": {
       "description": {
@@ -362,6 +458,12 @@
         }
       ]
     },
+    "zen-popover": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-popover`\n\nFloating surface with a two-way open value and owned geometry.\n\nsub-attributes: `zen-popover-trigger`, `zen-popover-placement`, `zen-popover-offset`, `zen-popover-flip`, `zen-popover-shift`, `zen-popover-arrow`, `zen-popover-trigger-on`, `zen-popover-return-focus`, `zen-popover-role`, `zen-popover-transition`, `zen-popover-transition-duration`"
+      }
+    },
     "zen-portal": {
       "description": {
         "kind": "markdown",
@@ -397,6 +499,12 @@
           "url": "https://zenith.dev/docs/components#zen-props"
         }
       ]
+    },
+    "zen-reduced-motion": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-reduced-motion`\n\nOwned reduced-motion preference."
+      }
     },
     "zen-ref": {
       "description": {
@@ -445,6 +553,18 @@
           "url": "https://zenith.dev/docs/router#zen-route"
         }
       ]
+    },
+    "zen-roving": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-roving`\n\nKeyboard roving tab stops with owned restoration.\n\nsub-attributes: `zen-roving-loop`, `zen-roving-selector`"
+      }
+    },
+    "zen-scroll-lock": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-scroll-lock`\n\nReactive counted scroll lock."
+      }
     },
     "zen-show": {
       "description": {
@@ -542,6 +662,12 @@
         }
       ]
     },
+    "zen-tabs": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-tabs`\n\nAPG tab collection with reactive controlled selection and lazy panels.\n\nsub-attributes: `zen-tabs-orientation`, `zen-tabs-activation`, `zen-tabs-lazy`, `zen-tabs-transition`, `zen-tabs-transition-duration`"
+      }
+    },
     "zen-text": {
       "description": {
         "kind": "markdown",
@@ -553,6 +679,12 @@
           "url": "https://zenith.dev/docs/runtime#zen-text"
         }
       ]
+    },
+    "zen-tooltip": {
+      "description": {
+        "kind": "markdown",
+        "value": "`zen-tooltip`\n\nDescriptive tooltip with independent focus and hover intent.\n\nsub-attributes: `zen-tooltip-trigger`, `zen-tooltip-placement`, `zen-tooltip-offset`, `zen-tooltip-flip`, `zen-tooltip-shift`, `zen-tooltip-arrow`, `zen-tooltip-delay`, `zen-tooltip-hide-delay`, `zen-tooltip-disabled`, `zen-tooltip-transition`, `zen-tooltip-transition-duration`"
+      }
     },
     "zen-transition": {
       "description": {

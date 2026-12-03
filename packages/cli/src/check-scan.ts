@@ -6,7 +6,6 @@
 import fs from 'fs';
 import path from 'path';
 
-
 /**
  * پیدا کردن تمام فایل‌های HTML در یک پوشه.
  */

@@ -9,7 +9,6 @@ import { deprecate, onGlobalReset } from '@zenith/errors';
 import { createScopedRegistry } from '@zenith/shared';
 import { PermissionManager } from './permission-manager';
 
-
 /**
  * Registry از PermissionManager instances.
  */

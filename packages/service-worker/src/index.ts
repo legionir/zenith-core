@@ -14,9 +14,14 @@
 //   - SWConfig                    — اینترفیس پیکربندی.
 //   - ZenithSWPlugin              — پلاگین Zenith برای نصب با Zen.use.
 
-
 /** @public */
-export { CACHE_STRATEGIES, type RouteConfig, type SWConfig, type SWController, type RegisterSWOptions } from './sw-types';
+export {
+  CACHE_STRATEGIES,
+  type RouteConfig,
+  type SWConfig,
+  type SWController,
+  type RegisterSWOptions,
+} from './sw-types';
 export * from './sw-options';
 export * from './sw-register';
 export * from './sw-lifecycle';

@@ -39,7 +39,10 @@ const MAPPINGS: Readonly<Record<string, JalaliMapping>> = {
     note: '`addDaysJalali` returned `null` on invalid input; `addDays` throws — adjust error handling.',
   },
   isJalaliLeap: { to: 'isLeap' },
-  jalaliMonthDays: { to: 'monthDays' },
+  jalaliMonthDays: {
+    to: 'monthDays',
+    note: '`jalaliMonthDays` returned `0` on invalid input; `monthDays` throws — adjust error handling.',
+  },
   formatJalali: { to: 'formatJalali' },
   jalaliMonthName: { to: 'monthName' },
   jalaliNow: { to: 'jalaliNow' },
@@ -67,7 +70,9 @@ export const i18nJalali: Transform = {
           ts.isCallExpression(node) &&
           ts.isIdentifier(node.expression) &&
           node.expression.text === 'toJalali' &&
-          toJalaliSpecs.some((spec) => resolvesTo(checker, node.expression as ts.Identifier, spec.node.name))
+          toJalaliSpecs.some((spec) =>
+            resolvesTo(checker, node.expression as ts.Identifier, spec.node.name),
+          )
         ) {
           manuals.push(
             manual(

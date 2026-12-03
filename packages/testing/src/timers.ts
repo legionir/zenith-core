@@ -22,7 +22,11 @@ export function useFakeTimers(initialNow = 1_700_000_000_000): FakeTimersControl
 
   const queue: Array<{ id: number; due: number; fn: () => void }> = [];
 
-  const fakeSetTimeout = (fn: (...args: unknown[]) => unknown, delay = 0, ...args: unknown[]): number => {
+  const fakeSetTimeout = (
+    fn: (...args: unknown[]) => unknown,
+    delay = 0,
+    ...args: unknown[]
+  ): number => {
     const id = nextTimerId++;
     queue.push({
       id,
@@ -41,9 +45,11 @@ export function useFakeTimers(initialNow = 1_700_000_000_000): FakeTimersControl
   // Runtime numeric handles are intentional: this helper does not fabricate a
   // Node Timeout object, ref()/unref(), or timers/promises.__promisify__ support.
   // Reflect installs a runtime replacement without lying about its static type.
-  if (!Reflect.set(globalThis, 'setTimeout', fakeSetTimeout)) throw new TypeError('Cannot replace setTimeout');
+  if (!Reflect.set(globalThis, 'setTimeout', fakeSetTimeout))
+    throw new TypeError('Cannot replace setTimeout');
   try {
-    if (!Reflect.set(globalThis, 'clearTimeout', fakeClearTimeout)) throw new TypeError('Cannot replace clearTimeout');
+    if (!Reflect.set(globalThis, 'clearTimeout', fakeClearTimeout))
+      throw new TypeError('Cannot replace clearTimeout');
   } catch (error) {
     globalThis.setTimeout = origSetTimeout;
     throw error;

@@ -1,5 +1,12 @@
 import { expectTypeOf } from 'vitest';
-import { signal, nameSignal, registerSignal, setSignalObserver, type ReadonlySignal, type InspectedSignal } from '../src';
+import {
+  signal,
+  nameSignal,
+  registerSignal,
+  setSignalObserver,
+  type ReadonlySignal,
+  type InspectedSignal,
+} from '../src';
 
 const readonly: ReadonlySignal<number> = signal(1);
 expectTypeOf(registerSignal(readonly)).toEqualTypeOf<number>();

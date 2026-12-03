@@ -182,7 +182,7 @@ describe('#74 CI wiring and the real gates', () => {
   );
 });
 
-describe('#74/#78 the only license exception is the build-only d.ts bundler', () => {
+describe('#74/#78 license exceptions are build-only / dev-only tools, never shipped code', () => {
   it('rollup-plugin-dts (LGPL-3.0-only) is a root devDependency and no published package depends on it', async () => {
     const { BUILD_ONLY_EXCEPTIONS } = await import('../check-licenses.mjs');
     expect([...BUILD_ONLY_EXCEPTIONS]).toEqual([['rollup-plugin-dts', 'LGPL-3.0-only']]);
@@ -194,6 +194,27 @@ describe('#74/#78 the only license exception is the build-only d.ts bundler', ()
       const m = JSON.parse(readFileSync(f, 'utf8'));
       for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
         expect(m[field]?.['rollup-plugin-dts'], `${dir} ${field}`).toBeUndefined();
+      }
+    }
+  });
+
+  it('dev-only tool binaries (LGPL libvips / Microsoft signing tool) are pinned and no published package depends on them', async () => {
+    const { DEV_ONLY_TOOL_EXCEPTIONS } = await import('../check-licenses.mjs');
+    expect([...DEV_ONLY_TOOL_EXCEPTIONS]).toEqual([
+      ['@img/sharp-libvips-', 'LGPL-3.0-or-later'],
+      ['@img/sharp-wasm32', 'Apache-2.0 AND LGPL-3.0-or-later AND MIT'],
+      ['@vscode/vsce-sign', 'SEE LICENSE IN LICENSE.txt'],
+    ]);
+    for (const dir of readdirSync(join(root, 'packages'))) {
+      const f = join(root, 'packages', dir, 'package.json');
+      if (!existsSync(f)) continue;
+      const m = JSON.parse(readFileSync(f, 'utf8'));
+      for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
+        for (const dep of Object.keys(m[field] ?? {})) {
+          for (const [prefix] of DEV_ONLY_TOOL_EXCEPTIONS) {
+            expect(dep === prefix || dep.startsWith(prefix), `${dir} ${field} ${dep}`).toBe(false);
+          }
+        }
       }
     }
   });

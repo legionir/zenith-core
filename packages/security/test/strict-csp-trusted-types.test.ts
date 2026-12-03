@@ -62,15 +62,17 @@ describe('Strict CSP (no unsafe-eval/unsafe-inline) & TrustedTypes (#63)', () =>
   it('enforces TrustedTypes policy on HTML sinks via createTrustedTypesPolicy and setSafeInnerHTML', () => {
     const createdHTML: string[] = [];
     window.trustedTypes = {
-      createPolicy: vi.fn((name: string, rules: Parameters<TrustedTypePolicyFactory['createPolicy']>[1]) => ({
-        name,
-        createHTML: (input: string) => {
-          const clean = rules.createHTML?.(input) ?? input;
-          createdHTML.push(clean);
-          return clean;
-        },
-        createScriptURL: rules.createScriptURL ?? ((value: string) => value),
-      })),
+      createPolicy: vi.fn(
+        (name: string, rules: Parameters<TrustedTypePolicyFactory['createPolicy']>[1]) => ({
+          name,
+          createHTML: (input: string) => {
+            const clean = rules.createHTML?.(input) ?? input;
+            createdHTML.push(clean);
+            return clean;
+          },
+          createScriptURL: rules.createScriptURL ?? ((value: string) => value),
+        }),
+      ),
     };
 
     const policy1 = createTrustedTypesPolicy();
@@ -80,10 +82,9 @@ describe('Strict CSP (no unsafe-eval/unsafe-inline) & TrustedTypes (#63)', () =>
     expect(window.trustedTypes?.createPolicy).toHaveBeenCalledTimes(1);
 
     const container = document.createElement('div');
-    setSafeInnerHTML(
-      container,
-      { html: '<p onclick="alert(1)">Hello <b>World</b></p><script>evil()</script>' },
-    );
+    setSafeInnerHTML(container, {
+      html: '<p onclick="alert(1)">Hello <b>World</b></p><script>evil()</script>',
+    });
 
     expect(createdHTML).toHaveLength(1);
     expect(container.innerHTML).toBe('<p>Hello <b>World</b></p>');

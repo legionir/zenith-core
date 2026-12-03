@@ -105,7 +105,12 @@ describe('getPackageOrder (#25)', () => {
     // The actual monorepo must order every package exactly once and never
     // throw; workspace devDep edges (e.g. runtime → permission) are honoured.
     const order = getPackageOrder({ packagesDir: join(process.cwd(), 'packages') });
-    const names = readdirSync('packages').filter(name => name !== 'tmp-scaffold-verify' && existsSync(join('packages', name, 'package.json'))).sort();
+    const names = readdirSync('packages')
+      .filter(
+        (name) =>
+          name !== 'tmp-scaffold-verify' && existsSync(join('packages', name, 'package.json')),
+      )
+      .sort();
     expect([...order].sort()).toEqual(names);
     expect(new Set(order).size).toBe(names.length);
   });

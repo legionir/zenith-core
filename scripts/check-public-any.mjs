@@ -73,12 +73,28 @@ export function auditSourceBarrelAnyInventory(rootDir = process.cwd()) {
 export function auditPublicEntrypointAny(rootDir = process.cwd()) {
   const entries = declarationEntries(rootDir);
   if (!entries.length) throw new Error('No published declaration entries found');
-  const analysis = inspectDeclarationApi(entries, { includeDirectories: [join(rootDir, 'packages')] });
-  const counts = Object.fromEntries([...new Set(entries.map(e => e.packageName))].map(name => [name, 0]));
+  const analysis = inspectDeclarationApi(entries, {
+    includeDirectories: [join(rootDir, 'packages')],
+  });
+  const counts = Object.fromEntries(
+    [...new Set(entries.map((e) => e.packageName))].map((name) => [name, 0]),
+  );
   for (const finding of analysis.any) {
-    for (const name of Object.keys(counts)) if (finding.exposedBy.some(entry => entry.startsWith(`${name}.:`) || entry.startsWith(`${name}./`))) counts[name]++;
+    for (const name of Object.keys(counts))
+      if (
+        finding.exposedBy.some(
+          (entry) => entry.startsWith(`${name}.:`) || entry.startsWith(`${name}./`),
+        )
+      )
+        counts[name]++;
   }
-  return { counts, totalAnyInEntrypoints: analysis.any.length, zeroAnyPackagesCount: Object.values(counts).filter(count => count === 0).length, violations: analysis.any, entries: entries.length };
+  return {
+    counts,
+    totalAnyInEntrypoints: analysis.any.length,
+    zeroAnyPackagesCount: Object.values(counts).filter((count) => count === 0).length,
+    violations: analysis.any,
+    entries: entries.length,
+  };
 }
 
 /**

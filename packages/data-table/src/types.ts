@@ -126,8 +126,10 @@ export interface CsvExportOptions {
 }
 
 /** Canonical column-filter configuration. @public */
-export interface ColumnFilterOptions { value: string; operator?: ColumnFilter['operator']; }
-
+export interface ColumnFilterOptions {
+  value: string;
+  operator?: ColumnFilter['operator'];
+}
 
 /** @public */
 export interface DataTableApi<T = Record<string, unknown>> {
@@ -219,4 +221,3 @@ export interface DataTableState {
   selectedRows: unknown[];
   hiddenColumns: string[];
 }
-

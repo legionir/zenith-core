@@ -31,7 +31,14 @@ export function getSSRRuntimeEnv(): 'node' | 'edge' | 'browser' {
   if (typeof g.window !== 'undefined' && typeof g.document !== 'undefined' && !getDOMGlobals()) {
     return 'browser';
   }
-  if (process && typeof process === 'object' && 'versions' in process && process.versions && typeof process.versions === 'object' && 'node' in process.versions) {
+  if (
+    process &&
+    typeof process === 'object' &&
+    'versions' in process &&
+    process.versions &&
+    typeof process.versions === 'object' &&
+    'node' in process.versions
+  ) {
     return 'node';
   }
   return 'edge';
@@ -72,8 +79,10 @@ function getDOMContextSingleton(): DOMContextSingleton {
   let singleton = globals[DOM_CONTEXT_SYMBOL];
   if (!singleton) {
     singleton = {
-      store: createAsyncContextStore<DOMGlobals>(), globalsInstalled: false,
-      activeApps: new WeakSet(), factoryApps: new WeakSet(),
+      store: createAsyncContextStore<DOMGlobals>(),
+      globalsInstalled: false,
+      activeApps: new WeakSet(),
+      factoryApps: new WeakSet(),
     };
     globals[DOM_CONTEXT_SYMBOL] = singleton;
   }
@@ -89,7 +98,11 @@ export function getSSRAppOwnership(): Pick<DOMContextSingleton, 'activeApps' | '
 export const domAls: AsyncContextStore<DOMGlobals> = getDOMContextSingleton().store;
 
 /** Capture ALL native ALS stores (DOM, route, App), once per registration. */
-export function bindSSRCallback<Args extends unknown[], T>(callback: (...args: Args) => T): (...args: Args) => T {
+// #116: bindSSRCallback یک wrapper تابع (ALS snapshot) برمی‌گرداند، نه دستهٔ
+// لغو؛ در PROCESS_NAME_ALLOWLIST گیت cleanup-hygiene ثبت شده است.
+export function bindSSRCallback<Args extends unknown[], T>(
+  callback: (...args: Args) => T,
+): (...args: Args) => T {
   const resume = AsyncLocalStorage.snapshot();
   return (...args: Args) => resume(callback, ...args);
 }

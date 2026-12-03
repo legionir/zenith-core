@@ -5,7 +5,6 @@
 
 import { isReadable } from '@zenith/state';
 
-
 /**
  * نتیجه‌ی parsing یک Action Call.
  *

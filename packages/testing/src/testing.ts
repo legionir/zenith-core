@@ -19,4 +19,3 @@ export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   includeWarnings: false,
   level: 'AA' as const,
 });
-

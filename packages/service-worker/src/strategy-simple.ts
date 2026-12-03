@@ -4,9 +4,12 @@
 // strategies.ts، بدون تغییر رفتار (#40).
 
 import { deprecate } from '@zenith/errors';
-import { resolveStrategyOptions, legacyStrategyOptions, type CacheStrategyOptions } from './strategy-options';
+import {
+  resolveStrategyOptions,
+  legacyStrategyOptions,
+  type CacheStrategyOptions,
+} from './strategy-options';
 import { getCaches, offlineResponse } from './strategy-types';
-
 
 /**
  * FEATURE (v0.4.0): استراتژی Network-Only.
@@ -39,9 +42,15 @@ export async function networkOnly(request: Request): Promise<Response> {
 export function cacheOnly(request: Request, options: CacheStrategyOptions): Promise<Response>;
 /** @public @deprecated Use cacheOnly(request, { cacheName }). */
 export function cacheOnly(request: Request, cacheName: string): Promise<Response>;
-export async function cacheOnly(request: Request, options: CacheStrategyOptions | string): Promise<Response> {
-  if (typeof options === 'string') deprecate('ZEN-DEPR-084', 'cacheOnly(request, cacheName)', 'cacheOnly(request, { cacheName })');
-  const { cacheName } = resolveStrategyOptions(typeof options === 'string' ? legacyStrategyOptions({ cacheName: options }) : options);
+export async function cacheOnly(
+  request: Request,
+  options: CacheStrategyOptions | string,
+): Promise<Response> {
+  if (typeof options === 'string')
+    deprecate('ZEN-DEPR-084', 'cacheOnly(request, cacheName)', 'cacheOnly(request, { cacheName })');
+  const { cacheName } = resolveStrategyOptions(
+    typeof options === 'string' ? legacyStrategyOptions({ cacheName: options }) : options,
+  );
   const cacheStore = getCaches();
   if (!cacheStore) {
     return offlineResponse(request, 'Cache API unavailable (cacheOnly).');

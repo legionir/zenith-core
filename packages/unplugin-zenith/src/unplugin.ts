@@ -38,5 +38,19 @@ export const zenithUnplugin = createUnplugin<ZenithUnpluginOptions | undefined, 
   },
 );
 
+// unplugin v3 exposes each bundler adapter through a getter that builds a
+// fresh function on every access, so the per-bundler facades (`./rollup`,
+// `./webpack`, …) could never be identical to `zenithUnplugin.rollup`.
+// Pin one stable function per adapter so the facades and the instance agree.
+for (const name of ['vite', 'rollup', 'webpack', 'esbuild', 'rspack'] as const) {
+  const adapter = (zenithUnplugin as unknown as Record<string, unknown>)[name];
+  Object.defineProperty(zenithUnplugin, name, {
+    value: adapter,
+    enumerable: true,
+    configurable: true,
+    writable: true,
+  });
+}
+
 /** @public */
 export default zenithUnplugin;

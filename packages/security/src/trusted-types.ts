@@ -68,17 +68,31 @@ export function resetTrustedTypesPolicyCache(): void {
 }
 
 /** HTML sink configuration, separate from the Element operand. @public */
-export interface SafeInnerHTMLOptions { html: string; trusted?: boolean; }
-const safeInnerHTMLOptions = /* @__PURE__ */ defineOptions<SafeInnerHTMLOptions>('SafeInnerHTMLOptions', s.object({ html: s.string(), trusted: s.optional(s.boolean()) }));
+export interface SafeInnerHTMLOptions {
+  html: string;
+  trusted?: boolean;
+}
+const safeInnerHTMLOptions = /* @__PURE__ */ defineOptions<SafeInnerHTMLOptions>(
+  'SafeInnerHTMLOptions',
+  s.object({ html: s.string(), trusted: s.optional(s.boolean()) }),
+);
 /** @public */
 export function setSafeInnerHTML(el: Element, options: SafeInnerHTMLOptions): void;
 /** @public @deprecated Use setSafeInnerHTML(el, { html, trusted }) (ZEN-DEPR-092; removal in 2.0). */
 export function setSafeInnerHTML(el: Element, html: string, trusted?: boolean): void;
-export function setSafeInnerHTML(el: Element, optionsOrHTML: SafeInnerHTMLOptions | string, legacyTrusted: boolean = false): void {
+export function setSafeInnerHTML(
+  el: Element,
+  optionsOrHTML: SafeInnerHTMLOptions | string,
+  legacyTrusted: boolean = false,
+): void {
   let html: string;
   let trusted: boolean | undefined;
   if (typeof optionsOrHTML !== 'object' || optionsOrHTML === null || arguments.length > 2) {
-    deprecate('ZEN-DEPR-092', 'setSafeInnerHTML(el, html, trusted)', 'setSafeInnerHTML(el, { html, trusted })');
+    deprecate(
+      'ZEN-DEPR-092',
+      'setSafeInnerHTML(el, html, trusted)',
+      'setSafeInnerHTML(el, { html, trusted })',
+    );
     html = optionsOrHTML as string;
     trusted = legacyTrusted;
   } else {

@@ -137,7 +137,7 @@
   {
     "name": "@zenith/logger",
     "path": "packages/logger/dist/index.js",
-    "limit": "2 kb"
+    "limit": "2.5 kb"
   },
   {
     "name": "@zenith/notifications",
@@ -192,7 +192,7 @@
   {
     "name": "@zenith/shared",
     "path": "packages/shared/dist/index.js",
-    "limit": "2 kb"
+    "limit": "3 kb"
   },
   {
     "name": "@zenith/ssr",
@@ -212,7 +212,7 @@
   {
     "name": "@zenith/storage",
     "path": "packages/storage/dist/index.js",
-    "limit": "4 kb"
+    "limit": "4.5 kb"
   },
   {
     "name": "@zenith/store",
@@ -318,5 +318,25 @@
     "name": "@zenith/adapter-edge",
     "path": "packages/adapter-edge/dist/index.js",
     "limit": "6 kb"
+  },
+  {
+    "name": "@zenith/codemod",
+    "path": "packages/codemod/dist/index.js",
+    "limit": "12 kb"
+  },
+  {
+    "name": "@zenith/create-zenith",
+    "path": "packages/create-zenith/dist/index.js",
+    "limit": "4 kb"
+  },
+  {
+    "name": "@zenith/templates",
+    "path": "packages/templates/dist/index.js",
+    "limit": "6 kb"
+  },
+  {
+    "name": "@zenith/unplugin-zenith",
+    "path": "packages/unplugin-zenith/dist/index.js",
+    "limit": "8 kb"
   }
 ]

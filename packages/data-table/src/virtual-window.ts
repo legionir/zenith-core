@@ -1,9 +1,19 @@
 import { computed, type Signal } from '@zenith/state';
 import type { DataTableApi, DataTableVirtualWindow } from './types';
 /** Resolved layout numbers; shared by windowing and rendering. @internal */
-export interface TableVirtualConfig { enabled: boolean; rowHeight: number; overscan: number; viewportHeight: number; }
+export interface TableVirtualConfig {
+  enabled: boolean;
+  rowHeight: number;
+  overscan: number;
+  viewportHeight: number;
+}
 /** Keep window allocation in the engine's original construction order. @internal */
-export function createTableVirtualWindow<T>(input: Pick<DataTableApi<T>, 'filteredData' | 'pageData'> & { virtualCfg: TableVirtualConfig; scrollTopSignal: Signal<number> }) {
+export function createTableVirtualWindow<T>(
+  input: Pick<DataTableApi<T>, 'filteredData' | 'pageData'> & {
+    virtualCfg: TableVirtualConfig;
+    scrollTopSignal: Signal<number>;
+  },
+) {
   const { filteredData, pageData, virtualCfg, scrollTopSignal } = input;
   const virtualWindow = computed<DataTableVirtualWindow<T>>(() => {
     const rows = filteredData.get();

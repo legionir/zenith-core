@@ -3,6 +3,7 @@
 // گره‌ها plain-object و serializeپذیرند (سازگار با JSON/SSR؛ هیچ class و
 // هیچ closure جز s.custom نیست). فانتوم‌تایپ `__type` فقط در سطح نوع است.
 import type { SchemaNode } from './types';
+import { isPlainObject } from './validate-check';
 
 /**
  * schema تایپ‌شده: همان `SchemaNode` با برند نوعِ خروجی `__type` (فقط در
@@ -93,9 +94,5 @@ export const s = {
 
 /** آیا مقدار یک گره schema معتبر است؟ (سازگار با serialize/JSON round-trip جز `custom`). */
 export function isSchemaNode(value: unknown): value is SchemaNode {
-  return (
-    typeof value === 'object' &&
-    value !== null &&
-    typeof (value as { kind?: unknown }).kind === 'string'
-  );
+  return isPlainObject(value) && typeof value.kind === 'string';
 }

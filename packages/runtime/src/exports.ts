@@ -149,7 +149,12 @@ export { processVirtualRepeat } from './directives/virtual-repeat';
 export { processStatefulButton } from './directives/stateful-button';
 /** @public */
 export { processOptimistic } from './directives/optimistic';
-export { processTrack, configureAnalytics, setAnalyticsConsent, type LegacyAnalyticsOptions } from './directives/track';
+export {
+  processTrack,
+  configureAnalytics,
+  setAnalyticsConsent,
+  type LegacyAnalyticsOptions,
+} from './directives/track';
 export { processDatePicker } from './directives/date-picker';
 
 /**
@@ -351,11 +356,7 @@ export {
   assertCompatible,
   hydrate,
   startFromSSR,
-  createFocusTrap,
-  createRovingTabindex,
-  lockScroll,
   useId,
-  computePosition,
   appOptions,
   APP_OPTIONS_DEFAULTS,
   appOptionsSchema,
@@ -371,6 +372,19 @@ export {
   type HydrationMismatch,
   type InjectionKey,
 } from '@zenith/runtime-core';
+
+/**
+ * #148: focus/position helpers no longer live in the L3 core — they are
+ * re-exported here from their canonical homes (@zenith/a11y, @zenith/ui).
+ */
+export {
+  createFocusTrap,
+  createRovingTabindex,
+  lockScroll,
+  type FocusTrap,
+  type FocusTrapOptions,
+} from '@zenith/a11y';
+export { computePosition, type ComputePositionOptions } from '@zenith/ui/position';
 
 export { setActionRegistryStore } from '@zenith/actions';
 export { setComponentRegistryStore } from '@zenith/components';

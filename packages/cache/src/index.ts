@@ -26,7 +26,14 @@ export { createCache } from './cache';
 /** @public */
 export { parseCacheAttr } from './attr';
 /** @public */
-export { registerCache, unregisterCache, listCaches, getCache, hasCache, setSignalAdapter } from './registry';
+export {
+  registerCache,
+  unregisterCache,
+  listCaches,
+  getCache,
+  hasCache,
+  setSignalAdapter,
+} from './registry';
 /** Test/host reset hook; canonical use is onGlobalReset/resetForTesting. @internal */
 export { resetCachesInternal } from './registry';
 

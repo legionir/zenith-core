@@ -6,7 +6,13 @@
 
 import { signal, untrack, type ReadonlySignal } from './signal';
 import { effect } from './effect';
-import { createOwner, disposeOwner, getOwner, _getMutableContext, _bindToEffectContext } from './context';
+import {
+  createOwner,
+  disposeOwner,
+  getOwner,
+  _getMutableContext,
+  _bindToEffectContext,
+} from './context';
 import { emitError } from './error';
 import { developerError } from '@zenith/errors';
 import { ZENITH_READABLE } from './readable';
@@ -46,7 +52,6 @@ export interface AsyncSignal<T> {
   abort(): void;
   /** توقف کامل اثر واکنش‌گرا و لغو درخواست فعال. */
   dispose(): void;
-  [Symbol.dispose](): void;
 }
 
 function isAbortError(err: unknown): boolean {
@@ -73,11 +78,15 @@ export function createAsync<T>(
       if (owner.disposed) throw developerError('Cannot create async state under a disposed owner');
       const state = signal(value);
       if (owner.disposed) {
-        state.dispose(); throw developerError('Async state owner was disposed during initialization');
+        state.dispose();
+        throw developerError('Async state owner was disposed during initialization');
       }
       owner.cleanup.add(() => state.dispose());
       return state;
-    } catch (error) { disposeOwner(owner); throw error; }
+    } catch (error) {
+      disposeOwner(owner);
+      throw error;
+    }
   };
   const dataSig = ownedSignal<T | undefined>(initial);
   const loadingSig = ownedSignal(immediate);
@@ -142,7 +151,10 @@ export function createAsync<T>(
       (err) => {
         if (activeController === controller) activeController = null;
         if (!current()) return dataSig.peek();
-        if (isAbortError(err)) { loadingSig.set(false); return dataSig.peek(); }
+        if (isAbortError(err)) {
+          loadingSig.set(false);
+          return dataSig.peek();
+        }
         errorSig.set(err);
         if (current()) loadingSig.set(false);
         if (current()) onError?.(err);
@@ -154,22 +166,36 @@ export function createAsync<T>(
   };
 
   owner.cleanup.add(() => {
-    disposed = true; runVersion++;
-    abortCurrent(); loadingSig.set(false);
+    disposed = true;
+    runVersion++;
+    abortCurrent();
+    loadingSig.set(false);
     stopEffect = undefined;
   });
 
   const refreshInContext = (): Promise<T | undefined> => {
     if (disposed || owner.disposed) return Promise.resolve(dataSig.peek());
-    stopEffect?.(); stopEffect = undefined;
+    stopEffect?.();
+    stopEffect = undefined;
     let request: Promise<T | undefined> = Promise.resolve(dataSig.peek());
-    const stop = effect(() => {
-      request = execute();
-      // Preserve explicit refresh rejection while observing background failures
-      // from user error hooks/native observers (not ordinary compute failures).
-      void request.catch(error => emitError({ message: error instanceof Error ? error.message : String(error), category: 'reactivity', severity: 'error', stack: error instanceof Error ? error.stack : undefined }));
-    }, { owner });
-    if (disposed) stop(); else stopEffect = stop;
+    const stop = effect(
+      () => {
+        request = execute();
+        // Preserve explicit refresh rejection while observing background failures
+        // from user error hooks/native observers (not ordinary compute failures).
+        void request.catch((error) =>
+          emitError({
+            message: error instanceof Error ? error.message : String(error),
+            category: 'reactivity',
+            severity: 'error',
+            stack: error instanceof Error ? error.stack : undefined,
+          }),
+        );
+      },
+      { owner },
+    );
+    if (disposed) stop();
+    else stopEffect = stop;
     return request;
   };
   let refresh: () => Promise<T | undefined>;
@@ -182,15 +208,23 @@ export function createAsync<T>(
       abortCurrent();
       loadingSig.set(false);
     });
-    if (owner.disposed) throw developerError('Async state owner was disposed during initialization');
-  } catch (error) { disposeOwner(owner); throw error; }
+    if (owner.disposed)
+      throw developerError('Async state owner was disposed during initialization');
+  } catch (error) {
+    disposeOwner(owner);
+    throw error;
+  }
   if (immediate) {
-    try { void refresh(); }
-    catch (error) { disposeOwner(owner); throw error; }
+    try {
+      void refresh();
+    } catch (error) {
+      disposeOwner(owner);
+      throw error;
+    }
   }
   const dispose = () => disposeOwner(owner);
 
-  return {
+  const asyncSignal: AsyncSignal<T> = {
     [ZENITH_READABLE]: true,
     data: dataSig,
     loading: loadingSig,
@@ -199,8 +233,15 @@ export function createAsync<T>(
     refresh,
     abort,
     dispose,
-    [Symbol.dispose]: dispose,
   };
+  // Explicit resource management (`using`) is supported at runtime only —
+  // declaring `[Symbol.dispose]` on the public interface would force every
+  // packaged consumer onto the `esnext.disposable` lib (TS2550). Same
+  // pattern as @zenith/auth-oauth / charts / theme.
+  if (typeof Symbol !== 'undefined' && Symbol.dispose) {
+    (asyncSignal as unknown as Record<symbol, () => void>)[Symbol.dispose] = dispose;
+  }
+  return asyncSignal;
 }
 
 /**

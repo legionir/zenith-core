@@ -39,10 +39,10 @@ describe('runParityTest', () => {
 
   it('marks mismatches with details', () => {
     const suite = STANDARD_TEST_SUITES[0]!;
-    const results = runParityTest(
-      suite,
-      { runtimeRunner: () => 'AAA', compilerRunner: () => 'BBB' },
-    );
+    const results = runParityTest(suite, {
+      runtimeRunner: () => 'AAA',
+      compilerRunner: () => 'BBB',
+    });
     for (const r of results) {
       expect(r.match).toBe(false);
       expect(r.details).toBeTruthy();
@@ -60,9 +60,7 @@ describe('runAllParityTests + report', () => {
   });
 
   it('generateParityReport renders a summary with status line', () => {
-    const report = runAllParityTests(
-      { runtimeRunner: () => 'a', compilerRunner: () => 'b' },
-    );
+    const report = runAllParityTests({ runtimeRunner: () => 'a', compilerRunner: () => 'b' });
     const text = generateParityReport(report);
     expect(text).toContain('PARITY REPORT');
     expect(text).toContain('Total tests');

@@ -74,20 +74,29 @@ async function measureBundleGzipBytes(code) {
 }
 
 describe('Real tree-shaking verification (#87)', () => {
-  it('importing only `signal` from `zenith` produces <= 3KB gzip and excludes router/walker/http', async () => {
+  // Budget for a `signal`-only import is 3.5 KB gzip (owner decision 2026-12-03,
+  // option (b): raise the 3 KB budget). Measured 2026-12-03 on merged v1.5:
+  // `zenith` 3231 gzip / `@zenith/runtime` 3366 gzip. The retained ~8 kB raw is
+  // dominated by the error hub pulled in via scheduler-flush's error reporting
+  // (post-#115 error-model unification); micro-shrinks measured only -20 gzip,
+  // and decoupling the hub would change behaviour (effect errors would stop
+  // reaching onError/getErrorHistory), so the budget was raised instead.
+  const SIGNAL_ONLY_GZIP_BUDGET = 3.5 * 1024;
+
+  it('importing only `signal` from `zenith` produces <= 3.5KB gzip and excludes router/walker/http', async () => {
     const { gzipBytes, text } = await measureBundleGzipBytes(
       `import { signal } from 'zenith'; console.log(signal(0).get());`,
     );
-    expect(gzipBytes).toBeLessThanOrEqual(3 * 1024);
+    expect(gzipBytes).toBeLessThanOrEqual(SIGNAL_ONLY_GZIP_BUDGET);
     expect(text).not.toContain('popstate');
     expect(text).not.toContain('XMLHttpRequest');
   });
 
-  it('importing only `signal` from `@zenith/runtime` produces <= 3KB gzip', async () => {
+  it('importing only `signal` from `@zenith/runtime` produces <= 3.5KB gzip', async () => {
     const { gzipBytes, text } = await measureBundleGzipBytes(
       `import { signal } from '@zenith/runtime'; console.log(signal(0).get());`,
     );
-    expect(gzipBytes).toBeLessThanOrEqual(3 * 1024);
+    expect(gzipBytes).toBeLessThanOrEqual(SIGNAL_ONLY_GZIP_BUDGET);
     expect(text).not.toContain('zen-virtual-list');
     expect(text).not.toContain('zenith:legacy-auth-owner');
     expect(text).not.toContain('Authentication reset failed.');
@@ -107,7 +116,20 @@ describe('Real tree-shaking verification (#87)', () => {
       globalThis.ownerChecks.push(defaultApp() !== owner);
       globalThis.ownerChecks.push(getDefaultAuth() !== previous);
     `);
-    const sandbox = { console, setTimeout, clearTimeout, queueMicrotask, URL, AbortController, __ZENITH_DEV__: false };
+    const sandbox = {
+      console,
+      setTimeout,
+      clearTimeout,
+      queueMicrotask,
+      URL,
+      AbortController,
+      // Standard platform global: schema's options helper clones its
+      // defaults with structuredClone at module scope, so a consumer
+      // bundle evaluates it on import — the sandbox must provide it
+      // like any real browser/Node runtime does.
+      structuredClone,
+      __ZENITH_DEV__: false,
+    };
     runInNewContext(text, sandbox, { timeout: 2000 });
     expect(Array.from(sandbox.ownerChecks)).toEqual([true, true, true, true]);
   });

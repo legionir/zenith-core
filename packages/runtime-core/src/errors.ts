@@ -17,4 +17,3 @@ export function handleAppError(app: App, err: unknown): void {
     emitError(zenErr);
   }
 }
-

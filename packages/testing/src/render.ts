@@ -31,19 +31,47 @@ export interface RenderResult {
  * });
  * @public
  */
-export interface RenderOptions { template: string; state?: Record<string, unknown>; attachToBody?: boolean; }
+export interface TestRenderOptions {
+  template: string;
+  state?: Record<string, unknown>;
+  attachToBody?: boolean;
+}
+
+/**
+ * @deprecated Use `TestRenderOptions` (#50: one unique public type name per
+ * package; the `RenderOptions` name stays canonical in `@zenith/ssr`).
+ * @public
+ */
+export type RenderOptions = TestRenderOptions;
+
 /** @public */
-export function render(options: RenderOptions): RenderResult;
+export function render(options: TestRenderOptions): RenderResult;
 /** @public @deprecated Use render({ template, state, attachToBody }) (ZEN-DEPR-093; removal in 2.0). */
-export function render(template: string, state?: Record<string, unknown>, options?: { attachToBody?: boolean }): RenderResult;
-export function render(optionsOrTemplate: RenderOptions | string, legacyState: Record<string, unknown> = {}, legacyOptions: { attachToBody?: boolean } = {}): RenderResult {
+export function render(
+  template: string,
+  state?: Record<string, unknown>,
+  options?: { attachToBody?: boolean },
+): RenderResult;
+export function render(
+  optionsOrTemplate: TestRenderOptions | string,
+  legacyState: Record<string, unknown> = {},
+  legacyOptions: { attachToBody?: boolean } = {},
+): RenderResult {
   let template: string, state: Record<string, unknown>, options: { attachToBody?: boolean };
   if (typeof optionsOrTemplate === 'string' || arguments.length > 1) {
-    deprecate('ZEN-DEPR-093', 'render(template, state, options)', 'render({ template, state, attachToBody })');
-    template = optionsOrTemplate as string; state = legacyState; options = legacyOptions;
+    deprecate(
+      'ZEN-DEPR-093',
+      'render(template, state, options)',
+      'render({ template, state, attachToBody })',
+    );
+    template = optionsOrTemplate as string;
+    state = legacyState;
+    options = legacyOptions;
   } else {
     const resolved = renderOptions.resolve(optionsOrTemplate);
-    template = resolved.template; state = resolved.state ?? {}; options = resolved;
+    template = resolved.template;
+    state = resolved.state ?? {};
+    options = resolved;
   }
   const container = document.createElement('div');
   container.innerHTML = template;
@@ -104,7 +132,10 @@ export const zenithMatchers = {
     };
   },
   toBeReadonly(received: unknown) {
-    const pass = !!received && typeof received === 'object' && typeof Reflect.get(received, 'set') !== 'function';
+    const pass =
+      !!received &&
+      typeof received === 'object' &&
+      typeof Reflect.get(received, 'set') !== 'function';
     return {
       pass,
       message: () =>

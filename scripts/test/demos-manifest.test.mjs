@@ -36,7 +36,9 @@ describe('demos manifest and demo-site contract (#114)', () => {
     const manifest = loadManifest(ROOT);
     const cardsHtml = readFileSync(join(ROOT, manifest.index), 'utf8');
     const cards = [...cardsHtml.matchAll(/href="([a-z0-9-]+)\/index\.html"/g)].map((m) => m[1]);
-    const manifestSlugs = manifest.demos.filter((d) => d.path.startsWith('demos/')).map((d) => d.slug);
+    const manifestSlugs = manifest.demos
+      .filter((d) => d.path.startsWith('demos/'))
+      .map((d) => d.slug);
     expect([...cards].sort()).toEqual([...manifestSlugs].sort());
   });
 

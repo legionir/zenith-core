@@ -95,10 +95,16 @@ export function watch(
     }
   };
 
-  const registerCleanup: WatchCleanupRegistrar = _bindToEffectContext(executionContext, (fn: () => void) => {
-    if (disposed) { untrack(fn); return; }
-    currentCleanup = fn;
-  });
+  const registerCleanup: WatchCleanupRegistrar = _bindToEffectContext(
+    executionContext,
+    (fn: () => void) => {
+      if (disposed) {
+        untrack(fn);
+        return;
+      }
+      currentCleanup = fn;
+    },
+  );
   const dispose = _bindToEffectContext(executionContext, disposeWatch);
 
   const getter = (): unknown => {
@@ -136,16 +142,20 @@ export function watch(
       if (disposed) return;
       if (!initialized) {
         initialized = true;
-        oldValue = nextVal; oldSnapshot = snapshot;
+        oldValue = nextVal;
+        oldSnapshot = snapshot;
         if (immediate) {
           invokeCallback(nextVal, undefined);
         }
         return;
       }
-      const changed = deep ? !snapshot || !oldSnapshot || !equalWatchValue(snapshot, oldSnapshot) : hasChanged(nextVal, oldValue, isMulti);
+      const changed = deep
+        ? !snapshot || !oldSnapshot || !equalWatchValue(snapshot, oldSnapshot)
+        : hasChanged(nextVal, oldValue, isMulti);
       if (changed) {
         const prev = oldValue;
-        oldValue = nextVal; oldSnapshot = snapshot;
+        oldValue = nextVal;
+        oldSnapshot = snapshot;
         invokeCallback(nextVal, prev);
       }
     },
@@ -153,12 +163,16 @@ export function watch(
   );
 
   // An immediate once callback may dispose before effect() returns its stop.
-  if (disposed) { stopEffect(); stopEffect = null; }
+  if (disposed) {
+    stopEffect();
+    stopEffect = null;
+  }
 
   function disposeWatch(): void {
     if (disposed) return;
     disposed = true;
-    oldValue = undefined; oldSnapshot = undefined;
+    oldValue = undefined;
+    oldSnapshot = undefined;
     runCleanup();
     stopEffect?.();
     stopEffect = null;

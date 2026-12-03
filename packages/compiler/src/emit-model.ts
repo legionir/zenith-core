@@ -52,6 +52,5 @@ export function emitModelDirective(dir: DirectiveInfo, input: DirectiveInput): b
     return true;
   }
 
-
   return false;
 }

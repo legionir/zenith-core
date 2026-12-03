@@ -58,7 +58,12 @@
   "engines": {
     "node": ">=18.19"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/index.cjs",
+    "./dist/internal.js",
+    "./dist/internal.cjs"
+  ],
   "publishConfig": {
     "access": "public",
     "provenance": true
@@ -72,6 +77,13 @@
     "target": "universal",
     "entryLevels": {
       "./internal": "internal"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "internal": [
+        "./dist/internal.d.ts"
+      ]
     }
   }
 }

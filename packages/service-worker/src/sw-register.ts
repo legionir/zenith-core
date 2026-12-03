@@ -8,7 +8,6 @@ import { logger } from '@zenith/logger';
 import type { RegisterSWOptions, SWController } from './sw-types';
 import { registerSWOptions } from './sw-options';
 
-
 /**
  * FEATURE (v0.4.0): ثبت Service Worker.
  *

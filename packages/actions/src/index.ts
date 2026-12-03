@@ -30,7 +30,7 @@ export {
 export { setActionRegistryStore } from './default-registry';
 
 /** @public */
-export { ActionRegistry } from './registry';
+export { ActionRegistry, DEFAULTS } from './registry';
 
 /** @public */
 export type { ActionContext, ActionFn, ActionMetadata, ActionMiddleware } from './types';

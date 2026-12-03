@@ -9,7 +9,6 @@ import { registerRegistryOwnerProvider } from '@zenith/shared';
 import { setEffectContextStore, type EffectContext } from '@zenith/state/internal';
 import { setComponentRegistryStore, setActionRegistryStore, ActionRegistry } from '@zenith/runtime';
 
-
 function createSSRTimeoutError(timeoutMs: number): ZenithError {
   return new ZenithError({
     code: 'ZEN-1801',
@@ -31,14 +30,25 @@ export interface RaceWithTimeoutOptions {
 }
 
 /** @public */
-export async function raceWithTimeout<T>(promise: Promise<T>, options?: RaceWithTimeoutOptions): Promise<T>;
+export async function raceWithTimeout<T>(
+  promise: Promise<T>,
+  options?: RaceWithTimeoutOptions,
+): Promise<T>;
 /** @public @deprecated #55 — امضای positional؛ از `raceWithTimeout(promise, { timeoutMs })` استفاده کنید (ZEN-DEPR-068، حذف در ۲.۰). */
 export async function raceWithTimeout<T>(promise: Promise<T>, timeoutMs?: number): Promise<T>;
-export async function raceWithTimeout<T>(promise: Promise<T>, timeoutMsOrOptions?: number | RaceWithTimeoutOptions): Promise<T> {
+export async function raceWithTimeout<T>(
+  promise: Promise<T>,
+  timeoutMsOrOptions?: number | RaceWithTimeoutOptions,
+): Promise<T> {
   if (typeof timeoutMsOrOptions === 'number') {
-    deprecate('ZEN-DEPR-068', 'raceWithTimeout(promise, timeoutMs)', 'raceWithTimeout(promise, { timeoutMs })');
+    deprecate(
+      'ZEN-DEPR-068',
+      'raceWithTimeout(promise, timeoutMs)',
+      'raceWithTimeout(promise, { timeoutMs })',
+    );
   }
-  const timeoutMs = typeof timeoutMsOrOptions === 'number' ? timeoutMsOrOptions : timeoutMsOrOptions?.timeoutMs;
+  const timeoutMs =
+    typeof timeoutMsOrOptions === 'number' ? timeoutMsOrOptions : timeoutMsOrOptions?.timeoutMs;
   if (timeoutMs === undefined || !Number.isFinite(timeoutMs) || timeoutMs <= 0) {
     return promise;
   }
@@ -66,7 +76,8 @@ export function setEffectContextStoreOnce(): void {
         owner: null,
         activeEffect: null,
         activeCleanupRegistration: null,
-        bind: bindSSRCallback, globalObservation: false,
+        bind: bindSSRCallback,
+        globalObservation: false,
       };
     }
     return store.effectContext ?? null;

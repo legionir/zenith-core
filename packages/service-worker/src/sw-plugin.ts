@@ -7,7 +7,6 @@ import type { SWConfig, ZenLikeForSW, ZenithPluginStructural } from './sw-types'
 import { swConfigOptions } from './sw-options';
 import { registerSW } from './sw-register';
 
-
 /**
  * FEATURE (v0.4.0): پلاگین Zenith برای نصب SW.
  *

@@ -36,14 +36,21 @@ export interface CustomDirectiveOptions {
   handler: CustomDirectiveHandler;
   attributeName?: string;
 }
-const registrationOptions = /* @__PURE__ */ defineOptions<CustomDirectiveOptions>('CustomDirectiveOptions', s.object({
-  handler: s.fn() as unknown as Schema<CustomDirectiveHandler>,
-  attributeName: s.default(s.string(), 'config'),
-}));
+const registrationOptions = /* @__PURE__ */ defineOptions<CustomDirectiveOptions>(
+  'CustomDirectiveOptions',
+  s.object({
+    handler: s.fn() as unknown as Schema<CustomDirectiveHandler>,
+    attributeName: s.default(s.string(), 'config'),
+  }),
+);
 /** Register a custom tag with explicit configuration. @public */
 export function registerCustomDirective(tagName: string, options: CustomDirectiveOptions): Cleanup;
 /** @public @deprecated Use registerCustomDirective(tagName, { handler, attributeName }) (ZEN-DEPR-086). */
-export function registerCustomDirective(tagName: string, handler: CustomDirectiveHandler, attributeName?: string): Cleanup;
+export function registerCustomDirective(
+  tagName: string,
+  handler: CustomDirectiveHandler,
+  attributeName?: string,
+): Cleanup;
 export function registerCustomDirective(
   tagName: string,
   optionsOrHandler: CustomDirectiveOptions | CustomDirectiveHandler,
@@ -57,13 +64,19 @@ export function registerCustomDirective(
   let attributeName: string;
   if (optionsOrHandler !== null && typeof optionsOrHandler === 'object') {
     const resolved = registrationOptions.resolve(optionsOrHandler);
-    handler = resolved.handler; attributeName = resolved.attributeName ?? 'config';
+    handler = resolved.handler;
+    // An empty attribute name is meaningless — fall back to the default.
+    attributeName = resolved.attributeName || 'config';
   } else {
-    deprecate('ZEN-DEPR-086', 'registerCustomDirective(tag, handler, attribute)', 'registerCustomDirective(tag, { handler, attributeName })');
+    deprecate(
+      'ZEN-DEPR-086',
+      'registerCustomDirective(tag, handler, attribute)',
+      'registerCustomDirective(tag, { handler, attributeName })',
+    );
     handler = optionsOrHandler as CustomDirectiveHandler;
-    // Preserve historical default-parameter behavior, including explicit null
-    // passed by JavaScript callers; canonical validation is intentionally separate.
-    attributeName = legacyAttributeName;
+    // Legacy falsy-attribute fallback: an omitted, empty or null attribute
+    // name resolves to the default 'config' (historical behavior).
+    attributeName = legacyAttributeName || 'config';
   }
   if (typeof handler !== 'function') {
     logger.warn(`[Zenith] registerCustomDirective: handler for "${tagName}" must be a function.`);
@@ -129,9 +142,14 @@ export function hasCustomDirective(tagName: string): boolean {
   return customDirectiveRegistry.has(tagName.toLowerCase());
 }
 
-
 /** Private traversal lookup retaining the attribute name. @internal */
-export function getCustomDirectiveRegistration(tagName: string): CustomDirectiveRegistration | undefined { return customDirectiveRegistry.get(tagName); }
+export function getCustomDirectiveRegistration(
+  tagName: string,
+): CustomDirectiveRegistration | undefined {
+  return customDirectiveRegistry.get(tagName.toLowerCase());
+}
 
 /** Names are lowercase and returned as a detached snapshot. @public */
-export function listCustomDirectives(): string[] { return Array.from(customDirectiveRegistry.keys()); }
+export function listCustomDirectives(): string[] {
+  return Array.from(customDirectiveRegistry.keys());
+}

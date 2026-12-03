@@ -73,4 +73,3 @@ export interface CrudResult<T = unknown> {
   data?: T;
   error?: string;
 }
-

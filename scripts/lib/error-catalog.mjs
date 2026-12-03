@@ -1,6 +1,6 @@
 // scripts/lib/error-catalog.mjs
 //
-// #112 — منبع واحد برای خواندنِ کاتالوگ خطاها از `packages/errors/src/core.ts`
+// #112 — منبع واحد برای خواندنِ کاتالوگ خطاها از `packages/errors/src/*`
 // بدون نیاز به build. مصرف‌کننده‌ها:
 //   - scripts/generate-error-docs.mjs (صفحهٔ هر کد + docs/ERROR-CODES.md)
 //   - scripts/check-error-docs.mjs    (گیت CI: صفحه برای هر کد + نبود drift)
@@ -9,6 +9,10 @@
 // پارس متنی است (نه import) چون هستهٔ errors یک فایل TS با وابستگی‌های
 // رانتایم است و اسکریپت‌های ابزار نباید به build وابسته شوند (الگوی
 // scripts/generate-error-docs.mjs در #102).
+//
+// #40 کاتالوگِ سابقِ `core.ts` را به فایل‌های جداگانه شکست (reserved-codes-*،
+// error-messages-en، error-locale، deprecation-codes، error-kinds)؛ این
+// لودر هر بخش را از خانهٔ جدیدش می‌خواند.
 
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
@@ -94,26 +98,15 @@ export const LEGACY_PREFIX_CATEGORY = {
  * }}
  */
 export function loadErrorCatalog(root = process.cwd()) {
-  const sourcePath = join(root, 'packages/errors/src/core.ts');
-  const src = readFileSync(sourcePath, 'utf8');
-
-  const reservedStart = src.indexOf('export const RESERVED_ERROR_CODES');
-  const enStart = src.indexOf('export const ERROR_MESSAGES_EN');
-  const legacyEnStart = src.indexOf('export const LEGACY_ERROR_MESSAGES_EN');
-  const deprecationStart = src.indexOf('export const DEPRECATION_CODES');
-  if (reservedStart === -1 || enStart === -1 || legacyEnStart === -1) {
-    throw new Error('[errors] ساختار core.ts برای پارس کاتالوگ شناسایی نشد (#112).');
-  }
-  const reservedText = src.slice(reservedStart, enStart);
-  const enText = src.slice(enStart, legacyEnStart);
-  const legacyEnText = src.slice(
-    legacyEnStart,
-    deprecationStart === -1 ? src.length : deprecationStart,
-  );
-  const deprecationText =
-    deprecationStart === -1
-      ? ''
-      : src.slice(deprecationStart, src.indexOf('\n};', deprecationStart));
+  // #40: کاتالوگ دیگر در core.ts نیست — هر بخش در فایل خودش است.
+  const srcDir = join(root, 'packages/errors/src');
+  const sourcePath = srcDir;
+  const read = (name) => readFileSync(join(srcDir, name), 'utf8');
+  const reservedText = read('reserved-codes-a.ts') + '\n' + read('reserved-codes-b.ts');
+  const enText = read('error-messages-en.ts');
+  const legacyEnText = read('error-locale.ts');
+  const deprecationText = read('deprecation-codes.ts');
+  const kindsText = read('error-kinds.ts');
 
   // ── ۱) کاتالوگ ۴رقمی ──
   const reserved = [];
@@ -154,9 +147,9 @@ export function loadErrorCatalog(root = process.cwd()) {
   }
 
   // ── ۳) کدهای سه‌رقمی کلاسیک (enum + توضیح استاتیک en) ──
-  const enumStart = src.indexOf('export const ErrorCode = {');
-  const enumEnd = src.indexOf('};', enumStart);
-  const enumText = src.slice(enumStart, enumEnd);
+  const enumStart = kindsText.indexOf('export const ErrorCode = {');
+  const enumEnd = kindsText.indexOf('};', enumStart);
+  const enumText = kindsText.slice(enumStart, enumEnd);
   const legacy = [];
   {
     const re = /([A-Za-z0-9_]+):\s*'(ZEN-[0-9]{3})'/g;
@@ -199,9 +192,9 @@ export function loadErrorCatalog(root = process.cwd()) {
   // ── ۵) جدول بازه‌ها (برای اعتبارسنجی دامنه) ──
   const ranges = [];
   {
-    const rangesStart = src.indexOf('export const ERROR_CODE_RANGES');
-    const rangesEnd = src.indexOf('] as const;', rangesStart);
-    const text = rangesStart === -1 ? '' : src.slice(rangesStart, rangesEnd);
+    const rangesStart = kindsText.indexOf('export const ERROR_CODE_RANGES');
+    const rangesEnd = kindsText.indexOf('] as const;', rangesStart);
+    const text = rangesStart === -1 ? '' : kindsText.slice(rangesStart, rangesEnd);
     const re = /\{\s*domain:\s*'([^']+)',\s*from:\s*(\d+),\s*to:\s*(\d+)\s*\}/g;
     let m;
     while ((m = re.exec(text)) !== null) {

@@ -13,14 +13,19 @@ import {
   registeredStores,
 } from './core-state';
 
-
 // ── Panel Registries (`registerCache`, `registerStore`, `registerApp`) ──
 
 // Replacement and reset release old payloads; equal values are not equal leases.
-function registerPanel(registry: Map<string, PanelRegistration>, name: string, value: unknown): Cleanup {
+function registerPanel(
+  registry: Map<string, PanelRegistration>,
+  name: string,
+  value: unknown,
+): Cleanup {
   if (isSSRContext()) return noopCleanup;
-  const old = registry.get(name); if (old) old.value = undefined;
-  const entry: PanelRegistration = { value }; registry.set(name, entry);
+  const old = registry.get(name);
+  if (old) old.value = undefined;
+  const entry: PanelRegistration = { value };
+  registry.set(name, entry);
   let removed = false;
   return () => {
     if (removed) return;

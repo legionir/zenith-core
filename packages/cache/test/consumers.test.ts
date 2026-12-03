@@ -12,9 +12,16 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
 
 const CONSUMERS: Record<string, string> = {
   expressions: 'packages/expressions/src/cache.ts',
-  http: 'packages/http/src/http.ts',
+  // http: the cache lives in http-state.ts, not the http.ts barrel — the
+  // #40 extraction moved it there so http-request.ts can import it without
+  // an import cycle through the barrel (see the #49 note in http-state.ts).
+  http: 'packages/http/src/http-state.ts',
   data: 'packages/data/src/fetcher.ts',
-  resource: 'packages/resource/src/resource.ts',
+  // resource: the package's cache consumer is engine.ts (per-instance
+  // dedupe cache built with createCache); resource.ts is only a 16-line
+  // re-export barrel and never held cache logic, so it cannot genuinely
+  // import @zenith/cache — the migration target is the engine.
+  resource: 'packages/resource/src/engine.ts',
   components: 'packages/components/src/async-loader.ts',
   router: 'packages/router/src/outlet.ts',
 };

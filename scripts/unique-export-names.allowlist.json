@@ -1,83 +1,209 @@
 {
-  "$comment": "استثناهای گیت #119 (scripts/check-unique-export-names.mjs). هر ردیف باید status از {same-meaning, layered, convention} و reason توضیحی داشته باشد؛ ردیف بی‌استفاده خطاست. اگر نامی «معنای متفاوت» دارد، به‌جای ثبت اینجا باید تغییر نام دهد (alias @deprecated + deprecate()).",
+  "$comment": "استثناهای گیت #119 (scripts/check-unique-export-names.mjs). هر ردیف باید status از {same-meaning, layered, convention} و reason توضیحی داشته باشد؛ ردیف بی‌استفاده خطاست. اگر نامی «معنای متفاوت» دارد، به‌جای ثبت اینجا باید تغییر نام دهد (alias @deprecated + deprecate()). نام‌های @deprecated شمرده نمی‌شوند (قاعدهٔ مستند گیت) پس alias تغییرنام هرگز ردیف allowlist نمی‌خواهد — به همین دلیل ردیف‌های HydrationResult و hydrate حذف شدند (سمت ssr آن‌ها @deprecated است).",
   "entries": [
     {
       "name": "DEFAULTS",
       "packages": "*",
-      "status": "convention",
-      "reason": "قرارداد پکیج‌محور (docs/API-CONVENTIONS.md §3، #53): هر پکیج یک DEFAULTS منجمد برای *گزینه‌های خودش* export می‌کند؛ نام یکسان، دامنهٔ متفاوت و بدون ابهام در محل import."
-    },
-    {
-      "name": "HydrationResult",
-      "packages": ["runtime-core", "ssr"],
-      "status": "layered",
-      "reason": "نوع نتیجهٔ دو تابع هم‌نام بالا؛ شکل فیلدها متفاوت است (app/cleanup در برابر elementsAdopted/duration) — همان تصمیم معلق تا یکی‌سازی نهایی."
+      "reason": "قرارداد پکیج‌محور (docs/API-CONVENTIONS.md §3، #53): هر پکیج یک DEFAULTS منجمد برای *گزینه‌های خودش* export می‌کند؛ نام یکسان، دامنهٔ متفاوت و بدون ابهام در محل import.",
+      "status": "convention"
     },
     {
       "name": "Readable",
       "packages": ["shared", "state"],
-      "status": "same-meaning",
-      "reason": "هر دو «ظرف دارای get(): T» هستند. تعریف state عمداً محلی است چون قرارداد DEC-021/#141 هیچ یال state→shared نمی‌خواهد (packages/shared/test/layering.test.ts آن را قفل می‌کند) و گیت #119 برای همین نوع هم‌معناییِ لایه‌ای، allowlist مستدل دارد. قفلِ برابری: تست نوعِ دوطرفه در packages/shared/test/types.test-d.ts (`Readable` و `MaybeReactive`) که در pass دوم `npm run typecheck` کامپایل می‌شود؛ اگر یکی از دو تعریف تغییر کند CI قرمز می‌شود (#118/#119)."
+      "reason": "هر دو «ظرف دارای get(): T» هستند. تعریف state عمداً محلی است چون قرارداد DEC-021/#141 هیچ یال state→shared نمی‌خواهد (packages/shared/test/layering.test.ts آن را قفل می‌کند) و گیت #119 برای همین نوع هم‌معناییِ لایه‌ای، allowlist مستدل دارد. قفلِ برابری: تست نوعِ دوطرفه در packages/shared/test/types.test-d.ts (`Readable` و `MaybeReactive`) که در pass دوم `npm run typecheck` کامپایل می‌شود؛ اگر یکی از دو تعریف تغییر کند CI قرمز می‌شود (#118/#119).",
+      "status": "same-meaning"
     },
     {
       "name": "WatchOptions",
       "packages": ["state", "zenith"],
-      "status": "layered",
-      "reason": "گزینه‌های نظارت: نسخهٔ zenith فقط immediate دارد، نسخهٔ state flush/deep/once — دامنهٔ متفاوت، مفهوم یکی."
+      "reason": "گزینه‌های نظارت: نسخهٔ zenith فقط immediate دارد، نسخهٔ state flush/deep/once — دامنهٔ متفاوت، مفهوم یکی.",
+      "status": "layered"
     },
     {
       "name": "WatchSource",
       "packages": ["state", "zenith"],
-      "status": "layered",
-      "reason": "نوع منبع نظارت در همان دو سطح بالا (Readable | signal | getter)."
+      "reason": "نوع منبع نظارت در همان دو سطح بالا (Readable | signal | getter).",
+      "status": "layered"
     },
     {
       "name": "assertCompatible",
       "packages": ["runtime-core", "zenith"],
-      "status": "layered",
-      "reason": "zenith.assertCompatible ابتدا runtime-core را صدا می‌زند و سپس جدول LOCKSTEP_PACKAGES را هم بررسی می‌کند (ZEN-2320) — همان کار با دامنهٔ وسیع‌تر."
-    },
-    {
-      "name": "hydrate",
-      "packages": ["runtime-core", "ssr"],
-      "status": "layered",
-      "reason": "هر دو adoption حالت SSR هستند: @zenith/ssr سطح صفحه/ویندوز (__ZENITH_STATE__) و @zenith/runtime-core سطح App (نتیجه شامل app/cleanup). یکسان‌سازی کامل نیازمند تغییر شکل نتیجه و حذف یکی از دو API عمومی است → پیگیری در ADR #108 (docs/adr/0015)."
+      "reason": "zenith.assertCompatible ابتدا runtime-core را صدا می‌زند و سپس جدول LOCKSTEP_PACKAGES را هم بررسی می‌کند (ZEN-2320) — همان کار با دامنهٔ وسیع‌تر.",
+      "status": "layered"
     },
     {
       "name": "isReadable",
       "packages": ["shared", "state"],
-      "status": "layered",
-      "reason": "L0 (@zenith/shared) بررسی ساختاری «دارای get()» را دارد تا چرخهٔ shared↔state نسازد (DEC-021)؛ L1 (@zenith/state) همان قرارداد را با برند Symbol.for('zenith.readable') سخت‌گیرانه‌تر می‌کند (DEC-009/#187). معنا یکی است: «آیا قابل خواندن واکنشی است؟»"
+      "reason": "L0 (@zenith/shared) بررسی ساختاری «دارای get()» را دارد تا چرخهٔ shared↔state نسازد (DEC-021)؛ L1 (@zenith/state) همان قرارداد را با برند Symbol.for('zenith.readable') سخت‌گیرانه‌تر می‌کند (DEC-009/#187). معنا یکی است: «آیا قابل خواندن واکنشی است؟»",
+      "status": "layered"
     },
     {
       "name": "isServer",
       "packages": ["shared", "ssr"],
-      "status": "layered",
-      "reason": "L0: نبود window؛ L3 (@zenith/ssr): همان پرسش بر پایهٔ getEnvironment() که env صریح (__ZENITH_ENV__) را هم می‌بیند. هر دو «آیا سمت سرور هستیم؟» را پاسخ می‌دهند."
+      "reason": "L0: نبود window؛ L3 (@zenith/ssr): همان پرسش بر پایهٔ getEnvironment() که env صریح (__ZENITH_ENV__) را هم می‌بیند. هر دو «آیا سمت سرور هستیم؟» را پاسخ می‌دهند.",
+      "status": "layered"
     },
     {
       "name": "onError",
       "packages": ["error-boundary", "errors"],
-      "status": "layered",
-      "reason": "@zenith/error-boundary تابع @zenith/errors را با ensureSignalFeed() می‌پوشاند تا errorSignal مرز خطا هم پر شود (#115 — یک hub واحد). معنا یکی است: ثبت شنوندهٔ خطا."
+      "reason": "@zenith/error-boundary تابع @zenith/errors را با ensureSignalFeed() می‌پوشاند تا errorSignal مرز خطا هم پر شود (#115 — یک hub واحد). معنا یکی است: ثبت شنوندهٔ خطا.",
+      "status": "layered"
     },
     {
       "name": "persistStore",
       "packages": ["storage", "store"],
-      "status": "layered",
-      "reason": "@zenith/storage روی هر آبجکت دارای subscribe کار می‌کند (L0، DEC-030)؛ @zenith/store نسخهٔ غنی‌تر با version/migrate/pick/omit برای Store را دارد (#127) و به همین adapter تکیه می‌کند."
+      "reason": "@zenith/storage روی هر آبجکت دارای subscribe کار می‌کند (L0، DEC-030)؛ @zenith/store نسخهٔ غنی‌تر با version/migrate/pick/omit برای Store را دارد (#127) و به همین adapter تکیه می‌کند.",
+      "status": "layered"
     },
     {
       "name": "reportError",
       "packages": ["error-boundary", "errors"],
-      "status": "layered",
-      "reason": "پوشش نازک روی hub (@zenith/errors, #115) که فید errorSignal مرز را قبل از انتشار تضمین می‌کند؛ امضا و معنا یکی است."
+      "reason": "پوشش نازک روی hub (@zenith/errors, #115) که فید errorSignal مرز را قبل از انتشار تضمین می‌کند؛ امضا و معنا یکی است.",
+      "status": "layered"
     },
     {
       "name": "watch",
       "packages": ["state", "zenith"],
-      "status": "layered",
-      "reason": "@zenith/state سطح کامل است (flush/deep/once/آرایه منابع، #122) و zenith/src/watch.ts نسخهٔ سادهٔ root است که همیشه Cleanup برمی‌گرداند (SPEC §2.9). معنا یکی است: نظارت بر تغییر منبع واکنشی."
+      "reason": "@zenith/state سطح کامل است (flush/deep/once/آرایه منابع، #122) و zenith/src/watch.ts نسخهٔ سادهٔ root است که همیشه Cleanup برمی‌گرداند (SPEC §2.9). معنا یکی است: نظارت بر تغییر منبع واکنشی.",
+      "status": "layered"
+    },
+    {
+      "name": "prefersReducedMotion",
+      "packages": ["a11y", "shared"],
+      "reason": "L0 (@zenith/shared) پرسش یک‌بارهٔ boolean از matchMedia است؛ @zenith/a11y همان پرسش را به‌صورت ترجیح زندهٔ reactive (Readable<boolean> + Disposable با اشتراک تغییر media) می‌دهد. یک مفهوم، دو عمق — همان الگوی isReadable.",
+      "status": "layered"
+    },
+    {
+      "name": "createIdScope",
+      "packages": ["a11y", "runtime-core"],
+      "reason": "پیاده‌سازی و رفتار یکسان (پیش‌فرض zen-id، شمارندهٔ seedدار)؛ نسخهٔ runtime-core عمداً محلی است چون L3 نباید به @zenith/a11y وابسته شود (#148) — همان الگوی Readable.",
+      "status": "same-meaning"
+    },
+    {
+      "name": "useId",
+      "packages": ["a11y", "runtime-core"],
+      "reason": "هر دو شناسهٔ یکتا می‌دهند؛ نسخهٔ a11y گزینه‌های صریح {prefix, scope} می‌گیرد و نسخهٔ runtime-core امضای legacy با prefix رشته‌ای و scope سطح App دارد. یک کار، دو سطح.",
+      "status": "layered"
+    },
+    {
+      "name": "installRouteAnnouncer",
+      "packages": ["a11y", "router"],
+      "reason": "نسخهٔ router همان کار را با delegation به نسخهٔ a11y انجام می‌دهد (installA11yRouteAnnouncer) و فقط owner روتر، head و قالب عنوان را اضافه می‌کند — همان کار با دامنهٔ وسیع‌تر. (نوع گزینه‌ها به‌علت تفاوت شکل، RouterRouteAnnouncerOptions شد؛ #50.)",
+      "status": "layered"
+    },
+    {
+      "name": "createFetchHandler",
+      "packages": ["adapter-edge", "ssr"],
+      "reason": "هر دو سازندهٔ handler از Request به Response برای SSR هستند؛ نسخهٔ edge گزینه‌های EdgeHandlerOptions با env/context می‌گیرد و نسخهٔ ssr گزینه‌های SSRAdapterOptions. یک مفهوم، دو محیط اجرا.",
+      "status": "layered"
+    },
+    {
+      "name": "createCloudflareHandler",
+      "packages": ["adapter-edge", "ssr"],
+      "reason": "نسخهٔ ssr صرفاً alias همان createFetchHandler خودش است و نسخهٔ edge پیاده‌سازی edge-native همان قرارداد است؛ هر دو handler مخصوص Cloudflare می‌سازند.",
+      "status": "layered"
+    },
+    {
+      "name": "createDenoHandler",
+      "packages": ["adapter-edge", "ssr"],
+      "reason": "نسخهٔ ssr صرفاً alias همان createFetchHandler خودش است و نسخهٔ edge پیاده‌سازی edge-native همان قرارداد است؛ هر دو handler مخصوص Deno می‌سازند.",
+      "status": "layered"
+    },
+    {
+      "name": "createNodeHandler",
+      "packages": ["adapter-node", "ssr"],
+      "reason": "هر دو handler مخصوص Node می‌سازند؛ نسخهٔ adapter-node گزینه‌های NodeHandlerOptions می‌گیرد و نسخهٔ ssr گزینه‌های SSRAdapterOptions. یک مفهوم، دو محیط اجرا.",
+      "status": "layered"
+    },
+    {
+      "name": "configureAuth",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان configureAuth در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "initAuth",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان initAuth در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "login",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان login در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "logout",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان logout در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "register",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان register در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "refreshToken",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان refreshToken در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "fetchCurrentUser",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان fetchCurrentUser در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "hasRole",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان hasRole در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "hasAnyRole",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان hasAnyRole در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "hasAllRoles",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان hasAllRoles در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "hasPermission",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان hasPermission در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "hasAnyPermission",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان hasAnyPermission در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "canActivateRoute",
+      "packages": ["auth", "runtime"],
+      "reason": "نسخهٔ runtime همان canActivateRoute در @zenith/auth را با wrapper مالکیت (owned) بازنشر می‌کند؛ فراخوانی همان تابع standalone است و فقط owner پیش‌فرض App را نصب می‌کند. یک عملیات، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "auth",
+      "packages": ["auth", "runtime"],
+      "reason": "شیء auth در runtime همان auth در @zenith/auth است با getterهایی که owner پیش‌فرض App را نصب می‌کنند؛ همان وضعیت و همان عملیات login/logout/register/refreshToken. یک API، دو سطح (standalone در برابر runtime-integrated).",
+      "status": "layered"
+    },
+    {
+      "name": "useHead",
+      "packages": ["head", "ssr"],
+      "reason": "هر دو ورودی head را به HeadManager می‌فرستند؛ نسخهٔ head مدیر را صریح می‌گیرد و نسخهٔ ssr آن را از context درخواست/ALS می‌گیرد. یک کار، دو سطح (صریح در برابر SSR-scoped).",
+      "status": "layered"
     }
   ]
 }

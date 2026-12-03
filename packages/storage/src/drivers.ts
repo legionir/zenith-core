@@ -276,10 +276,7 @@ export interface DriverByNameOptions {
 }
 
 /** درایور نام‌دار (SPEC: گزینهٔ `driver` می‌تواند رشته باشد). @public */
-export function driverByName(
-  name: DriverName,
-  options?: DriverByNameOptions,
-): StorageDriver;
+export function driverByName(name: DriverName, options?: DriverByNameOptions): StorageDriver;
 /** @public @deprecated #55 — امضای positional؛ از `driverByName(name, { cookie, indexedDB })` استفاده کنید (ZEN-DEPR-106، حذف در ۲.۰). */
 export function driverByName(
   name: DriverName,

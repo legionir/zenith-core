@@ -21,23 +21,23 @@ const CONSOLE_RE =
 function consoleFiles() {
   const files = new Set();
   for (const parent of ['packages', 'tools']) {
-  for (const d of readdirSync(parent, { withFileTypes: true })) {
-    if (!d.isDirectory()) continue;
-    if (d.name === 'tmp-scaffold-verify') continue; // ردّ دریکتوری گذرای scaffold موازی
-    const base = join(parent, d.name, 'src');
-    if (!existsSync(base)) continue;
-    const stack = [base];
-    while (stack.length) {
-      const cur = stack.pop();
-      for (const e of readdirSync(cur, { withFileTypes: true })) {
-        const p = join(cur, e.name);
-        if (e.isDirectory()) stack.push(p);
-        else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) {
-          if (CONSOLE_RE.test(readFileSync(p, 'utf8'))) files.add(p.split('\\').join('/'));
+    for (const d of readdirSync(parent, { withFileTypes: true })) {
+      if (!d.isDirectory()) continue;
+      if (d.name === 'tmp-scaffold-verify') continue; // ردّ دریکتوری گذرای scaffold موازی
+      const base = join(parent, d.name, 'src');
+      if (!existsSync(base)) continue;
+      const stack = [base];
+      while (stack.length) {
+        const cur = stack.pop();
+        for (const e of readdirSync(cur, { withFileTypes: true })) {
+          const p = join(cur, e.name);
+          if (e.isDirectory()) stack.push(p);
+          else if (e.name.endsWith('.ts') && !e.name.endsWith('.d.ts')) {
+            if (CONSOLE_RE.test(readFileSync(p, 'utf8'))) files.add(p.split('\\').join('/'));
+          }
         }
       }
     }
-  }
   }
   return files;
 }

@@ -70,7 +70,7 @@
 | A5 | **فروشگاه دمو — inventory** | `store.ts` فقط `persistCart/restoreCart` دارد؛ هیچ `stock`/`inventory` در `ecommerce-demo` نیست، در حالی که ELEVATION_PLAN «inventory check (exists)» می‌گوید | پیاده‌سازی یا حذف ادعا |
 | A6 | **`parser.ts` — null-deref** | `this.current().value` بدون guard در مسیر arrow function (حدود خط ۴۵۸) و آرایه (خط ۴۸۹)؛ با EOF ناگهانی TypeError می‌دهد | استفاده از `this.current()?.value` |
 | A7 | **listenerهای تولیدشده** در `compiler.ts:447` | `addEventListener('input')` در کد تولیدی بدون مسیر پاک‌سازی | ثبت disposer در context رندر |
-| A8 | **فاصلهٔ مستند و کد** | ادعاهایی مثل «BUG-xx FIX» و «۴۳ باگ در `audit/all.md`»؛ `audit/` در مخزن **وجود ندارد** | هر ادعا یا با تست پوشش داده شود یا حذف شود |
+| A8 | **فاصلهٔ مستند و کد** | ادعاهایی مثل «BUG-xx FIX» و «۴۳ باگ در سند ممیزی»؛ پوشهٔ `audit/` در مخزن **وجود ندارد** | هر ادعا یا با تست پوشش داده شود یا حذف شود |
 | A9 | **آسیب‌پذیری dev** | `esbuild <=0.24.2` از طریق `vite <=6.4.2` (فقط dev) | ارتقا به `vite@8` (breaking) |
 | A10 | **`engines`** | `>=18`، ولی `process.getBuiltinModule` از Node 18.19+ است | `engines` را `>=18.19` کنید |
 | A11 | **BUG_REPORT — موارد بدون بررسی** | `actions` (middleware race)، `crud` (fetch loop)، `components/async-loader` (timeout)، `ssr` (stream flush)، `vite-plugin` (cache فقط برای `hasZenithDirectives`) | بررسی جداگانه؛ در این ممیزی ردیابی نشد |

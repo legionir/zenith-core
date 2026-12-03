@@ -31,6 +31,7 @@ export {
   type NavigationAfterHook,
   type ScrollPosition,
   type ScrollBehaviorFn,
+  type RouterRouteAnnouncerOptions,
   type RouteAnnouncerOptions,
   type NavigateOptions,
   type Route,

@@ -24,7 +24,10 @@ export interface AuthRegistry extends Disposable {
   unregister(name: string): boolean;
 }
 
-interface Lease { release: Cleanup; released: boolean }
+interface Lease {
+  release: Cleanup;
+  released: boolean;
+}
 
 /**
  * Adapt an explicit reference store (e.g. `app.registries.auth`), or create an
@@ -41,8 +44,14 @@ export function createAuthRegistry(store?: AuthRegistryStore): AuthRegistry {
 
   return {
     register(name, auth) {
-      if (disposed) throw createReservedError('ZEN-1090', { details: { reason: 'Auth registry is disposed.' } });
-      invariant(typeof name === 'string' && name.trim().length > 0, 'Authentication name must be nonempty.');
+      if (disposed)
+        throw createReservedError('ZEN-1090', {
+          details: { reason: 'Auth registry is disposed.' },
+        });
+      invariant(
+        typeof name === 'string' && name.trim().length > 0,
+        'Authentication name must be nonempty.',
+      );
       const lease: Lease = { release: target.register(name, auth), released: false };
       leases.set(name, lease);
       return () => {
@@ -52,13 +61,19 @@ export function createAuthRegistry(store?: AuthRegistryStore): AuthRegistry {
         lease.release();
       };
     },
-    get: name => { const value = target.get(name); return value instanceof Auth ? value : undefined; },
-    has: name => isAuth(name),
+    get: (name) => {
+      const value = target.get(name);
+      return value instanceof Auth ? value : undefined;
+    },
+    has: (name) => isAuth(name),
     list: () => target.list().filter(isAuth),
     unregister(name) {
       if (disposed || !isAuth(name)) return false;
       const lease = leases.get(name);
-      if (lease) { lease.released = true; leases.delete(name); }
+      if (lease) {
+        lease.released = true;
+        leases.delete(name);
+      }
       return target.unregister(name);
     },
     dispose() {
@@ -67,11 +82,20 @@ export function createAuthRegistry(store?: AuthRegistryStore): AuthRegistry {
       const errors: unknown[] = [];
       for (const lease of [...leases.values()]) {
         lease.released = true;
-        try { lease.release(); } catch (error) { errors.push(error); }
+        try {
+          lease.release();
+        } catch (error) {
+          errors.push(error);
+        }
       }
       leases.clear();
-      try { standalone?.dispose(); } catch (error) { errors.push(error); }
-      if (errors.length) throw new AggregateError(errors, 'Authentication registry disposal failed.');
+      try {
+        standalone?.dispose();
+      } catch (error) {
+        errors.push(error);
+      }
+      if (errors.length)
+        throw new AggregateError(errors, 'Authentication registry disposal failed.');
     },
   };
 }
@@ -112,7 +136,9 @@ export function authPlugin(config: AuthConfig, options?: AuthPluginOptions) {
       const store = app.registries.auth;
       if (store.has(resolved.name)) {
         throw createReservedError('ZEN-1090', {
-          details: { reason: `Authentication name "${resolved.name}" is registered by another owner.` },
+          details: {
+            reason: `Authentication name "${resolved.name}" is registered by another owner.`,
+          },
         });
       }
       const engine = createAuth({ ...snapshot, headers: { ...snapshot.headers } });
@@ -122,14 +148,26 @@ export function authPlugin(config: AuthConfig, options?: AuthPluginOptions) {
         release = store.register(resolved.name, engine);
         if (resolved.crossTab) stopSync = engine.enableCrossTabSync();
       } catch (error) {
-        try { release(); } finally { engine.dispose(); }
+        try {
+          release();
+        } finally {
+          engine.dispose();
+        }
         throw error;
       }
       let done = false;
       return () => {
         if (done) return;
         done = true;
-        try { stopSync(); } finally { try { release(); } finally { engine.dispose(); } }
+        try {
+          stopSync();
+        } finally {
+          try {
+            release();
+          } finally {
+            engine.dispose();
+          }
+        }
       };
     },
   };

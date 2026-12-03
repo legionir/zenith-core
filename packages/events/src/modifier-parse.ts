@@ -3,7 +3,6 @@
 // parse binding و modifierهای کیبورد — استخراج مکانیکی از modifiers.ts بدون
 // تغییر رفتار (#40، code-first: نوشته‌شده، اجرا نشده).
 
-
 /**
  * خروجی تجزیه‌ی یک Attribute Name.
  *

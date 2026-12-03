@@ -2,8 +2,14 @@ import { describe, it } from 'vitest';
 import { RuleTester } from 'eslint';
 import tseslint from 'typescript-eslint';
 import { codeRules } from '../src/rules/code';
-RuleTester.describe = describe; RuleTester.it = it;
-const tester = new RuleTester({ languageOptions: { parser: tseslint.parser, ecmaVersion: 2022, sourceType: 'module' } });
+RuleTester.describe = describe;
+RuleTester.it = it;
+const tester = new RuleTester({
+  languageOptions: { parser: tseslint.parser, ecmaVersion: 2022, sourceType: 'module' },
+});
+// The adoption contract (#159) parses this object line-by-line: one line
+// per rule, `{ valid: [...], invalid: [...] }`.
+// prettier-ignore
 const fixtures: Record<string, { valid: string[]; invalid: string[] }> = {
   'no-console': { valid: ['logger.warn("x")', 'output.line("x")', 'channel.appendLine("x")', 'const level = "console"', 'JSON.stringify({ log: 1 })', 'function render(console) { console.log(1) }'], invalid: ['console.log("x")', 'console.warn("x")', 'console.error("x")', 'globalThis.console.info("x")', 'console["debug"]("x")'] },
   'no-plain-error': { valid: ['throw developerError("x")', 'throw createReservedError("ZEN-1090")', 'throw original', 'import { Error } from "custom"; throw new Error()', 'const ErrorName = "Error"', 'throw new ZenithError({ code: "ZEN-1090" })'], invalid: ['throw new Error("x")', 'Promise.reject(new Error("x"))', 'const x = new Error()', 'function fail() { return new Error("x") }', 'export const failure = new Error("x")'] },
@@ -15,4 +21,8 @@ const fixtures: Record<string, { valid: string[]; invalid: string[] }> = {
   'no-global-name-collision': { valid: ['const window = {}', 'export const ownerDocument = {}', 'export const documentRef = {}', 'export function read() { const window = {}; return window }', 'export function read() { return document }', 'export interface WindowOptions { name: string }', 'export type { document } from "types"', 'export const { window: ownerWindow } = host', 'export default function document() {}'], invalid: ['export const window = {}', 'export const document = {}', 'export const console = {}', 'export const crypto = {}', 'export const localStorage = {}', 'export function document() {}', 'export class window {}', 'const owner = {}; export { owner as crypto }', 'export { owner as console } from "other"', 'export * as localStorage from "other"', 'export const { ownerDocument: document } = host', 'export const [sessionStorage] = values'] },
   'tsdoc-default': { valid: ['interface OrdinaryShape { value?: string }', 'interface AppOptions { /** @defaultValue "en" */ locale?: string }', 'interface AppConfig { required: string }', 'interface User { name?: string }', 'type AppOptions = { /** @defaultValue false */ enabled?: boolean }'], invalid: ['interface AppOptions { locale?: string }', 'interface AppConfig { enabled?: boolean }', 'type AppOptions = { value?: number }', 'interface RequestOptions { headers?: object }', 'interface UIConfig { role?: string }'] },
 };
-for (const [name, fixture] of Object.entries(fixtures)) tester.run(`zenith/${name}`, codeRules[name]!, { valid: fixture.valid, invalid: fixture.invalid.map(code => ({ code, errors: [{ messageId: 'contract' }] })) });
+for (const [name, fixture] of Object.entries(fixtures))
+  tester.run(`zenith/${name}`, codeRules[name]!, {
+    valid: fixture.valid,
+    invalid: fixture.invalid.map((code) => ({ code, errors: [{ messageId: 'contract' }] })),
+  });

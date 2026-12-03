@@ -21,5 +21,21 @@
  */
 export function isDevtoolsEnabled(): boolean {
   const explicit: unknown = Reflect.get(globalThis, '__ZENITH_DEVTOOLS__');
-  return explicit !== false && (explicit === true || Reflect.get(globalThis, '__ZENITH_DEV__') !== false);
+  // #57: the dev flag as `globalThis.__ZENITH_DEV__` (not `Reflect.get`
+  // with a string key) so the production build's esbuild `define` replaces
+  // it with `false`. `__ZENITH_DEVTOOLS__` stays a runtime read: it has no
+  // build-time define and hosts toggle it live.
+  const dev: unknown = globalThis.__ZENITH_DEV__;
+  // Precedence (repo-wide contract, cf. devtools-core isTrackingEnabled,
+  // devtools api.ts, graph.ts, walker-telemetry.ts — all treat an explicit
+  // __ZENITH_DEVTOOLS__ === false as disabling):
+  //   1. explicit __ZENITH_DEVTOOLS__ === false always disables, even when
+  //      __ZENITH_DEV__ is true (runtime-channels pins this);
+  //   2. explicit __ZENITH_DEVTOOLS__ === true always enables;
+  //   3. otherwise the native dev flag decides — and an *unknown* dev flag
+  //      (undefined, i.e. never set) means "development by default", so it
+  //      must NOT be treated as false.
+  if (explicit === false) return false;
+  if (explicit === true) return true;
+  return dev !== false;
 }

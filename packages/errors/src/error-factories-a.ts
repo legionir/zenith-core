@@ -7,7 +7,6 @@ import { ZenithError } from './error-class';
 import { ErrorCode, type ErrorCategory } from './error-kinds';
 import { findClosestMatch } from './error-factories-b';
 
-
 // ─────────────────────────────────────────────────────────────
 // Error Factory Functions
 // ─────────────────────────────────────────────────────────────

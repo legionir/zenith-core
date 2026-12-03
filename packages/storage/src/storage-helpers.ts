@@ -8,7 +8,6 @@ import { defineDefaults, isServer } from '@zenith/shared';
 import { driverByName } from './drivers';
 import type { DataValidator, DriverName, Serializer, StorageDriver, SyncBus } from './types';
 
-
 /** پیش‌فرض‌های فریزشده (SPEC §۰.۲). */
 export const DEFAULTS = defineDefaults({
   namespace: 'zen',

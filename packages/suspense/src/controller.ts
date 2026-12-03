@@ -1,7 +1,9 @@
 import { signal, effect, untrack, type ReadonlySignal } from '@zenith/state';
 import { createSuspenseContext } from './context';
 import type { SuspenseOptions, SuspenseController, SuspenseLoadingPhase } from './types';
-function normalizeError(error: unknown): Error { return error instanceof Error ? error : new Error(String(error)); }
+function normalizeError(error: unknown): Error {
+  return error instanceof Error ? error : new Error(String(error));
+}
 /** Stateful promise/loading controller. @public */
 export function createSuspense(options: SuspenseOptions = {}): SuspenseController {
   const context = createSuspenseContext({ timeoutMs: options.timeout ?? 0 });

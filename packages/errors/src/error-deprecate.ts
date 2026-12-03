@@ -5,7 +5,6 @@
 
 import { printToHost } from './print';
 
-
 // ─────────────────────────────────────────────────────────────
 // Deprecation Warnings (#47, #58)
 // ─────────────────────────────────────────────────────────────
@@ -25,7 +24,11 @@ import { printToHost } from './print';
  */
 /** @public */
 export function deprecate(code: string, oldName: string, replacement: string, hint?: string): void {
-  if (typeof globalThis !== 'undefined' && Reflect.get(globalThis, '__ZENITH_DEV__') === false) return;
+  // #57: the `globalThis.__ZENITH_DEV__` form (not `Reflect.get` with a
+  // string key) so the production build's esbuild `define` strips this.
+  // Cast: @zenith/errors cannot see @zenith/shared's global declaration;
+  // it compiles away, so the emitted JS is still `globalThis.__ZENITH_DEV__`.
+  if ((globalThis as { __ZENITH_DEV__?: boolean }).__ZENITH_DEV__ === false) return;
   if (warnedDeprecations.has(code)) return;
   warnedDeprecations.add(code);
   // Diagnostics are dependency-inverted through the installed logger transport.

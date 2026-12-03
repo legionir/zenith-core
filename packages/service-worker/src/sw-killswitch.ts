@@ -4,7 +4,6 @@
 
 import { addSWListener } from './sw-listeners';
 
-
 export function setupKillSwitchSW(): void {
   if (typeof self === 'undefined') return;
   const swSelf = self as unknown as {

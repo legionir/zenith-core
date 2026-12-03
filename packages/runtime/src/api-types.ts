@@ -1,4 +1,11 @@
-import type { registerAction, unregisterAction, hasAction, clearActions, listActions, getActionMeta } from '@zenith/actions';
+import type {
+  registerAction,
+  unregisterAction,
+  hasAction,
+  clearActions,
+  listActions,
+  getActionMeta,
+} from '@zenith/actions';
 import type { onError, getErrorHistory, ErrorHandler } from '@zenith/state';
 import type { ZenithError } from '@zenith/errors';
 import type { notificationsAPI } from '@zenith/notifications';

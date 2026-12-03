@@ -75,4 +75,11 @@ export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   validateOnBlur: true,
 });
 
-export type { FieldValidationOptions, AsyncFieldValidationOptions, AsyncFormValidationOptions, LifecycleValidationOptions, MoveFormItemOptions, AddFormFieldOptions } from './validation-types';
+export type {
+  FieldValidationOptions,
+  AsyncFieldValidationOptions,
+  AsyncFormValidationOptions,
+  LifecycleValidationOptions,
+  MoveFormItemOptions,
+  AddFormFieldOptions,
+} from './validation-types';

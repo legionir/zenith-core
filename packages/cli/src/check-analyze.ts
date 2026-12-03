@@ -5,13 +5,8 @@
 
 import fs from 'fs';
 import { compile } from '@zenith/expressions';
-import {
-  DEPRECATED_DIRECTIVES,
-  VALID_DIRECTIVES,
-  type Finding,
-} from './check-findings';
+import { DEPRECATED_DIRECTIVES, VALID_DIRECTIVES, type Finding } from './check-findings';
 import { extractExpression, getLineColumn } from './check-scan';
-
 
 /**
  * بررسی یک فایل HTML.

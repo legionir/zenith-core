@@ -5,7 +5,6 @@
 
 import type { CacheStrategyName } from './strategies.js';
 
-
 /** @public */
 export const CACHE_STRATEGIES = [
   'cacheFirst',
@@ -142,6 +141,9 @@ export interface RegisterSWOptions {
 
 /**
  * Controller بازگشتی از `registerSW`.
+ * #116/DEC-032: `destroy` alias منسوخ `dispose()` است؛ فراخوانی
+ * deprecate('ZEN-DEPR-024', ...) در پیاده‌سازی (sw-register.ts) است و
+ * interface نمی‌تواند آن را صدا بزند — در گیت cleanup-hygiene allowlist شده.
  * @public
  */
 export interface SWController {

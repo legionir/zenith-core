@@ -1,7 +1,7 @@
 {
   "name": "@zenith/router",
   "version": "1.4.0",
-  "description": "Zenith framework \u2014 SPA Router with History API (Phase 8). Declarative route definitions, lazy-loaded pages, URL parameter extraction.",
+  "description": "Zenith framework — SPA Router with History API (Phase 8). Declarative route definitions, lazy-loaded pages, URL parameter extraction.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -80,6 +80,13 @@
     "target": "universal",
     "entryTargets": {
       "./node": "node"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "node": [
+        "./dist/node.d.ts"
+      ]
     }
   }
 }

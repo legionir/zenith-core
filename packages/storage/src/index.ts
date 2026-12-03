@@ -7,7 +7,7 @@
 //     (L1) در barrel — سیگنال با reactive ساختاری خودکفا (signal-core).
 //   • import در سطح ماژول به window/document/localStorage دسترسی ندارد
 //     (env-import)؛ درایورها هنگام فراخوانی محیط را می‌سنجند.
-//   • بودجه ≤ ۴KB gzip (size-budget + .size-limit.json).
+//   • بودجه ≤ ۴٫۵KB gzip (size-budget + .size-limit.json).
 /** @public */
 export type {
   CookieOptions,

@@ -122,11 +122,25 @@ export function createContext(state: Record<string, unknown>): Record<string, un
         enumerable: true,
         configurable: true,
       });
+      // Bare alias: `name` resolves to the same value as `$name`
+      // (same contract as `createBindingContext` in @zenith/expressions).
+      // SSR and legacy templates use bare state keys (`zen-text="name"`);
+      // without this alias they throw "variable not defined".
+      if (!key.startsWith('$') && !(key in context)) {
+        Object.defineProperty(context, key, {
+          get: () => stateItem.get(),
+          enumerable: true,
+          configurable: true,
+        });
+      }
     } else {
       // ── حالت ۲: مقدار ساده / آبجکت / Service ──
       // مستقیماً در Context قرار می‌گیرد.
       // (مثل تم‌ها، API services، یا helper functions)
       context[contextKey] = stateItem;
+      if (!key.startsWith('$') && !(key in context)) {
+        context[key] = stateItem;
+      }
     }
   }
 

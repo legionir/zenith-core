@@ -4,9 +4,12 @@
 // بدون تغییر رفتار (#40).
 
 import { deprecate, ZenithError, ErrorCode } from '@zenith/errors';
-import { resolveStrategyOptions, legacyStrategyOptions, type CacheStrategyOptions } from './strategy-options';
+import {
+  resolveStrategyOptions,
+  legacyStrategyOptions,
+  type CacheStrategyOptions,
+} from './strategy-options';
 import { getCaches, offlineResponse } from './strategy-types';
-
 
 /**
  * FEATURE (v0.5.0): استراتژی Cache-Then-Network.
@@ -31,12 +34,32 @@ import { getCaches, offlineResponse } from './strategy-types';
  * @returns Promise<Response>.
  */
 /** @public */
-export function cacheThenNetwork(request: Request, options: CacheStrategyOptions): Promise<Response>;
+export function cacheThenNetwork(
+  request: Request,
+  options: CacheStrategyOptions,
+): Promise<Response>;
 /** @public @deprecated Use cacheThenNetwork(request, { cacheName, onUpdate }). */
-export function cacheThenNetwork(request: Request, cacheName: string, onUpdate?: (fresh: Response) => void): Promise<Response>;
-export async function cacheThenNetwork(request: Request, options: CacheStrategyOptions | string, legacyUpdate?: (fresh: Response) => void): Promise<Response> {
-  if (typeof options === 'string') deprecate('ZEN-DEPR-081', 'cacheThenNetwork(request, cacheName, onUpdate)', 'cacheThenNetwork(request, { cacheName, onUpdate })');
-  const { cacheName, onUpdate } = resolveStrategyOptions(typeof options === 'string' ? legacyStrategyOptions({ cacheName: options, onUpdate: legacyUpdate }) : options);
+export function cacheThenNetwork(
+  request: Request,
+  cacheName: string,
+  onUpdate?: (fresh: Response) => void,
+): Promise<Response>;
+export async function cacheThenNetwork(
+  request: Request,
+  options: CacheStrategyOptions | string,
+  legacyUpdate?: (fresh: Response) => void,
+): Promise<Response> {
+  if (typeof options === 'string')
+    deprecate(
+      'ZEN-DEPR-081',
+      'cacheThenNetwork(request, cacheName, onUpdate)',
+      'cacheThenNetwork(request, { cacheName, onUpdate })',
+    );
+  const { cacheName, onUpdate } = resolveStrategyOptions(
+    typeof options === 'string'
+      ? legacyStrategyOptions({ cacheName: options, onUpdate: legacyUpdate })
+      : options,
+  );
   // SECURITY (v0.5.0): POST guard — mutationها نباید از cache بخوانند.
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return fetch(request);

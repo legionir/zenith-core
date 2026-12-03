@@ -22,25 +22,38 @@ import {
 
 const ROOT = process.cwd();
 
-/** همهٔ فایل‌های src پکیج‌ها به‌صورت {path, text}. */
+/** همهٔ فایل‌های src پکیج‌ها به‌صورت {path, text} — بازگشتی، مثل walker گیت CLI. */
 function srcFiles() {
   const out = [];
-  for (const pkg of readdirSync(join(ROOT, 'packages'))) {
-    const dir = join(ROOT, 'packages', pkg, 'src');
+  const walk = (dir, rel) => {
     let entries;
     try {
-      if (!statSync(dir).isDirectory()) continue;
       entries = readdirSync(dir);
+    } catch {
+      return;
+    }
+    for (const entry of entries) {
+      const full = join(dir, entry);
+      const relPath = `${rel}/${entry}`;
+      let st;
+      try {
+        st = statSync(full);
+      } catch {
+        continue;
+      }
+      if (st.isDirectory()) walk(full, relPath);
+      else if (entry.endsWith('.ts') && !entry.endsWith('.d.ts'))
+        out.push({ path: relPath, text: readFileSync(full, 'utf8') });
+    }
+  };
+  for (const pkg of readdirSync(join(ROOT, 'packages'))) {
+    const dir = join(ROOT, 'packages', pkg, 'src');
+    try {
+      if (!statSync(dir).isDirectory()) continue;
     } catch {
       continue;
     }
-    for (const entry of entries) {
-      if (!entry.endsWith('.ts') || entry.endsWith('.d.ts')) continue;
-      out.push({
-        path: `packages/${pkg}/src/${entry}`,
-        text: readFileSync(join(dir, entry), 'utf8'),
-      });
-    }
+    walk(dir, `packages/${pkg}/src`);
   }
   return out;
 }

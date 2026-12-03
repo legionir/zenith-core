@@ -4,13 +4,7 @@
 // از http.ts بدون تغییر رفتار (#40، code-first: نوشته‌شده، اجرا نشده).
 
 import { s, defineOptions, type Schema } from '@zenith/schema';
-import type {
-  CacheConfig,
-  HttpProgressEvent,
-  HttpRequestOptions,
-  RetryConfig,
-} from './http-types';
-
+import type { CacheConfig, HttpProgressEvent, HttpRequestOptions, RetryConfig } from './http-types';
 
 // ============================================================
 // Options Schemas & Defaults (#52)

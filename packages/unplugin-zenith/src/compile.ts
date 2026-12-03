@@ -24,11 +24,7 @@
 //   در HTML نهایی، یک script tag به فایل JS اضافه می‌شود که آن را
 //   load کرده و render function را روی document body اجرا می‌کند.
 
-export type {
-  VitePluginCompileOptions,
-  CompileOptions,
-  TransformResult,
-} from './compile-types';
+export type { VitePluginCompileOptions, CompileOptions, TransformResult } from './compile-types';
 export {
   compileOptions,
   COMPILE_OPTIONS_DEFAULTS,

@@ -139,9 +139,7 @@ export function emitForDirective(dir: DirectiveInfo, input: DirectiveInput): boo
     codeLines.push(`        // نگه می‌دارد. هنگام removal آیتم، این تابع صدا زده می‌شود.`);
     codeLines.push(`        let __dispose = null;`);
     codeLines.push(`        if (typeof processChildren === 'function') {`);
-    codeLines.push(
-      `          try { __dispose = processChildren(__clone, __localState) || null; }`,
-    );
+    codeLines.push(`          try { __dispose = processChildren(__clone, __localState) || null; }`);
     codeLines.push(
       `          catch (e) { diagnostics.error('[Zenith] processChildren failed for zen-for clone.'); }`,
     );
@@ -182,7 +180,6 @@ export function emitForDirective(dir: DirectiveInfo, input: DirectiveInput): boo
     codeLines.push(`  });`);
     return true;
   }
-
 
   return false;
 }

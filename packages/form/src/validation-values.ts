@@ -41,7 +41,10 @@ export function setNestedValue(
  * مثلاً { address: { city: 'Tehran' } } → { 'address.city': 'Tehran' }
  * @public
  */
-export function flattenValues(values: Record<string, unknown>, prefix = ''): Record<string, unknown> {
+export function flattenValues(
+  values: Record<string, unknown>,
+  prefix = '',
+): Record<string, unknown> {
   const result: Record<string, unknown> = {};
   for (const [key, value] of Object.entries(values)) {
     const fullKey = prefix ? `${prefix}.${key}` : key;
@@ -55,4 +58,3 @@ export function flattenValues(values: Record<string, unknown>, prefix = ''): Rec
 }
 
 // ── Validation Functions ──
-

@@ -16,7 +16,9 @@ import type { RealtimeBindContext } from '../src/directive';
 
 describe('#120 — realtime binder contract stays a subset of the engine contract', () => {
   it('the host directive shape is assignable to DirectiveDefinition', () => {
-    expectTypeOf<Parameters<RealtimeAppHost['directive']>[0]>().toMatchTypeOf<DirectiveDefinition>();
+    expectTypeOf<
+      Parameters<RealtimeAppHost['directive']>[0]
+    >().toMatchTypeOf<DirectiveDefinition>();
   });
 
   it('RealtimeBindContext only uses engine BindContext fields', () => {

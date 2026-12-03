@@ -48,7 +48,11 @@ export function findLocalCollisions(root = process.cwd()) {
   const byName = collectWorkspaceExports(root);
   const collisions = new Map();
   for (const [name, entries] of byName) {
-    const local = entries.filter((e) => e.origin === 'local' && e.tag === 'public');
+    // #119 header: `@deprecated` migration aliases (DEC-026) are not counted —
+    // the rename they carry IS the fix, so a deprecated side never collides.
+    const local = entries.filter(
+      (e) => e.origin === 'local' && e.tag === 'public' && !e.deprecated,
+    );
     if (local.length < 2) continue;
     collisions.set(
       name,

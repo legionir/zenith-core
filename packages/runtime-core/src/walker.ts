@@ -11,13 +11,19 @@ import { runInScope, flushMountCallbacks, triggerUpdateCallbacks, type ScopeFram
 export function createWalker(app: App, directives: Registry<DirectiveDefinition>) {
   let dirtyTags = true;
   const tags = new Map<string, DirectiveDefinition[]>();
-  const stopTags = directives.subscribe(() => { dirtyTags = true; tags.clear(); });
+  const stopTags = directives.subscribe(() => {
+    dirtyTags = true;
+    tags.clear();
+  });
   const tagDefinitions = (name: string): readonly DirectiveDefinition[] => {
     if (dirtyTags) {
       tags.clear();
-      for (const def of new Set(directives.entries().map(([, value]) => value))) if (def.tag) {
-        const values = tags.get(def.tag) ?? []; values.push(def); tags.set(def.tag, values);
-      }
+      for (const def of new Set(directives.entries().map(([, value]) => value)))
+        if (def.tag) {
+          const values = tags.get(def.tag) ?? [];
+          values.push(def);
+          tags.set(def.tag, values);
+        }
       dirtyTags = false;
     }
     return tags.get(name) ?? [];
@@ -71,7 +77,9 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
 
     // 2. zen-state: ساخت سیگنال‌های محلی از JSON attribute
     let currentLocalCtx = localCtx;
-    const namedStateOutput = el.getAttributeNames().some(name => parseAttrDirective(name)?.def.stateOutput);
+    const namedStateOutput = el
+      .getAttributeNames()
+      .some((name) => parseAttrDirective(name)?.def.stateOutput);
     if (el.hasAttribute('zen-state') && !namedStateOutput) {
       // #120: مقدار attribute از مسیر مشترک خوانده می‌شود — پیش از حذف، چون
       // helper خودش attribute را از DOM می‌خواند (JSON خراب ⇒ ZEN-1003 به
@@ -83,7 +91,9 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
       el.removeAttribute('zen-state');
       const scopedSignals: Record<string, unknown> = {};
       for (const [k, v] of Object.entries(parsed)) {
-        const local = signal(v); parentFrame.disposes.add(local); scopedSignals[k] = local;
+        const local = signal(v);
+        parentFrame.disposes.add(local);
+        scopedSignals[k] = local;
       }
       currentLocalCtx = { ...localCtx, ...scopedSignals };
     }
@@ -115,7 +125,7 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
     // Opt-in element directives share the same binding/SSR/cleanup path as
     // attributes; never call the same definition twice when both are present.
     for (const def of tagDefinitions(el.localName)) {
-      if (!matched.some(item => item.def === def)) {
+      if (!matched.some((item) => item.def === def)) {
         matched.push({ attrName: def.name, expr: '', def, modifiers: [] });
       }
     }
@@ -143,7 +153,11 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
       parent: parentFrame,
     };
 
-    elFrame.disposes.add(() => { elFrame.mountCallbacks.length = 0; elFrame.updateCallbacks.length = 0; elFrame.provides.clear(); });
+    elFrame.disposes.add(() => {
+      elFrame.mountCallbacks.length = 0;
+      elFrame.updateCallbacks.length = 0;
+      elFrame.provides.clear();
+    });
     for (const item of matched) {
       if (elFrame.disposes.isDisposed?.()) break;
       const bindCtx: BindContext = {
@@ -156,14 +170,39 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
         processChildren(targetNode, extraCtx) {
           if (elFrame.disposes.isDisposed?.()) return () => {};
           const mergedCtx = extraCtx ? { ...currentLocalCtx, ...extraCtx } : currentLocalCtx;
-          const disposes = createDisposer(); let active = true;
-          const release = () => { if (!active) return; active = false; elFrame.disposes.remove?.(release); disposes.dispose(); };
+          const disposes = createDisposer();
+          let active = true;
+          const release = () => {
+            if (!active) return;
+            active = false;
+            elFrame.disposes.remove?.(release);
+            disposes.dispose();
+          };
           elFrame.disposes.add(release);
-          const childFrame: ScopeFrame = { app, disposes, mountCallbacks: [], updateCallbacks: [], provides: new Map(), parent: elFrame };
-          try { walkSubtree(targetNode, state, mergedCtx, childFrame); flushMountCallbacks(childFrame); return release; }
-          catch (error) { try { release(); } catch { /* retain the bind error */ } throw error; }
+          const childFrame: ScopeFrame = {
+            app,
+            disposes,
+            mountCallbacks: [],
+            updateCallbacks: [],
+            provides: new Map(),
+            parent: elFrame,
+          };
+          try {
+            walkSubtree(targetNode, state, mergedCtx, childFrame);
+            flushMountCallbacks(childFrame);
+            return release;
+          } catch (error) {
+            try {
+              release();
+            } catch {
+              /* retain the bind error */
+            }
+            throw error;
+          }
         },
-        skipChildren() { childrenOwned = true; },
+        skipChildren() {
+          childrenOwned = true;
+        },
         disposes: elFrame.disposes,
         state,
         option(optName: string) {
@@ -179,7 +218,8 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
 
       const cleanup = runInScope(elFrame, () => item.def.bind(el, bindCtx));
       if (typeof cleanup === 'function') {
-        if (elFrame.disposes.isDisposed?.()) cleanup(); else elFrame.disposes.add(cleanup);
+        if (elFrame.disposes.isDisposed?.()) cleanup();
+        else elFrame.disposes.add(cleanup);
       }
       flushMountCallbacks(elFrame);
 
@@ -206,5 +246,11 @@ export function createWalker(app: App, directives: Registry<DirectiveDefinition>
     walkElement(node, state, localCtx, parentFrame);
   }
 
-  return { walkElement, dispose() { stopTags(); tags.clear(); } };
+  return {
+    walkElement,
+    dispose() {
+      stopTags();
+      tags.clear();
+    },
+  };
 }

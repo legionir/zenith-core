@@ -31,7 +31,7 @@ test('out-of-stock product cannot be added (negative control)', async ({ page })
   await page.goto('/ecommerce-demo/index.html');
   await expect(await productItems(page)).toHaveCount(4, { timeout: 10_000 });
 
-  // Seed stock for id 3 is 0 — the store must refuse the add.
+  // Seed stock 0 for id 3 — the store must refuse the add.
   await page.locator('#products li').nth(2).getByRole('button', { name: 'افزودن' }).click();
   await page.waitForTimeout(500);
   await expect(page.locator('#cart h2')).toContainText('0');

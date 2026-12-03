@@ -1,7 +1,7 @@
 {
   "name": "@zenith/service-worker",
   "version": "1.4.0",
-  "description": "Zenith framework \u2014 Offline-first Service Worker with cache strategies (Phase 13). Zero-dep workbox-style SW: cache-first, network-first, stale-while-revalidate, network-only, cache-only.",
+  "description": "Zenith framework — Offline-first Service Worker with cache strategies (Phase 13). Zero-dep workbox-style SW: cache-first, network-first, stale-while-revalidate, network-only, cache-only.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -85,6 +85,16 @@
     "entryTargets": {
       "./sw": "worker",
       "./strategies": "worker"
+    }
+  },
+  "typesVersions": {
+    "*": {
+      "sw": [
+        "./dist/sw.d.ts"
+      ],
+      "strategies": [
+        "./dist/strategies.d.ts"
+      ]
     }
   }
 }

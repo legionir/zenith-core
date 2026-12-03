@@ -31,7 +31,6 @@
 // ZEN-DEPR-000 تا ZEN-DEPR-999: هشدارهای deprecation (DEC-019؛ رجیستری
 // DEPRECATION_CODES؛ حذف در ۲.۰ طبق DEC-026).
 
-
 // #40: این فایل حالا فقط barrel است؛ پیاده‌سازی در ماژول‌های هم‌نام
 // (سطح عمومی عین قبل — index.ts با `export *` همان نام‌ها را می‌دهد).
 export * from './error-class';

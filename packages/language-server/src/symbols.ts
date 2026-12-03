@@ -38,7 +38,10 @@ interface ElementSpan {
   selfClosing: boolean;
 }
 
-function walkElements(text: string): { spans: ElementSpan[]; pairs: Array<{ open: ElementSpan; close: number }> } {
+function walkElements(text: string): {
+  spans: ElementSpan[];
+  pairs: Array<{ open: ElementSpan; close: number }>;
+} {
   const spans: ElementSpan[] = [];
   const pairs: Array<{ open: ElementSpan; close: number }> = [];
   const stack: ElementSpan[] = [];
@@ -86,9 +89,7 @@ function walkElements(text: string): { spans: ElementSpan[]; pairs: Array<{ open
 export function documentSymbols(text: string): LspDocumentSymbol[] {
   const { pairs, spans } = walkElements(text);
   // Parents open earlier and close later: start ascending, close descending.
-  const sorted = [...pairs].sort(
-    (a, b) => a.open.start - b.open.start || b.close - a.close,
-  );
+  const sorted = [...pairs].sort((a, b) => a.open.start - b.open.start || b.close - a.close);
   const roots: LspDocumentSymbol[] = [];
   const stack: Array<{ close: number; symbol: LspDocumentSymbol }> = [];
   const attach = (symbol: LspDocumentSymbol): void => {
@@ -96,7 +97,13 @@ export function documentSymbols(text: string): LspDocumentSymbol[] {
     if (parent === undefined) roots.push(symbol);
     else parent.symbol.children = [...(parent.symbol.children ?? []), symbol];
   };
-  const toSymbol = (tag: string, directive: string, start: number, end: number, tagNameEnd: number): LspDocumentSymbol => ({
+  const toSymbol = (
+    tag: string,
+    directive: string,
+    start: number,
+    end: number,
+    tagNameEnd: number,
+  ): LspDocumentSymbol => ({
     name: `${tag}[${directive}]`,
     kind: LSP_SYMBOL_KIND.Field,
     range: {
@@ -114,7 +121,11 @@ export function documentSymbols(text: string): LspDocumentSymbol[] {
   // One position-ordered sweep: pairs open scopes, leaves attach to the
   // innermost scope still open at their offset. Anything unbalanceable is
   // left out rather than mis-nested.
-  const events: Array<{ start: number; pair?: { open: ElementSpan; close: number }; leaf?: ElementSpan }> = [
+  const events: Array<{
+    start: number;
+    pair?: { open: ElementSpan; close: number };
+    leaf?: ElementSpan;
+  }> = [
     ...sorted.map(({ open, close }) => ({ start: open.start, pair: { open, close } })),
     ...leaves.map((leaf) => ({ start: leaf.start, leaf })),
   ].sort((a, b) => a.start - b.start);
