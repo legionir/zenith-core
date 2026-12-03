@@ -72,8 +72,6 @@ export {
   clearSsrI18nData,
 } from './core';
 
-/** Test-only module-level reset. @internal */
-export { __resetActiveI18n } from './core';
 /** @public */
 export {
   i18nOptionsSchema,
@@ -81,6 +79,7 @@ export {
   I18N_DEFAULTS,
   languageOf,
   regionOf,
+  type ResolvedI18nOptions,
 } from './options';
 /** @public */
 export { formatTemplate, icuInvalid } from './icu';
@@ -99,6 +98,8 @@ export type {
   I18n,
   I18nOptions,
   I18nParams,
+  I18nSignal,
+  I18nReadonlySignal,
   Messages,
   SsrI18nData,
   MissingStrategy,

@@ -12,6 +12,8 @@ import type { Signal } from '@zenith/state';
  * @property loading آیا درخواست در حال انجام است؟
  * @property error   پیام خطا در صورت شکست، یا `null`.
  * @property data    داده‌های دریافت‌شده در صورت موفقیت، یا `null`.
+ 
+ * @public
  */
 export interface FetchState<T = unknown> {
   loading: boolean;

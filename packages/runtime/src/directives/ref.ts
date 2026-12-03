@@ -62,6 +62,8 @@ import { logger } from '@zenith/logger';
  * @param context آبجکت Context یا State که Signal در آن lookup می‌شود.
  *                این تابع هم context[key] و هم context['$' + key] را چک می‌کند.
  * @returns تابع Dispose برای پاکسازی (signal.set(null)).
+ 
+ * @public
  */
 export function processRef(
   el: HTMLElement,

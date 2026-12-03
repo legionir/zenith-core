@@ -9,6 +9,7 @@ import { mergeAndValidateHttpOptions } from './http-config';
 import {
   REQUEST_INIT_ALLOWLIST,
   type CacheConfig,
+  type HttpClient,
   type HttpError,
   type HttpRequestOptions,
   type HttpResponse,
@@ -18,11 +19,11 @@ import {
   _mockFetchImpl,
   defaultConfig,
   errorInterceptors,
-  httpCache,
   pendingRequests,
   requestInterceptors,
   responseInterceptors,
 } from './http-state';
+import { httpCache } from './http-state';
 
 // ============================================================
 // Core Request Function
@@ -31,6 +32,7 @@ import {
 /**
  * Make an HTTP request with full feature support
  */
+/** @public */
 export async function request<T = unknown>(
   url: string,
   options: HttpRequestOptions = {},
@@ -256,7 +258,7 @@ export async function request<T = unknown>(
     if (!effectiveSkipInterceptors) {
       for (const interceptor of responseInterceptors) {
         // Legacy interceptors can replace payloads; their output is not a decoder for T.
-        httpResponse = await interceptor(httpResponse) as HttpResponse<T>;
+        httpResponse = (await interceptor(httpResponse)) as HttpResponse<T>;
       }
     }
 
@@ -327,10 +329,21 @@ export async function request<T = unknown>(
  * read as new-form (`{ data }` is the payload). Use the 3-argument legacy
  * form for such payloads.
  */
-function httpPost<T = unknown>(url: string, options?: HttpRequestOptions & { data?: unknown }): Promise<HttpResponse<T>>;
+function httpPost<T = unknown>(
+  url: string,
+  options?: HttpRequestOptions & { data?: unknown },
+): Promise<HttpResponse<T>>;
 /** @deprecated #55 — positional form; use `http.post(url, { data, ...options })`. */
-function httpPost<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
-function httpPost<T = unknown>(url: string, dataOrOptions?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>> {
+function httpPost<T = unknown>(
+  url: string,
+  data?: unknown,
+  options?: HttpRequestOptions,
+): Promise<HttpResponse<T>>;
+function httpPost<T = unknown>(
+  url: string,
+  dataOrOptions?: unknown,
+  options?: HttpRequestOptions,
+): Promise<HttpResponse<T>> {
   if (
     options !== undefined ||
     dataOrOptions === undefined ||
@@ -349,10 +362,21 @@ function httpPost<T = unknown>(url: string, dataOrOptions?: unknown, options?: H
  * `options.data`; every other field is `HttpRequestOptions`. (Same
  * payload-with-`data`-property caveat as `httpPost`.)
  */
-function httpPut<T = unknown>(url: string, options?: HttpRequestOptions & { data?: unknown }): Promise<HttpResponse<T>>;
+function httpPut<T = unknown>(
+  url: string,
+  options?: HttpRequestOptions & { data?: unknown },
+): Promise<HttpResponse<T>>;
 /** @deprecated #55 — positional form; use `http.put(url, { data, ...options })`. */
-function httpPut<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
-function httpPut<T = unknown>(url: string, dataOrOptions?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>> {
+function httpPut<T = unknown>(
+  url: string,
+  data?: unknown,
+  options?: HttpRequestOptions,
+): Promise<HttpResponse<T>>;
+function httpPut<T = unknown>(
+  url: string,
+  dataOrOptions?: unknown,
+  options?: HttpRequestOptions,
+): Promise<HttpResponse<T>> {
   if (
     options !== undefined ||
     dataOrOptions === undefined ||
@@ -371,10 +395,21 @@ function httpPut<T = unknown>(url: string, dataOrOptions?: unknown, options?: Ht
  * `options.data`; every other field is `HttpRequestOptions`. (Same
  * payload-with-`data`-property caveat as `httpPost`.)
  */
-function httpPatch<T = unknown>(url: string, options?: HttpRequestOptions & { data?: unknown }): Promise<HttpResponse<T>>;
+function httpPatch<T = unknown>(
+  url: string,
+  options?: HttpRequestOptions & { data?: unknown },
+): Promise<HttpResponse<T>>;
 /** @deprecated #55 — positional form; use `http.patch(url, { data, ...options })`. */
-function httpPatch<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
-function httpPatch<T = unknown>(url: string, dataOrOptions?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>> {
+function httpPatch<T = unknown>(
+  url: string,
+  data?: unknown,
+  options?: HttpRequestOptions,
+): Promise<HttpResponse<T>>;
+function httpPatch<T = unknown>(
+  url: string,
+  dataOrOptions?: unknown,
+  options?: HttpRequestOptions,
+): Promise<HttpResponse<T>> {
   if (
     options !== undefined ||
     dataOrOptions === undefined ||
@@ -388,7 +423,8 @@ function httpPatch<T = unknown>(url: string, dataOrOptions?: unknown, options?: 
   return request<T>(url, { ...rest, method: 'PATCH', body: JSON.stringify(data) });
 }
 
-export const http = {
+/** @public */
+export const http: HttpClient = {
   get: <T = unknown>(url: string, options?: HttpRequestOptions) =>
     request<T>(url, { ...options, method: 'GET' }),
 

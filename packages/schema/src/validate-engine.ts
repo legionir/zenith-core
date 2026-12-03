@@ -19,6 +19,7 @@ function run<T>(schema: Schema<T>, input: unknown, opts?: ValidateOptions): Safe
 }
 
 /** اعتبارسنجی بدون throw؛ `{ ok:true, value }` یا `{ ok:false, issues }`. */
+/** @public */
 export function safeValidate<T>(
   schema: Schema<T>,
   input: unknown,
@@ -48,6 +49,7 @@ function fail(res: SafeResult<unknown> & { ok: false }, resolved: ResolvedValida
  *  - warn (prod پیش‌فرض): reporter تزریق‌شده را صدا می‌زند؛ مقدار خام برمی‌گردد.
  *  - result: بدون اثر جانبی؛ مقدار خام برمی‌گردد.
  */
+/** @public */
 export function validate<T>(schema: Schema<T>, input: unknown, opts?: ValidateOptions): T {
   const resolved = resolveOpts(opts);
   const res = run(schema, input, { ...opts, mode: 'result' });

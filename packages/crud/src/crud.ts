@@ -381,6 +381,7 @@ Zen.action('crudSmartDelete', async ({ element }) => {
  * ثبت همه‌ی CRUD actions.
  * این تابع باید در زمان init صدا زده شود.
  */
+/** @public */
 export function registerCrudActions(): void {
   // Actions قبلاً ثبت شده‌اند (در module load).
   // این تابع برای API completeness وجود دارد.

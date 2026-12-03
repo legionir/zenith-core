@@ -7,8 +7,6 @@
  * `__ZENITH_PACKAGE_VERSIONS__` esbuild define, which does not exist for
  * consumers of this published package. The CLI table remains the authority
  * that is refreshed at release time; #109 unifies the two.
- *
- * @packageDocumentation
  */
 
 /** @public */

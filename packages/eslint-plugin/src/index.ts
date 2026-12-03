@@ -70,4 +70,6 @@ plugin.configs.template = [
 plugin.configs.strict = [...plugin.configs.library, ...plugin.configs.template];
 /** @public */
 export { createOptionsObjectRule, optionsObjectRule, htmlProcessor };
+/** @public */
+export type { RuleOptions, LegacySignature } from './rules/types';
 export default plugin;

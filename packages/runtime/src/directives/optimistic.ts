@@ -37,6 +37,8 @@ import { reportError } from '@zenith/error-boundary';
  * @param context        The current reactive context.
  * @param state          The original state object (passed to the action).
  * @returns Dispose function — removes the click listener.
+ 
+ * @public
  */
 export function processOptimistic(
   el: HTMLElement,

@@ -40,6 +40,7 @@ export const httpCache: Cache<{ data: unknown }> = createCache<{ data: unknown }
  *
  * نام یکتا طبق کار #3 از #144 (issue نام‌های تکراری): `clearHttpCache`.
  */
+/** @public */
 export function clearHttpCache(tags?: string[]): void {
   if (!tags) {
     httpCache.clear();
@@ -54,6 +55,8 @@ export function clearHttpCache(tags?: string[]): void {
 /**
  * @deprecated از `clearHttpCache` استفاده کنید (ZEN-DEPR-005، #144 — رفع
  * نام تکراری cross-package). این alias در ۲.۰ حذف می‌شود (DEC-026).
+ 
+ * @public
  */
 export function clearCache(tags?: string[]): void {
   deprecate('ZEN-DEPR-005', 'clearCache (http)', 'clearHttpCache');
@@ -63,6 +66,8 @@ export function clearCache(tags?: string[]): void {
 /**
  * #129: ثبت یک تابع mock برای درخواست‌های HTTP در تست‌ها (بدون نیاز به شبکهٔ واقعی).
  * @returns تابع `Cleanup` idempotent برای حذف mock.
+ 
+ * @public
  */
 export function mockHttp(
   handler: (
@@ -105,6 +110,7 @@ export let defaultConfig: HttpRequestOptions = httpRequestOptions.resolve();
 /**
  * Add a request interceptor (runs before each request)
  */
+/** @public */
 export function addRequestInterceptor(interceptor: RequestInterceptor): () => void {
   requestInterceptors.push(interceptor);
   return () => {
@@ -116,6 +122,7 @@ export function addRequestInterceptor(interceptor: RequestInterceptor): () => vo
 /**
  * Add a response interceptor (runs after each successful response)
  */
+/** @public */
 export function addResponseInterceptor(interceptor: ResponseInterceptor): () => void {
   responseInterceptors.push(interceptor);
   return () => {
@@ -127,6 +134,7 @@ export function addResponseInterceptor(interceptor: ResponseInterceptor): () => 
 /**
  * Add an error interceptor (runs on each failed request)
  */
+/** @public */
 export function addErrorInterceptor(interceptor: ErrorInterceptor): () => void {
   errorInterceptors.push(interceptor);
   return () => {
@@ -142,6 +150,7 @@ export function addErrorInterceptor(interceptor: ErrorInterceptor): () => void {
 /**
  * Cancel a pending request by URL or cache key
  */
+/** @public */
 export function cancelRequest(key: string): void {
   const controller = pendingRequests.get(key);
   if (controller) controller.abort();
@@ -150,6 +159,7 @@ export function cancelRequest(key: string): void {
 /**
  * Cancel all pending requests
  */
+/** @public */
 export function cancelAllRequests(): void {
   for (const controller of pendingRequests.values()) {
     controller.abort();

@@ -10,7 +10,7 @@ import { Signal } from '@zenith/state';
 import * as _zenith_schema from '@zenith/schema';
 import { ZenithStorage } from '@zenith/storage';
 
-// @public
+// @public (undocumented)
 export function createTheme(options?: ThemeOptions): Theme;
 
 // @public
@@ -28,13 +28,13 @@ export const DEFAULTS: Readonly<{
 // @public (undocumented)
 export function getActiveTheme(): Theme | null;
 
-// @public
+// @public (undocumented)
 export function processDir(el: HTMLElement, expr: string): () => void;
 
-// @public
+// @public (undocumented)
 export function processThemeMode(el: HTMLElement, expr: string): () => void;
 
-// @public
+// @public (undocumented)
 export function processThemeToggle(el: HTMLElement, _expr: string): () => void;
 
 // @public (undocumented)
@@ -63,7 +63,7 @@ export interface Theme extends Disposable_2 {
 // @public (undocumented)
 export type ThemeDir = 'ltr' | 'rtl';
 
-// @public
+// @public (undocumented)
 export function themeInitScript(opts?: {
     nonce?: string;
     storageKey?: string;
@@ -101,7 +101,7 @@ export interface ThemeOptions {
 // @public (undocumented)
 export const themeOptionsSchema: _zenith_schema.DefinedOptions<ThemeOptions>;
 
-// @public
+// @public (undocumented)
 export function themePlugin(options?: ThemeOptions): {
     name: string;
     install(app: {

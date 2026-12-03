@@ -10,7 +10,7 @@ import {
   assertType,
   TypeGuards,
 } from '@zenith/expressions';
-import { lex, TokenType } from '@zenith/expressions';
+import { lex, TokenType } from '@zenith/expressions/internal';
 
 describe('evaluator: expression forms', () => {
   it('ternary / conditional', () => {

@@ -38,7 +38,7 @@ export interface CompilerOptions {
 }
 
 // @public
-export function compileTemplate(html: string, options?: CompilerOptions$1): Promise<CompiledTemplate>;
+export function compileTemplate(html: string, options?: CompilerOptions): Promise<CompiledTemplate>;
 
 // @public (undocumented)
 export const CORE_DIRECTIVES: readonly ["zen-bind", "zen-text", "zen-html", "zen-if", "zen-else", "zen-else-if", "zen-for", "zen-key", "zen-on", "zen-model", "zen-show", "zen-hide", "zen-class", "zen-style", "zen-attr", "zen-prop", "zen-ref", "zen-effect", "zen-error", "zen-loading", "zen-fetch", "zen-resource", "zen-component", "zen-slot"];

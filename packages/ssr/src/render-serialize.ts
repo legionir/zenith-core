@@ -7,6 +7,7 @@
  * Serialize state for server-to-client transfer.
  * Strips functions and other non-serializable values.
  */
+/** @public */
 export function serializeState(state: Record<string, unknown>): string {
   return JSON.stringify(state, (_key: string, value: unknown) => {
     if (typeof value === 'function') return undefined;
@@ -20,6 +21,7 @@ export function serializeState(state: Record<string, unknown>): string {
  * BUG-8: state در script جداگانه (zenith-state) و جدا از placeholderهای head
  * emit می‌شود؛ دیگر با head chunk overwrite نمی‌گردد.
  */
+/** @public */
 export function injectState(html: string, state: string): string {
   const script = `<script id="zenith-state" type="application/json">${state}</script>`;
   return html.replace('</head>', `${script}</head>`);
@@ -28,10 +30,12 @@ export function injectState(html: string, state: string): string {
 /**
  * Validate hydration consistency between client and server state.
  */
+/** @public */
 export function validateHydration(clientState: unknown, serverState: unknown): boolean {
   return JSON.stringify(clientState) === JSON.stringify(serverState);
 }
 
+/** @public */
 export interface SSRHeadInput {
   title?: string;
   meta?: Array<Record<string, string>>;
@@ -41,12 +45,14 @@ export interface SSRHeadInput {
   bodyAttrs?: Record<string, string>;
 }
 
+/** @public */
 export interface SSRI18nInput {
   locale: string;
   dir?: 'rtl' | 'ltr';
   messages?: Record<string, unknown>;
 }
 
+/** @public */
 export interface SSRResult {
   html: string;
   state: string;
@@ -89,6 +95,7 @@ export function isRouteSafe(route: string | undefined | null): boolean {
  * Calculate a simple checksum for hydration validation.
  * Used to verify server output matches client DOM before hydration.
  */
+/** @public */
 export function calculateChecksum(content: string): string {
   let hash = 0;
   for (let i = 0; i < content.length; i++) {
@@ -103,6 +110,7 @@ export function calculateChecksum(content: string): string {
  * Validate hydration using checksum comparison.
  * More reliable than simple JSON comparison of state alone.
  */
+/** @public */
 export function validateHydrationChecksum(serverHtml: string, clientRoot: HTMLElement): boolean {
   const serverChecksum = calculateChecksum(serverHtml);
   const clientChecksum = calculateChecksum(clientRoot.innerHTML);
@@ -114,6 +122,7 @@ export function validateHydrationChecksum(serverHtml: string, clientRoot: HTMLEl
 /**
  * Get current environment (server or client).
  */
+/** @public */
 export function getEnvironment(): 'server' | 'client' {
   return typeof window === 'undefined' ? 'server' : 'client';
 }
@@ -121,6 +130,7 @@ export function getEnvironment(): 'server' | 'client' {
 /**
  * Check if running on server.
  */
+/** @public */
 export function isServer(): boolean {
   return getEnvironment() === 'server';
 }
@@ -128,6 +138,7 @@ export function isServer(): boolean {
 /**
  * Check if running on client/browser.
  */
+/** @public */
 export function isClient(): boolean {
   return getEnvironment() === 'client';
 }
@@ -135,6 +146,7 @@ export function isClient(): boolean {
 /**
  * Run code only on server.
  */
+/** @public */
 export function runOnServer<T>(fn: () => T): T | undefined {
   if (isServer()) return fn();
   return undefined;
@@ -143,6 +155,7 @@ export function runOnServer<T>(fn: () => T): T | undefined {
 /**
  * Run code only on client.
  */
+/** @public */
 export function runOnClient<T>(fn: () => T): T | undefined {
   if (isClient()) return fn();
   return undefined;

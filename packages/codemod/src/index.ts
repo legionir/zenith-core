@@ -9,6 +9,10 @@ export type {
   TransformId,
 } from './types';
 /** @public */
+export type { Transform, TransformContext, TransformOutput } from './transform';
+/** @public */
+export type { TextEdit } from './edits';
+/** @public */
 export { CodemodError } from './errors';
 /** @public */
 export { DEFAULTS } from './types';

@@ -9,7 +9,7 @@ import * as webpack from 'webpack';
 // @public @deprecated (undocumented)
 export type CompileOptions = VitePluginCompileOptions;
 
-// @public
+// @public (undocumented)
 export interface VitePluginCompileOptions {
     enabled?: boolean;
     exclude?: string[];

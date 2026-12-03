@@ -1,6 +1,6 @@
 // Compatibility facade. Factory/type/lifetime changes are tracked separately
 // from implementation moves in the migration ledger.
-import type { ValidationRule, ValidationResult, Validator, WizardStep } from './form-types';
+import type { ValidationRule, Validator, ValidationResult, WizardStep } from './form-types';
 export { FormStore } from './form-store';
 export { createAdvancedForm } from './form-advanced';
 export { createWizardForm } from './form-wizard';
@@ -8,12 +8,12 @@ export { createReactiveForm } from './form-reactive';
 export { createForm } from './form-factory';
 
 /**
- * Unified reactive form options (#50 / #128: یکسان‌سازی `FormOptions` و `AdvancedFormOptions`).
- *
- * NOTE: `form-types.ts` keeps identical internal copies for the form
- * implementation modules — those modules cannot import this facade
- * (form → form-advanced → form would cycle, forbidden by #79 no-circular).
- * Keep both in sync; the public export is this one.
+ * Unified reactive form options (#50 / #128: یکسان‌سازی `FormOptions` و
+ * `AdvancedFormOptions`). Single definition lives here in the facade
+ * (GH#56: a second copy in `form-types.ts` produced `FormOptions$1` /
+ * `AdvancedFormOptions$1` duplicates in the rolled-up declarations);
+ * `form-types.ts` re-exports it so implementation modules keep importing
+ * it from there without a facade cycle (#79).
  * @public
  */
 export interface FormOptions<T extends Record<string, unknown> = Record<string, unknown>> {

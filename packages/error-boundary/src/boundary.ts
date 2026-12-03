@@ -18,8 +18,8 @@ import {
   reportError as hubReport,
   clearErrorHistory,
   getErrorHistory,
-  errorHubGeneration,
 } from '@zenith/errors';
+import { errorHubGeneration } from '@zenith/errors/internal';
 
 /**
  * اطلاعات یک خطای رخ‌داده — مدل واحد (#115): همان کلاس `ZenithError` از
@@ -27,6 +27,7 @@ import {
  * تعریف شده‌اند (element به‌صورت `unknown` تا errors DOM-free بماند؛
  * مصرف‌کننده‌های DOM آن را به HTMLElement نگاشت می‌کنند).
  */
+/** @public */
 export type ZenithErrorInfo = ZenithError;
 
 // #115: کلاس واحد از @zenith/errors re-export می‌شود (همان آبجکت؛ نه wrapper).
@@ -37,6 +38,7 @@ export { ZenithError };
  * listener داخلی روی hub پرش می‌کند — یعنی هر خطایی (directive، effect،
  * scheduler، emitError مستقیم) errorSignal را آپدیت می‌کند.
  */
+/** @public */
 export const errorSignal: Signal<ZenithErrorInfo | null> =
   /* @__PURE__ */ signal<ZenithErrorInfo | null>(null);
 
@@ -63,6 +65,8 @@ function ensureSignalFeed(): void {
  * فید errorSignal را هم (lazy) فعال نگه می‌دارد.
  *
  * @returns تابع unsubscribe (Cleanup) — idempotent.
+ 
+ * @public
  */
 export function onError(handler: Parameters<typeof onErrorFrom>[0]): () => void {
   ensureSignalFeed();
@@ -76,6 +80,7 @@ export function onError(handler: Parameters<typeof onErrorFrom>[0]): () => void 
  * scheduler می‌روند: hub.reportError → emitError → همهٔ onError listenerها
  * + history + (به‌واسطهٔ فید داخلی) errorSignal. همان instance کلون نمی‌شود.
  */
+/** @public */
 export function reportError(
   error: unknown,
   source: string,
@@ -90,6 +95,7 @@ export function reportError(
  * پاکسازی خطای فعلی (signal). تاریخچهٔ hub دست‌نخورده می‌ماند
  * (رفتار قبلی هم همین بود — `clearError` فقط signal را null می‌کرد).
  */
+/** @public */
 export function clearError(): void {
   errorSignal.set(null);
 }
@@ -98,6 +104,7 @@ export function clearError(): void {
  * پاکسازی کامل Error Boundary (برای تست‌ها): history + listenerهای hub
  * + signal. مصرف‌کنندهٔ production نباید صدا بزند.
  */
+/** @public */
 export function clearErrorBoundary(): void {
   if (hubUnsub) {
     hubUnsub();
@@ -114,6 +121,7 @@ export { getErrorHistory };
 
 // ── #93: External Error Reporters (Sentry, OpenTelemetry, etc.) with PII Redaction ──
 
+/** @public */
 export interface ExternalErrorReport {
   code: string;
   category: string;
@@ -125,8 +133,10 @@ export interface ExternalErrorReport {
   error: ZenithError;
 }
 
+/** @public */
 export type ExternalErrorReporter = (report: ExternalErrorReport) => void | Promise<void>;
 
+/** @public */
 export interface ErrorReporterOptions {
   /** Redact PII fields and patterns by default (`true`). */
   redactPII?: boolean;
@@ -159,6 +169,7 @@ const DEFAULT_SENSITIVE_KEYS = new Set([
 const EMAIL_PATTERN = /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/g;
 const BEARER_PATTERN = /\bBearer\s+[A-Za-z0-9\-._~+/]+=*/gi;
 
+/** @public */
 export function redactPIIValue(
   value: unknown,
   extraKeys?: ReadonlySet<string>,
@@ -200,6 +211,8 @@ export function redactPIIValue(
  * automatic PII redaction, structured context enrichment, and fault isolation.
  *
  * @returns Idempotent `Cleanup` function (`() => void`).
+ 
+ * @public
  */
 export function addReporter(
   reporter: ExternalErrorReporter,

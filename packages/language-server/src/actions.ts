@@ -33,7 +33,7 @@ export function codeActionsFor(
   text: string,
   options: { uri: LspDocumentUri; diagnostics: readonly LspDiagnostic[] },
 ): LspCodeAction[];
-/** @deprecated #55 — positional form; use `codeActionsFor(text, { uri, diagnostics })`. */
+/** @deprecated #55 — positional form; use `codeActionsFor(text, { uri, diagnostics })`.  @public */
 export function codeActionsFor(
   text: string,
   uri: LspDocumentUri,
@@ -45,7 +45,8 @@ export function codeActionsFor(
   diagnostics?: readonly LspDiagnostic[],
 ): LspCodeAction[] {
   const uri = typeof uriOrOptions === 'string' ? uriOrOptions : uriOrOptions.uri;
-  const resolvedDiagnostics = typeof uriOrOptions === 'string' ? diagnostics! : uriOrOptions.diagnostics;
+  const resolvedDiagnostics =
+    typeof uriOrOptions === 'string' ? diagnostics! : uriOrOptions.diagnostics;
   const actions: LspCodeAction[] = [];
   const attributes = scanZenithAttributes(text);
   for (const diagnostic of resolvedDiagnostics) {
@@ -73,8 +74,7 @@ export function codeActionsFor(
           edit: { changes: { [uri]: [replace] } },
         });
       }
-      const attributeEnd =
-        attr.valueEnd !== null ? attr.valueEnd + 1 : attr.nameEnd;
+      const attributeEnd = attr.valueEnd !== null ? attr.valueEnd + 1 : attr.nameEnd;
       const remove: LspTextEdit = {
         range: {
           start: lspPositionAt(text, attr.nameStart),

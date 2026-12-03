@@ -7,27 +7,27 @@
 // @public
 export type AsyncProcessChildren = (el: HTMLElement, context: Record<string, unknown>, disposes: (() => void)[]) => void;
 
-// @public
+// @public (undocumented)
 export interface CacheEntry {
     html: string;
     storedAt: number;
     template: HTMLTemplateElement;
 }
 
-// @public
+// @public (undocumented)
 export function clearComponentCache(): void;
 
-// @public
+// @public (undocumented)
 export function clearComponents(): void;
 
-// @public
+// @public (undocumented)
 export interface ComponentCacheConfig {
     maxSize: number;
     timeout: number;
     ttl: number;
 }
 
-// @public
+// @public (undocumented)
 export interface ComponentDefinition<TProps extends object = Record<string, unknown>> {
     name: string;
     props?: TProps;
@@ -48,23 +48,31 @@ export const DEFAULTS: Readonly<{
     rootMargin: "200px";
 }>;
 
-// @public
+// @public (undocumented)
 export function escapeHTML(s: string): string;
 
 // @public
 export function getComponent(name: string): HTMLTemplateElement | undefined;
 
-// @public
+// @public (undocumented)
 export function hasComponent(name: string): boolean;
 
-// @public
+// @public (undocumented)
 export function isComponent(name: string): boolean;
 
-// @public
+// @public (undocumented)
 export function listComponents(): string[];
 
 // @public
 export function loadComponent(src: string, signalOrOptions?: AbortSignal | LoadComponentOptions): Promise<HTMLTemplateElement>;
+
+// @public
+export interface LoadComponentOptions {
+    // (undocumented)
+    signal?: AbortSignal;
+    // (undocumented)
+    timeout?: number;
+}
 
 // @public
 export function loadComponents(root: HTMLElement): number;
@@ -84,7 +92,7 @@ export function registerComponent(name: string, template: HTMLTemplateElement): 
 // @public (undocumented)
 export function setComponentRegistryStore(provider: (() => Map<string, HTMLTemplateElement> | null) | null): void;
 
-// @public
+// @public (undocumented)
 export function unregisterComponent(name: string): boolean;
 
 // (No @packageDocumentation comment for this package)

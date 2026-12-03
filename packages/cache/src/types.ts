@@ -9,12 +9,15 @@
 import type { Cleanup, Disposable, Readable } from '@zenith/shared';
 
 /** دلیل خروج یک entry از کش (SPEC §۲.۴ onEvict). */
+/** @public */
 export type EvictReason = 'ttl' | 'size' | 'manual';
 
 /** ttl داخلی entry: عدد ms؛ `null` یعنی بدون انقضا ('never'/0). */
+/** @public */
 export type EntryTtl = number | null;
 
 /** چکان value برای آداپتور/invalidation (key, value). */
+/** @public */
 export type CachePredicate<V = unknown, K = string> = (key: K, value: V | undefined) => boolean;
 
 /**
@@ -22,6 +25,7 @@ export type CachePredicate<V = unknown, K = string> = (key: K, value: V | undefi
  * `ttl`/`staleWhileRevalidate` بر حسب ms؛ `'never'` یعنی بدون انقضا؛
  * `NaN` یعنی ورودی نامعتبر (directive مسئول گزارش UI است).
  */
+/** @public */
 export interface CachePolicy {
   /** در حالت `disabled` کلید `ttl` وجود ندارد (parseCacheAttr('false')). */
   ttl?: number | 'never';
@@ -31,6 +35,7 @@ export interface CachePolicy {
 }
 
 /** گزینه‌های `createCache` (SPEC §۲.۴). */
+/** @public */
 export interface CacheOptions<V = unknown, K = string> {
   /** ttl پیش‌فرض entryها (ms) یا `'never'`؛ `0` یعنی بدون انقضا (کاتالوگ ZEN-1201). @default 'never' */
   ttl?: number | 'never';
@@ -53,6 +58,7 @@ export interface CacheOptions<V = unknown, K = string> {
 }
 
 /** گزینه‌های per-entry هنگام `set`/`getOrLoad`. */
+/** @public */
 export interface EntryOptions {
   ttl?: number | 'never';
   tags?: string[];
@@ -64,6 +70,7 @@ export interface CacheLoadOptions<V = unknown> extends EntryOptions {
 }
 
 /** آمار سازگار با `expressions.getCacheStats` (+ فیلدهای اختیاری جدید). */
+/** @public */
 export interface CacheStats {
   size: number;
   maxSize: number;
@@ -84,12 +91,14 @@ export interface CacheStats {
  * آداپتور سیگنال: L1+ (مثل state) تابع ساخت `Readable` را در زمان اجرا تزریق
  * می‌کند؛ خودِ cache هرگز state را import نمی‌کند (DEC-021/#141).
  */
+/** @public */
 export type SignalAdapter<V = unknown, K = string> = (
   key: K,
   cache: Cache<V, K>,
 ) => Readable<V | undefined>;
 
 /** قرارداد SPEC §۲.۴ — `Cache` یک `Disposable` است. */
+/** @public */
 export interface Cache<V = unknown, K = string> extends Disposable {
   readonly size: number;
   readonly name?: string;

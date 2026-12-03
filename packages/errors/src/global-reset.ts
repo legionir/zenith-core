@@ -22,13 +22,13 @@
 // بقیه را متوقف نمی‌کند (پاک‌سازی تست نباید خودش تست را بشکند).
 
 /**
- * نوع پاک‌سازی: هم‌ساختار `Cleanup` در `@zenith/shared` (DEC-032).
- *
- * محلی است چون `@zenith/errors` عمداً **صفر وابستگی** دارد (بدون هیچ یال به
- * پکیج دیگر، حتی L0)؛ برابری این تایپ با `Cleanup` در
- * `packages/shared/test/types.test-d.ts` به‌صورت type-level تست می‌شود.
+ * The cleanup return type is spelled `() => void` inline (GH#56) instead
+ * of a local `Cleanup` alias: `@zenith/errors` is intentionally
+ * dependency-free (not even L0, DEC-032), so it cannot import `Cleanup`
+ * from `@zenith/shared`, and a local alias referenced by an exported
+ * signature would be a forgotten export. Structural equality with shared's
+ * `Cleanup` is still type-tested in `packages/shared/test/types.test-d.ts`.
  */
-type Cleanup = () => void;
 
 /** امضای هوک پاک‌سازی سراسری (idempotent، بدون آرگومان). */
 /** @public */
@@ -75,7 +75,7 @@ function registry(): Set<GlobalResetHook> {
  *          بی‌اثر است) و بدون آرگومان قابل صدا زدن است.
  */
 /** @public */
-export function onGlobalReset(hook: GlobalResetHook): Cleanup {
+export function onGlobalReset(hook: GlobalResetHook): () => void {
   const hooks = registry();
   hooks.add(hook);
   let removed = false;

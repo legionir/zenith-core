@@ -30,5 +30,3 @@ export {
   type SchedulerAdapter,
   type SchedulerHooks,
 } from './scheduler';
-/** Test-only scheduler tracking reset. @internal */
-export { resetSchedulerInstanceTrackingForTesting } from './scheduler';

@@ -29,6 +29,7 @@ export {
   runOnServer,
   runOnClient,
   type RenderOptions,
+  type RenderSSRHeadOptions,
   type SSRAppContext,
   type SSRHeadInput,
   type SSRI18nInput,
@@ -41,18 +42,8 @@ export {
 } from './render';
 
 // FEATURE (v1.0.0) + #92: AsyncLocalStorage & Edge-compatible DOM/Request isolation.
-// #56: canonical home is `@zenith/ssr/internal`; these root names are
-// compatibility bridges (real origin: @internal) kept until removal is approved (2.0).
-export {
-  domAls,
-  getDOMGlobals,
-  installDOMGlobalGetters,
-  isAsyncLocalStorageAvailable,
-  createAsyncContextStore,
-  getSSRRuntimeEnv,
-  type AsyncContextStore,
-  type DOMGlobals,
-} from './dom-context';
+// #56: canonical home is `@zenith/ssr/internal`; these names are no longer
+// exported from the root.
 
 /** @public */
 export {

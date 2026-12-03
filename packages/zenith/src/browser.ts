@@ -22,6 +22,8 @@ import {
 import { signal, computed, effect, batch, untrack } from '@zenith/state';
 import { flushSync, scheduleEffect } from '@zenith/scheduler';
 import { watch } from './watch';
+/** @public */
+export type { WatchOptions, WatchSource } from './watch';
 
 /** @public */
 export const ZenithBrowser = Object.freeze({

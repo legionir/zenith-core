@@ -7,7 +7,7 @@
 import { Computed } from '@zenith/state';
 import { Signal } from '@zenith/state';
 
-// @public
+// @public (undocumented)
 export function clearStores(): void;
 
 // @public
@@ -23,16 +23,16 @@ export function defineStore<S, G extends Record<string, (state: S) => unknown> =
 // @public (undocumented)
 export function getStore<S = unknown, G = Record<never, never>, A = Record<never, never>>(id: string): Store<S, G, A> | undefined;
 
-// @public
+// @public (undocumented)
 export function hasStore(name: string): boolean;
 
-// @public
+// @public (undocumented)
 export function listStores(): string[];
 
 // @public (undocumented)
 export function persistStore<S = unknown, G = Record<never, never>, A = Record<never, never>>(store: Store<S, G, A>, options?: StorePersistOptions<S>): () => void;
 
-// @public
+// @public (undocumented)
 export function registerStore<S, G, A>(name: string, store: Store<S, G, A>): () => void;
 
 // @public
@@ -54,6 +54,24 @@ export interface StoreActionContext<S = unknown, G = Record<never, never>, A = R
     onError: (cb: (error: unknown) => void) => void;
     // (undocumented)
     store: Store<S, G, A>;
+}
+
+// @public
+export interface StoreBase<S, G, A> {
+    readonly $id: string;
+    readonly $name: string;
+    $onAction(cb: (ctx: StoreActionContext<S, G, A>) => void): () => void;
+    $patch(partial: Partial<S>): void;
+    $reset(): void;
+    $subscribe(cb: (state: S) => void, options?: {
+        immediate?: boolean;
+    }): () => void;
+    __dispose__(): void;
+    dispose(): void;
+    _signal: Signal<S>;
+    state: S;
+    use(plugin: StorePlugin<S, G, A>): () => void;
+    _versionSignal: Signal<number>;
 }
 
 // @public
@@ -106,7 +124,7 @@ export type StorePlugin<S = unknown, G = Record<never, never>, A = Record<never,
     options: StoreDefinition<S, G, A>;
 }) => void | (() => void);
 
-// @public
+// @public (undocumented)
 export function unregisterStore(name: string): boolean;
 
 // @public

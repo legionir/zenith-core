@@ -13,6 +13,7 @@ import type {
   FunctionalAuthConfig,
   RouteGuard,
 } from './types';
+/** @public */
 export function configureAuth(cfg: Partial<FunctionalAuthConfig>): void {
   const previous = getAuthConfig();
   // The canonical engine allows empty endpoint URLs ("not configured"),
@@ -39,6 +40,7 @@ export function configureAuth(cfg: Partial<FunctionalAuthConfig>): void {
   getDefaultAuth().configure(toCanonical(resolved));
 }
 
+/** @public */
 export function getAuthConfig(): Required<FunctionalAuthConfig> {
   const config = getDefaultAuth().getConfig();
   return {
@@ -152,10 +154,12 @@ const functionalIsAuthenticated = readonlyView(false, (state) => state.isAuthent
 const functionalRoles = readonlyView<string[]>([], (state) => state.user?.roles ?? []);
 const functionalPermissions = readonlyView<string[]>([], (state) => state.user?.permissions ?? []);
 
+/** @public */
 export async function initAuth(): Promise<void> {
   await getDefaultAuth().init();
 }
 
+/** @public */
 export async function login(credentials: LoginCredentials): Promise<User | null> {
   const instance = getDefaultAuth();
   if (!(await instance.login({ ...credentials }, { remember: credentials.remember ?? false })))
@@ -164,6 +168,7 @@ export async function login(credentials: LoginCredentials): Promise<User | null>
   return user ? { ...user, roles: user.roles ?? [], permissions: user.permissions ?? [] } : null;
 }
 
+/** @public */
 export async function register(data: RegisterData): Promise<User | null> {
   const instance = getDefaultAuth();
   // Registration is memory-only by default, like canonical createAuth().
@@ -172,10 +177,12 @@ export async function register(data: RegisterData): Promise<User | null> {
   return user ? { ...user, roles: user.roles ?? [], permissions: user.permissions ?? [] } : null;
 }
 
+/** @public */
 export async function logout(notifyServer = true): Promise<void> {
   await getDefaultAuth().logout(notifyServer);
 }
 
+/** @public */
 export async function refreshToken(): Promise<AuthTokens | null> {
   const instance = getDefaultAuth();
   if (!instance.signal.peek().refreshToken && instance.getConfig().refreshMode !== 'cookie') {
@@ -195,6 +202,7 @@ export async function refreshToken(): Promise<AuthTokens | null> {
     : null;
 }
 
+/** @public */
 export async function fetchCurrentUser(): Promise<User | null> {
   const instance = getDefaultAuth();
   if (!(await instance.fetchUser())) return null;
@@ -202,26 +210,32 @@ export async function fetchCurrentUser(): Promise<User | null> {
   return user ? { ...user, roles: user.roles ?? [], permissions: user.permissions ?? [] } : null;
 }
 
+/** @public */
 export function hasRole(role: string): boolean {
   return functionalRoles.get().includes(role);
 }
 
+/** @public */
 export function hasAnyRole(roleList: string[]): boolean {
   return roleList.some((r) => functionalRoles.get().includes(r));
 }
 
+/** @public */
 export function hasAllRoles(roleList: string[]): boolean {
   return roleList.every((r) => functionalRoles.get().includes(r));
 }
 
+/** @public */
 export function hasPermission(permission: string): boolean {
   return functionalPermissions.get().includes(permission);
 }
 
+/** @public */
 export function hasAnyPermission(permList: string[]): boolean {
   return permList.some((p) => functionalPermissions.get().includes(p));
 }
 
+/** @public */
 export async function canActivateRoute(
   guard: RouteGuard,
 ): Promise<{ allowed: boolean; redirectTo?: string }> {
@@ -251,6 +265,7 @@ export async function canActivateRoute(
   return { allowed: true };
 }
 
+/** @public */
 export const auth: FunctionalAuthState & {
   login: typeof login;
   logout: typeof logout;

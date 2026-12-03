@@ -82,8 +82,13 @@ function validSpec(spec: LazyDirectiveSpec): boolean {
     logger.warn('[Zenith] registerLazyDirective: name must be a non-empty string.');
     return false;
   }
-  if (!spec.match || (typeof spec.match.attribute !== 'string' && typeof spec.match.tag !== 'string')) {
-    logger.warn(`[Zenith] registerLazyDirective "${spec.name}": match needs an attribute or a tag.`);
+  if (
+    !spec.match ||
+    (typeof spec.match.attribute !== 'string' && typeof spec.match.tag !== 'string')
+  ) {
+    logger.warn(
+      `[Zenith] registerLazyDirective "${spec.name}": match needs an attribute or a tag.`,
+    );
     return false;
   }
   if (typeof spec.load !== 'function') {
@@ -254,11 +259,14 @@ function fail(el: HTMLElement, name: string, error: unknown): void {
  *
  * @public
  */
+// #116: قرارداد processLazyDirective آرایهٔ disposes ورودی است (cleanup را در
+// آن ثبت می‌کند)، نه Cleanup برگشتی؛ در PROCESS_NAME_ALLOWLIST گیت
+// cleanup-hygiene ثبت شده است.
 export function processLazyDirective(
   name: string,
   options: { el: HTMLElement; disposes: Array<() => void>; invoke: LazyDirectiveInvoke },
 ): void;
-/** @deprecated #55 — positional form; use `processLazyDirective(name, { el, disposes, invoke })`. */
+/** @deprecated #55 — positional form; use `processLazyDirective(name, { el, disposes, invoke })`.  @public */
 export function processLazyDirective(
   name: string,
   el: HTMLElement,
@@ -267,14 +275,19 @@ export function processLazyDirective(
 ): void;
 export function processLazyDirective(
   name: string,
-  elOrOptions: HTMLElement | { el: HTMLElement; disposes: Array<() => void>; invoke: LazyDirectiveInvoke },
+  elOrOptions:
+    HTMLElement | { el: HTMLElement; disposes: Array<() => void>; invoke: LazyDirectiveInvoke },
   disposes?: Array<() => void>,
   invoke?: LazyDirectiveInvoke,
 ): void {
   const isLegacy = disposes !== undefined;
   const el = isLegacy ? (elOrOptions as HTMLElement) : (elOrOptions as { el: HTMLElement }).el;
-  const resolvedDisposes = isLegacy ? disposes : (elOrOptions as { disposes: Array<() => void> }).disposes;
-  const resolvedInvoke = isLegacy ? invoke! : (elOrOptions as { invoke: LazyDirectiveInvoke }).invoke;
+  const resolvedDisposes = isLegacy
+    ? disposes
+    : (elOrOptions as { disposes: Array<() => void> }).disposes;
+  const resolvedInvoke = isLegacy
+    ? invoke!
+    : (elOrOptions as { invoke: LazyDirectiveInvoke }).invoke;
   if (!registry.has(name) || isLazyBound(el, name)) return;
   let disposed = false;
   let bound: (() => void) | undefined;

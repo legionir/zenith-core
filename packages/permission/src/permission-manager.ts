@@ -10,6 +10,7 @@ import { deepFreeze, type PermissionState } from './permission-foundation';
 /**
  * کلاس Permission — مدیریت authorization.
  */
+/** @public */
 export class PermissionManager {
   private _signal: Signal<PermissionState>;
   private _superAdminRole: string;

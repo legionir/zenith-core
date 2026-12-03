@@ -143,9 +143,6 @@ export function errorDocsUrl(code: string): string;
 // @public (undocumented)
 export type ErrorHandler = (error: ZenithError) => void;
 
-// @internal (undocumented)
-export function errorHubGeneration(): number;
-
 // @public (undocumented)
 export type ErrorLocale = 'fa' | 'en';
 
@@ -181,9 +178,6 @@ export type GlobalResetHook = () => void;
 // @public (undocumented)
 export function isDevMode(): boolean;
 
-// @internal (undocumented)
-export function isErrorRouted(err: unknown): boolean;
-
 // @public (undocumented)
 export function isZenithError(err: unknown): err is ZenithError;
 
@@ -196,14 +190,11 @@ export function jsVmTimeoutError(expression: string, timeoutMs: number): ZenithE
 // @public (undocumented)
 export const LEGACY_ERROR_MESSAGES_EN: Readonly<Record<string, string>>;
 
-// @internal (undocumented)
-export function markErrorRouted(err: unknown): void;
-
 // @public (undocumented)
 export function onError(handler: ErrorHandler): () => void;
 
 // @public (undocumented)
-export function onGlobalReset(hook: GlobalResetHook): Cleanup;
+export function onGlobalReset(hook: GlobalResetHook): () => void;
 
 // @public (undocumented)
 function reportError_2(error: unknown, source: string, context?: {
@@ -231,9 +222,6 @@ export interface ReservedErrorMeta {
 // @public (undocumented)
 export function resetDeprecationWarnings(): void;
 
-// @internal (undocumented)
-export function resetErrorHubForTesting(): void;
-
 // @public (undocumented)
 export function resourceDestroyedError(resourceName: string, operation: string, destroyStack?: string): ZenithError;
 
@@ -255,7 +243,7 @@ export function setDevMode(enabled: boolean): void;
 // @public (undocumented)
 export function setErrorLocale(locale: ErrorLocale): void;
 
-// @public (undocumented)
+// @public
 export function setErrorLogger(next: ErrorLogSink | null): void;
 
 // @public (undocumented)

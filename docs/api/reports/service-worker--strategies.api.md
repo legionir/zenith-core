@@ -24,7 +24,7 @@ export function cacheOnly(request: Request, options: CacheStrategyOptions): Prom
 // @public @deprecated (undocumented)
 export function cacheOnly(request: Request, cacheName: string): Promise<Response>;
 
-// @public
+// @public (undocumented)
 export type CacheStrategyName = 'cacheFirst' | 'networkFirst' | 'staleWhileRevalidate' | 'networkOnly' | 'cacheOnly' | 'cacheThenNetwork';
 
 // @public

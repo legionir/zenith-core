@@ -4,9 +4,11 @@
 import type { Cleanup, Disposable } from '@zenith/shared';
 
 /** سطوح لاگ. `silent` فقط برای فیلتر است (خود لاگ نمی‌شود). */
+/** @public */
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';
 
 /** سطوح واقعی یک ورودی (بدون silent). */
+/** @public */
 export type LogRecordLevel = Exclude<LogLevel, 'silent'>;
 
 /**
@@ -14,6 +16,7 @@ export type LogRecordLevel = Exclude<LogLevel, 'silent'>;
  * sinkهای متنی (console در مرورگر) از آن استفاده می‌کنند. فیلدهای خام همیشه
  * می‌مانند تا sinkهای ساخت‌یافته (JSON/beacon) خودشان رندر کنند.
  */
+/** @public */
 export interface LogEntry {
   level: LogRecordLevel;
   /** مسیر scope با «:» — ریشه `'zen'`، مثال `'zen:form:email'`. */
@@ -35,15 +38,18 @@ export interface LogEntry {
  * (تست/استفادهٔ سریع) هم sink معتبر باشند؛ لاگر هنگام آزادسازی آن را صدا
  * می‌زند (SPEC §۰.۱ — پاک‌سازی زنجیره‌ای).
  */
+/** @public */
 export interface LogSink {
   (entry: LogEntry): void | Promise<void>;
   dispose?(): void;
 }
 
 /** امضای تابع فرمت؛ خروجی در `entry.text` و در consoleSink (مرورگر) مصرف می‌شود. */
+/** @public */
 export type LogFormat = (entry: LogEntry) => string;
 
 /** گزینه‌های `createLogger` (SPEC §۲.۳ جدول گزینه‌ها). */
+/** @public */
 export interface LoggerOptions {
   /** پیشوند scope؛ پیش‌فرض `'zen'`. */
   scope?: string;
@@ -66,6 +72,7 @@ export interface LoggerOptions {
 }
 
 /** رابط عمومی لاگر (SPEC §۲.۳). نمونهٔ برگشتی `createLogger` یک `Disposable` هم هست. */
+/** @public */
 export interface Logger {
   debug(msgOrError: string | Error, details?: Record<string, unknown>): void;
   info(msgOrError: string | Error, details?: Record<string, unknown>): void;
@@ -81,6 +88,7 @@ export interface Logger {
 }
 
 /** لاگر کامل: `Logger & Disposable` (قرارداد §۰.۱ برای همهٔ createXها) + setLevel. */
+/** @public */
 export type FullLogger = Logger &
   Disposable & {
     /**

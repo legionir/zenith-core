@@ -1,12 +1,7 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { signal } from '@zenith/state';
-import {
-  clearDevtoolsRegistryInternal,
-  getTimeline,
-  installDevtoolsCore,
-  registerSignal,
-  replay,
-} from '../src';
+import { getTimeline, installDevtoolsCore, registerSignal, replay } from '../src';
+import { clearDevtoolsRegistryInternal } from '../src/internal';
 const cleanups: Array<() => void> = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0).reverse()) cleanup();

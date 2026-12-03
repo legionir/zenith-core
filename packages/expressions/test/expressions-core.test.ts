@@ -6,13 +6,14 @@ import {
   compile,
   evaluate,
   validate,
-  lex,
-  Parser,
   clearCache,
   getCacheSize,
   getCacheStats,
   configureCache,
 } from '@zenith/expressions';
+// #56: `lex` / `Parser` are internal-only now; the canonical home is
+// `@zenith/expressions/internal`.
+import { lex, Parser } from '@zenith/expressions/internal';
 
 beforeEach(() => clearCache());
 

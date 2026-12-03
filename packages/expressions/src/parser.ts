@@ -34,6 +34,7 @@ import { lex, type Token, TokenType } from './lexer';
  * طراحی Discriminated Union: فیلد type به عنوان tag عمل می‌کند
  * و TypeScript می‌تواند در switch روی آن Type Narrowing دقیق انجام دهد.
  */
+/** @public */
 export type ASTNode =
   | { type: 'Literal'; value: unknown }
   | { type: 'Identifier'; name: string }

@@ -167,7 +167,9 @@ it('keeps State heterogeneous capability types live and legacy registry record l
     expect(exports.get(name), name).toMatchObject({ tag: 'public', deprecated: false });
   for (const name of ['SignalInfo', 'StateChange', 'registerSignal', 'recordStateChange'])
     expect(exports.get(name), name).toMatchObject({ tag: 'public', deprecated: true });
-  expect(exports.get('getEffectPriority').tag).toBe('internal');
+  // #56: getEffectPriority moved out of the root entirely (canonical home
+  // `@zenith/state/internal`); the root no longer exports it at all.
+  expect(exports.has('getEffectPriority'), 'getEffectPriority').toBe(false);
 });
 it('does not export lifecycle leases or validation coordinators through Form or State facades', () => {
   const form = extractPackageExports(join(process.cwd(), 'packages/form/src/index.ts'));
@@ -242,7 +244,9 @@ it('classifies documented State types and every live watch overload without prom
     expect(exports.get(name), name).toMatchObject({ tag: 'public', deprecated: false });
   for (const name of ['ZenithError', 'errorBoundary', 'batch'])
     expect(exports.get(name), name).toMatchObject({ tag: 'public', deprecated: true });
-  expect(exports.get('getEffectPriority').tag).toBe('internal');
+  // #56: getEffectPriority moved out of the root entirely (canonical home
+  // `@zenith/state/internal`); the root no longer exports it at all.
+  expect(exports.has('getEffectPriority'), 'getEffectPriority').toBe(false);
 });
 it('keeps deep-watch observation graphs out of the State public facade', () => {
   const exports = extractPackageExports(join(process.cwd(), 'packages/state/src/index.ts'));
@@ -253,24 +257,53 @@ it('keeps deep-watch observation graphs out of the State public facade', () => {
 it('keeps State host hooks internal through the self-package facade, without copying private owners', () => {
   const root = extractPackageExports(join(process.cwd(), 'packages/state/src/index.ts'));
   const facade = extractPackageExports(join(process.cwd(), 'packages/state/src/internal.ts'));
-  const names = [
+  const internalNames = [
     'EffectContext',
     'setEffectContextStore',
     'isGlobalObservationEnabled',
     'getEffectPriority',
     'registerStateInstance',
     'resetStateInstanceTrackingForTesting',
+    // #56: owned by `@zenith/errors`, re-exported here as the root used to do.
+    'resetErrorHubForTesting',
   ];
+  // GH#56: public types the internal entry's signatures must name
+  // (`EffectContext` references both); re-exported, not internal — and
+  // they ARE root exports too (public API), so they are pinned separately.
+  const publicReexports = ['EffectSubscriber', 'Owner'];
+  const names = [...internalNames, ...publicReexports];
+  // #56: the host hooks moved OUT of the root entirely; the internal entry
+  // is their canonical home now (direct relative re-exports, so their
+  // origin is `local`, not a self-package facade).
+  for (const name of internalNames) expect(root.has(name), name).toBe(false);
+  for (const name of publicReexports) expect(root.has(name), name).toBe(true);
   expect([...facade.keys()].sort()).toEqual([...names].sort());
-  for (const name of names) {
-    expect(root.get(name), name).toMatchObject({ tag: 'internal', deprecated: false });
-    expect(facade.get(name), name).toMatchObject({
-      tag: 'internal',
-      deprecated: false,
-      origin: 'facade',
-      from: 'state',
-    });
+  // The host hooks are `@internal`; the two re-exported types are `@public`
+  // (their declarations carry the tag) — both are pinned, not just assumed.
+  for (const name of internalNames) {
+    expect(facade.get(name), name).toMatchObject({ tag: 'internal', deprecated: false });
   }
+  for (const name of publicReexports) {
+    expect(facade.get(name), name).toMatchObject({ tag: 'public', deprecated: false });
+  }
+  for (const name of [
+    'EffectContext',
+    'setEffectContextStore',
+    'isGlobalObservationEnabled',
+    'getEffectPriority',
+    'registerStateInstance',
+    'resetStateInstanceTrackingForTesting',
+    // GH#56: the two public re-exports are direct relative re-exports too.
+    'EffectSubscriber',
+    'Owner',
+  ]) {
+    expect(facade.get(name), name).toMatchObject({ origin: 'local' });
+    expect('from' in (facade.get(name) ?? {}), name).toBe(false);
+  }
+  expect(facade.get('resetErrorHubForTesting')).toMatchObject({
+    origin: 'facade',
+    from: 'errors',
+  });
   for (const name of [
     '_getMutableContext',
     '_runInEffectContext',

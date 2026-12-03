@@ -7,6 +7,7 @@ import { EXPRESSION_DIRECTIVES, hasZenithDirectives } from './compile-scan';
  *
  * کاربرد: در `zenith check` یا قبل از build برای بررسی زودهنگام.
  */
+/** @public */
 export function analyzeHtml(
   html: string,
   htmlPath: string = '<inline>',

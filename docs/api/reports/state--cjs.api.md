@@ -13,7 +13,6 @@ import { getErrorHistory } from '@zenith/errors';
 import { isDevMode } from '@zenith/errors';
 import { onError } from '@zenith/errors';
 import { Priority } from '@zenith/scheduler';
-import { resetErrorHubForTesting } from '@zenith/errors';
 import { setDevMode } from '@zenith/errors';
 import { setErrorLogger } from '@zenith/errors';
 import { ZenithError as ZenithError_2 } from '@zenith/errors';
@@ -91,20 +90,6 @@ export function disposeOwner(owner: Owner): void;
 // @public
 export function effect(fn: EffectFn, options?: Priority | EffectOptions): () => void;
 
-// @internal
-export interface EffectContext {
-    // (undocumented)
-    activeCleanupRegistration: ((cleanup: () => void) => void | (() => void)) | null;
-    // (undocumented)
-    activeEffect: EffectSubscriber | null;
-    bind?: <Args extends unknown[], T>(callback: (...args: Args) => T) => (...args: Args) => T;
-    globalObservation?: boolean;
-    // (undocumented)
-    owner: Owner | null;
-    priority?: Priority;
-    registerDisposal?: (cleanup: () => void) => void;
-}
-
 // @public
 export type EffectFn = EffectSubscriber;
 
@@ -135,9 +120,6 @@ export function getAllSignals(): SignalInfo[];
 // @public
 export function getCurrentPriority(): Priority;
 
-// @internal
-export function getEffectPriority(effectFn: EffectSubscriber): Priority;
-
 export { getErrorHistory }
 
 // @public
@@ -156,9 +138,6 @@ export function getStateTimeline(limit?: number): StateChange[];
 export type InspectedSignal = Pick<Signal<unknown>, 'get' | 'peek' | 'subscriberCount' | 'removeSubscriber' | 'dispose'>;
 
 export { isDevMode }
-
-// @internal
-export function isGlobalObservationEnabled(): boolean;
 
 // @public
 export function isReadable(value: unknown): value is Readable<unknown>;
@@ -214,21 +193,10 @@ export function recordStateChange(sig: InspectedSignal, oldValue: unknown, newVa
 // @public @deprecated (undocumented)
 export function registerSignal(sig: InspectedSignal, name?: string): number;
 
-// @internal
-export function registerStateInstance(token?: object): number;
-
-export { resetErrorHubForTesting }
-
-// @internal
-export function resetStateInstanceTrackingForTesting(): void;
-
 // @public
 export function setCurrentPriority(priority: Priority | string): Priority;
 
 export { setDevMode }
-
-// @internal
-export function setEffectContextStore(provider: (() => EffectContext | null) | null): void;
 
 export { setErrorLogger }
 

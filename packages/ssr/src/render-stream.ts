@@ -11,8 +11,8 @@ import { createAbortError, raceWithAbort } from './render-abort';
 import type { RenderOptions } from './render-context';
 import { safeScriptValue, type SSRResult } from './render-serialize';
 
-
 // ── Streaming SSR ──
+/** @public */
 export interface StreamChunk {
   html: string;
   done: boolean;
@@ -23,11 +23,14 @@ export interface StreamChunk {
  */
 /** Metadata available after App/head collection, before body serialization. @public */
 export type StreamMetadata = Omit<SSRResult, 'html'>;
+/** @public */
 export interface StreamOptions extends RenderOptions {
   /** محتوای head (meta, title, styles). */
   head?: RenderOptions['head'];
   /** Trusted document framing; adapters preserve their template's static shell. */
-  shell?: { open(result: SSRResult): string; close: string; metadataOnly?: false } | { open(result: StreamMetadata): string; close: string; metadataOnly: true };
+  shell?:
+    | { open(result: SSRResult): string; close: string; metadataOnly?: false }
+    | { open(result: StreamMetadata): string; close: string; metadataOnly: true };
   /** Metadata-only hook: does not force a complete rendered HTML string. */
   onReady?: (result: StreamMetadata) => void | Promise<void>;
   /** Runs once after collected rendering, before the first shell byte is yielded. */
@@ -57,11 +60,12 @@ export interface StreamOptions extends RenderOptions {
  *   }
  *   res.end();
  */
+/** @public */
 export function renderToStream(
   html: string,
   options: StreamOptions & { state: Record<string, unknown> },
 ): AsyncGenerator<StreamChunk>;
-/** @deprecated Use renderToStream(html, { state, ...options }) (removal in 2.0). */
+/** @deprecated Use renderToStream(html, { state, ...options }) (removal in 2.0).  @public */
 export function renderToStream(
   html: string,
   state: Record<string, unknown>,
@@ -86,35 +90,87 @@ export async function* renderToStream(
     ? (stateOrOptions as StreamOptions & { state: Record<string, unknown> })
     : legacyOptions;
   if (options.signal?.aborted) throw createAbortError();
-  const controller = new AbortController(), signal = controller.signal;
+  const controller = new AbortController(),
+    signal = controller.signal;
   const externalAbort = () => controller.abort();
   options.signal?.addEventListener('abort', externalAbort, { once: true });
   if (options.signal?.aborted) externalAbort();
-  const collectedHead = !!options.shell || !!options.onRendered || !!options.onReady || options.deferHead || !!options.app || !!options.i18n || !!options.locale || (options.head !== undefined && typeof options.head !== 'string');
+  const collectedHead =
+    !!options.shell ||
+    !!options.onRendered ||
+    !!options.onReady ||
+    options.deferHead ||
+    !!options.app ||
+    !!options.i18n ||
+    !!options.locale ||
+    (options.head !== undefined && typeof options.head !== 'string');
   // Legacy full-result hooks/shells keep their HTML contract. Adapters opt in to
   // metadata-only framing and avoid creating the complete rendered HTML string.
   const buffered = !!options.onRendered || (!!options.shell && !options.shell.metadataOnly);
-  const stateCleanup = createDisposer(); let streamState: Record<string, unknown> = state;
+  const stateCleanup = createDisposer();
+  let streamState: Record<string, unknown> = state;
   let releaseDOM: (() => void) | undefined, rendering: Promise<void> | undefined;
-  let failure: unknown, failed = false, primaryFailure = false, result: SSRResult | undefined, root: HTMLElement | undefined;
-  let cleanupError: unknown, hasCleanupError = false;
-  const check = () => { if (failed) throw failure; if (signal.aborted) throw createAbortError(); };
+  let failure: unknown,
+    failed = false,
+    primaryFailure = false,
+    result: SSRResult | undefined,
+    root: HTMLElement | undefined;
+  let cleanupError: unknown,
+    hasCleanupError = false;
+  const check = () => {
+    if (failed) throw failure;
+    if (signal.aborted) throw createAbortError();
+  };
   const start = async () => {
     if (root || result) return;
-    if (buffered) { result = await raceWithAbort(renderToString(html, streamState, { ...options, signal }), signal); return; }
-    let ready!: (value: { root: HTMLElement; result: SSRResult }) => void, reject!: (error: unknown) => void;
-    const available = new Promise<{ root: HTMLElement; result: SSRResult }>((resolve, fail) => { ready = resolve; reject = fail; });
-    const released = new Promise<void>(resolve => { releaseDOM = resolve; });
-    rendering = renderWithRoot(html, streamState, { ...options, signal }, async (node, finalize) => {
-      const metadata = finalize(''); ready({ root: node, result: metadata }); await released;
+    if (buffered) {
+      result = await raceWithAbort(
+        renderToString(html, streamState, { ...options, signal }),
+        signal,
+      );
+      return;
+    }
+    let ready!: (value: { root: HTMLElement; result: SSRResult }) => void,
+      reject!: (error: unknown) => void;
+    const available = new Promise<{ root: HTMLElement; result: SSRResult }>((resolve, fail) => {
+      ready = resolve;
+      reject = fail;
     });
+    const released = new Promise<void>((resolve) => {
+      releaseDOM = resolve;
+    });
+    rendering = renderWithRoot(
+      html,
+      streamState,
+      { ...options, signal },
+      async (node, finalize) => {
+        const metadata = finalize('');
+        ready({ root: node, result: metadata });
+        await released;
+      },
+    );
     // Observe failures even while the consumer is paused at a yield. A timeout
     // invalidates the retained DOM and interrupts an outstanding flush callback.
-    void rendering.catch(error => { failure = error; failed = true; reject(error); controller.abort(); });
-    const availableDOM = await raceWithAbort(available, signal); root = availableDOM.root; result = availableDOM.result;
+    void rendering.catch((error) => {
+      failure = error;
+      failed = true;
+      reject(error);
+      controller.abort();
+    });
+    const availableDOM = await raceWithAbort(available, signal);
+    root = availableDOM.root;
+    result = availableDOM.result;
   };
-  const closeDOM = async () => { releaseDOM?.(); releaseDOM = undefined; if (rendering) await rendering; };
-  const flush = async (chunk: StreamChunk) => { check(); await raceWithAbort(Promise.resolve(options.onFlush?.(chunk)), signal); check(); };
+  const closeDOM = async () => {
+    releaseDOM?.();
+    releaseDOM = undefined;
+    if (rendering) await rendering;
+  };
+  const flush = async (chunk: StreamChunk) => {
+    check();
+    await raceWithAbort(Promise.resolve(options.onFlush?.(chunk)), signal);
+    check();
+  };
   try {
     streamState = cloneRequestState(state, { cleanup: stateCleanup });
     if (collectedHead) await start();
@@ -124,39 +180,101 @@ export async function* renderToStream(
       await raceWithAbort(Promise.resolve(options.onReady?.(metadata)), signal);
     }
     check();
-    const initial: SSRResult = result ?? { html: '', state: options.serializeState === false ? '{}' : safeScriptValue(JSON.stringify(Object.fromEntries(
-      Object.entries(streamState).map(([key, value]) => [key, value && typeof value === 'object' && 'get' in value && typeof value.get === 'function' ? value.get() : value]),
-    ))), route: options.route };
+    const initial: SSRResult = result ?? {
+      html: '',
+      state:
+        options.serializeState === false
+          ? '{}'
+          : safeScriptValue(
+              JSON.stringify(
+                Object.fromEntries(
+                  Object.entries(streamState).map(([key, value]) => [
+                    key,
+                    value &&
+                    typeof value === 'object' &&
+                    'get' in value &&
+                    typeof value.get === 'function'
+                      ? value.get()
+                      : value,
+                  ]),
+                ),
+              ),
+            ),
+      route: options.route,
+    };
     const head = result?.headTags ?? (typeof options.head === 'string' ? options.head : '');
     const opening: StreamChunk = {
-      html: options.shell ? options.shell.open(initial) : `<!DOCTYPE html><html${result?.htmlAttrs ?? ''}><head><meta charset="UTF-8">${head}${generateHydrationScript(initial, options.nonce)}</head><body${result?.bodyAttrs ?? ''}><div id="app">`, done: false,
+      html: options.shell
+        ? options.shell.open(initial)
+        : `<!DOCTYPE html><html${result?.htmlAttrs ?? ''}><head><meta charset="UTF-8">${head}${generateHydrationScript(initial, options.nonce)}</head><body${result?.bodyAttrs ?? ''}><div id="app">`,
+      done: false,
     };
-    await flush(opening); yield opening; check();
+    await flush(opening);
+    yield opening;
+    check();
     if (!result) await start();
     check();
-    const size = options.chunkSize && Number.isFinite(options.chunkSize) && options.chunkSize > 0 ? Math.max(1, Math.floor(options.chunkSize)) : 16384;
+    const size =
+      options.chunkSize && Number.isFinite(options.chunkSize) && options.chunkSize > 0
+        ? Math.max(1, Math.floor(options.chunkSize))
+        : 16384;
     if (root) {
-      for (const html of serializeDOMChunks(root, size, check)) { const chunk = { html, done: false }; await flush(chunk); yield chunk; check(); }
+      for (const html of serializeDOMChunks(root, size, check)) {
+        const chunk = { html, done: false };
+        await flush(chunk);
+        yield chunk;
+        check();
+      }
     } else {
       const body = result!.html;
       for (let offset = 0; offset < body.length;) {
         let end = Math.min(offset + size, body.length);
-        if (end < body.length && /[\uD800-\uDBFF]/.test(body[end - 1]!) && /[\uDC00-\uDFFF]/.test(body[end]!)) end++;
-        const chunk = { html: body.slice(offset, end), done: false }; await flush(chunk); yield chunk; check(); offset = end;
+        if (
+          end < body.length &&
+          /[\uD800-\uDBFF]/.test(body[end - 1]!) &&
+          /[\uDC00-\uDFFF]/.test(body[end]!)
+        )
+          end++;
+        const chunk = { html: body.slice(offset, end), done: false };
+        await flush(chunk);
+        yield chunk;
+        check();
+        offset = end;
       }
     }
     // Complete App/registry/DOM teardown before declaring the document complete.
-    await closeDOM(); check();
-    const closing: StreamChunk = { html: options.shell?.close ?? '</div></body></html>', done: true };
-    await flush(closing); yield closing;
-  } catch (error) { primaryFailure = true; throw failed ? failure : error; }
-  finally {
-    controller.abort(); options.signal?.removeEventListener('abort', externalAbort);
+    await closeDOM();
+    check();
+    const closing: StreamChunk = {
+      html: options.shell?.close ?? '</div></body></html>',
+      done: true,
+    };
+    await flush(closing);
+    yield closing;
+  } catch (error) {
+    primaryFailure = true;
+    throw failed ? failure : error;
+  } finally {
+    controller.abort();
+    options.signal?.removeEventListener('abort', externalAbort);
     // Returning early aborts pending factories and releases a paused DOM session.
     // A primary render/transport failure must not be replaced by teardown errors.
     releaseDOM?.();
-    if (rendering) { try { await rendering; } catch { /* already observed above */ } }
-    try { stateCleanup.dispose(); } catch (error) { if (!primaryFailure) { cleanupError = error; hasCleanupError = true; } }
+    if (rendering) {
+      try {
+        await rendering;
+      } catch {
+        /* already observed above */
+      }
+    }
+    try {
+      stateCleanup.dispose();
+    } catch (error) {
+      if (!primaryFailure) {
+        cleanupError = error;
+        hasCleanupError = true;
+      }
+    }
   }
   if (hasCleanupError) throw cleanupError;
 }

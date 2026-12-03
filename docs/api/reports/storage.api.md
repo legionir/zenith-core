@@ -8,13 +8,13 @@ import { Cleanup } from '@zenith/shared';
 import { Disposable as Disposable_2 } from '@zenith/shared';
 import { Readable } from '@zenith/shared';
 
-// @public
+// @public (undocumented)
 export function buildCookieString(key: string, value: string, opts: Partial<CookieOptions> | undefined): string;
 
-// @public
+// @public (undocumented)
 export function cookieDriver(opts?: CookieOptions): StorageDriver;
 
-// @public
+// @public (undocumented)
 export interface CookieOptions {
     // (undocumented)
     domain?: string;
@@ -30,12 +30,12 @@ export interface CookieOptions {
 // @public (undocumented)
 export function createStorage(options?: StorageOptions): ZenithStorage;
 
-// @public
+// @public (undocumented)
 export type DataValidator = ((value: unknown) => unknown) | {
     validate(value: unknown): unknown;
 };
 
-// @public
+// @public (undocumented)
 export const DEFAULTS: Readonly<{
     namespace: string;
     version: number;
@@ -63,13 +63,13 @@ export interface DriverByNameOptions {
     indexedDB?: IDBOptions;
 }
 
-// @public
+// @public (undocumented)
 export type DriverName = 'local' | 'session' | 'memory' | 'indexeddb' | 'cookie';
 
-// @public
+// @public (undocumented)
 export function getDefaultStorage(): ZenithStorage;
 
-// @public
+// @public (undocumented)
 export interface IDBOptions {
     db?: string;
     store?: string;
@@ -89,7 +89,7 @@ export function isStorageAvailable(driver: DriverName | StorageDriver): boolean;
 // @public (undocumented)
 export const localDriver: StorageDriver;
 
-// @public
+// @public (undocumented)
 export function memoryDriver(): StorageDriver;
 
 // @public (undocumented)
@@ -100,7 +100,7 @@ export function parsePersistAttr(key: string, attrs?: {
     debounce?: string | null;
 }): PersistConfig;
 
-// @public
+// @public (undocumented)
 export interface PersistConfig {
     // (undocumented)
     debounce?: number;
@@ -115,7 +115,7 @@ export interface PersistConfig {
     version?: number;
 }
 
-// @public
+// @public (undocumented)
 export interface PersistOptions<S = unknown> {
     debounce?: number;
     key: string;
@@ -126,7 +126,7 @@ export interface PersistOptions<S = unknown> {
 // @public (undocumented)
 export function persistStore<S extends object>(store: PersistTarget<S>, options: PersistOptions<S>): Cleanup;
 
-// @public
+// @public (undocumented)
 export interface PersistTarget<S = unknown> {
     $patch(partial: Partial<S>): void;
     $subscribe(cb: (state: S) => void): Cleanup;
@@ -137,7 +137,7 @@ export interface PersistTarget<S = unknown> {
 // @public
 export type QuotaPolicy = 'throw' | 'evict-oldest' | 'ignore';
 
-// @public
+// @public (undocumented)
 export function resetDefaultStorage(): void;
 
 // @public
@@ -151,12 +151,12 @@ export interface Serializer {
 // @public (undocumented)
 export const sessionDriver: StorageDriver;
 
-// @public
+// @public (undocumented)
 export interface SetOptions {
     ttl?: number | 'never';
 }
 
-// @public
+// @public (undocumented)
 export interface StorageDriver {
     available(): boolean;
     // (undocumented)
@@ -172,7 +172,7 @@ export interface StorageDriver {
     set(key: string, value: string): void;
 }
 
-// @public
+// @public (undocumented)
 export interface StorageEventPayload<T = unknown> {
     // (undocumented)
     key: string;
@@ -181,7 +181,7 @@ export interface StorageEventPayload<T = unknown> {
     value: T | undefined;
 }
 
-// @public
+// @public (undocumented)
 export interface StorageOptions {
     clock?: () => number;
     cookie?: CookieOptions;
@@ -201,7 +201,7 @@ export interface StorageOptions {
     version?: number;
 }
 
-// @public
+// @public (undocumented)
 export interface StorageRecord {
     // (undocumented)
     d: unknown;
@@ -213,7 +213,7 @@ export interface StorageRecord {
     v: number;
 }
 
-// @public
+// @public (undocumented)
 export interface StorageSignal<T = unknown> extends Readable<T>, Disposable_2 {
     // (undocumented)
     set(value: T): void;
@@ -221,7 +221,7 @@ export interface StorageSignal<T = unknown> extends Readable<T>, Disposable_2 {
     subscribe(cb: (value: T) => void): Cleanup;
 }
 
-// @public
+// @public (undocumented)
 export interface SyncBus {
     // (undocumented)
     close(): void;
@@ -231,7 +231,7 @@ export interface SyncBus {
     subscribe(onMessage: (key: string, removed: boolean, localWrite: boolean) => void): Cleanup;
 }
 
-// @public
+// @public (undocumented)
 export interface ZenithStorage extends Disposable_2 {
     // (undocumented)
     clear(): void;

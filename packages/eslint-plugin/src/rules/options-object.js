@@ -9,16 +9,13 @@ export function isOptionsParamText(paramText) {
 }
 
 /**
- * @typedef {{pkg: string, name: string, params?: string[], file?: string}} LegacySignature
- * @typedef {{allowlist?: LegacySignature[], workspaceOnly?: boolean}} RuleOptions
- */
-
-/**
  * Public API parameters are `(main, options?)`. An options parameter elsewhere
  * does NOT exempt extra positional configuration. Overloads are checked one by
  * one; only the deprecated overload itself is exempt.
- * @param {RuleOptions} [options]
+ * @param {import('./types.js').RuleOptions} [options]
  * @returns {import('eslint').Rule.RuleModule}
+ 
+ * @public
  */
 export function createOptionsObjectRule(options = {}) {
   return {

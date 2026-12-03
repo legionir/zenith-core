@@ -7,9 +7,9 @@
 import { ActionRegistry } from '@zenith/runtime';
 import { EffectContext } from '@zenith/state/internal';
 import { HeadManager } from '@zenith/head';
-import { RegistryOwner } from '@zenith/shared';
+import { RegistryOwner } from '@zenith/shared/internal';
 
-// @public (undocumented)
+// @internal (undocumented)
 export interface AsyncContextStore<T> {
     // (undocumented)
     getStore(): T | undefined;
@@ -73,6 +73,48 @@ export function installDOMGlobalGetters(): void;
 
 // @internal
 export function isAsyncLocalStorageAvailable(): boolean;
+
+// @public
+export interface ServerComponent {
+    // (undocumented)
+    readonly name: string;
+    // (undocumented)
+    render: (props: Record<string, unknown>) => Promise<string> | string;
+}
+
+// @public
+export interface SSRDocument extends Document {
+    // (undocumented)
+    __zenithSSR__?: boolean;
+    // (undocumented)
+    __zenithSSRRequest__?: object;
+}
+
+// @public
+export interface SSRDOMWindow {
+    // (undocumented)
+    close?(): void;
+    // (undocumented)
+    document: SSRDocument;
+    // (undocumented)
+    DOMParser?: typeof DOMParser;
+    // (undocumented)
+    Element?: typeof Element;
+    // (undocumented)
+    Event?: typeof Event;
+    // (undocumented)
+    history?: History;
+    // (undocumented)
+    HTMLElement?: typeof HTMLElement;
+    // (undocumented)
+    KeyboardEvent?: typeof KeyboardEvent;
+    // (undocumented)
+    location?: Location;
+    // (undocumented)
+    MouseEvent?: typeof MouseEvent;
+    // (undocumented)
+    Node?: typeof Node;
+}
 
 // (No @packageDocumentation comment for this package)
 

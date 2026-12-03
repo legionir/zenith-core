@@ -63,7 +63,7 @@ export { getResource }
 // @public
 export function processCrud(el: HTMLElement, configAttr: string, context: Record<string, unknown>): () => void;
 
-// @public
+// @public (undocumented)
 export function registerCrudActions(): void;
 
 export { Resource }

@@ -138,6 +138,7 @@ function makeLogger(
  * beaconSink — flush می‌شوند) و لاگر بعد از آن بی‌صدا هیچ کاری نمی‌کند.
  * `setLevel` فراتر از جدول SPEC است (پل `setLogLevel` لاگر پیش‌فرض و تست).
  */
+/** @public */
 export function createLogger(opts?: LoggerOptions): FullLogger {
   const core: Core = {
     level: opts?.level ?? defaultLevel(),

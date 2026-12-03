@@ -228,6 +228,7 @@ interface Mapping {
   lines: number[];
 }
 const mappings = new Map<string, Mapping>();
+/** @public */
 export const htmlProcessor: Linter.Processor = {
   meta: { name: 'zenith/html', version: '1.5.0' },
   supportsAutofix: false,

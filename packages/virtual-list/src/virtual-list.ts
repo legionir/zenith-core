@@ -51,7 +51,9 @@ export { type VirtualRange, type VirtualListController } from './virtual-list-co
  * type-check تضمین می‌کند هر وقت دو طرف واگرا شوند اینجا می‌شکند.
  * ترجمهٔ اجرایی با `virtualListConfigToOptions` انجام می‌شود.
  * (#50: تعریف متعارف اینجاست، نه در `virtual-list-config.ts`.)
- 
+ *
+ * @deprecated ترجیحاً `VirtualListOptions<T>` را مستقیم به
+ * `createVirtualList` بدهید؛ این config قدیمی فقط برای سازگاری مانده است.
  * @public
  */
 export interface VirtualListConfig {

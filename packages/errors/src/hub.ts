@@ -44,17 +44,35 @@ export type ErrorLogSink = (
   payload?: Record<string, unknown>,
 ) => void;
 
-const handlers = new Set<ErrorHandler>();
-let history: ZenithError[] = [];
 const MAX_HISTORY = 50;
-let devMode = false;
+// #56: index.js و internal.js هر دو این ماژول را bundle می‌کنند؛ state روی
+// globalThis زندگی می‌کند تا هر دو کپی یک hub واحد ببینند (handlers/history/
+// generation/sink/devMode). `ROUTED` هم Symbol.for است تا mark/isErrorRouted
+// در هر دو گراف روی یک علامت کار کنند.
+interface ErrorHubState {
+  handlers: Set<ErrorHandler>;
+  history: ZenithError[];
+  devMode: boolean;
+  sink: ErrorLogSink | null;
+  generation: number;
+}
+const ERROR_HUB_KEY = Symbol.for('zenith.errors.hub.v1');
+function getHubState(): ErrorHubState {
+  const g = globalThis as unknown as Record<symbol, ErrorHubState | undefined>;
+  let state = g[ERROR_HUB_KEY];
+  if (!state) {
+    state = { handlers: new Set(), history: [], devMode: false, sink: null, generation: 0 };
+    g[ERROR_HUB_KEY] = state;
+  }
+  return state;
+}
 
 /**
  * #115: علامت «این خطا قبلاً از hub عبور کرده». effect آن را روی خطای خام
  * می‌گذارد و بعد rethrow می‌کند؛ scheduler همین علامت را می‌بیند و دوباره
  * emit نمی‌کند (وگرنه هر خطای effect دو بار در history ثبت می‌شد).
  */
-const ROUTED: unique symbol = Symbol('zenith.error.routed');
+const ROUTED = Symbol.for('zenith.error.routed');
 /** @internal */
 export function markErrorRouted(err: unknown): void {
   if (err && (typeof err === 'object' || typeof err === 'function')) {
@@ -70,15 +88,13 @@ export function isErrorRouted(err: unknown): boolean {
   return !!(err && typeof err === 'object' && (err as unknown as Record<symbol, boolean>)[ROUTED]);
 }
 
-let sink: ErrorLogSink | null = null;
-
 /**
  * ثبت sink برای لاگ خطا (پیش‌فرض: `globalThis.__zenithLog` یا console).
  * تست‌ها و appها می‌توانند کبوترخانهٔ لاگ را عوض کنند؛ هرگز throw نمی‌کند.
+ * @public
  */
-/** @public */
 export function setErrorLogger(next: ErrorLogSink | null): void {
-  sink = next;
+  getHubState().sink = next;
 }
 
 function defaultLog(
@@ -89,9 +105,10 @@ function defaultLog(
   // sink تزریق‌شده (setErrorLogger) اولویت دارد؛ وگرنه globalThis.__zenithLog؛
   // پشتیبانی (globalThis.__zenithLog)؛ وگرنه مرز رسمی ./print.
   // هیچ‌کدام در error-path throw نمی‌کند.
-  if (sink) {
+  const state = getHubState();
+  if (state.sink) {
     try {
-      sink(severity, title, payload);
+      state.sink(severity, title, payload);
     } catch {
       /* sink خراب نباید انتشار را متوقف کند */
     }
@@ -116,7 +133,7 @@ function defaultLog(
 
 function logError(err: ZenithError): void {
   const severity = err.severity ?? 'error';
-  if (devMode) {
+  if (getHubState().devMode) {
     defaultLog(severity, `[Zenith ${severity.toUpperCase()}] ${err.category}: ${err.code}`, {
       message: err.message,
       hint: err.hint ?? err.suggestion,
@@ -138,9 +155,9 @@ function logError(err: ZenithError): void {
  */
 /** @public */
 export function onError(handler: ErrorHandler): () => void {
-  handlers.add(handler);
+  getHubState().handlers.add(handler);
   return () => {
-    handlers.delete(handler);
+    getHubState().handlers.delete(handler);
   };
 }
 
@@ -219,11 +236,12 @@ function normalize(input: EmitErrorInput): ZenithError {
 /** @public */
 export function emitError<T extends ZenithError = ZenithError>(input: EmitErrorInput): T {
   const err = normalize(input) as T;
+  const state = getHubState();
 
-  history.push(err);
-  if (history.length > MAX_HISTORY) history.shift();
+  state.history.push(err);
+  if (state.history.length > MAX_HISTORY) state.history.shift();
 
-  for (const handler of [...handlers]) {
+  for (const handler of [...state.handlers]) {
     try {
       handler(err);
     } catch (handlerErr) {
@@ -296,13 +314,13 @@ function categoryFromSource(source: string): ErrorCategory {
 /** تاریخچهٔ حلقوی آخرین ۵۰ خطا. */
 /** @public */
 export function getErrorHistory(): ReadonlyArray<ZenithError> {
-  return [...history];
+  return [...getHubState().history];
 }
 
 /** پاکسازی تاریخچه (تست/resetForTesting). */
 /** @public */
 export function clearErrorHistory(): void {
-  history = [];
+  getHubState().history = [];
 }
 
 /**
@@ -310,28 +328,28 @@ export function clearErrorHistory(): void {
  * زیاد می‌کند. ماژول‌هایی که فید داخلی دارند (error-boundary) با تغییرش
  * می‌فهمند listenerشان پاک شده و دوباره ثبت می‌کنند (#115).
  */
-let generation = 0;
 /** @internal */
 export function errorHubGeneration(): number {
-  return generation;
+  return getHubState().generation;
 }
 
 /** حذف تمام listenerها — فقط برای ایزوله‌سازی تست. */
 /** @public */
 export function clearErrorHandlers(): void {
-  handlers.clear();
-  generation++;
+  const state = getHubState();
+  state.handlers.clear();
+  state.generation++;
 }
 
 /** حالت توسعه: پیام‌های غنی‌تر در sink. */
 /** @public */
 export function setDevMode(enabled: boolean): void {
-  devMode = enabled;
+  getHubState().devMode = enabled;
 }
 
 /** @public */
 export function isDevMode(): boolean {
-  return devMode;
+  return getHubState().devMode;
 }
 
 /** بازنشانی کامل hub (تست) — تاریخچه + listener؛ devMode و sink دست نمی‌خورد. */

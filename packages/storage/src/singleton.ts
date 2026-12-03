@@ -9,12 +9,14 @@ import type { ZenithStorage } from './types';
 let instance: ZenithStorage | null = null;
 
 /** نمونهٔ مشترک (lazy). برای تست `resetDefaultStorage()` را صدا بزنید. */
+/** @public */
 export function getDefaultStorage(): ZenithStorage {
   if (!instance) instance = createStorage();
   return instance;
 }
 
 /** آزادسازی نمونهٔ پیش‌فرض (تست/teardown). idempotent. */
+/** @public */
 export function resetDefaultStorage(): void {
   instance?.dispose();
   instance = null;

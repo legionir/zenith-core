@@ -9,6 +9,7 @@ import { driverByName } from './drivers';
 import type { DataValidator, DriverName, Serializer, StorageDriver, SyncBus } from './types';
 
 /** پیش‌فرض‌های فریزشده (SPEC §۰.۲). */
+/** @public */
 export const DEFAULTS = defineDefaults({
   namespace: 'zen',
   version: 1,
@@ -62,6 +63,7 @@ export function defaultSyncBus(): SyncBus {
 /** نام درایور قابل‌شناسایی؛ هر چیز ناشناخته مثل «bogus» غیرمجاز است. */
 export const KNOWN_DRIVERS = ['local', 'session', 'memory', 'cookie', 'indexeddb'];
 
+/** @public */
 export function isStorageAvailable(driver: DriverName | StorageDriver): boolean {
   try {
     if (typeof driver === 'string') {

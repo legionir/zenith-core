@@ -2,6 +2,7 @@
 import { defineDefaults } from '@zenith/shared';
 
 /** اجزای تاریخ جلالی. */
+/** @public */
 export interface JalaliParts {
   /** سال جلالی (۱۰۰۰..۳۰۰۰ پیش‌فرض). */
   y: number;
@@ -12,6 +13,7 @@ export interface JalaliParts {
 }
 
 /** سبک نام ماه/روز. */
+/** @public */
 export type JalaliNameStyle = 'long' | 'short';
 
 /**
@@ -20,9 +22,11 @@ export type JalaliNameStyle = 'long' | 'short';
  * - `'local'`: فیلدهای منطبق بر منطقهٔ زمانی سیستم (رفتار legacy `new Date()`).
  * - رشتهٔ IANA (مثل `'Asia/Tehran'`): از `Intl.DateTimeFormat` استفاده می‌شود.
  */
+/** @public */
 export type JalaliTimeZone = 'utc' | 'local' | (string & {});
 
 /** گزینه‌های مشترک (SPEC §۲.۶). */
+/** @public */
 export interface JalaliOptions {
   /** رقم‌های خروج فرمت‌شده. @default 'latin' */
   digits?: 'latin' | 'persian' | 'arabic';
@@ -42,6 +46,7 @@ export interface JalaliOptions {
   clock?: () => Date;
 }
 
+/** @public */
 export const DEFAULTS = defineDefaults({
   digits: 'latin' as const,
   locale: 'fa' as const,
@@ -51,6 +56,7 @@ export const DEFAULTS = defineDefaults({
 });
 
 /** نام کامل ماه‌های جلالی (fa). */
+/** @public */
 export const MONTH_NAMES_FA = [
   'فروردین',
   'اردیبهشت',
@@ -67,6 +73,7 @@ export const MONTH_NAMES_FA = [
 ] as const;
 
 /** نام کامل ماه‌ها (en، آوانگاری رایج). */
+/** @public */
 export const MONTH_NAMES_EN = [
   'Farvardin',
   'Ordibehesht',
@@ -83,6 +90,7 @@ export const MONTH_NAMES_EN = [
 ] as const;
 
 /** نام کامل روزهای هفته؛ ایندکس ۰ = شنبه. */
+/** @public */
 export const WEEKDAY_NAMES_FA = [
   'شنبه',
   'یکشنبه',
@@ -93,6 +101,7 @@ export const WEEKDAY_NAMES_FA = [
   'جمعه',
 ] as const;
 
+/** @public */
 export const WEEKDAY_NAMES_EN = [
   'Saturday',
   'Sunday',
@@ -103,5 +112,7 @@ export const WEEKDAY_NAMES_EN = [
   'Friday',
 ] as const;
 
+/** @public */
 export const WEEKDAY_SHORT_FA = ['ش', 'ی', 'د', 'س', 'چ', 'پ', 'ج'] as const;
+/** @public */
 export const WEEKDAY_SHORT_EN = ['Sat', 'Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri'] as const;

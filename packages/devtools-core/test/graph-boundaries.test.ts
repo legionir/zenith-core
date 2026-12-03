@@ -7,11 +7,11 @@ import {
   runtimeGraph,
   graph,
   getRuntimeGraph,
-  clearDevtoolsRegistryInternal,
   recordRead,
   recordWrite,
   recordDomUpdate,
 } from '../src';
+import { clearDevtoolsRegistryInternal } from '../src/internal';
 
 afterEach(() => {
   setEffectContextStore(null);

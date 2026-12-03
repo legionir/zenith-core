@@ -262,7 +262,7 @@ try {
 }
 
 // 1.0.0 (safe در concurrent):
-import { domAls } from '@zenith/ssr';
+import { domAls } from '@zenith/ssr/internal';
 const globals = { document: dom.window.document, /* ... */ };
 await domAls.run(globals, () => {
   // render

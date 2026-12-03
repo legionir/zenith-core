@@ -6,7 +6,7 @@
 
 import { Signal } from '@zenith/state';
 
-// @public
+// @public (undocumented)
 export function clearFetchCache(): void;
 
 // @public (undocumented)
@@ -88,7 +88,7 @@ export interface InfiniteQueryOptions<TPage = unknown, TPageParam = number> {
 // @public @deprecated (undocumented)
 export function invalidate(tags?: string | string[]): void;
 
-// @public
+// @public (undocumented)
 export function invalidateFetchCache(tags?: string | string[]): void;
 
 // @public (undocumented)
@@ -137,7 +137,7 @@ export interface ProcessFetchWithCacheOptions {
     ttl?: number;
 }
 
-// @public
+// @public (undocumented)
 export function registerInvalidateHook(fn: (tags: string[]) => void): () => void;
 
 // @public (undocumented)

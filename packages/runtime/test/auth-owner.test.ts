@@ -14,9 +14,9 @@ import {
   getDefaultAuth,
   auth,
   configureAuth,
-  setAuthRegistryOwner,
   type Auth,
 } from '@zenith/auth';
+import { setAuthRegistryOwner } from '@zenith/auth/internal';
 import { clearAuthInternal } from '../../auth/src/auth';
 import { installLegacyAuthOwnerBridge } from '../src/auth-owner';
 

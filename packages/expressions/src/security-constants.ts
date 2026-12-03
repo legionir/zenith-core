@@ -48,6 +48,7 @@
  *
  * Frozen to prevent accidental or malicious tampering at runtime.
  */
+/** @public */
 export const FORBIDDEN_PROPERTIES: readonly string[] = Object.freeze([
   'constructor',
   '__proto__',
@@ -65,6 +66,7 @@ export const FORBIDDEN_PROPERTIES: readonly string[] = Object.freeze([
  * Forbidden identifiers/globals that must NEVER be used as standalone
  * identifiers in expressions.
  */
+/** @public */
 export const FORBIDDEN_IDENTIFIERS: readonly string[] = Object.freeze([
   'eval',
   'Function',
@@ -83,6 +85,7 @@ export const FORBIDDEN_IDENTIFIERS: readonly string[] = Object.freeze([
 /**
  * Check if an identifier name is forbidden.
  */
+/** @public */
 export function isForbiddenIdentifier(name: string): boolean {
   return FORBIDDEN_IDENTIFIERS.includes(name) || FORBIDDEN_PROPERTIES.includes(name);
 }
@@ -91,6 +94,7 @@ export function isForbiddenIdentifier(name: string): boolean {
  * Sanitize expression body — block arrow function exploits and
  * direct constructor calls.
  */
+/** @public */
 export function sanitizeExpression(expr: string): string {
   let clean = expr.trim();
   // Block arrow functions with direct execution: () => {(...)}

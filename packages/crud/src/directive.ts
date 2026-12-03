@@ -14,6 +14,8 @@ import { parseJsonValue } from '@zenith/schema/attr';
  *                   که به یک CrudEngineConfig در context اشاره می‌کند.
  * @param context    Context فعلی (شامل $<name> keys).
  * @returns تابع dispose برای پاکسازی.
+ 
+ * @public
  */
 export function processCrud(
   el: HTMLElement,

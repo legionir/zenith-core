@@ -115,6 +115,8 @@ interface RenderedItem {
  * @param context    Context والد (شامل getterهای `$user`, `$usersResource` و ...).
  * @param state      State اصلی (شامل Signalها و Resourceها).
  * @returns تابع Dispose.
+ 
+ * @public
  */
 export function processResourceView(
   el: HTMLElement,

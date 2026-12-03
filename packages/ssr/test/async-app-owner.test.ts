@@ -3,10 +3,11 @@ import { createApp, type App } from '@zenith/runtime-core';
 import {
   renderToString,
   renderToStream,
-  createAsyncContextStore,
   clearSSRTemplateCache,
   getSSRTemplateCacheStats,
 } from '../src';
+// #56: the async-context store moved to `@zenith/ssr/internal`.
+import { createAsyncContextStore } from '../src/internal';
 function deferred<T>() {
   let resolve!: (value: T) => void;
   const promise = new Promise<T>((done) => {

@@ -72,6 +72,14 @@ export { useApp }
 export function watch<T>(source: WatchSource<T>, callback: (value: T, oldValue: T | undefined) => void | Cleanup, options?: WatchOptions): Cleanup;
 
 // @public (undocumented)
+export interface WatchOptions {
+    immediate?: boolean;
+}
+
+// @public (undocumented)
+export type WatchSource<T> = Readable<T> | ReadonlySignal<T> | (() => T);
+
+// @public (undocumented)
 export const ZenithBrowser: Readonly<{
     version: "1.5.0";
     createApp: typeof createApp;

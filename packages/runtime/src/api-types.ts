@@ -147,7 +147,9 @@ export interface ZenApi {
   use(plugin: ZenithPlugin, options?: unknown): ZenApi;
   plugins(): string[];
   cloakCSS(): string;
+  /** @internal */
   __injectCloakStyle(): boolean;
+  /** @internal */
   __removeCloakStyle(): void;
   perf: ZenPerf;
 }

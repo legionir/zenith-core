@@ -15,6 +15,8 @@
  *                   استفاده شود، این فیلد `[itemValue, productIdValue]` را
  *                   خواهد داشت. اگر اکشن بدون پرانتز نوشته شود (`save`)،
  *                   `args` برابر `undefined` است (backward compatible).
+ 
+ * @public
  */
 export interface ActionContext {
   event: Event;
@@ -37,6 +39,7 @@ export interface ActionContext {
  * فراخوانی شود (`save($item)`), آرگومان‌های ارزیابی‌شده در `ctx.args`
  * قرار می‌گیرند.
  */
+/** @public */
 export type ActionFn = (ctx: ActionContext) => void | Promise<void>;
 
 /**
@@ -54,9 +57,14 @@ export type ActionFn = (ctx: ActionContext) => void | Promise<void>;
  *
  * @param name  نام Action در حال اجرا.
  * @param options  Context اکشن (قابل تغییر) و تابع مرحله بعدی زنجیره.
+ 
+ * @public
  */
 export interface ActionMiddleware {
-  (name: string, options: { ctx: ActionContext; next: () => void | Promise<void> }): void | Promise<void>;
+  (
+    name: string,
+    options: { ctx: ActionContext; next: () => void | Promise<void> },
+  ): void | Promise<void>;
   /** @deprecated #55 — positional form; use `middleware(name, { ctx, next })`. */
   (name: string, ctx: ActionContext, next: () => void | Promise<void>): void | Promise<void>;
 }
@@ -67,6 +75,7 @@ export interface ActionMiddleware {
  * این متادیتا برای DevTools، Documentation Generation و Permission Checks
  * استفاده می‌شود. هیچ‌کدام از فیلدها اجباری نیستند.
  */
+/** @public */
 export interface ActionMetadata {
   /** توضیح کوتاه برای DevTools و documentation. */
   description?: string;

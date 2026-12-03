@@ -17,9 +17,6 @@ export const clearDependencyGraph: typeof clearRuntimeGraph;
 // @public @deprecated (undocumented)
 export const clearDevtoolsRegistry: typeof clearRegistry;
 
-// @internal
-export function clearDevtoolsRegistryInternal(): void;
-
 // @public @deprecated (undocumented)
 export function clearRegistry(): void;
 
@@ -46,9 +43,6 @@ export interface DevtoolsCoreOptions {
     redact?: string[];
     sampleRate?: number;
 }
-
-// @internal
-export const devtoolsCoreOptions: _zenith_schema.DefinedOptions<Required<DevtoolsCoreOptions>>;
 
 // @public (undocumented)
 export const devtoolsCoreOptionsSchema: _zenith_schema.Schema<Required<DevtoolsCoreOptions>>;

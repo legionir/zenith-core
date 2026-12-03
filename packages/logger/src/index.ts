@@ -24,7 +24,7 @@ export type {
   FullLogger,
 } from './types';
 /** @public */
-export type { ConsoleSinkOptions, BufferSinkOptions, BufferSink } from './sinks';
+export type { ConsoleSinkOptions, BufferSinkOptions, BeaconSinkOptions, BufferSink } from './sinks';
 /** @public */
 export type { OnceOptions } from './deprecate';
 

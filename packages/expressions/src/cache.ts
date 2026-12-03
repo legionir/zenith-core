@@ -12,7 +12,8 @@
 //     (miss شمرده می‌شود، همان رفتار قبلی).
 import { createCache, type Cache } from '@zenith/cache';
 
-import { Parser, type ASTNode } from './parser';
+import type { ASTNode } from './parser';
+import { Parser } from '@zenith/expressions/internal';
 import { validateAst } from './validator';
 import { sanitizeExpression } from './security-constants';
 
@@ -39,6 +40,8 @@ let cache: Cache<ASTNode> = createCache<ASTNode>({ ttl: 'never', maxSize: MAX_CA
  * @param expression رشته‌ی Expression.
  * @returns درخت AST.
  * @throws Error در صورت شکست syntax یا validation.
+ 
+ * @public
  */
 export function compile(expression: string): ASTNode {
   // Sanitize expression before any processing
@@ -64,6 +67,7 @@ export function compile(expression: string): ASTNode {
 /**
  * پاک کردن Cache (برای استفاده در تست‌ها یا بعد از تغییرات بزرگ).
  */
+/** @public */
 export function clearCache(): void {
   cache.clear();
 }
@@ -71,11 +75,13 @@ export function clearCache(): void {
 /**
  * فقط برای Debug: تعداد Expressionهای Cache شده.
  */
+/** @public */
 export function getCacheSize(): number {
   return cache.size;
 }
 
 // ── I-2: پیکربندی Cache ──
+/** @public */
 export function configureCache(options: { maxSize?: number }): void {
   if (options.maxSize !== undefined && options.maxSize !== MAX_CACHE_SIZE) {
     MAX_CACHE_SIZE = options.maxSize;
@@ -92,6 +98,7 @@ export function configureCache(options: { maxSize?: number }): void {
 }
 
 // ── I-3: آمار Cache ──
+/** @public */
 export function getCacheStats() {
   // سازگاه API عمومی expressions: بدون staleHits/pending/tagKeys/bytes
   const { size, maxSize, hits, misses, hitRatio } = cache.stats();

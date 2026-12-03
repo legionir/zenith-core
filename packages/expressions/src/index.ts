@@ -136,19 +136,8 @@ export { getCacheSize, configureCache, getCacheStats } from './cache';
 export { validateAst, validate } from './validator';
 
 // ── Internal modules (برای توسعه‌دهندگان فریم‌ورک) ──
-// #56: خانهٔ canonical ‏`@zenith/expressions/internal` است؛ این نام‌های ریشه
-// پل‌های سازگاری‌اند (real origin: @internal) و تا تأیید حذف (۲.۰) می‌مانند.
-
-/**
- * Lexer سطح پایین — در حالت عادی نباید مستقیماً استفاده شود.
- */
-export { lex, TokenType } from './lexer';
-export type { Token } from './lexer';
-
-/**
- * Parser سطح پایین — در حالت عادی نباید مستقیماً استفاده شود.
- */
-export { Parser } from './parser';
+// #56: خانهٔ canonical ‏`@zenith/expressions/internal` است؛ این نام‌ها
+// دیگر از ریشه export نمی‌شوند.
 
 // ── Security exports ──
 /** @public */

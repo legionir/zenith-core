@@ -17,11 +17,46 @@ export function createSSE<T = unknown>(url: string, options?: Omit<RealtimeOptio
 // @public @deprecated (undocumented)
 export function createWebSocket<T = unknown>(url: string, options?: Omit<RealtimeOptions<T>, 'url' | 'transport'>): RealtimeClient<T>;
 
+// @public (undocumented)
+export interface Realtime<T = unknown> extends Disposable_2 {
+    // (undocumented)
+    close(code?: number, reason?: string): void;
+    // (undocumented)
+    readonly error: Readable<unknown>;
+    // (undocumented)
+    readonly lastMessage: Readable<T | null>;
+    // (undocumented)
+    readonly messages: Readable<readonly T[]>;
+    // (undocumented)
+    on(event: RealtimeEvent, callback: (value: unknown) => void): Cleanup;
+    // (undocumented)
+    open(): void;
+    // (undocumented)
+    send(data: unknown): void;
+    // (undocumented)
+    readonly status: Readable<RealtimeStatus>;
+    // (undocumented)
+    subscribe(topic: string, callback: (data: T) => void): Cleanup;
+}
+
 // @public @deprecated (undocumented)
 export interface RealtimeClient<T = unknown> extends Realtime<T> {
     // @deprecated (undocumented)
     receiveMockMessage(data: T, topic?: string): void;
 }
+
+// @public
+export interface RealtimeClock {
+    // (undocumented)
+    clearTimeout(handle: unknown): void;
+    // (undocumented)
+    random(): number;
+    // (undocumented)
+    setTimeout(callback: () => void, delay: number): unknown;
+}
+
+// @public (undocumented)
+export type RealtimeEvent = 'open' | 'message' | 'close' | 'error';
 
 // @public (undocumented)
 export interface RealtimeOptions<T = unknown> {
@@ -68,6 +103,22 @@ export interface RealtimeOptions<T = unknown> {
 
 // @public (undocumented)
 export type RealtimeStatus = 'idle' | 'connecting' | 'open' | 'closing' | 'closed' | 'error';
+
+// @public (undocumented)
+export interface ReconnectOptions {
+    delay?: number;
+    // (undocumented)
+    factor?: number;
+    jitter?: number;
+    maxDelay?: number;
+    retries?: number;
+}
+
+// @public
+export type SocketTransport = Pick<WebSocket, 'readyState' | 'bufferedAmount' | 'onopen' | 'onerror' | 'onmessage' | 'onclose' | 'send' | 'close'>;
+
+// @public
+export type SseTransport = Pick<EventSource, 'readyState' | 'onopen' | 'onerror' | 'onmessage' | 'close' | 'addEventListener' | 'removeEventListener'>;
 
 // (No @packageDocumentation comment for this package)
 

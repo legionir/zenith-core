@@ -35,12 +35,11 @@
 
 import {
   compile,
-  lex,
   sanitizeExpression,
-  TokenType,
   type ASTNode,
   type ExpressionType,
 } from '@zenith/expressions';
+import { lex, TokenType } from '@zenith/expressions/internal';
 
 /**
  * قرارداد اختیاری نوع state برای typecheck قالب (#111).

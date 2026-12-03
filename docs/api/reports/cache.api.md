@@ -8,7 +8,7 @@ import { Cleanup } from '@zenith/shared';
 import { Disposable as Disposable_2 } from '@zenith/shared';
 import { Readable } from '@zenith/shared';
 
-// @public
+// @public (undocumented)
 interface Cache_2<V = unknown, K = string> extends Disposable_2 {
     // (undocumented)
     clear(): void;
@@ -44,6 +44,12 @@ interface Cache_2<V = unknown, K = string> extends Disposable_2 {
 export { Cache_2 as Cache }
 
 // @public
+export interface CacheLoadOptions<V = unknown> extends EntryOptions {
+    // (undocumented)
+    loader: () => V | Promise<V>;
+}
+
+// @public (undocumented)
 export interface CacheOptions<V = unknown, K = string> {
     clock?: () => number;
     maxBytes?: number;
@@ -56,7 +62,7 @@ export interface CacheOptions<V = unknown, K = string> {
     ttl?: number | 'never';
 }
 
-// @public
+// @public (undocumented)
 export interface CachePolicy {
     // (undocumented)
     disabled?: boolean;
@@ -67,10 +73,10 @@ export interface CachePolicy {
     ttl?: number | 'never';
 }
 
-// @public
+// @public (undocumented)
 export type CachePredicate<V = unknown, K = string> = (key: K, value: V | undefined) => boolean;
 
-// @public
+// @public (undocumented)
 export interface CacheStats {
     bytes?: number;
     // (undocumented)
@@ -102,7 +108,7 @@ export const DEFAULTS: Readonly<{
     staleWhileRevalidate: false;
 }>;
 
-// @public
+// @public (undocumented)
 export interface EntryOptions {
     // (undocumented)
     tags?: string[];
@@ -110,10 +116,10 @@ export interface EntryOptions {
     ttl?: number | 'never';
 }
 
-// @public
+// @public (undocumented)
 export type EntryTtl = number | null;
 
-// @public
+// @public (undocumented)
 export type EvictReason = 'ttl' | 'size' | 'manual';
 
 // @public
@@ -122,7 +128,7 @@ export function getCache(name: string): Cache_2<unknown, string> | undefined;
 // @public
 export function hasCache(name: string): boolean;
 
-// @public
+// @public (undocumented)
 export function listCaches(): Array<{
     name: string;
     stats: ReturnType<Cache_2['stats']>;
@@ -134,16 +140,13 @@ export function parseCacheAttr(value: string): CachePolicy;
 // @public
 export function registerCache(name: string, cache: Cache_2<unknown, string>): Cleanup;
 
-// @internal (undocumented)
-export function resetCachesInternal(): void;
-
 // @public
 export function setSignalAdapter(adapter: SignalAdapter<unknown, string>): Cleanup;
 
-// @public
+// @public (undocumented)
 export type SignalAdapter<V = unknown, K = string> = (key: K, cache: Cache_2<V, K>) => Readable<V | undefined>;
 
-// @public
+// @public (undocumented)
 export function unregisterCache(name: string): boolean;
 
 // (No @packageDocumentation comment for this package)

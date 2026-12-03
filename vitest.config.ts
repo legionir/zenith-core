@@ -18,6 +18,26 @@ const alias: AliasEntry[] = [
     find: /^@zenith\/expressions\/internal$/,
     replacement: join(packagesDir, 'expressions/src/internal.ts'),
   },
+  { find: /^@zenith\/auth\/internal$/, replacement: join(packagesDir, 'auth/src/internal.ts') },
+  { find: /^@zenith\/cache\/internal$/, replacement: join(packagesDir, 'cache/src/internal.ts') },
+  {
+    find: /^@zenith\/devtools-core\/internal$/,
+    replacement: join(packagesDir, 'devtools-core/src/internal.ts'),
+  },
+  { find: /^@zenith\/i18n\/internal$/, replacement: join(packagesDir, 'i18n/src/internal.ts') },
+  {
+    find: /^@zenith\/notifications\/internal$/,
+    replacement: join(packagesDir, 'notifications/src/internal.ts'),
+  },
+  { find: /^@zenith\/shared\/internal$/, replacement: join(packagesDir, 'shared/src/internal.ts') },
+  {
+    find: /^@zenith\/scheduler\/internal$/,
+    replacement: join(packagesDir, 'scheduler/src/internal.ts'),
+  },
+  {
+    find: /^@zenith\/runtime\/internal$/,
+    replacement: join(packagesDir, 'runtime/src/internal.ts'),
+  },
   {
     find: /^@zenith\/ui\/(position|dialog|popover|tooltip|tabs|menu|accordion|combobox|date-picker|portal)$/,
     replacement: join(packagesDir, 'ui/src/$1.ts'),

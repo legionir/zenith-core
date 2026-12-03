@@ -13,14 +13,8 @@ import { effect } from '@zenith/state';
 import { flushSync } from '@zenith/scheduler';
 import { resetDeprecationWarnings } from '@zenith/errors';
 import { setHostPrinter } from '@zenith/errors/internal';
-import {
-  createI18n,
-  useI18n,
-  i18nPlugin,
-  __resetActiveI18n,
-  I18N_DEFAULTS,
-  resolveI18nOptions,
-} from '../src/index';
+import { createI18n, useI18n, i18nPlugin, I18N_DEFAULTS, resolveI18nOptions } from '../src/index';
+import { __resetActiveI18n } from '../src/internal';
 import type { Messages } from '../src/index';
 
 const en: Messages = {

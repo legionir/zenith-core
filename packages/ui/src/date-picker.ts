@@ -23,6 +23,8 @@ import {
 } from './date-options';
 export { datePickerOptions, type DatePickerConfig, type DatePickerOptions } from './date-options';
 /** @public */
+export type { Calendar } from './date-calendar';
+/** Alias for the picker's calendar system. @public */
 export type DatePickerCalendar = Calendar;
 /** @public */
 export interface DatePickerChange {
@@ -890,8 +892,19 @@ function createPickerClass(Base: typeof HTMLElement): DatePickerConstructor {
 
 const BaseHTMLElement: typeof HTMLElement =
   typeof HTMLElement !== 'undefined' ? HTMLElement : (class {} as unknown as typeof HTMLElement);
+/**
+ * Mixin base of {@link ZenDatePicker} (GH#56): named so the rolled-up
+ * declarations can reference it instead of api-extractor synthesising a
+ * `ZenDatePicker_base` that no entry exports. Same single
+ * `createPickerClass(BaseHTMLElement)` call as before, evaluated once.
+ * Public because a `@public` class cannot extend an `@internal` base
+ * (ae-incompatible-release-tags); it is the real base constructor of the
+ * public `ZenDatePicker` element.
+ * @public
+ */
+export const ZenDatePickerBase: DatePickerConstructor = createPickerClass(BaseHTMLElement);
 /** Standalone constructor for this realm; foreign documents use processDatePicker. @public */
-export class ZenDatePicker extends createPickerClass(BaseHTMLElement) {}
+export class ZenDatePicker extends ZenDatePickerBase {}
 const leases = new WeakMap<DatePickerElement, { count: number }>();
 /** Register in the owner realm and acquire a cleanup lease without duplicate listeners. @public */
 export function processDatePicker(el: HTMLElement, _context: Record<string, unknown>): Cleanup {

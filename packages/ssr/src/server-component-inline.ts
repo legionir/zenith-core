@@ -69,6 +69,8 @@ async function singlePass(
  * @param state  آبجکت state برای resolve کردن $ expressions در props.
  * @returns HTML با تمام تگ‌های (شامل nested) جایگزین‌شده. اگر تگی پیدا
  *          نشود، html اصلی بدون تغییر برگردانده می‌شود.
+ 
+ * @public
  */
 export async function inlineServerComponents(
   html: string,

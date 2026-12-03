@@ -25,6 +25,7 @@ export const CACHE_STRATEGIES = [
  *
  * اگر چند route match شوند، اولین match برنده است.
  */
+/** @public */
 export interface RouteMatcher {
   /**
    * الگوی URL. می‌تواند regex یا string باشد. در صورت string، با `includes` بررسی می‌شود.
@@ -48,6 +49,7 @@ export interface RouteMatcher {
  * در عمل، کاربر این پیکربندی را inline در فایل sw.js (که import می‌کند `./sw.js`)
  * به `setupSW` می‌دهد.
  */
+/** @public */
 export interface SWRuntimeConfig {
   /** لیست URLهایی که در install event باید pre-cache شوند. */
   precache: string[];
@@ -158,12 +160,13 @@ export interface SWController {
 }
 
 /** ساختار حداقلی `Zen` که پلاگین SW به آن نیاز دارد. */
+/** ساختار حداقلی پلاگین Zenith (بدون وابستگی به @zenith/runtime). @public */
 export interface ZenLikeForSW {
   sw?: SWController;
   action?: (name: string, handler: () => void | Promise<void>) => void;
 }
 
-/** ساختار حداقلی پلاگین Zenith (بدون وابستگی به @zenith/runtime). */
+/** ساختار حداقلی پلاگین Zenith (بدون وابستگی به @zenith/runtime). @public */
 export interface ZenithPluginStructural {
   name: string;
   install: (zen: ZenLikeForSW, options?: unknown) => void;

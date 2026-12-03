@@ -68,6 +68,8 @@ const buttonStates = new WeakMap<HTMLElement, ButtonState>();
  *                   یکنواختی با سایر کامپوننت‌ها پذیرفته می‌شود).
  * @param state      State اصلی (برای پاس دادن به ActionContext).
  * @returns تابع Dispose.
+ 
+ * @public
  */
 export function processActionButton(
   el: HTMLElement,

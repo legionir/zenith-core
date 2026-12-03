@@ -9,9 +9,12 @@ import { MaybeReactive } from '@zenith/shared';
 import * as _zenith_schema from '@zenith/schema';
 
 // @public
+export type Calendar = 'jalali' | 'gregorian';
+
+// @public
 export function createDatePicker(el: HTMLElement, options?: DatePickerOptions): DatePickerController;
 
-// @public (undocumented)
+// @public
 export type DatePickerCalendar = Calendar;
 
 // @public (undocumented)
@@ -162,8 +165,11 @@ export const datePickerOptions: {
 export function processDatePicker(el: HTMLElement, _context: Record<string, unknown>): Cleanup;
 
 // @public
-export class ZenDatePicker extends ZenDatePicker_base {
+export class ZenDatePicker extends ZenDatePickerBase {
 }
+
+// @public
+export const ZenDatePickerBase: DatePickerConstructor;
 
 // (No @packageDocumentation comment for this package)
 

@@ -68,7 +68,7 @@ export interface FlagsOptions {
 // @public (undocumented)
 export type FlagSource = Record<string, FlagValue> | ((context: FlagContext) => Promise<Record<string, FlagValue>>);
 
-// @public
+// @public (undocumented)
 export function flagsPlugin(options: FlagsOptions): {
     name: string;
     install(app: {
@@ -86,16 +86,16 @@ export type FlagValue = boolean | {
 // @public (undocumented)
 export function getActiveFlags(): Flags | null;
 
-// @public
+// @public (undocumented)
 export function processFlag(el: HTMLElement, expr: string): () => void;
 
-// @public
+// @public (undocumented)
 export function processFlagVariant(el: HTMLElement, expr: string): () => void;
 
 // @public (undocumented)
 export function setActiveFlags(flags: Flags | null): void;
 
-// @public
+// @public (undocumented)
 export function stableHashRollout(name: string, userId: string): number;
 
 // (No @packageDocumentation comment for this package)

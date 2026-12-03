@@ -23,6 +23,7 @@ const _defaultRegistry = new ActionRegistry();
  */
 let _actionStoreProvider: (() => ActionRegistry | null) | null = null;
 
+/** @public */
 export function setActionRegistryStore(provider: (() => ActionRegistry | null) | null): void {
   _actionStoreProvider = provider;
 }
@@ -40,6 +41,8 @@ function getActiveActionRegistry(): ActionRegistry {
  * @returns #116 cleanup protocol: یک `Cleanup` idempotent که فقط در صورتی
  *           اکشن را حذف می‌کند که هنوز همین تابع ثبت باشد (بازنویسی
  *           بعدی محافظت می‌شود).
+ 
+ * @public
  */
 export function registerAction(name: string, fn: ActionFn, metadata?: ActionMetadata): () => void {
   const target = getActiveActionRegistry();
@@ -61,6 +64,7 @@ export function registerAction(name: string, fn: ActionFn, metadata?: ActionMeta
  *   - HMR: وقتی ماژول JS دوباره load می‌شود، اکشن قدیمی پاک شود.
  *   - تست‌ها: بین هر test، registry خالی شود.
  */
+/** @public */
 export function unregisterAction(name: string): boolean {
   return getActiveActionRegistry().unregister(name);
 }
@@ -69,6 +73,8 @@ export function unregisterAction(name: string): boolean {
  * دریافت Action با نام داده‌شده از Registry پیش‌فرض.
  *
  * @returns تابع یا `undefined` اگر ثبت نشده باشد.
+ 
+ * @public
  */
 export function getAction(name: string): ActionFn | undefined {
   const scoped = _actionStoreProvider?.();
@@ -81,6 +87,7 @@ export function getAction(name: string): ActionFn | undefined {
 /**
  * FEATURE (v1.3.0): دریافت متادیتای یک Action از Registry پیش‌فرض.
  */
+/** @public */
 export function getActionMeta(name: string): ActionMetadata | undefined {
   const scoped = _actionStoreProvider?.();
   if (scoped && scoped.has(name)) {
@@ -92,6 +99,7 @@ export function getActionMeta(name: string): ActionMetadata | undefined {
 /**
  * بررسی وجود Action در Registry پیش‌فرض.
  */
+/** @public */
 export function hasAction(name: string): boolean {
   const scoped = _actionStoreProvider?.();
   if (scoped && scoped.has(name)) {
@@ -105,6 +113,7 @@ export function hasAction(name: string): boolean {
  *
  * ⚠️ در Production استفاده نکنید — این عملیات تمام اکشن‌های فعال را حذف می‌کند.
  */
+/** @public */
 export function clearActions(): void {
   deprecate('ZEN-DEPR-054', 'clearActions', 'resetForTesting() (@zenith/testing)');
   clearActionsInternal();
@@ -126,6 +135,7 @@ export function clearActionsInternal(): void {
  *
  * برای DevTools و documentation generation استفاده می‌شود.
  */
+/** @public */
 export function listActions(): Array<{ name: string; metadata?: ActionMetadata }> {
   const scoped = _actionStoreProvider?.();
   if (scoped) {
@@ -143,6 +153,7 @@ export function listActions(): Array<{ name: string; metadata?: ActionMetadata }
  * مفید برای `Zen.start({ registry })` یا برای plugin هایی که می‌خواهند
  * مستقیماً روی registry پیش‌فرض کار کنند.
  */
+/** @public */
 export function getDefaultRegistry(): ActionRegistry {
   return _defaultRegistry;
 }
@@ -153,6 +164,7 @@ export function getDefaultRegistry(): ActionRegistry {
  * معادل `registerAction` است اما با نام کوتاه‌تر برای استفاده‌ی راحت‌تر در HTML.
  * FEATURE (v1.3.0): متدهای `list` و `getMeta` اضافه شدند.
  */
+/** @public */
 export const action = {
   register: registerAction,
   unregister: unregisterAction,

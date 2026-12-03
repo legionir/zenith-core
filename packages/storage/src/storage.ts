@@ -19,10 +19,28 @@ import { logger } from '@zenith/logger';
 import { isServer } from '@zenith/shared';
 import { driverByName, memoryDriver } from './drivers';
 import { createStorageSignal } from './signal-core';
-import { DEFAULTS, isQuotaError, runValidate, defaultSyncBus, KNOWN_DRIVERS, validateTtl, isStorageAvailable } from './storage-helpers';
-import type { DriverName, SetOptions, StorageDriver, StorageEventPayload, StorageOptions, StorageRecord, SyncBus, ZenithStorage } from './types';
+import {
+  DEFAULTS,
+  isQuotaError,
+  runValidate,
+  defaultSyncBus,
+  KNOWN_DRIVERS,
+  validateTtl,
+  isStorageAvailable,
+} from './storage-helpers';
+import type {
+  DriverName,
+  SetOptions,
+  StorageDriver,
+  StorageEventPayload,
+  StorageOptions,
+  StorageRecord,
+  SyncBus,
+  ZenithStorage,
+} from './types';
 
 export { DEFAULTS, isStorageAvailable };
+/** @public */
 export function createStorage(options: StorageOptions = {}): ZenithStorage {
   const namespace = options.namespace ?? DEFAULTS.namespace;
   // namespace '' ⇒ بدون پیشوند (کلیدهای دقیق میراث مثل zenith_auth_tokens).
@@ -295,9 +313,7 @@ export function createStorage(options: StorageOptions = {}): ZenithStorage {
         bag !== null &&
         'value' in bag &&
         Object.keys(bag).every((k) => k === 'value' || k === 'opts');
-      const value: T = canonical
-        ? (valueOrOptions as { value: T }).value
-        : (valueOrOptions as T);
+      const value: T = canonical ? (valueOrOptions as { value: T }).value : (valueOrOptions as T);
       const opts: SetOptions | undefined = canonical
         ? (valueOrOptions as { opts?: SetOptions }).opts
         : setOpts;

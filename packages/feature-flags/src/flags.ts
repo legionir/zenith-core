@@ -10,16 +10,20 @@ import { createStorage, type ZenithStorage } from '@zenith/storage';
 import { createReservedError } from '@zenith/errors';
 import type { Disposable, Cleanup } from '@zenith/shared';
 
+/** @public */
 export type FlagValue = boolean | { enabled: boolean; rollout?: number; variant?: string };
+/** @public */
 export type FlagSource =
   Record<string, FlagValue> | ((context: FlagContext) => Promise<Record<string, FlagValue>>);
 
+/** @public */
 export interface FlagContext {
   userId?: string;
   roles?: string[];
   [key: string]: unknown;
 }
 
+/** @public */
 export interface FlagsOptions {
   source: FlagSource;
   context?: FlagContext;
@@ -32,6 +36,7 @@ export interface FlagsOptions {
   storage?: ZenithStorage;
 }
 
+/** @public */
 export interface Flags extends Disposable {
   flag(name: string, def?: boolean): ReadonlySignal<boolean>;
   variant(name: string): ReadonlySignal<string | null>;
@@ -45,6 +50,8 @@ export interface Flags extends Disposable {
  * #53 / #168: پیش‌فرض‌های منجمد feature-flags.
  * @default { rollout: 'hash', persist: false, storageKey: 'zen.flags', refreshInterval: 0 }
  * @since 1.4.0
+ 
+ * @public
  */
 export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   rollout: 'hash' as const,
@@ -57,6 +64,7 @@ export const DEFAULTS = /* @__PURE__ */ Object.freeze({
  * #168: rollout پایدار — hash یکسان برای یک userId+flag همیشه نتیجهٔ یکسان.
  * FNV-1a ساده و قطعی (بدون crypto چون hot path است).
  */
+/** @public */
 export function stableHashRollout(name: string, userId: string): number {
   const key = `${name}:${userId}`;
   let h = 0x811c9dc5;
@@ -77,6 +85,7 @@ function normalize(
   return { enabled: Boolean(value.enabled), variant: value.variant ?? null };
 }
 
+/** @public */
 export function createFlags(options: FlagsOptions): Flags {
   const opts = { ...DEFAULTS, ...options };
   let data: Record<string, FlagValue> = {};
@@ -228,6 +237,7 @@ export function createFlags(options: FlagsOptions): Flags {
 /**
  * #168: پلاگین رسمی `app.use(flagsPlugin(options))`.
  */
+/** @public */
 export function flagsPlugin(options: FlagsOptions) {
   return {
     name: 'zenith:flags',

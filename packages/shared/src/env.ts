@@ -5,16 +5,19 @@
 // به همین دلیل isomorphic است و در Node خالص هم import می‌شود.
 
 /** True اگر در سرور باشیم (no window). */
+/** @public */
 export function isServer(): boolean {
   return typeof globalThis.window === 'undefined';
 }
 
 /** True اگر `window` وجود دارد. */
+/** @public */
 export function hasWindow(): boolean {
   return typeof globalThis.window !== 'undefined';
 }
 
 /** True اگر DOM کامل (`window` + `document`) در دسترس است. */
+/** @public */
 export function hasDOM(): boolean {
   return typeof globalThis.window !== 'undefined' && typeof globalThis.document !== 'undefined';
 }

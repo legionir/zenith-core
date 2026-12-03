@@ -24,6 +24,7 @@ function isPlainObject(value: unknown): value is Record<string, unknown> {
  * - مقدار `undefined` یعنی «پیش‌فرض بماند»؛
  * - شیءهای تودرتو recursively ادغام می‌شوند.
  */
+/** @public */
 export function mergeOptions<T extends object>(defaults: T, user?: unknown): T {
   const base = defaults as Record<string, unknown>;
   const out: Record<string, unknown> = Object.assign({}, base);
@@ -56,6 +57,8 @@ function deepFreeze<T>(value: T): T {
  * فریز عمیق از تغییر تصادفی/مغرضانه جلوگیری می‌کند.
  *
  * @throws {ZenithError} ZEN-1090 برای ورودی غیر از آبجکت صاف.
+ 
+ * @public
  */
 export function defineDefaults<T extends object>(defaults: T): Readonly<T> {
   invariant(isPlainObject(defaults), 'defineDefaults فقط آبجکت صاف می‌پذیرد', {
@@ -74,6 +77,8 @@ const DURATION_UNITS: Record<string, number> = { ms: 1, s: 1000, m: 60_000, h: 3
  * @param value عدد (ms) یا رشته: `"500ms"`/`"30s"`/`"5m"`/`"1h"`/`"30"`/`"never"`.
  * @returns میلی‌ثانیه (`number >= 0`)، `'never'` برای بدون‌انقضا، یا `NaN`
  *          برای ورودی نامعتبر (مثلاً `"-1"`, `"abc"`, عدد منفی/non-finite).
+ 
+ * @public
  */
 export function parseDuration(value: string | number): number | 'never' {
   if (typeof value === 'number') {
@@ -93,6 +98,7 @@ export function parseDuration(value: string | number): number | 'never' {
  * (`zen-x=""`) → `true`؛ `"false"` → `false`؛ `"true"` → `true`؛
  * هر مقدار دیگر → `def`.
  */
+/** @public */
 export function parseBooleanAttr(value: string | null, def: boolean): boolean {
   if (value === null) return def;
   const text = value.trim().toLowerCase();
@@ -105,6 +111,7 @@ export function parseBooleanAttr(value: string | null, def: boolean): boolean {
  * عدد attribute (SPEC §۰.۳): literal عددی؛ نبود attribute/مقدار خالی/
  * غیرعددی/`:`expression → `def` (expression را خود directive resolve می‌کند).
  */
+/** @public */
 export function parseNumberAttr(value: string | null, def: number): number {
   if (value === null) return def;
   const text = value.trim();

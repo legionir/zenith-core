@@ -1,8 +1,5 @@
-import {
-  createReferenceRegistry,
-  type ReferenceRegistry,
-  type RegistryOwner,
-} from '@zenith/shared';
+import { createReferenceRegistry, type ReferenceRegistry } from '@zenith/shared';
+import type { RegistryOwner } from '@zenith/shared/internal';
 import { logger } from '@zenith/logger';
 import type { App, DirectiveDefinition, Plugin } from './types';
 

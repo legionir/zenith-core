@@ -4,22 +4,35 @@
 
 import { cloneRequestState } from './request-state';
 import { createHead as createRequestHead, type HeadManager } from '@zenith/head';
-import { isReadable, createDisposer, createReferenceRegistry, type RegistryOwner } from '@zenith/shared';
+import { isReadable, createDisposer, createReferenceRegistry } from '@zenith/shared';
+import type { RegistryOwner } from '@zenith/shared/internal';
 import { flushSync } from '@zenith/scheduler';
 import { createOwner, disposeOwner, setOwner, type Owner } from '@zenith/state';
 import { logger } from '@zenith/logger';
-import { inlineServerComponents, type ServerComponent } from './server-component';
+import {
+  inlineServerComponents,
+  getServerComponent,
+  listServerComponents,
+  type ServerComponent,
+} from './server-component';
 import { ssrEnvironmentError, ZenithError, ErrorCode, createReservedError } from '@zenith/errors';
-import { domAls, bindSSRCallback, type DOMGlobals } from './dom-context';
+import { bindSSRCallback, type DOMGlobals } from './dom-context';
+import { domAls } from '@zenith/ssr/internal';
 import { raceWithTimeout, setEffectContextStoreOnce } from './render-await';
 import { createAbortError, raceWithAbort } from './render-abort';
 import { safeScriptValue, isRouteSafe, type SSRResult } from './render-serialize';
 import { renderSSRHead } from './render-head';
-import { _jsdomPool, templateCacheEpoch, recordTemplateParse, MAX_DOM_POOL_SIZE, MAX_TEMPLATE_CACHE_ENTRIES, type PooledDOMEntry } from './render-pool';
+import {
+  _jsdomPool,
+  templateCacheEpoch,
+  recordTemplateParse,
+  MAX_DOM_POOL_SIZE,
+  MAX_TEMPLATE_CACHE_ENTRIES,
+  type PooledDOMEntry,
+} from './render-pool';
 import { factoryApps, activeApps, type RenderOptions } from './render-context';
 import { ActionRegistry, type App } from '@zenith/runtime';
 import type { SSRDOMInstance } from './dom-types';
-
 
 /**
  * FEATURE (v1.0.0): Thread-safe render با AsyncLocalStorage.
@@ -34,11 +47,12 @@ import type { SSRDOMInstance } from './dom-types';
  * قبلاً routeSignal یک singleton ماژول-level بود و در SSR concurrent
  * باعث race condition می‌شد. حالا هر درخواست context مستقل خود را دارد.
  */
+/** @public */
 export function renderToString(
   html: string,
   options?: RenderOptions & { state?: Record<string, unknown> },
 ): Promise<SSRResult>;
-/** @deprecated #55 — positional form; use `renderToString(html, { state, ...options })`. */
+/** @deprecated #55 — positional form; use `renderToString(html, { state, ...options })`.  @public */
 export function renderToString(
   html: string,
   state: Record<string, unknown>,
@@ -46,7 +60,8 @@ export function renderToString(
 ): Promise<SSRResult>;
 export function renderToString(
   html: string,
-  stateOrOptions: Record<string, unknown> | (RenderOptions & { state?: Record<string, unknown> }) = {},
+  stateOrOptions:
+    Record<string, unknown> | (RenderOptions & { state?: Record<string, unknown> }) = {},
   options?: RenderOptions,
 ): Promise<SSRResult> {
   // NOTE: a legacy 2-argument call whose state record itself has a top-level
@@ -117,6 +132,17 @@ export async function renderWithRoot<T>(
       }
     }
   }
+  // Globally registered components are the shared default for every
+  // request (explicit per-request components win). This runs before the
+  // request ALS context is entered, so the reads below resolve the
+  // module-level registry — inside the request, the scoped registry
+  // would shadow it and globally registered components would render as
+  // "not registered".
+  for (const name of listServerComponents()) {
+    if (scopedServerComponents.has(name)) continue;
+    const comp = getServerComponent(name);
+    if (comp) scopedServerComponents.set(name, comp);
+  }
 
   // ساخت رجیستری اکشن اختصاصی درخواست (#92)
   const scopedActionRegistry = new ActionRegistry();
@@ -127,19 +153,35 @@ export async function renderWithRoot<T>(
   }
 
   const url = options.route ? `http://localhost${options.route}` : 'http://localhost/';
-  const useTemplateCache = options.cacheTemplates !== false && !options.createDOM, cacheEpoch = templateCacheEpoch;
+  const useTemplateCache = options.cacheTemplates !== false && !options.createDOM,
+    cacheEpoch = templateCacheEpoch;
   const effectiveTimeout = options.timeout ?? options.renderTimeoutMs;
   let domInstance = null as SSRDOMInstance | null;
   let pooledEntry: PooledDOMEntry | null = null;
-  const requestHead = createRequestHead({ nonce: options.nonce });
+  // The request head is created lazily inside the request context (see
+  // executeIsolatedRender): createHead() allocates a revision signal, and
+  // creating it here — in the caller's module context — would register
+  // that signal in the module legacy registry and leak one `0` entry per
+  // render (#92 registry isolation).
+  let requestHead: HeadManager | undefined;
   const requestRegistryCleanup = createDisposer();
   const requestStateRegistryCleanup = createDisposer();
   const componentMap = new Map<string, HTMLTemplateElement>();
   const requestRegistries: RegistryOwner['registries'] = {
-    actions: createReferenceRegistry(), components: createReferenceRegistry<HTMLTemplateElement>({ legacyMap: componentMap }) as unknown as ReturnType<typeof createReferenceRegistry<unknown>>,
-    auth: createReferenceRegistry(), permissions: createReferenceRegistry(), resources: createReferenceRegistry(), stores: createReferenceRegistry(),
-    serverComponents: createReferenceRegistry<ServerComponent>({ legacyMap: scopedServerComponents }) as unknown as ReturnType<typeof createReferenceRegistry<unknown>>,
-    directives: createReferenceRegistry(), plugins: createReferenceRegistry(), devtools: createReferenceRegistry(),
+    actions: createReferenceRegistry(),
+    components: createReferenceRegistry<HTMLTemplateElement>({
+      legacyMap: componentMap,
+    }) as unknown as ReturnType<typeof createReferenceRegistry<unknown>>,
+    auth: createReferenceRegistry(),
+    permissions: createReferenceRegistry(),
+    resources: createReferenceRegistry(),
+    stores: createReferenceRegistry(),
+    serverComponents: createReferenceRegistry<ServerComponent>({
+      legacyMap: scopedServerComponents,
+    }) as unknown as ReturnType<typeof createReferenceRegistry<unknown>>,
+    directives: createReferenceRegistry(),
+    plugins: createReferenceRegistry(),
+    devtools: createReferenceRegistry(),
   };
   const appCleanup = createDisposer();
   const externalSignal = options.signal;
@@ -154,11 +196,21 @@ export async function renderWithRoot<T>(
 
   const executeIsolatedRender = async (): Promise<T> => {
     if (renderClosed || options.signal?.aborted) throw createAbortError();
+    // Create the request head here, inside the request ALS context, so
+    // its revision signal registers in the request registry — never in
+    // the module registry (see the note at `requestHead` above).
+    if (!requestHead) {
+      requestHead = createRequestHead({ nonce: options.nonce });
+      initialGlobals.head = requestHead;
+    }
+    const head = requestHead;
     renderState = cloneRequestState(state, { cleanup: stateCleanup });
-    if (options.locale !== undefined && !('locale' in renderState)) renderState.locale = options.locale;
+    if (options.locale !== undefined && !('locale' in renderState))
+      renderState.locale = options.locale;
     const providedHead = options.head;
     if (providedHead && typeof providedHead !== 'string') {
-      if ('resolve' in providedHead) requestHead.push(() => providedHead.resolve()); else requestHead.push(providedHead);
+      if ('resolve' in providedHead) head.push(() => providedHead.resolve());
+      else head.push(providedHead);
     }
     // اجرای pre-pass کامپوننت‌های سرور در بستر ایزولهٔ درخواست (#92)
     const processedHtml = await raceWithAbort(
@@ -169,7 +221,13 @@ export async function renderWithRoot<T>(
     if (renderClosed || options.signal?.aborted) throw createAbortError();
 
     const { Zen } = await import('@zenith/runtime');
-    const JSDOM = options.createDOM ? undefined : await import('jsdom').then(module => module.JSDOM).catch(() => { throw ssrEnvironmentError('jsdom-missing'); });
+    const JSDOM = options.createDOM
+      ? undefined
+      : await import('jsdom')
+          .then((module) => module.JSDOM)
+          .catch(() => {
+            throw ssrEnvironmentError('jsdom-missing');
+          });
     if (renderClosed || options.signal?.aborted) throw createAbortError();
     if (options.createDOM) {
       domInstance = options.createDOM(
@@ -202,8 +260,13 @@ export async function renderWithRoot<T>(
       }
       // Cache only inert parser templates, never a user-visible request Window.
       // Clearing body alone cannot isolate custom globals, head, storage or events.
-      const requestDOM = new JSDOM!('<!DOCTYPE html><html><body></body></html>', { pretendToBeVisual: true, url });
-      requestDOM.window.document.body.appendChild(requestDOM.window.document.importNode(tpl.content, true));
+      const requestDOM = new JSDOM!('<!DOCTYPE html><html><body></body></html>', {
+        pretendToBeVisual: true,
+        url,
+      });
+      requestDOM.window.document.body.appendChild(
+        requestDOM.window.document.importNode(tpl.content, true),
+      );
       domInstance = requestDOM;
     } else {
       domInstance = new JSDOM!(`<!DOCTYPE html><html><body>${processedHtml}</body></html>`, {
@@ -215,13 +278,18 @@ export async function renderWithRoot<T>(
     const win = domInstance!.window;
     const hadSSRFlag = Object.prototype.hasOwnProperty.call(win.document, '__zenithSSR__');
     const oldSSRFlag = win.document.__zenithSSR__;
-    const hadRequestToken = Object.prototype.hasOwnProperty.call(win.document, '__zenithSSRRequest__');
+    const hadRequestToken = Object.prototype.hasOwnProperty.call(
+      win.document,
+      '__zenithSSRRequest__',
+    );
     const oldRequestToken = win.document.__zenithSSRRequest__;
     win.document.__zenithSSRRequest__ = {};
     win.document.__zenithSSR__ = true;
     restoreSSRDocumentFlag = () => {
-      if (hadSSRFlag) win.document.__zenithSSR__ = oldSSRFlag; else delete win.document.__zenithSSR__;
-      if (hadRequestToken) win.document.__zenithSSRRequest__ = oldRequestToken; else delete win.document.__zenithSSRRequest__;
+      if (hadSSRFlag) win.document.__zenithSSR__ = oldSSRFlag;
+      else delete win.document.__zenithSSR__;
+      if (hadRequestToken) win.document.__zenithSSRRequest__ = oldRequestToken;
+      else delete win.document.__zenithSSRRequest__;
     };
     const activeStore = domAls.getStore();
     if (activeStore) {
@@ -250,11 +318,17 @@ export async function renderWithRoot<T>(
     if (options.app) {
       const source = options.app;
       const claim = (instance: App, owned: boolean): App => {
-        if (!instance || typeof instance.mount !== 'function' || typeof instance.dispose !== 'function') {
+        if (
+          !instance ||
+          typeof instance.mount !== 'function' ||
+          typeof instance.dispose !== 'function'
+        ) {
           throw createReservedError('ZEN-1001', { details: { expected: 'App from SSR factory' } });
         }
         if (activeApps.has(instance) || factoryApps.has(instance)) {
-          throw createReservedError('ZEN-1001', { details: { expected: 'a fresh, exclusively owned App' } });
+          throw createReservedError('ZEN-1001', {
+            details: { expected: 'a fresh, exclusively owned App' },
+          });
         }
         if (owned) factoryApps.add(instance);
         if (renderClosed || options.signal?.aborted) {
@@ -264,30 +338,53 @@ export async function renderWithRoot<T>(
           throw createAbortError();
         }
         activeApps.add(instance);
-        appCleanup.add(() => { activeApps.delete(instance); });
+        appCleanup.add(() => {
+          activeApps.delete(instance);
+        });
         if (owned) appCleanup.add(instance);
         return instance;
       };
       let appInstance: App;
       if (typeof source === 'function') {
         pendingFactories++;
-        const pending = Promise.resolve().then(() => {
-          if (renderClosed || options.signal?.aborted) throw createAbortError();
-          return source({ document: win.document, state: renderState, head: requestHead, route: options.route, signal: renderAbort.signal });
-        }).then(instance => { pendingFactories--; return claim(instance, true); }, error => { pendingFactories--; throw error; });
+        const pending = Promise.resolve()
+          .then(() => {
+            if (renderClosed || options.signal?.aborted) throw createAbortError();
+            return source({
+              document: win.document,
+              state: renderState,
+              head: head,
+              route: options.route,
+              signal: renderAbort.signal,
+            });
+          })
+          .then(
+            (instance) => {
+              pendingFactories--;
+              return claim(instance, true);
+            },
+            (error) => {
+              pendingFactories--;
+              throw error;
+            },
+          );
         appInstance = await raceWithAbort(pending, options.signal);
       } else appInstance = claim(source, false);
       if (renderClosed || options.signal?.aborted) throw createAbortError();
       appCleanup.add(appInstance.mount(root, renderState));
       flushSync();
       const appHead = appInstance.inject<HeadManager>('zenith:head');
-      if (appHead) requestHead.push(() => appHead.resolve());
+      if (appHead) head.push(() => appHead.resolve());
       return await consume!(root, finalizeResult);
     }
     // Legacy runtime roots are also stopped when binding or serialization throws.
-    try { Zen.start(root, renderState); flushSync(); return await consume!(root, finalizeResult); }
-    finally { Zen.stop(root); }
-
+    try {
+      Zen.start(root, renderState);
+      flushSync();
+      return await consume!(root, finalizeResult);
+    } finally {
+      Zen.stop(root);
+    }
   };
 
   const finalizeResult = (resultHtml: string): SSRResult => {
@@ -295,10 +392,7 @@ export async function renderWithRoot<T>(
     if (options.serializeState !== false) {
       const s: Record<string, unknown> = {};
       for (const k in renderState) {
-        s[k] =
-          isReadable(renderState[k])
-            ? renderState[k].get()
-            : renderState[k];
+        s[k] = isReadable(renderState[k]) ? renderState[k].get() : renderState[k];
       }
       stateJson = safeScriptValue(JSON.stringify(s));
       if (!isRouteSafe(options.route)) {
@@ -311,7 +405,10 @@ export async function renderWithRoot<T>(
         });
       }
     }
-    const renderedHead = renderSSRHead(typeof options.head === 'string' ? options.head : requestHead, { i18n: options.i18n, fallbackLocale: options.locale });
+    const renderedHead = renderSSRHead(
+      typeof options.head === 'string' ? options.head : requestHead,
+      { i18n: options.i18n, fallbackLocale: options.locale },
+    );
     const i18nJson = options.i18n
       ? safeScriptValue(
           JSON.stringify({
@@ -338,9 +435,14 @@ export async function renderWithRoot<T>(
   const initialGlobals: DOMGlobals = {
     // Install lifetime registration before Router creates its request Signal.
     effectContext: {
-      owner: null, activeEffect: null, activeCleanupRegistration: null, bind: bindSSRCallback, globalObservation: false,
-      registerDisposal: cleanup => {
-        if (renderClosed) cleanup(); else requestStateRegistryCleanup.add(cleanup);
+      owner: null,
+      activeEffect: null,
+      activeCleanupRegistration: null,
+      bind: bindSSRCallback,
+      globalObservation: false,
+      registerDisposal: (cleanup) => {
+        if (renderClosed) cleanup();
+        else requestStateRegistryCleanup.add(cleanup);
       },
     },
     window: undefined,
@@ -355,7 +457,13 @@ export async function renderWithRoot<T>(
     MouseEvent: undefined,
     KeyboardEvent: undefined,
     componentRegistry: componentMap,
-    registryOwner: { registries: requestRegistries, addCleanup: cleanup => { if (renderClosed) cleanup(); else requestRegistryCleanup.add(cleanup); } },
+    registryOwner: {
+      registries: requestRegistries,
+      addCleanup: (cleanup) => {
+        if (renderClosed) cleanup();
+        else requestRegistryCleanup.add(cleanup);
+      },
+    },
     actionRegistry: scopedActionRegistry,
     serverComponents: scopedServerComponents,
     locale: options.locale,
@@ -375,26 +483,33 @@ export async function renderWithRoot<T>(
       // browser state, including when no explicit route was supplied.
       const { runWithRoute } = await import('@zenith/router');
       if (renderClosed || options.signal?.aborted) throw createAbortError();
-      return await domAls.run(initialGlobals, () => runWithRoute(options.route ?? '/', async () => {
-        if (renderClosed || options.signal?.aborted) throw createAbortError();
-        requestOwner = createOwner(null);
-        // This owner belongs to this native request context across awaits. It
-        // is not a process-global createRoot scope held across a Promise.
-        setOwner(requestOwner);
-        abortInContext = bindSSRCallback(() => renderAbort.abort());
-        return executeIsolatedRender();
-      }));
+      return await domAls.run(initialGlobals, () =>
+        runWithRoute(options.route ?? '/', async () => {
+          if (renderClosed || options.signal?.aborted) throw createAbortError();
+          requestOwner = createOwner(null);
+          // This owner belongs to this native request context across awaits. It
+          // is not a process-global createRoot scope held across a Promise.
+          setOwner(requestOwner);
+          abortInContext = bindSSRCallback(() => renderAbort.abort());
+          return executeIsolatedRender();
+        }),
+      );
     };
-    result = await raceWithTimeout(raceWithAbort(runTask(), options.signal), { timeoutMs: effectiveTimeout });
+    result = await raceWithTimeout(raceWithAbort(runTask(), options.signal), {
+      timeoutMs: effectiveTimeout,
+    });
   } catch (error) {
-    primaryFailure = true; throw error;
+    primaryFailure = true;
+    throw error;
   } finally {
     renderClosed = true;
     abort();
     externalSignal?.removeEventListener('abort', abort);
     const cleanup = createDisposer();
     cleanup.add(() => {
-      try { restoreSSRDocumentFlag?.(); } finally {
+      try {
+        restoreSSRDocumentFlag?.();
+      } finally {
         const activePool = pooledEntry as PooledDOMEntry | null;
         if (activePool) {
           try {
@@ -402,9 +517,16 @@ export async function renderWithRoot<T>(
             activePool.window.document.body.innerHTML = '';
             // Only inert template owners enter this cache. Conservatively discard
             // the parser owner too if a user factory is still pending on abort.
-            if (cacheEpoch === templateCacheEpoch && pendingFactories === 0 && _jsdomPool.length < MAX_DOM_POOL_SIZE) _jsdomPool.push(activePool);
+            if (
+              cacheEpoch === templateCacheEpoch &&
+              pendingFactories === 0 &&
+              _jsdomPool.length < MAX_DOM_POOL_SIZE
+            )
+              _jsdomPool.push(activePool);
             else activePool.window.close?.();
-          } catch { activePool.window.close?.(); }
+          } catch {
+            activePool.window.close?.();
+          }
         } else if (domInstance) {
           if (typeof domInstance.close === 'function') domInstance.close();
           else domInstance.window?.close?.();
@@ -412,7 +534,7 @@ export async function renderWithRoot<T>(
       }
     });
     cleanup.add(stateCleanup);
-    cleanup.add(requestHead);
+    if (requestHead) cleanup.add(requestHead);
     for (const registry of Object.values(requestRegistries)) cleanup.add(registry);
     cleanup.add(requestRegistryCleanup);
     cleanup.add(appCleanup);
@@ -420,12 +542,18 @@ export async function renderWithRoot<T>(
     // Stop ambient prepass/factory effects before registries, snapshots and DOM.
     // Leave a disposed owner tombstone in the retired context so late async
     // continuations cannot attach fresh default-owned reactive work.
-    cleanup.add(() => { if (requestOwner) disposeOwner(requestOwner); });
-    try { domAls.run(initialGlobals, () => cleanup.dispose()); } catch (error) {
-      if (primaryFailure) { try { logger.error('[Zenith SSR] Teardown failed after a render error.'); } catch {} }
-      else teardownError = error;
+    cleanup.add(() => {
+      if (requestOwner) disposeOwner(requestOwner);
+    });
+    try {
+      domAls.run(initialGlobals, () => cleanup.dispose());
+    } catch (error) {
+      if (primaryFailure) {
+        try {
+          logger.error('[Zenith SSR] Teardown failed after a render error.');
+        } catch {}
+      } else teardownError = error;
     }
-
   }
   if (teardownError !== undefined) throw teardownError;
   return result;

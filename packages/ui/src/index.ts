@@ -39,9 +39,11 @@ export {
 } from './portal';
 export {
   ZenDatePicker,
+  ZenDatePickerBase,
   processDatePicker,
   createDatePicker,
   datePickerOptions,
+  type Calendar,
   type DatePickerElement,
   type DatePickerConstructor,
   type DatePickerCalendar,

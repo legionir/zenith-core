@@ -3,7 +3,7 @@
 // رندر head و useHead — استخراج مکانیکی از render.ts، بدون تغییر رفتار (#40).
 
 import { renderHead as renderManagedHead, type HeadManager } from '@zenith/head';
-import { domAls } from './dom-context';
+import { domAls } from '@zenith/ssr/internal';
 import { ZenithError, deprecate } from '@zenith/errors';
 import type { SSRHeadInput, SSRI18nInput } from './render-serialize';
 
@@ -94,6 +94,7 @@ export function renderSSRHead(
 }
 
 /** Legacy facade: explicit manager or the current isolated render request, never last-created global state. */
+/** @public */
 export function useHead(input: SSRHeadInput, head?: HeadManager) {
   const owner = head ?? domAls.getStore()?.head;
   if (!owner)

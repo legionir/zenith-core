@@ -41,6 +41,9 @@ export function autoUpdate(reference: HTMLElement, options: {
 // @public @deprecated (undocumented)
 export function autoUpdate(reference: HTMLElement, floating: HTMLElement, update: () => void): Cleanup;
 
+// @public
+export type Calendar = 'jalali' | 'gregorian';
+
 // @public (undocumented)
 export interface ComboboxConfig extends UITransitionConfig {
     // (undocumented)
@@ -198,7 +201,7 @@ export function createTooltip(el: HTMLElement, input?: TooltipOptions): {
     };
 };
 
-// @public (undocumented)
+// @public
 export type DatePickerCalendar = Calendar;
 
 // @public (undocumented)
@@ -559,8 +562,11 @@ export interface UITransitionConfig {
 }
 
 // @public
-export class ZenDatePicker extends ZenDatePicker_base {
+export class ZenDatePicker extends ZenDatePickerBase {
 }
+
+// @public
+export const ZenDatePickerBase: DatePickerConstructor;
 
 // (No @packageDocumentation comment for this package)
 

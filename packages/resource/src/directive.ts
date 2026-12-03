@@ -13,7 +13,7 @@ export interface ResourceBindContext {
 }
 /** Bind owned Resource and children through the uniform context contract. @public */
 export function processResource(el: HTMLElement, ctx: ResourceBindContext): Cleanup;
-/** @deprecated Pass (element, BindContext); positional support is transitional. */
+/** @deprecated Pass (element, BindContext); positional support is transitional.  @public */
 export function processResource(
   el: HTMLElement,
   expr: string,

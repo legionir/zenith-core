@@ -31,6 +31,7 @@ import { logger } from '@zenith/logger';
 
 /**
  * Signature of the walker-supplied `processChildren` callback.
+ * @public
  */
 export type IslandProcessChildren = (
   el: HTMLElement,
@@ -47,6 +48,8 @@ export type IslandProcessChildren = (
  * @param processChildren Walker-supplied callback for binding the subtree.
  * @returns Dispose function — cancels pending timers / observers and disposes
  *          any children that were already processed.
+ 
+ * @public
  */
 export function processIsland(
   el: HTMLElement,

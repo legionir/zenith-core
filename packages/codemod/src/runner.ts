@@ -49,19 +49,17 @@ export function transformText(
   path: string,
   options: { text: string; transforms?: readonly TransformId[] },
 ): TextResult;
-/** @deprecated #55 — positional form; use `transformText(path, { text, transforms })`. */
-export function transformText(
-  path: string,
-  text: string,
-  ids?: readonly TransformId[],
-): TextResult;
+/** @deprecated #55 — positional form; use `transformText(path, { text, transforms })`.  @public */
+export function transformText(path: string, text: string, ids?: readonly TransformId[]): TextResult;
 export function transformText(
   path: string,
   textOrOptions: string | { text: string; transforms?: readonly TransformId[] },
   ids?: readonly TransformId[],
 ): TextResult {
   const text = typeof textOrOptions === 'string' ? textOrOptions : textOrOptions.text;
-  const transforms = resolveTransforms(typeof textOrOptions === 'string' ? ids : textOrOptions.transforms);
+  const transforms = resolveTransforms(
+    typeof textOrOptions === 'string' ? ids : textOrOptions.transforms,
+  );
   const parsed = parseSource(text, path);
   if (!parsed) {
     return {

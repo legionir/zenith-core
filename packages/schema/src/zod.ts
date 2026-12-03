@@ -7,6 +7,8 @@
 
 import type { Schema } from './s';
 export type { Schema } from './s';
+/** @public */
+export type { SafeResult, Issue, IssueCode } from './types';
 import { s } from './s';
 import type { Issue, SafeResult } from './types';
 

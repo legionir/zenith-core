@@ -5,7 +5,6 @@
 
 import { browserRouteSignal, routeSignal } from './route-state';
 
-
 /**
  * تغییر مسیر بدون رفرش صفحه.
  *
@@ -18,6 +17,8 @@ import { browserRouteSignal, routeSignal } from './route-state';
  * (history.pushState فراخوانی نمی‌شود چون window وجود ندارد).
  *
  * @param path مسیر جدید (مثل `/products/101`).
+ 
+ * @public
  */
 // IMP-RTR-01 (v1.3.0): Navigation guards. Each guard receives the target
 // URL and the current URL. To allow navigation, return true. To redirect,
@@ -29,19 +30,29 @@ export type NavigationGuard = (
 ) => boolean | string | Promise<boolean | string>;
 
 /** #126: هوک پس از ناوبری موفق (`afterEach`). */
+/** @public */
 export type NavigationAfterHook = (to: string, from: string) => void | Promise<void>;
 
 /** #126: موقعیت اسکرول صفحه. */
+/** @public */
 export interface ScrollPosition {
   left: number;
   top: number;
 }
 
 /** #126: تابع رفتار اسکرول هنگام تغییر مسیر. */
+/** @public */
 export interface ScrollBehaviorFn {
-  (to: string, options: { from: string; savedPosition: ScrollPosition | null }): ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
+  (
+    to: string,
+    options: { from: string; savedPosition: ScrollPosition | null },
+  ): ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
   /** @deprecated #55 — positional form; use `scrollBehavior(to, { from, savedPosition })`. */
-  (to: string, from: string, savedPosition: ScrollPosition | null): ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
+  (
+    to: string,
+    from: string,
+    savedPosition: ScrollPosition | null,
+  ): ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
 }
 
 const _guards: NavigationGuard[] = [];
@@ -52,6 +63,8 @@ let _scrollBehavior: ScrollBehaviorFn | null = null;
 /**
  * #126: ثبت هوک `afterEach` که پس از هر تغییر مسیر موفق فراخوانی می‌شود.
  * @returns تابع `Cleanup` idempotent برای حذف هوک.
+ 
+ * @public
  */
 export function afterEach(hook: NavigationAfterHook): () => void {
   _afterHooks.push(hook);
@@ -67,6 +80,8 @@ export function afterEach(hook: NavigationAfterHook): () => void {
 /**
  * #126: تنظیم رفتار اسکرول هنگام ناوبری (`scrollBehavior(to, from, savedPosition)`).
  * @returns تابع `Cleanup` idempotent برای بازنشانی رفتار اسکرول.
+ 
+ * @public
  */
 export function setScrollBehavior(fn: ScrollBehaviorFn | null): () => void {
   _scrollBehavior = fn;
@@ -120,6 +135,8 @@ function runAfterHooks(to: string, from: string): void {
  * @returns #116 cleanup protocol: یک `Cleanup` idempotent که این guard را
  *           از زنجیره حذف می‌کند (خروجی قبلاً void بود — سازگار، چون
  *           فراخوان‌های موجود مقدار بازگشتی را نادیده می‌گیرند).
+ 
+ * @public
  */
 export function beforeEach(guard: NavigationGuard): () => void {
   _guards.push(guard);
@@ -132,6 +149,7 @@ export function beforeEach(guard: NavigationGuard): () => void {
   };
 }
 
+/** @public */
 export interface NavigateOptions {
   /** IMP-RTR-02 (v1.3.0): Use history.replaceState instead of pushState.
    *  This replaces the current history entry rather than pushing a new one.
@@ -142,6 +160,7 @@ export interface NavigateOptions {
   transition?: boolean;
 }
 
+/** @public */
 export async function navigate(path: string, options?: NavigateOptions): Promise<void> {
   if (typeof window === 'undefined' || typeof window.history === 'undefined') {
     // در محیط غیر مرورگر (SSR یا تست‌های Node): فقط Signal را آپدیت کن.
@@ -222,7 +241,12 @@ export async function navigate(path: string, options?: NavigateOptions): Promise
   const reducedMotion =
     typeof window.matchMedia === 'function' &&
     window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const docAny = typeof document !== 'undefined' ? document as Document & { startViewTransition?: (update: () => void | Promise<void>) => { finished: Promise<void> } } : null;
+  const docAny =
+    typeof document !== 'undefined'
+      ? (document as Document & {
+          startViewTransition?: (update: () => void | Promise<void>) => { finished: Promise<void> };
+        })
+      : null;
   if (
     options?.transition &&
     !reducedMotion &&
@@ -243,6 +267,8 @@ export async function navigate(path: string, options?: NavigateOptions): Promise
  * دسترسی باشد.
  *
  * @param params پارامترهای استخراج‌شده از مسیر.
+ 
+ * @public
  */
 export function setRouteParams(params: Record<string, string>): void {
   const current = routeSignal.get();
@@ -273,9 +299,14 @@ const _routerCleanups: Array<() => void> = [];
  * @param fn Cleanup function to register.
  * @returns #116 cleanup protocol: یک `Cleanup` idempotent که fn را از صف
  *           cleanups حذف می‌کند (تا cleanupRouter دیگر آن را اجرا نکند).
+ 
+ * @public
  */
 export function registerRouterCleanup(fn: () => void): () => void {
-  if (cleaningRouter) { fn(); return () => {}; }
+  if (cleaningRouter) {
+    fn();
+    return () => {};
+  }
   _routerCleanups.push(fn);
   let removed = false;
   return () => {
@@ -291,6 +322,7 @@ export function registerRouterCleanup(fn: () => void): () => void {
  */
 let popstateHandler: (() => void) | null = null;
 
+/** @public */
 export function installPopstateListener(): void {
   if (popstateListenerInstalled) return;
   if (typeof window === 'undefined' || typeof window.addEventListener !== 'function') return;
@@ -325,8 +357,10 @@ installPopstateListener();
  * ⚠️ در Production استفاده نکنید.
  */
 let cleaningRouter = false;
+/** @public */
 export function cleanupRouter(): void {
-  if (cleaningRouter) return; cleaningRouter = true;
+  if (cleaningRouter) return;
+  cleaningRouter = true;
   try {
     // listener را واقعاً remove می‌کنیم (با همان reference).
     if (
@@ -358,5 +392,7 @@ export function cleanupRouter(): void {
     // reset browser route signal (در SSR، context signals به‌طور خودکار
     // با تمام شدن runWithRoute پاک می‌شوند).
     browserRouteSignal.set({ path: '/', params: {} });
-  } finally { cleaningRouter = false; }
+  } finally {
+    cleaningRouter = false;
+  }
 }

@@ -5,6 +5,7 @@
 
 import { renderIcon, listIcons } from './icons';
 
+/** @public */
 export function processIcon(el: HTMLElement, expr: string): () => void {
   const name = expr.trim();
   if (!name || !listIcons().length) {

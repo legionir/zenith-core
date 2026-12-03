@@ -35,8 +35,15 @@ export const EXPRESSION_DIRECTIVES = new Set([
 export function replaceAll(input: string, options: { search: string; replacement: string }): string;
 /** @deprecated Use `replaceAll(input, { search, replacement })`. */
 export function replaceAll(input: string, search: string, replacement: string): string;
-export function replaceAll(input: string, searchOrOptions: string | { search: string; replacement: string }, replacement?: string): string {
-  const { search, replacement: resolvedReplacement } = typeof searchOrOptions === 'string' ? { search: searchOrOptions, replacement: replacement! } : searchOrOptions;
+export function replaceAll(
+  input: string,
+  searchOrOptions: string | { search: string; replacement: string },
+  replacement?: string,
+): string {
+  const { search, replacement: resolvedReplacement } =
+    typeof searchOrOptions === 'string'
+      ? { search: searchOrOptions, replacement: replacement! }
+      : searchOrOptions;
   replacement = resolvedReplacement;
   // escape کردن کاراکترهای ویژه regex
   const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
@@ -69,12 +76,7 @@ export function setLruEntry<K, V>(
   options: { key: K; value: V; maxSize?: number },
 ): void;
 /** @deprecated Use `setLruEntry(map, { key, value, maxSize })`. */
-export function setLruEntry<K, V>(
-  map: Map<K, V>,
-  key: K,
-  value: V,
-  maxSize?: number,
-): void;
+export function setLruEntry<K, V>(map: Map<K, V>, key: K, value: V, maxSize?: number): void;
 export function setLruEntry<K, V>(
   map: Map<K, V>,
   keyOrOptions: K | { key: K; value: V; maxSize?: number },
@@ -97,6 +99,7 @@ export function setLruEntry<K, V>(
   map.set(key, value);
 }
 
+/** @public */
 export function clearCompileCache(): void {
   directiveCache.clear();
   transformCache.clear();
@@ -104,6 +107,7 @@ export function clearCompileCache(): void {
   transformCacheMisses = 0;
 }
 
+/** @public */
 export function getCompileCacheStats(): {
   directiveEntries: number;
   transformEntries: number;
@@ -125,6 +129,7 @@ export function getCompileCacheStats(): {
  *   1. early exit با includes('zen-') — بسیار سریع‌تر از regex
  *   2. cache برای جلوگیری از اسکن مجدد فایل‌های بزرگ
  */
+/** @public */
 export function hasZenithDirectives(html: string): boolean {
   // بررسی از cache
   const cached = directiveCache.get(html);
@@ -152,6 +157,7 @@ export function hasZenithDirectives(html: string): boolean {
  * استخراج نام فایل ماژول از مسیر HTML.
  * مثال: src/pages/home.html → home.zenith.js
  */
+/** @public */
 export function getModuleName(htmlPath: string): string {
   const base = htmlPath.split('/').pop() || 'app';
   const name = base.replace(/\.(html?|htm)$/i, '');

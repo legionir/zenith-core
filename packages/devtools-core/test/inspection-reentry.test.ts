@@ -2,7 +2,6 @@ import { afterEach, expect, it } from 'vitest';
 import { createRoot, effect, signal } from '@zenith/state';
 import { clearScheduler, flushSync } from '@zenith/scheduler';
 import {
-  clearDevtoolsRegistryInternal,
   getAllSignals,
   getTimeline,
   hook,
@@ -12,6 +11,7 @@ import {
   recordStateChange,
   registerSignal,
 } from '../src';
+import { clearDevtoolsRegistryInternal } from '../src/internal';
 
 const cleanups: Array<() => void> = [];
 afterEach(() => {

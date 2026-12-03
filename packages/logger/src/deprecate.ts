@@ -18,10 +18,12 @@ import type { Logger } from './types';
 const warnedCodes = new Set<string>();
 const warnedKeys = new Set<string>();
 
+/** @public */
 export interface OnceOptions {
   logger?: Logger;
 }
 
+/** @public */
 export function warnDeprecated(
   oldName: string,
   newName: string,
@@ -44,6 +46,7 @@ export function warnDeprecated(
  * هشدار یک‌باره به‌ازای هر `key` (سراسری). برای fallbackها و پیام‌های
  * «فقط یک‌بار دیده شود».
  */
+/** @public */
 export function warnOnce(key: string, msg: string, opts?: OnceOptions): void {
   if (warnedKeys.has(key)) return;
   warnedKeys.add(key);
@@ -65,6 +68,8 @@ export function resetOnceWarnings(): void {
  * @deprecated #119 — نام `deprecate` با `@zenith/errors.deprecate(code, old, new)`
  * (که کد رجیستری می‌گیرد، نه نام) هم‌نام و مبهم بود. از `warnDeprecated(old, new, since)`
  * استفاده کنید (ZEN-DEPR-050؛ حذف در ۲.۰).
+ 
+ * @public
  */
 export function deprecate(
   oldName: string,

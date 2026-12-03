@@ -36,6 +36,7 @@ import { developerError, ErrorCode, deprecate, onGlobalReset } from '@zenith/err
  *   type ProductCardProps = { productId: number; theme?: string };
  *   const def: ComponentDefinition<ProductCardProps> = { ... };
  */
+/** @public */
 export interface ComponentDefinition<TProps extends object = Record<string, unknown>> {
   /** نام کامپوننت (lowercase). مثلا "app-product-card". */
   name: string;
@@ -53,6 +54,7 @@ export interface ComponentDefinition<TProps extends object = Record<string, unkn
 //   - در آینده می‌توانیم metadata بیشتری ذخیره کنیم.
 //
 // نکته (فاز ۱۰): این Map به‌صورت export شده تا DevTools بتواند آن را بازرسی کند.
+/** @public */
 export const componentRegistry = new Map<string, HTMLTemplateElement>();
 
 /**
@@ -64,6 +66,7 @@ export const componentRegistry = new Map<string, HTMLTemplateElement>();
  */
 let _componentStoreProvider: (() => Map<string, HTMLTemplateElement> | null) | null = null;
 
+/** @public */
 export function setComponentRegistryStore(
   provider: (() => Map<string, HTMLTemplateElement> | null) | null,
 ): void {
@@ -119,6 +122,8 @@ function isHTMLTemplateElement(value: unknown): value is HTMLTemplateElement {
  * @param template قالب HTML کامپوننت.
  * @returns #116 cleanup protocol: یک `Cleanup` idempotent که فقط در صورتی
  *           نام را حذف می‌کند که همان template هنوز ثبت باشد.
+ 
+ * @public
  */
 export function registerComponent(name: string, template: HTMLTemplateElement): () => void {
   if (typeof name !== 'string' || name.length === 0) {
@@ -140,6 +145,7 @@ export function registerComponent(name: string, template: HTMLTemplateElement): 
 /**
  * حذف یک کامپوننت از Registry.
  */
+/** @public */
 export function unregisterComponent(name: string): boolean {
   return scopedComponents.delete(name.toLowerCase());
 }
@@ -148,6 +154,8 @@ export function unregisterComponent(name: string): boolean {
  * دریافت قالب یک کامپوننت.
  *
  * @returns قالب یا `undefined` اگر ثبت نشده باشد.
+ 
+ * @public
  */
 export function getComponent(name: string): HTMLTemplateElement | undefined {
   const key = name.toLowerCase();
@@ -160,17 +168,20 @@ export function getComponent(name: string): HTMLTemplateElement | undefined {
  * این تابع توسط walker استفاده می‌شود تا تشخیص دهد آیا تگ فعلی (مثلا
  * <app-product-card>) یک کامپوننت است یا یک تگ HTML معمولی.
  */
+/** @public */
 export function isComponent(name: string): boolean {
   const key = name.toLowerCase();
   return scopedComponents.has(key);
 }
 
 /** #118: بررسی وجود کامپوننت ثبت‌شده (`hasX`). */
+/** @public */
 export function hasComponent(name: string): boolean {
   return isComponent(name);
 }
 
 /** #118: فهرست نام تمام کامپوننت‌های ثبت‌شده (`listXs`). */
+/** @public */
 export function listComponents(): string[] {
   return [...scopedComponents.keys()];
 }
@@ -180,6 +191,7 @@ export function listComponents(): string[] {
  *
  * ⚠️ در Production استفاده نکنید.
  */
+/** @public */
 export function clearComponents(): void {
   deprecate('ZEN-DEPR-055', 'clearComponents', 'resetForTesting() (@zenith/testing)');
   clearComponentsInternal();

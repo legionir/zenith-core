@@ -4,6 +4,9 @@
 
 ```ts
 
+// @internal (undocumented)
+export function errorHubGeneration(): number;
+
 // @internal
 export type HostPrinter = (severity: HostSeverity, options: {
     title: string;
@@ -12,6 +15,15 @@ export type HostPrinter = (severity: HostSeverity, options: {
 
 // @internal
 export type HostSeverity = 'devgroup' | 'info' | 'warning' | 'error';
+
+// @internal (undocumented)
+export function isErrorRouted(err: unknown): boolean;
+
+// @internal (undocumented)
+export function markErrorRouted(err: unknown): void;
+
+// @internal (undocumented)
+export function resetErrorHubForTesting(): void;
 
 // @internal
 export function setHostPrinter(printer: HostPrinter): () => void;

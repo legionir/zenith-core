@@ -5,6 +5,7 @@ import {
   monthDays,
   toLatinDigits,
 } from '@zenith/jalali';
+/** Calendar system for the date picker (`jalali` | `gregorian`). @public */
 export type Calendar = 'jalali' | 'gregorian';
 export interface CalendarDate {
   y: number;

@@ -14,6 +14,18 @@ export function createOptionsObjectRule(options?: RuleOptions): eslint.Rule.Rule
 // @public (undocumented)
 export const htmlProcessor: Linter.Processor;
 
+// @public
+export interface LegacySignature {
+    // (undocumented)
+    file?: string;
+    // (undocumented)
+    name: string;
+    // (undocumented)
+    params?: string[];
+    // (undocumented)
+    pkg: string;
+}
+
 // @public (undocumented)
 export const optionsObjectRule: eslint.Rule.RuleModule;
 
@@ -32,6 +44,14 @@ export { plugin }
 
 // @public
 export const ruleContracts: Readonly<Record<string, string>>;
+
+// @public
+export interface RuleOptions {
+    // (undocumented)
+    allowlist?: LegacySignature[];
+    // (undocumented)
+    workspaceOnly?: boolean;
+}
 
 // @public
 export const rules: Record<string, Rule.RuleModule>;

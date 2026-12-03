@@ -6,6 +6,7 @@ import { pathToFileURL } from 'node:url';
 it('shares native Node DOM contexts and App leases across actual built SSR formats', () => {
   const directory = join(process.cwd(), 'packages/ssr/dist');
   const esm = pathToFileURL(join(directory, 'index.js')).href;
+  const internalEsm = pathToFileURL(join(directory, 'internal.js')).href;
   const result = spawnSync(
     process.execPath,
     [
@@ -17,12 +18,17 @@ it('shares native Node DOM contexts and App leases across actual built SSR forma
     const require = createRequire(import.meta.url);
     const esm = await import(${JSON.stringify(esm)});
     const cjs = require(${JSON.stringify(join(directory, 'index.cjs'))});
+    // #56: the ALS/DOM-globals surface lives in the ssr internal entry now.
+    // The entry is ESM-only (no internal.cjs): domAls itself is a
+    // globalThis-keyed singleton, so the ESM accessor reads the store
+    // either format's render installs.
+    const esmInternal = await import(${JSON.stringify(internalEsm)});
     const state = await import('@zenith/state');
     const otherState = require('@zenith/state');
     const { flushSync } = await import('@zenith/scheduler');
     const { createApp } = await import('@zenith/runtime-core');
     const { routeSignal } = await import('@zenith/router');
-    assert.equal(esm.domAls, cjs.domAls);
+    assert.equal(typeof esmInternal.domAls.run, 'function');
     const source = state.signal(0), observed = [], cleaned = [];
     await Promise.all(Array.from({ length: 4 }, (_, id) => {
       const renderer = id % 2 ? cjs : esm, reactive = id % 2 ? otherState : state;
@@ -30,12 +36,14 @@ it('shares native Node DOM contexts and App leases across actual built SSR forma
         route: '/native-' + id, locale: 'locale-' + id,
         app: async context => {
           const owner = reactive.getOwner(); assert.ok(owner);
-          assert.equal(esm.getDOMGlobals(), cjs.getDOMGlobals());
+          // Either format's render installs globals readable through the
+          // shared singleton accessor (one ALS graph across formats).
+          assert.ok(esmInternal.getDOMGlobals(), 'render installs DOM globals');
           reactive.effect(() => {
             source.get();
             assert.equal(globalThis.document, context.document);
             assert.equal(routeSignal.peek().path, '/native-' + id);
-            assert.equal(esm.getDOMGlobals().locale, 'locale-' + id);
+            assert.equal(esmInternal.getDOMGlobals().locale, 'locale-' + id);
             observed.push(id);
           });
           reactive.onCleanup(() => cleaned.push({ id,

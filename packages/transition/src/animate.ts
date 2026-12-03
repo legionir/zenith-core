@@ -43,6 +43,7 @@ import { reducedMotionMatches as prefersReducedMotion } from '@zenith/a11y';
  * حذف آن است و در پایان انیمیشن، استایل روی مقدار نهایی freeze می‌شود
  * (به‌خاطر `fill: 'forwards'`).
  */
+/** @public */
 export const ANIMATE_PRESETS: Record<string, Keyframe[]> = {
   fadeIn: [{ opacity: 0 }, { opacity: 1 }],
   fadeOut: [{ opacity: 1 }, { opacity: 0 }],
@@ -112,6 +113,8 @@ const DEFAULT_ANIMATE_OPTIONS: KeyframeAnimationOptions = {
  * @param keyframes آرایه‌ی Keyframeها.
  * @param options  گزینه‌های KeyframeAnimationOptions (duration, easing, …).
  * @returns Promise‌ای که بعد از پایان (یا لغو) انیمیشن resolve می‌شود.
+ 
+ * @public
  */
 export interface ZenAnimateConfig extends KeyframeAnimationOptions {
   keyframes: Keyframe[];
@@ -123,6 +126,7 @@ export interface ZenAnimateConfig extends KeyframeAnimationOptions {
 // re-export می‌شود تا نام عمومی پکیج حفظ شود (بدون پیاده‌سازی تکراری).
 export { prefersReducedMotion };
 
+/** @public */
 export function zenAnimate(el: HTMLElement, config: ZenAnimateConfig): Promise<void>;
 /** @public @deprecated Use zenAnimate(el, { keyframes, ...options }). */
 export function zenAnimate(
@@ -202,6 +206,7 @@ export function zenAnimate(
 /**
  * نتیجه‌ی parse کردن مقدار attribute `zen-animate`.
  */
+/** @public */
 export interface ParsedAnimateAttr {
   /** نام پیش‌تنظیم (مثل 'slideUp'). */
   preset: string;
@@ -234,6 +239,8 @@ export interface ParsedAnimateAttr {
  * @param value مقدار attribute.
  * @returns شیء شامل preset، keyframes و options.
  * @throws Error اگر preset در ANIMATE_PRESETS نباشد.
+ 
+ * @public
  */
 export function parseAnimateAttr(value: string): ParsedAnimateAttr {
   // بخش‌بندی با کاما؛ فضای اطراف هر بخش trim می‌شود.
@@ -323,6 +330,8 @@ export function parseAnimateAttr(value: string): ParsedAnimateAttr {
  * @param _context  Context (در حال حاضر استفاده‌ای ندارد ولی برای یکپارچگی
  *                  با signature سایر directive processors نگه داشته شده).
  * @returns تابع Dispose (no-op).
+ 
+ * @public
  */
 export function processAnimate(
   el: HTMLElement,

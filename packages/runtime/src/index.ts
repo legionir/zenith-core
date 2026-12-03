@@ -5,7 +5,7 @@
 // re-export می‌کند. در CHANGELOG توصیف جداگانه‌ای برای این چهار شناسه باقی
 // نمانده است؛ ردیابی در docs/TRACEABILITY.md.
 export { Zen } from './zen';
-export type { PerfMeasure, ZenPerf, ZenithPlugin, ZenStartOptions } from './api-types';
+export type { PerfMeasure, ZenPerf, ZenithPlugin, ZenStartOptions, ZenApi } from './api-types';
 export {
   zenStartOptions,
   ZEN_START_OPTIONS_DEFAULTS,

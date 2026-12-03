@@ -4,6 +4,63 @@
 
 ```ts
 
+// @public (undocumented)
+export type ASTNode = {
+    type: 'Literal';
+    value: unknown;
+} | {
+    type: 'Identifier';
+    name: string;
+} | {
+    type: 'MemberExpression';
+    object: ASTNode;
+    property: ASTNode;
+    computed: boolean;
+    optional?: boolean;
+} | {
+    type: 'CallExpression';
+    callee: ASTNode;
+    args: ASTNode[];
+} | {
+    type: 'BinaryExpression';
+    operator: string;
+    left: ASTNode;
+    right: ASTNode;
+} | {
+    type: 'LogicalExpression';
+    operator: string;
+    left: ASTNode;
+    right: ASTNode;
+} | {
+    type: 'UnaryExpression';
+    operator: string;
+    argument: ASTNode;
+} | {
+    type: 'ConditionalExpression';
+    test: ASTNode;
+    consequent: ASTNode;
+    alternate: ASTNode;
+} | {
+    type: 'ObjectExpression';
+    properties: Array<{
+        key: string;
+        value: ASTNode;
+    }>;
+} | {
+    type: 'ArrayExpression';
+    elements: ASTNode[];
+} | {
+    type: 'NullishCoalescing';
+    left: ASTNode;
+    right: ASTNode;
+} | {
+    type: 'ArrowFunction';
+    params: Array<{
+        name: string;
+    }>;
+    body: ASTNode;
+};
+
 // @internal
 export function lex(input: string): Token[];
 

@@ -18,6 +18,7 @@ import { compile, type ASTNode } from '@zenith/expressions';
 /**
  * یک وابستگی به یک Signal.
  */
+/** @public */
 export interface Dependency {
   /** نام Signal در state (بدون $). */
   signal: string;
@@ -32,6 +33,8 @@ export interface Dependency {
  *
  * @param expr رشته‌ی Expression (مثل "$user.name + $count").
  * @returns لیست وابستگی‌ها.
+ 
+ * @public
  */
 export function extractDependencies(expr: string): Dependency[] {
   let ast: ASTNode;
@@ -179,6 +182,8 @@ function extractPath(node: ASTNode): string[] {
  *
  * @param expressions لیست Expression ها.
  * @returns لیست وابستگی‌های یکپارچه (بدون تکرار).
+ 
+ * @public
  */
 export function extractAllDependencies(expressions: string[]): Dependency[] {
   const all: Dependency[] = [];
@@ -203,6 +208,8 @@ export function extractAllDependencies(expressions: string[]): Dependency[] {
  *
  * @param expressions Map از نام به Expression.
  * @returns Map از نام به وابستگی‌ها.
+ 
+ * @public
  */
 export function buildDependencyGraph(
   expressions: Record<string, string>,
@@ -222,6 +229,8 @@ export function buildDependencyGraph(
  * @param deps1 مجموعه اول.
  * @param deps2 مجموعه دوم.
  * @returns true اگر اشتراک دارند.
+ 
+ * @public
  */
 export function hasOverlap(deps1: Dependency[], deps2: Dependency[]): boolean {
   const set1 = new Set(deps1.map((d) => `${d.signal}.${d.path.join('.')}`));

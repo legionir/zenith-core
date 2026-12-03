@@ -4,7 +4,8 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "paths": {
-      "@zenith/state": ["./src/index.ts"]
+      "@zenith/state": ["./src/index.ts"],
+      "@zenith/state/internal": ["./src/internal.ts"]
     }
   },
   "include": ["src/**/*"]

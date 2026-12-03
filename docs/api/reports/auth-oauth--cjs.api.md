@@ -190,19 +190,19 @@ export function parseJwt(token: string): {
     claims: JwtClaims;
 };
 
-// @public
+// @public (undocumented)
 export function pkceChallenge(verifier: string): Promise<string>;
 
-// @public
+// @public (undocumented)
 export function processOAuthCallback(_el: HTMLElement, _expr: string): () => void;
 
-// @public
+// @public (undocumented)
 export function processOAuthLogin(el: HTMLElement, _provider: string): () => void;
 
-// @public
+// @public (undocumented)
 export function processOAuthLogout(el: HTMLElement, _expr: string): () => void;
 
-// @public
+// @public (undocumented)
 export function randomToken(byteLength?: number): string;
 
 // @public (undocumented)
@@ -211,7 +211,7 @@ export function setActiveOAuthClient(client: OAuthClient | null): void;
 // @public (undocumented)
 export function validateClaims(claims: JwtClaims, opts: JwtVerifyOptions): void;
 
-// @public
+// @public (undocumented)
 export function verifyIdToken(idToken: string, opts: JwtVerifyOptions & {
     fetchImpl?: typeof fetch;
 }): Promise<JwtClaims>;

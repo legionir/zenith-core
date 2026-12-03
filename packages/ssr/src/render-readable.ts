@@ -5,16 +5,16 @@
 
 import { renderToStream, type StreamOptions } from './render-stream';
 
-
 /**
  * #91: تبدیل جریان SSR به Web `ReadableStream<Uint8Array>` واقعی با پشتیبانی
  * کامل از backpressure (`pull`) و لغو خودکار رندر در `cancel()`.
  */
+/** @public */
 export function renderToReadableStream(
   input: { html: string; state: Record<string, unknown> },
   options?: StreamOptions,
 ): ReadableStream<Uint8Array>;
-/** @deprecated Use `renderToReadableStream({ html, state }, options)`. */
+/** @deprecated Use `renderToReadableStream({ html, state }, options)`.  @public */
 export function renderToReadableStream(
   html: string,
   state: Record<string, unknown>,
@@ -26,8 +26,14 @@ export function renderToReadableStream(
   legacyOptions?: StreamOptions,
 ): ReadableStream<Uint8Array> {
   const html = typeof htmlOrInput === 'string' ? htmlOrInput : htmlOrInput.html;
-  const state = typeof htmlOrInput === 'string' ? (stateOrOptions as Record<string, unknown>) : htmlOrInput.state;
-  const options: StreamOptions = typeof htmlOrInput === 'string' ? (legacyOptions ?? {}) : ((stateOrOptions as StreamOptions) ?? {});
+  const state =
+    typeof htmlOrInput === 'string'
+      ? (stateOrOptions as Record<string, unknown>)
+      : htmlOrInput.state;
+  const options: StreamOptions =
+    typeof htmlOrInput === 'string'
+      ? (legacyOptions ?? {})
+      : ((stateOrOptions as StreamOptions) ?? {});
   const internalAbort = new AbortController();
   const externalSignal = options.signal;
   const externalAbort = () => internalAbort.abort();
@@ -50,19 +56,25 @@ export function renderToReadableStream(
       try {
         const { value, done } = await iterator.next();
         if (done || !value) {
-          detach(); controller.close();
+          detach();
+          controller.close();
           return;
         }
         controller.enqueue(encoder.encode(value.html));
         if (value.done) {
-          await iterator.return(undefined); detach(); controller.close();
+          await iterator.return(undefined);
+          detach();
+          controller.close();
         }
       } catch (err) {
-        detach(); internalAbort.abort(); controller.error(err);
+        detach();
+        internalAbort.abort();
+        controller.error(err);
       }
     },
     async cancel() {
-      detach(); internalAbort.abort();
+      detach();
+      internalAbort.abort();
       try {
         await iterator.return?.(undefined);
       } catch {

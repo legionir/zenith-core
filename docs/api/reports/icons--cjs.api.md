@@ -6,7 +6,7 @@
 
 import { Cleanup } from '@zenith/shared';
 
-// @public
+// @public (undocumented)
 export const BASIC_ICONS: IconSet;
 
 // @public (undocumented)
@@ -43,13 +43,13 @@ export function listIcons(registry?: string): string[];
 // @public (undocumented)
 export function processIcon(el: HTMLElement, expr: string): () => void;
 
-// @public
+// @public (undocumented)
 export function registerIcons(set: IconSet, options?: {
     prefix?: string;
     registry?: string;
 }): Cleanup;
 
-// @public
+// @public (undocumented)
 export function renderIcon(name: string, options?: {
     registry?: string;
     size?: string | number;

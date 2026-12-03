@@ -41,9 +41,13 @@ import { findScrollContainer, buildVirtualLayout } from './virtual-layout';
  * Signature of the walker-supplied `processChildren` callback. It receives
  * the cloned item element, a local context (with `$item` and `$index`), and
  * an item-specific disposes array.
+ * @public
  */
 export interface VirtualProcessChildren {
-  (itemEl: HTMLElement, options: { localContext: Record<string, unknown>; itemDisposes: (() => void)[] }): void;
+  (
+    itemEl: HTMLElement,
+    options: { localContext: Record<string, unknown>; itemDisposes: (() => void)[] },
+  ): void;
 }
 
 interface VisibleRow {
@@ -62,6 +66,8 @@ interface VisibleRow {
  * @param context         The current reactive context.
  * @param processChildren Walker-supplied callback for binding each cloned row.
  * @returns Dispose function — disposes the effect, signals, and observers.
+ 
+ * @public
  */
 export function processVirtualRepeat(
   el: HTMLElement,
@@ -104,7 +110,10 @@ export function processVirtualRepeat(
     return () => {};
   }
 
-  const { topSpacer, bottomSpacer, contentContainer } = buildVirtualLayout(el, { parent, isTableMode });
+  const { topSpacer, bottomSpacer, contentContainer } = buildVirtualLayout(el, {
+    parent,
+    isTableMode,
+  });
 
   // Template for cloning: the original element (without zen-virtual).
   const template = el;
@@ -218,7 +227,12 @@ export function processVirtualRepeat(
         reportError(err as Error, 'directive', { expression: forExpr, element: clone });
       }
 
-      contentContainer.appendChild(clone);
+      if (isTableMode) {
+        // Table mode: rows live in the tbody between the spacers.
+        contentContainer.insertBefore(clone, bottomSpacer);
+      } else {
+        contentContainer.appendChild(clone);
+      }
       if (resizeObserver) {
         try {
           resizeObserver.observe(clone);

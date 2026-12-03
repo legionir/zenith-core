@@ -41,6 +41,7 @@ import { reportError } from '@zenith/error-boundary';
  * It is responsible for walking the element's children (and the element's own
  * node directives) with the given context, pushing dispose functions into the
  * supplied `itemDisposes` array.
+ * @public
  */
 export type MemoProcessChildren = (
   el: HTMLElement,
@@ -56,6 +57,8 @@ export type MemoProcessChildren = (
  * @param context       The current reactive context.
  * @param processChildren Walker-supplied callback for binding the subtree.
  * @returns Dispose function — disposes both the effect and any children.
+ 
+ * @public
  */
 export function processMemo(
   el: HTMLElement,

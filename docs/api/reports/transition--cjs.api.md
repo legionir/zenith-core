@@ -6,13 +6,13 @@
 
 import { reducedMotionMatches as prefersReducedMotion } from '@zenith/a11y';
 
-// @public
+// @public (undocumented)
 export function animate(el: HTMLElement, options: AnimateCallOptions): Promise<void>;
 
 // @public @deprecated (undocumented)
 export function animate(el: HTMLElement, keyframes: Keyframe[], duration?: number, easing?: string, delay?: number, fill?: FillMode, onFinish?: () => void): Promise<void>;
 
-// @public
+// @public (undocumented)
 export const ANIMATE_PRESETS: Record<string, Keyframe[]>;
 
 // @public (undocumented)
@@ -43,7 +43,7 @@ export interface AnimateDirectionOptions {
     onFinish?: () => void;
 }
 
-// @public
+// @public (undocumented)
 export function animateEnter(el: HTMLElement, options?: AnimateDirectionOptions): TransitionRun;
 
 // @public @deprecated (undocumented)
@@ -55,16 +55,24 @@ export function animateGroup(elements: HTMLElement[], options: AnimateGroupOptio
 // @public @deprecated (undocumented)
 export function animateGroup(elements: HTMLElement[], direction: TransitionDirection, name: string, duration?: number, staggerDelay?: number): Promise<void>;
 
-// @public
+// @public @deprecated (undocumented)
+export interface AnimateGroupOptions {
+    direction: TransitionDirection;
+    duration?: number;
+    name: string;
+    staggerDelay?: number;
+}
+
+// @public (undocumented)
 export function animateLeave(el: HTMLElement, options?: AnimateDirectionOptions): TransitionRun;
 
 // @public @deprecated (undocumented)
 export function animateLeave(el: HTMLElement, name: string, duration?: number, easing?: string, onFinish?: () => void): TransitionRun;
 
-// @public
+// @public (undocumented)
 export function cancelTransition(el: HTMLElement): void;
 
-// @public
+// @public (undocumented)
 export function createTransition(name: string, options?: TransitionOptions): TransitionController;
 
 // @public
@@ -80,7 +88,7 @@ export function enterTransition(el: HTMLElement, options: LegacyDirectionOptions
 // @public @deprecated (undocumented)
 export function enterTransition(el: HTMLElement, name: string, duration?: number, onComplete?: () => void): () => void;
 
-// @public
+// @public (undocumented)
 export function isTransitioning(el: HTMLElement): boolean;
 
 // @public @deprecated (undocumented)
@@ -89,10 +97,17 @@ export function leaveTransition(el: HTMLElement, options: LegacyDirectionOptions
 // @public @deprecated (undocumented)
 export function leaveTransition(el: HTMLElement, name: string, duration?: number, onComplete?: () => void): () => void;
 
+// @public @deprecated (undocumented)
+export interface LegacyDirectionOptions {
+    duration?: number;
+    name: string;
+    onComplete?: () => void;
+}
+
 // @public
 export function parseAnimateAttr(value: string): ParsedAnimateAttr;
 
-// @public
+// @public (undocumented)
 export interface ParsedAnimateAttr {
     keyframes: Keyframe[];
     options: KeyframeAnimationOptions;
@@ -104,7 +119,7 @@ export { prefersReducedMotion }
 // @public
 export function processAnimate(el: HTMLElement, attrValue: string, _context?: Record<string, unknown>): () => void;
 
-// @public
+// @public (undocumented)
 export function runRouteTransition(elements: {
     outEl: HTMLElement | null;
     inEl: HTMLElement | null;
@@ -134,7 +149,7 @@ export interface TransitionClasses {
     leaveTo?: string;
 }
 
-// @public
+// @public (undocumented)
 export interface TransitionController {
     dispose(): void;
     enter(element: HTMLElement): TransitionRun;
@@ -156,7 +171,7 @@ export interface TransitionOptions {
     onComplete?: () => void;
 }
 
-// @public
+// @public (undocumented)
 export interface TransitionRun {
     cancel(): void;
     readonly finished: Promise<void>;

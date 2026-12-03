@@ -18,11 +18,13 @@ import {
 } from '@zenith/jalali';
 
 /** تبدیل اعداد انگلیسی به فارسی. */
+/** @public */
 export function toPersianNums(n: number | string): string {
   return toPersianDigits(n);
 }
 
 /** تبدیل اعداد انگلیسی به عربی. */
+/** @public */
 export function toArabicNums(n: number | string): string {
   // #64/#146: تبدیل رقم خالص است (نه عدد امنیتی) — در jalali پیاده شده.
   return String(n).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.charAt(+d));
@@ -39,6 +41,8 @@ function legacySupported(d: Date): boolean {
  * تبدیل تاریخ میلادی به شمسی (تقویم جلالی).
  *
  * @deprecated از `@zenith/jalali` (`toJalaliParts` + `formatJalali`) استفاده کنید.
+ 
+ * @public
  */
 export function toJalali(date: Date | string): string {
   deprecate('ZEN-DEPR-006', 'toJalali (i18n)', '@zenith/jalali formatJalali/toJalaliParts');
@@ -74,6 +78,8 @@ export function toJalali(date: Date | string): string {
 /**
  * تاریخ و زمان فعلی به شمسی.
  * @deprecated از `@zenith/jalali` (`jalaliNow`) استفاده کنید.
+ 
+ * @public
  */
 export function jalaliNow(): string {
   deprecate('ZEN-DEPR-010', 'jalaliNow (i18n)', '@zenith/jalali jalaliNow');
@@ -81,17 +87,20 @@ export function jalaliNow(): string {
 }
 
 /** فرمت‌بندی عدد با جداکننده هزارگان (فارسی). */
+/** @public */
 export function formatNumber(n: number): string {
   return toPersianNums(n.toLocaleString('en-US').replace(/,/g, '٬'));
 }
 
 /** فرمت‌بندی قیمت به تومان. */
+/** @public */
 export function formatPrice(n: number): string {
   return formatNumber(n) + ' تومان';
 }
 
 /** RTL direction helper. */
 // FIX (BUG-I18N-04): پارامتر اختیاری text برای تشخیص کاراکترهای RTL.
+/** @public */
 export function isRTL(text?: string): boolean {
   // FIX (v1.2.3): تشخیص RTL از سه منبع: document.dir، documentElement.dir،
   // lang (fa/ar/he/ur) و کاراکترهای RTL در متن.
@@ -167,6 +176,8 @@ const JALALI_MONTH_NAMES = [
 /**
  * استخراج بخش‌های تاریخ جلالی از یک Date میلادی.
  * @deprecated از `@zenith/jalali` (`toJalaliParts`) استفاده کنید.
+ 
+ * @public
  */
 export function parseJalaliParts(date: Date | string): [number, number, number] | null {
   deprecate('ZEN-DEPR-008', 'parseJalaliParts (i18n)', '@zenith/jalali toJalaliParts');
@@ -193,6 +204,8 @@ export function parseJalaliParts(date: Date | string): [number, number, number] 
  * خروجی درست (Borkowski، بررسی‌شده با Intl) می‌دهد؛ هیچ مصرف‌کننده‌ای در
  * مخزن به مقادیر غلط قبلی وابسته نبود (date-picker خودش را به jalali
  * منتقل کرد — DEC-028).
+ 
+ * @public
  */
 export function fromJalali(jy: number, jm: number, jd: number): Date {
   deprecate('ZEN-DEPR-007', 'fromJalali (i18n)', '@zenith/jalali fromJalaliParts');
@@ -207,6 +220,8 @@ export function fromJalali(jy: number, jm: number, jd: number): Date {
 /**
  * مقایسه دو تاریخ جلالی.
  * @deprecated از `@zenith/jalali` (`compareJalali`) استفاده کنید.
+ 
+ * @public
  */
 export function compareJalali(
   a: { y: number; m: number; d: number },
@@ -219,6 +234,8 @@ export function compareJalali(
 /**
  * جمع روز به تاریخ.
  * @deprecated از `@zenith/jalali` (`addDays`) استفاده کنید.
+ 
+ * @public
  */
 export function addDaysJalali(date: Date | string | null | undefined, days: number): Date | null {
   deprecate('ZEN-DEPR-015', 'addDaysJalali (i18n)', '@zenith/jalali addDays');
@@ -232,6 +249,8 @@ export function addDaysJalali(date: Date | string | null | undefined, days: numb
 /**
  * آیا سال جلالی کبیسه است؟
  * @deprecated از `@zenith/jalali` (`isLeap`) استفاده کنید.
+ 
+ * @public
  */
 export function isJalaliLeap(jy: number): boolean {
   deprecate('ZEN-DEPR-013', 'isJalaliLeap (i18n)', '@zenith/jalali isLeap');
@@ -245,6 +264,8 @@ export function isJalaliLeap(jy: number): boolean {
 /**
  * تعداد روزهای ماه جلالی.
  * @deprecated از `@zenith/jalali` (`monthDays`) استفاده کنید.
+ 
+ * @public
  */
 export function jalaliMonthDays(jy: number, jm: number): number {
   deprecate('ZEN-DEPR-011', 'jalaliMonthDays (i18n)', '@zenith/jalali monthDays');
@@ -258,6 +279,8 @@ export function jalaliMonthDays(jy: number, jm: number): number {
 /**
  * فرمت قابل‌تنظیم تاریخ جلالی.
  * @deprecated از `@zenith/jalali` (`formatJalali`) استفاده کنید.
+ 
+ * @public
  */
 export function formatJalali(date: Date | string, fmt: string = 'YYYY/MM/DD'): string {
   deprecate('ZEN-DEPR-009', 'formatJalali (i18n)', '@zenith/jalali formatJalali');
@@ -286,6 +309,8 @@ export function formatJalali(date: Date | string, fmt: string = 'YYYY/MM/DD'): s
 /**
  * نام ماه جلالی.
  * @deprecated از `@zenith/jalali` (`monthName`) استفاده کنید.
+ 
+ * @public
  */
 export function jalaliMonthName(jm: number): string {
   deprecate('ZEN-DEPR-012', 'jalaliMonthName (i18n)', '@zenith/jalali monthName');

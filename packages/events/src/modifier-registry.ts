@@ -5,7 +5,6 @@
 
 import { developerError, deprecate, onGlobalReset } from '@zenith/errors';
 
-
 /**
  * FEATURE (v1.3.0): Event Modifier Handler.
  *
@@ -25,6 +24,7 @@ import { developerError, deprecate, onGlobalReset } from '@zenith/errors';
  * Built-in modifier ها (`prevent`, `stop`, `immediate`, `self`, `enter`,
  * `escape`, ...) توسط فریم‌ورک مدیریت می‌شوند و قابل override نیستند.
  */
+/** @public */
 export interface EventModifierHandler {
   (event: Event, options: { modifiers: string[]; element: HTMLElement }): boolean | void;
   /** @deprecated #55 — positional form; use `handler(event, { modifiers, element })`. */
@@ -46,6 +46,7 @@ export const _customModifiers = new Map<string, EventModifierHandler>();
  * این موارد قابل ثبت مجزا توسط plugin ها نیستند — اگر کاربر سعی کند
  * یکی از این نام‌ها را ثبت کند، `registerEventModifier` استثنا پرتاب می‌کند.
  */
+/** @public */
 export const BUILTIN_MODIFIERS = new Set<string>([
   'prevent',
   'stop',
@@ -92,6 +93,8 @@ export const BUILTIN_MODIFIERS = new Set<string>([
  * @throws اگر نام خالی باشد، یک built-in باشد، یا handler تابع نباشد.
  * @returns #116 cleanup protocol: یک `Cleanup` idempotent که فقط در صورتی
  *           modifier را حذف می‌کند که همان handler هنوز ثبت باشد.
+ 
+ * @public
  */
 export function registerEventModifier(name: string, handler: EventModifierHandler): () => void {
   if (typeof name !== 'string' || name.length === 0) {
@@ -129,6 +132,7 @@ export function registerEventModifier(name: string, handler: EventModifierHandle
 /**
  * FEATURE (v1.3.0): حذف یک Event Modifier سفارشی.
  */
+/** @public */
 export function unregisterEventModifier(name: string): boolean {
   return _customModifiers.delete(name);
 }
@@ -138,6 +142,7 @@ export function unregisterEventModifier(name: string): boolean {
  *
  * مفید برای HMR و تست‌ها.
  */
+/** @public */
 export function clearEventModifiers(): void {
   deprecate('ZEN-DEPR-061', 'clearEventModifiers', 'resetForTesting() (@zenith/testing)');
   clearEventModifiersInternal();
@@ -155,6 +160,7 @@ export function clearEventModifiersInternal(): void {
 /**
  * FEATURE (v1.3.0): بررسی وجود یک Event Modifier سفارشی.
  */
+/** @public */
 export function hasEventModifier(name: string): boolean {
   return _customModifiers.has(name);
 }
@@ -162,6 +168,7 @@ export function hasEventModifier(name: string): boolean {
 /**
  * FEATURE (v1.3.0): دریافت یک Event Modifier سفارشی.
  */
+/** @public */
 export function getEventModifier(name: string): EventModifierHandler | undefined {
   return _customModifiers.get(name);
 }

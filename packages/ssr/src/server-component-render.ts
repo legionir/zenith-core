@@ -16,12 +16,15 @@ import { getServerComponent } from './server-component-registry';
  * این فرمت برای hydrate قابل parse است و نام کامپوننت را هم ذخیره
  * می‌کند (برای debug و DevTools).
  */
+/** @public */
 export const SERVER_COMPONENT_OPEN_PREFIX = 'zenith-server-component:';
+/** @public */
 export const SERVER_COMPONENT_CLOSE_PREFIX = '/zenith-server-component:';
 
 /**
  * ساخت marker comment بازشونده.
  */
+/** @public */
 export function makeOpenMarker(name: string): string {
   return `<!--${SERVER_COMPONENT_OPEN_PREFIX}${name}-->`;
 }
@@ -29,6 +32,7 @@ export function makeOpenMarker(name: string): string {
 /**
  * ساخت marker comment بست‌شونده.
  */
+/** @public */
 export function makeCloseMarker(name: string): string {
   return `<!--${SERVER_COMPONENT_CLOSE_PREFIX}${name}-->`;
 }
@@ -46,6 +50,8 @@ export function makeCloseMarker(name: string): string {
  * @param name   نام کامپوننت در registry.
  * @param props  Props پاس‌داده‌شده به render().
  * @returns HTML شامل marker comments.
+ 
+ * @public
  */
 export async function renderServerComponent(
   name: string,

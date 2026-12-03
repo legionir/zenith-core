@@ -6,9 +6,9 @@
 import { _sched } from './scheduler-state';
 import { AGING_THRESHOLD, type Priority } from './scheduler-priority';
 
-
 // ── SchedulerAdapter ──
 
+/** @public */
 export interface SchedulerAdapter {
   schedule(fn: () => void): void;
   flush(): void;
@@ -16,12 +16,14 @@ export interface SchedulerAdapter {
 
 export const _customAdapter: { current: SchedulerAdapter | null } = _sched.customAdapter;
 
+/** @public */
 export function configureScheduler(adapter: SchedulerAdapter | null): void {
   _customAdapter.current = adapter;
 }
 
 // ── Debug/Trace hooks ──
 
+/** @public */
 export interface SchedulerHooks {
   onEffectScheduled?: (effect: () => void, priority: Priority) => void;
   onEffectExecuted?: {
@@ -34,16 +36,19 @@ export interface SchedulerHooks {
   onError?: (effect: () => void, error: unknown) => void;
 }
 
+/** @public */
 export function setSchedulerHooks(hooks: SchedulerHooks | null): void {
   _sched.hooks = hooks;
 }
 
+/** @public */
 export function getSchedulerHooks(): SchedulerHooks | null {
   return _sched.hooks;
 }
 
 // ── scheduleMicrotask ──
 
+/** @public */
 export function scheduleMicrotask(fn: () => void): Promise<void> {
   return Promise.resolve().then(fn);
 }

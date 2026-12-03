@@ -53,6 +53,8 @@
  *
  * @param el عنصر HTML (که باید zen-cloak داشته باشد).
  * @returns تابع Dispose (no-op — این دایرکتیو Effect ندارد).
+ 
+ * @public
  */
 export function processCloak(el: HTMLElement): () => void {
   // FEATURE (v0.5.0): zen-cloak — حذف attribute برای visible شدن عنصر.

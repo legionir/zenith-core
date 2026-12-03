@@ -65,6 +65,8 @@ import { FORBIDDEN_PROPERTIES, isForbiddenIdentifier } from './security-constant
  * در صورت یافتن هر گونه دسترسی ممنوعه، خطا پرتاب می‌کند.
  *
  * @throws Error اگر دسترسی ممنوعه‌ای یافت شود.
+ 
+ * @public
  */
 export function validateAst(node: ASTNode): void {
   switch (node.type) {
@@ -212,6 +214,8 @@ export function validateAst(node: ASTNode): void {
  * @deprecated #119 — نام `validate` با `@zenith/schema.validate(schema, input)`
  * هم‌نام و مبهم بود (این یکی AST را برای sandbox بررسی می‌کند). از `validateAst`
  * استفاده کنید (ZEN-DEPR-049؛ حذف در ۲.۰).
+ 
+ * @public
  */
 export function validate(node: ASTNode): void {
   deprecate('ZEN-DEPR-049', 'validate (@zenith/expressions)', 'validateAst');

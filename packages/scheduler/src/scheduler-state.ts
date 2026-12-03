@@ -41,6 +41,8 @@ interface GlobalSchedulerSingleton {
 /**
  * #34: Register a module instance of @zenith/scheduler and emit a one-time ZEN-0201
  * warning if more than one copy is loaded in the same runtime.
+ 
+ * @public
  */
 export function registerSchedulerInstance(token: object = SCHEDULER_MODULE_TOKEN): number {
   const g = globalThis as unknown as Record<symbol, GlobalSchedulerSingleton | undefined>;
@@ -62,6 +64,7 @@ export function registerSchedulerInstance(token: object = SCHEDULER_MODULE_TOKEN
   return count;
 }
 
+/** @internal */
 export function resetSchedulerInstanceTrackingForTesting(): void {
   const instance = getSchedulerSingleton();
   instance.moduleTokens = new Set([SCHEDULER_MODULE_TOKEN]);

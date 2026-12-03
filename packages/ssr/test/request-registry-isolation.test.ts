@@ -1,6 +1,8 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { createApp } from '@zenith/runtime-core';
 import { clearScheduler, Priority } from '@zenith/scheduler';
+// #56: the devtools registry reset moved to `@zenith/devtools-core/internal`.
+import { clearDevtoolsRegistryInternal } from '@zenith/devtools-core/internal';
 import {
   clearRegistry,
   getAllSignals,
@@ -252,7 +254,7 @@ it('does not lend prepass/route/factory secrets to an installed realm-global Dev
     stopCapture();
     installed.dispose();
     outside.dispose();
-    core.clearDevtoolsRegistryInternal();
+    clearDevtoolsRegistryInternal();
   }
 });
 
@@ -317,7 +319,7 @@ it('does not retain request-local Core listeners, hook handlers or panel payload
     for (const cleanup of panelCleanups) cleanup();
     source.dispose();
     installed.dispose();
-    core.clearDevtoolsRegistryInternal();
+    clearDevtoolsRegistryInternal();
   }
 });
 
@@ -346,7 +348,7 @@ it('cannot snapshot or time-travel outside Core data from a request scope', asyn
   } finally {
     source.dispose();
     installed.dispose();
-    core.clearDevtoolsRegistryInternal();
+    clearDevtoolsRegistryInternal();
   }
 });
 
@@ -411,6 +413,6 @@ it('keeps the global graph and compatibility panel out of 100 real prepass/facto
   } finally {
     for (const stop of stops) stop();
     panel.devtoolsAPI.disable();
-    core.clearDevtoolsRegistryInternal();
+    clearDevtoolsRegistryInternal();
   }
 });

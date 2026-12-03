@@ -9,26 +9,31 @@
 // می‌کنند (تست: test/types.test-d.ts با expectTypeOf).
 
 /** قرارداد آزادسازی (SPEC §۰.۱): هر `createX` یک `X & Disposable` برمی‌گرداند. */
+/** @public */
 export interface Disposable {
   /** آزادسازی؛ باید idempotent باشد. */
   dispose(): void;
 }
 
 /** تابع پاکسازی؛ خروجی هر `registerX`/`onX`/`bindX` (SPEC §۰.۱). */
+/** @public */
 export type Cleanup = () => void;
 
 /** هر ظرف واکنش‌گرای قابل‌خواندن حداقل یک `get()` دارد (ساختاری، DEC-021). */
+/** @public */
 export interface Readable<T = unknown> {
   get(): T;
 }
 
 /** مقدار یا ظرف قابل‌خواندن. `state` این را با نام `MaybeSignal` re-export می‌کند. */
+/** @public */
 export type MaybeReactive<T> = T | Readable<T>;
 
 /**
  * فلگ‌های سراسری `__ZENITH_*` (SPEC §۲.۱). این interface منبع نام‌هاست؛
  * مصرف‌کننده می‌تواند با declaration merging کلید خودش را اضافه کند.
  */
+/** @public */
 export interface ZenithGlobals {
   /** per-#47/DEC-019: `false` یعنی هشدارهای dev (ZEN-DEPR) خاموش شوند. */
   __ZENITH_DEV__?: boolean;

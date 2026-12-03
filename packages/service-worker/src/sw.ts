@@ -25,6 +25,8 @@
 /** @public */
 export type { RouteMatcher, SWRuntimeConfig } from './sw-types';
 /** @public */
+export type { CacheStrategyName } from './strategy-types';
+/** @public */
 export {
   routeMatcherOptions,
   swRuntimeConfigOptions,

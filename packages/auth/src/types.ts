@@ -1,6 +1,7 @@
 import type { Signal, ReadonlySignal } from '@zenith/state';
 
 /** Canonical session/configuration and legacy compatibility contracts; no engine imports. */
+/** @public */
 export interface AuthUser {
   id: string | number;
   name: string;
@@ -10,6 +11,7 @@ export interface AuthUser {
   [key: string]: unknown;
 }
 
+/** @public */
 export interface AuthState {
   /** کاربر فعلی (null اگر لاگین نکرده). */
   user: AuthUser | null;
@@ -27,6 +29,7 @@ export interface AuthState {
   error: string | null;
 }
 
+/** @public */
 export interface AuthConfig {
   /** URL لاگین. */
   loginUrl: string;
@@ -79,6 +82,7 @@ export interface AuthConfig {
   headers?: Record<string, string>;
 }
 
+/** @public */
 export interface User {
   id: string | number;
   name: string;
@@ -88,12 +92,14 @@ export interface User {
   [key: string]: unknown;
 }
 
+/** @public */
 export interface AuthTokens {
   accessToken: string;
   refreshToken?: string;
   expiresAt?: number;
 }
 
+/** @public */
 export interface FunctionalAuthState {
   user: Signal<User | null>;
   tokens: Signal<AuthTokens | null>;
@@ -104,12 +110,14 @@ export interface FunctionalAuthState {
   permissions: ReadonlySignal<string[]>;
 }
 
+/** @public */
 export interface LoginCredentials {
   email: string;
   password: string;
   remember?: boolean;
 }
 
+/** @public */
 export interface RegisterData {
   name: string;
   email: string;
@@ -117,6 +125,7 @@ export interface RegisterData {
   [key: string]: unknown;
 }
 
+/** @public */
 export interface FunctionalAuthConfig {
   endpoints?: {
     login?: string;
@@ -132,6 +141,7 @@ export interface FunctionalAuthConfig {
   loginPath?: string;
 }
 
+/** @public */
 export interface RouteGuard {
   requiresAuth?: boolean;
   roles?: string[];
@@ -140,6 +150,8 @@ export interface RouteGuard {
   redirectTo?: string;
 }
 
+/** @public */
 export type AuthEvent = 'login' | 'logout' | 'token-refresh' | 'token-expired' | 'error';
 
+/** @public */
 export type AuthEventListener = (event: AuthEvent, data?: unknown) => void;

@@ -1,16 +1,21 @@
 import { effect, signal, untrack, type ReadonlySignal, type Signal } from '@zenith/state';
 import { developerError, ErrorCode } from '@zenith/errors';
 
+/** @public */
 export type VirtualListDirection = 'vertical' | 'horizontal';
+/** @public */
 export type ScrollAlignment = 'start' | 'center' | 'end';
+/** @public */
 export type VirtualItemSize<T> = number | ((item: T, index: number) => number);
 
+/** @public */
 export interface VirtualItem<T> {
   item: T;
   index: number;
   offset: number;
 }
 
+/** @public */
 export interface ScrollInfo {
   offset: number;
   viewportSize: number;
@@ -18,6 +23,7 @@ export interface ScrollInfo {
   direction: VirtualListDirection;
 }
 
+/** @public */
 export interface VirtualListOptions<T> {
   items: T[] | Signal<T[]>;
   itemSize: VirtualItemSize<T>;
@@ -53,6 +59,7 @@ export interface VirtualListOptions<T> {
   onItemUpdated?: (node: HTMLElement, item: T, index: number) => void;
 }
 
+/** @public */
 export interface VirtualListState {
   start: number;
   end: number;
@@ -60,6 +67,7 @@ export interface VirtualListState {
   offset: number;
 }
 
+/** @public */
 export interface VirtualListApi<T> {
   readonly items: ReadonlySignal<T[]>;
   readonly visibleItems: ReadonlySignal<VirtualItem<T>[]>;
@@ -164,6 +172,7 @@ function itemChanged(a: unknown, b: unknown): boolean {
  * owns a spacer and a content layer inside `container`; dispose it before
  * removing the container from the DOM.
  */
+/** @public */
 export function createVirtualList<T>(options: VirtualListOptions<T>): VirtualListApi<T> {
   if (typeof document === 'undefined') {
     throw developerError(

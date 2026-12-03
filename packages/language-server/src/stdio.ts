@@ -41,7 +41,12 @@ export function decodeLspMessages(buffer: string): { messages: string[]; rest: s
     let headerEnd = -1;
     for (let i = offset; i + 3 < bytes.length; i++) {
       const a = bytes[i] ?? 0;
-      if (a === 13 && (bytes[i + 1] ?? 0) === 10 && (bytes[i + 2] ?? 0) === 13 && (bytes[i + 3] ?? 0) === 10) {
+      if (
+        a === 13 &&
+        (bytes[i + 1] ?? 0) === 10 &&
+        (bytes[i + 2] ?? 0) === 13 &&
+        (bytes[i + 3] ?? 0) === 10
+      ) {
         headerEnd = i;
         break;
       }
@@ -105,7 +110,7 @@ export function attachStdioTransport(
   server: ZenithLanguageServer,
   options: ZenithStdioTransportOptions & { stdin: Readable; stdout: Writable },
 ): LspStdioTransport;
-/** @deprecated Use `attachStdioTransport(server, { stdin, stdout, ...options })` instead. */
+/** @deprecated Use `attachStdioTransport(server, { stdin, stdout, ...options })` instead.  @public */
 export function attachStdioTransport(
   server: ZenithLanguageServer,
   stdin: Readable,

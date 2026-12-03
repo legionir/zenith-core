@@ -36,6 +36,7 @@ import type { I18n, I18nParams, TCallOptions } from './types';
 // تایپ‌های ساختاری (subset ـ DirectiveDefinition/BindContext ـ runtime-core).
 // ─────────────────────────────────────────────────────────────
 
+/** @public */
 export interface I18nDirectiveBindContext {
   /** مقدار خام attribute */
   readonly expr: string;
@@ -43,6 +44,7 @@ export interface I18nDirectiveBindContext {
   readonly attrName: string;
 }
 
+/** @public */
 export interface I18nDirectiveDefinition {
   name: string;
   priority?: number;
@@ -52,6 +54,7 @@ export interface I18nDirectiveDefinition {
 }
 
 /** ورودی ساختراهای دایرکتیو — sanitizeHtml اختیاری برای zen-t-html. */
+/** @public */
 export interface I18nDirectiveOptions {
   /**
    * sanitizer سفارشی برای zen-t-html (مثلاً sanitizeHTML از @zenith/security).
@@ -65,6 +68,7 @@ export interface I18nDirectiveOptions {
 // ─────────────────────────────────────────────────────────────
 
 /** Escape کامل محتوای HTML (پیش‌فرض امن برای zen-t-html). */
+/** @public */
 export function escapeHtmlStrict(html: string): string {
   return html
     .replace(/&/g, '&amp;')
@@ -138,6 +142,7 @@ function readTranslationInputs(el: HTMLElement): {
  * ساخت تعریف‌های دایرکتیو zen-t* برای یک نمونهٔ I18n.
  * پلاگین (install) آن‌ها را با `app.directive(def)` ثبت و cleanupها را نگه می‌دارد.
  */
+/** @public */
 export function createI18nDirectives(
   i18n: I18n,
   options: I18nDirectiveOptions = {},
@@ -271,6 +276,7 @@ export function createI18nDirectives(
  * (با برند ZENITH_READABLE، پس createEvalContext آن‌ها را .get() unwrap می‌کند
  * و reactive می‌شوند).
  */
+/** @public */
 export function i18nStateGlobals(i18n: I18n): Record<string, unknown> {
   return {
     t: (key: string, params?: I18nParams, o?: TCallOptions) => i18n.t(key, params, o),

@@ -21,6 +21,7 @@ const _configUnified: {
 } = { itemHeight: true, buffer: true, direction: true };
 void _configUnified;
 
+/** @public */
 export interface VirtualRange {
   start: number;
   end: number;
@@ -28,6 +29,7 @@ export interface VirtualRange {
   totalHeight: number;
 }
 
+/** @public */
 export interface VirtualListController {
   /**
    * #116 cleanup protocol: controller قابل‌صدازدن است (امضای `Cleanup`) —

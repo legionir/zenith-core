@@ -24,12 +24,12 @@ import {
   type DelegationPhase,
 } from './binding-cache';
 
-
 /**
  * #48 — جداسازی وابستگی معکوس `events -> router`.
  * هندلر ناوبری لینک‌های `[zen-link]` از بیرون (توسط `@zenith/runtime` یا `@zenith/router`)
  * تزریق می‌شود تا `@zenith/events` هیچ وابستگی مستقیمی به `@zenith/router` نداشته باشد.
  */
+/** @public */
 export type LinkNavigationHandler = (path: string) => void | Promise<void>;
 
 let _linkNavigationHandler: LinkNavigationHandler | null = null;
@@ -38,6 +38,7 @@ let _linkNavigationHandler: LinkNavigationHandler | null = null;
  * ثبت هندلر ناوبری برای لینک‌های `[zen-link]`.
  * یک تابع `Cleanup` idempotent برمی‌گرداند (#116).
  */
+/** @public */
 export function setLinkNavigationHandler(handler: LinkNavigationHandler | null): () => void {
   const prev = _linkNavigationHandler;
   _linkNavigationHandler = handler;
@@ -51,6 +52,7 @@ export function setLinkNavigationHandler(handler: LinkNavigationHandler | null):
   };
 }
 
+/** @public */
 export function getLinkNavigationHandler(): LinkNavigationHandler | null {
   return _linkNavigationHandler;
 }
@@ -58,7 +60,10 @@ export function getLinkNavigationHandler(): LinkNavigationHandler | null {
 /**
  * FIX (v1.2.7): Per-element cache of timed (debounced/throttled) handlers.
  */
-export type TimedHandlerCache = Map<HTMLElement, Map<string, TimedHandler & { cancel: () => void }>>;
+export type TimedHandlerCache = Map<
+  HTMLElement,
+  Map<string, TimedHandler & { cancel: () => void }>
+>;
 
 /**
  * پردازش یک رویداد delegate‌شده.

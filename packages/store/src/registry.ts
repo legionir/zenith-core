@@ -42,6 +42,7 @@ export function useStorePlugin(plugin: StorePlugin): () => void {
   storeRegistry.own(release);
   return release;
 }
+/** @public */
 export function getStore<S = unknown, G = Record<never, never>, A = Record<never, never>>(
   id: string,
 ): Store<S, G, A> | undefined {
@@ -49,21 +50,25 @@ export function getStore<S = unknown, G = Record<never, never>, A = Record<never
 }
 
 /** #118: ثبت مستقیم Store در رجیستری با بازگشت Cleanup idempotent. */
+/** @public */
 export function registerStore<S, G, A>(name: string, store: Store<S, G, A>): () => void {
   return storeRegistry.register(name, store);
 }
 
 /** #118: بررسی وجود Store ثبت‌شده (`hasX`). */
+/** @public */
 export function hasStore(name: string): boolean {
   return storeRegistry.has(name);
 }
 
 /** #118: فهرست نام تمام Storeهای ثبت‌شده (`listXs`). */
+/** @public */
 export function listStores(): string[] {
   return Array.from(storeRegistry.keys());
 }
 
 /** #118: حذف یک Store با نام از رجیستری (`unregisterX`). */
+/** @public */
 export function unregisterStore(name: string): boolean {
   const existing = storeRegistry.get(name);
   if (!existing) return false;
@@ -75,6 +80,7 @@ export function unregisterStore(name: string): boolean {
 /**
  * پاکسازی همه‌ی store ها (برای تست‌ها).
  */
+/** @public */
 export function clearStores(): void {
   deprecate('ZEN-DEPR-059', 'clearStores', 'resetForTesting() (@zenith/testing)');
   clearStoresInternal();

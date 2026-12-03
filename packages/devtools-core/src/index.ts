@@ -33,7 +33,6 @@ export {
 export {
   DEVTOOLS_HOOK_VERSION,
   type DevtoolsCoreOptions,
-  devtoolsCoreOptions,
   DEVTOOLS_CORE_DEFAULTS,
   devtoolsCoreOptionsSchema,
   resolveDevtoolsCoreOptions,
@@ -59,7 +58,6 @@ export {
   getStateTimeline,
   onStateChange,
   clearRegistry,
-  clearDevtoolsRegistryInternal,
   clearDevtoolsRegistry,
 } from './core-registry';
 export { snapshot, restore, replay } from './core-timetravel';

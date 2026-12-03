@@ -7,6 +7,7 @@ import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { conditionTarget, distName, entryFor, isDualEntry } from '../lib/exports-shape.mjs';
 import { collectTypeOnlyReexports, restoreTypeOnlyReexports } from '../lib/dts-bundle.mjs';
+import { collectReexportReleaseTags, restoreReexportReleaseTags } from '../lib/dts-bundle.mjs';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { attwAll } from '../attw-all.mjs';
@@ -82,6 +83,87 @@ describe('#74 d.ts bundling keeps type-only re-exports type-only', () => {
     const typeOnly = collectTypeOnlyReexports(dir);
     expect(typeOnly.get('@zenith/ext')?.has('Both') ?? false).toBe(false);
     rmSync(dir, { recursive: true, force: true });
+  });
+});
+
+describe('#56 d.ts bundling keeps release tags on namespace / third-party re-exports', () => {
+  function scratch(files) {
+    const dir = mkdtempSync(join(tmpdir(), 'dts-'));
+    for (const [name, body] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), body);
+    }
+    return dir;
+  }
+
+  it('collects namespace tags and third-party tags, never workspace named re-exports', () => {
+    const dir = scratch({
+      'index.d.ts':
+        "/** @public */\nexport * as actions from '@zenith/actions';\n" +
+        '/** @public */\nexport { expect };\n' +
+        "import { expect } from '@playwright/test';\n" +
+        "/** @public */\nexport { createApp } from '@zenith/runtime-core';\n",
+      'minimal.d.ts':
+        "import * as events from '@zenith/events';\n" +
+        "import { createApp } from '@zenith/runtime-core';\n" +
+        '/** @public */\nexport { createApp, events };\n',
+    });
+    const tags = collectReexportReleaseTags(dir);
+    expect([...tags.entries()].sort()).toEqual([
+      ['actions', 'public'],
+      ['events', 'public'],
+      ['expect', 'public'],
+    ]);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it('re-attaches the tag above the bundled namespace / third-party statement only', () => {
+    const tags = new Map([
+      ['actions', 'public'],
+      ['events', 'public'],
+      ['expect', 'public'],
+    ]);
+    const bundled =
+      "import * as actions from '@zenith/actions';\n" +
+      'export { actions };\n' +
+      "import * as events from '@zenith/events';\n" +
+      'export { events };\n' +
+      "export { expect } from '@playwright/test';\n" +
+      '/** @public */\ndeclare const PRESET: readonly ["x"];\n' +
+      'export { PRESET };\n';
+    expect(restoreReexportReleaseTags(bundled, tags)).toBe(
+      "import * as actions from '@zenith/actions';\n" +
+        '/** @public */\n' +
+        'export { actions };\n' +
+        "import * as events from '@zenith/events';\n" +
+        '/** @public */\n' +
+        'export { events };\n' +
+        '/** @public */\n' +
+        "export { expect } from '@playwright/test';\n" +
+        '/** @public */\ndeclare const PRESET: readonly ["x"];\n' +
+        'export { PRESET };\n',
+    );
+  });
+
+  it('leaves local declarations and mixed-tag statements alone', () => {
+    const tags = new Map([
+      ['actions', 'public'],
+      ['other', 'internal'],
+    ]);
+    const bundled =
+      "import * as actions from '@zenith/actions';\n" +
+      'export { actions };\n' +
+      "export { actions, other } from '@zenith/actions';\n" +
+      '/** @public */\ndeclare const local: 1;\n' +
+      'export { local };\n';
+    expect(restoreReexportReleaseTags(bundled, tags)).toBe(
+      "import * as actions from '@zenith/actions';\n" +
+        '/** @public */\n' +
+        'export { actions };\n' +
+        "export { actions, other } from '@zenith/actions';\n" +
+        '/** @public */\ndeclare const local: 1;\n' +
+        'export { local };\n',
+    );
   });
 });
 

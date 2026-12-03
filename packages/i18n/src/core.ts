@@ -78,6 +78,7 @@ const i18nByApp = new WeakMap<object, I18n>();
  * دسترسی آخر به instance فعلی — از context برنامه (app.use(i18nPlugin))
  * یا آخرین createI18n. هدف: در directive/expression بتوان instance یافت.
  */
+/** @public */
 export function useI18n(): I18n {
   if (!activeI18n) {
     throw createReservedError('ZEN-1313', { details: { locale: '(none — no instance)' } });
@@ -86,6 +87,7 @@ export function useI18n(): I18n {
 }
 
 /** صرفاً برای plugin ثبت خودکار — app و instance را گره می‌زند. */
+/** @public */
 export function bindI18nToApp(app: object, i18n: I18n): void {
   i18nByApp.set(app, i18n);
 }
@@ -105,6 +107,7 @@ export function __resetActiveI18n(next: I18n | null): void {
  *   از طریق detectLocale بعداً تعویض شود (در plugin or user call).
  * - timeZone: ثابت از options (SSR: 'UTC').
  */
+/** @public */
 export function createI18n(input: I18nOptions = {}): I18n {
   // #52: مرز اعتبارسنجی با schema (ورودی نامعتبر ⇒ ZEN-1100 category validation)
   i18nOptionsSchema.resolve(input);
@@ -438,7 +441,9 @@ export function createI18n(input: I18nOptions = {}): I18n {
         bag !== null &&
         ('params' in bag ||
           (('locale' in bag || 'default' in bag) &&
-            Object.keys(bag).every((k) => k === 'locale' || k === 'default' || k === 'count' || k === 'params')));
+            Object.keys(bag).every(
+              (k) => k === 'locale' || k === 'default' || k === 'count' || k === 'params',
+            )));
       const params: I18nParams = canonical
         ? ((paramsOrOptions as TCallOptions & { params?: I18nParams }).params ?? {})
         : (paramsOrOptions as I18nParams);
@@ -458,7 +463,8 @@ export function createI18n(input: I18nOptions = {}): I18n {
       if (typeof localeOrOptions === 'string') {
         deprecate('ZEN-DEPR-069', 'te(key, locale)', 'te(key, { locale })');
       }
-      const localeOverride = typeof localeOrOptions === 'string' ? localeOrOptions : localeOrOptions?.locale;
+      const localeOverride =
+        typeof localeOrOptions === 'string' ? localeOrOptions : localeOrOptions?.locale;
       return locateMessage(key, localeOverride ?? localeSig.get()) !== undefined;
     },
 
@@ -466,7 +472,8 @@ export function createI18n(input: I18nOptions = {}): I18n {
       if (typeof localeOrOptions === 'string') {
         deprecate('ZEN-DEPR-069', 'tm(key, locale)', 'tm(key, { locale })');
       }
-      const localeOverride = typeof localeOrOptions === 'string' ? localeOrOptions : localeOrOptions?.locale;
+      const localeOverride =
+        typeof localeOrOptions === 'string' ? localeOrOptions : localeOrOptions?.locale;
       return locateMessage(key, localeOverride ?? localeSig.get());
     },
 
@@ -694,6 +701,7 @@ function pathLocale(ctx?: DetectContext): string | undefined {
  * (مانند الگوی hydrate.ts؛ پلاگین به‌صورت پیش‌فرض پس از مصرف پاک می‌کند).
  * در محیط غیر-Browser یا وقتی payload نامعتبر باشد null برمی‌گرداند (SSR-safe).
  */
+/** @public */
 export function readSsrI18nData(): SsrI18nData | null {
   if (typeof window === 'undefined') return null;
   const raw = (window as unknown as Record<string, unknown>)['__ZENITH_I18N__'];
@@ -708,6 +716,7 @@ export function readSsrI18nData(): SsrI18nData | null {
 }
 
 /** پاک‌سازی `window.__ZENITH_I18N__` پس از مصرف (جلوگیری از رشد حافظه/replay). */
+/** @public */
 export function clearSsrI18nData(): void {
   if (typeof window === 'undefined') return;
   delete (window as unknown as Record<string, unknown>)['__ZENITH_I18N__'];
@@ -729,6 +738,7 @@ export function clearSsrI18nData(): void {
  *
  * Cleanup: دایرکتیوها unregister و موتور dispose می‌شود.
  */
+/** @public */
 export function i18nPlugin(opts: I18nOptions = {}) {
   return {
     name: 'zenith:i18n',

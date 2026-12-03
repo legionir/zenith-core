@@ -3,8 +3,10 @@
 // تایپ‌های transition — استخراج مکانیکی از transition.ts،
 // بدون تغییر رفتار (#40).
 
+/** @public */
 export type TransitionDirection = 'enter' | 'leave';
 
+/** @public */
 export interface TransitionClasses {
   /** کلاس حالت آغاز ورود. */
   enterFrom?: string;
@@ -20,6 +22,7 @@ export interface TransitionClasses {
   leaveTo?: string;
 }
 
+/** @public */
 export interface TransitionOptions {
   /** مدت زمان transition به میلی‌ثانیه (پیش‌فرض: 300) — فقط fallback. */
   duration?: number;
@@ -40,6 +43,7 @@ export interface TransitionOptions {
 }
 
 /** نتیجه اجرای یک transition قابل انتظار و قابل لغو. */
+/** @public */
 export interface TransitionRun {
   /** پس از اتمام طبیعی یا لغو transition resolve می‌شود. */
   readonly finished: Promise<void>;
@@ -53,6 +57,7 @@ export interface TransitionRun {
 }
 
 /** کنترلر reusable برای اجرای transition روی عناصر متعدد. */
+/** @public */
 export interface TransitionController {
   /** اجرای transition ورود. */
   enter(element: HTMLElement): TransitionRun;
@@ -85,6 +90,7 @@ export interface TransitionController {
  * @param duration مدت زمان fallback به میلی‌ثانیه (پیش‌فرض: 300).
  * @param onComplete callback بعد از پایان transition (پایان موفق).
  * @returns تابع cancel.
+ * @public
  */
 export interface LegacyDirectionOptions {
   /** نام transition (مثل 'fade'). */

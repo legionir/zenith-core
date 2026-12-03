@@ -8,6 +8,7 @@ import { createTransition } from './transition-core';
 import type { TransitionDirection } from './transition-types';
 
 // ── CSS Transition Names ──
+/** @public */
 export const TRANSITION_NAMES = new Set<string>(['fade', 'slide', 'scale', 'slide-fade']);
 
 /**
@@ -17,6 +18,8 @@ export const TRANSITION_NAMES = new Set<string>(['fade', 'slide', 'scale', 'slid
  *
  * @param easing رشته easing
  * @returns easing معتبر یا 'ease' پیش‌فرض
+ 
+ * @public
  */
 export function validateEasing(easing: string): EffectTiming['easing'] {
   const builtin = [
@@ -47,6 +50,7 @@ export function validateEasing(easing: string): EffectTiming['easing'] {
  * @param duration مدت زمان به میلی‌ثانیه
  * @param staggerDelay تأخیر بین هر عنصر به میلی‌ثانیه (پیش‌فرض: 50)
  * @returns Promise که بعد از پایان همه transitionها resolve می‌شود
+ * @public
  */
 export interface AnimateGroupOptions {
   /** جهت transition. */
@@ -59,8 +63,9 @@ export interface AnimateGroupOptions {
   staggerDelay?: number;
 }
 
+/** @public */
 export function animateGroup(elements: HTMLElement[], options: AnimateGroupOptions): Promise<void>;
-/** @deprecated #55 — امضای positional؛ از `animateGroup(elements, { direction, name })` استفاده کنید. */
+/** @deprecated #55 — امضای positional؛ از `animateGroup(elements, { direction, name })` استفاده کنید.  @public */
 export function animateGroup(
   elements: HTMLElement[],
   direction: TransitionDirection,

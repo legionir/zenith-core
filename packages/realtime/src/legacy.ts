@@ -1,7 +1,16 @@
 import { createRealtime as createClient } from './realtime';
 import { injectRealtimeMessage } from './testing';
 import type { Realtime, RealtimeOptions } from './types';
-export type { RealtimeOptions, RealtimeStatus } from './types';
+export type {
+  Realtime,
+  RealtimeOptions,
+  RealtimeStatus,
+  RealtimeClock,
+  ReconnectOptions,
+  SocketTransport,
+  SseTransport,
+  RealtimeEvent,
+} from './types';
 /** @deprecated Import Realtime from @zenith/realtime. @public */
 export interface RealtimeClient<T = unknown> extends Realtime<T> {
   /** @deprecated Use @zenith/realtime/testing; this never opens a connection. */

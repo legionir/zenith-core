@@ -72,6 +72,7 @@ function attrsOf(el: HTMLElement): Parameters<typeof parsePersistAttr>[1] {
   };
 }
 
+/** @public */
 export function processPersist(
   el: HTMLElement,
   keyExpr: string,

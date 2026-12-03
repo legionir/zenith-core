@@ -3,7 +3,8 @@
 // اجرای صف (flushQueue/flushSync)، شمارش، پاک‌سازی و afterFlush —
 // استخراج مکانیکی از scheduler.ts، بدون تغییر رفتار (#40).
 
-import { ZenithError, emitError, isErrorRouted, deprecate, onGlobalReset } from '@zenith/errors';
+import { ZenithError, emitError, deprecate, onGlobalReset } from '@zenith/errors';
+import { isErrorRouted } from '@zenith/errors/internal';
 import { normalizePriority, MAX_FLUSH_ITERATIONS, type PriorityInput } from './scheduler-priority';
 import { _customAdapter } from './scheduler-adapter';
 import { _sched, queue, afterFlushCallbacks, getEffectivePriority } from './scheduler-state';
@@ -115,6 +116,7 @@ export function flushQueue(): void {
 /**
  * اجرای اجباری و Synchronous صف.
  */
+/** @public */
 export function flushSync(): void {
   if (_sched.isFlushing) return;
   const adapter = _customAdapter.current;
@@ -128,6 +130,7 @@ export function flushSync(): void {
 /**
  * بررسی اینکه آیا Taskهای در انتظار وجود دارد.
  */
+/** @public */
 export function hasPendingEffects(): boolean {
   return queue.size > 0;
 }
@@ -135,6 +138,7 @@ export function hasPendingEffects(): boolean {
 /**
  * تعداد Taskهای در انتظار.
  */
+/** @public */
 export function pendingEffectCount(): boolean extends never ? never : number {
   return queue.size;
 }
@@ -142,6 +146,7 @@ export function pendingEffectCount(): boolean extends never ? never : number {
 /**
  * تعداد Taskهای در انتظار در یک اولویت مشخص.
  */
+/** @public */
 export function pendingEffectsByPriority(priority: PriorityInput): number {
   const normalized = normalizePriority(priority);
   let count = 0;
@@ -154,6 +159,7 @@ export function pendingEffectsByPriority(priority: PriorityInput): number {
 /**
  * پاکسازی کامل Scheduler.
  */
+/** @public */
 export function clearScheduler(): void {
   deprecate('ZEN-DEPR-063', 'clearScheduler', 'resetForTesting() (@zenith/testing)');
   clearSchedulerInternal();
@@ -175,6 +181,7 @@ export function clearSchedulerInternal(): void {
 /**
  * ثبت callback بعد از flush.
  */
+/** @public */
 export function afterFlush(cb: () => void): () => void {
   afterFlushCallbacks.push(cb);
   return () => {

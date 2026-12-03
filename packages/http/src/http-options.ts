@@ -10,6 +10,7 @@ import type { CacheConfig, HttpProgressEvent, HttpRequestOptions, RetryConfig } 
 // Options Schemas & Defaults (#52)
 // ============================================================
 
+/** @public */
 export const retryConfigOptions = defineOptions<Required<RetryConfig>>(
   'RetryConfig',
   s.object({
@@ -23,11 +24,15 @@ export const retryConfigOptions = defineOptions<Required<RetryConfig>>(
   }),
 );
 
+/** @public */
 export const RETRY_CONFIG_DEFAULTS = retryConfigOptions.DEFAULTS;
+/** @public */
 export const retryConfigSchema = retryConfigOptions.schema;
+/** @public */
 export const resolveRetryConfig = (cfg?: unknown): Required<RetryConfig> =>
   retryConfigOptions.resolve(cfg);
 
+/** @public */
 export const cacheConfigOptions = defineOptions<CacheConfig>(
   'CacheConfig',
   s.object({
@@ -37,10 +42,14 @@ export const cacheConfigOptions = defineOptions<CacheConfig>(
   }),
 );
 
+/** @public */
 export const CACHE_CONFIG_DEFAULTS = cacheConfigOptions.DEFAULTS;
+/** @public */
 export const cacheConfigSchema = cacheConfigOptions.schema;
+/** @public */
 export const resolveCacheConfig = (cfg?: unknown): CacheConfig => cacheConfigOptions.resolve(cfg);
 
+/** @public */
 export const zenithHttpOptionsSchema = s.object({
   baseURL: s.optional(s.string()),
   timeout: s.optional(s.duration({ min: 0 })),
@@ -53,6 +62,7 @@ export const zenithHttpOptionsSchema = s.object({
   fetchImpl: s.optional(s.fn() as unknown as Schema<typeof fetch>),
 });
 
+/** @public */
 export const httpRequestOptions = defineOptions<HttpRequestOptions>(
   'HttpRequestOptions',
   s.object({
@@ -98,7 +108,10 @@ export const httpRequestOptions = defineOptions<HttpRequestOptions>(
   }),
 );
 
+/** @public */
 export const HTTP_REQUEST_OPTIONS_DEFAULTS = httpRequestOptions.DEFAULTS;
+/** @public */
 export const httpRequestOptionsSchema = httpRequestOptions.schema;
+/** @public */
 export const resolveHttpRequestOptions = (opts?: unknown): HttpRequestOptions =>
   httpRequestOptions.resolve(opts);

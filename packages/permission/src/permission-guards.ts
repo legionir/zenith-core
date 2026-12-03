@@ -6,7 +6,6 @@
 import { logger } from '@zenith/logger';
 import { getPermissionManager } from './permission-registry';
 
-
 /**
  * IMP-PRM-03 (v1.3.0): Route guard factory for router integration.
  *
@@ -25,6 +24,8 @@ import { getPermissionManager } from './permission-registry';
  * @param permission The permission expression to check.
  * @param redirectTo The fallback path when access is denied (default: '/unauthorized').
  * @returns Navigation guard function: (to, from) => true | string.
+ 
+ * @public
  */
 export function requirePermission(
   permission: string,
@@ -64,6 +65,8 @@ export function requirePermission(
  * @param role The role expression to check (e.g. 'admin', 'any(admin,editor)').
  * @param redirectTo The fallback path when access is denied (default: '/unauthorized').
  * @returns Navigation guard function: (to, from) => true | string.
+ 
+ * @public
  */
 export function requireRole(
   role: string,
@@ -99,12 +102,14 @@ export function requireRole(
  * @param permissionOrRole permission یا role مورد نیاز.
  * @param options نوع گارد (`type`: 'permission' یا 'role') و `failOpen`.
  * @returns تابع guard.
+ 
+ * @public
  */
 export function createGuard(
   permissionOrRole: string,
   options?: { type?: 'permission' | 'role'; failOpen?: boolean },
 ): () => boolean;
-/** @deprecated #55 — positional form; use `createGuard(permissionOrRole, { type, failOpen })`. */
+/** @deprecated #55 — positional form; use `createGuard(permissionOrRole, { type, failOpen })`.  @public */
 export function createGuard(
   permissionOrRole: string,
   type: 'permission' | 'role',
@@ -112,10 +117,12 @@ export function createGuard(
 ): () => boolean;
 export function createGuard(
   permissionOrRole: string,
-  typeOrOptions: 'permission' | 'role' | { type?: 'permission' | 'role'; failOpen?: boolean } = 'permission',
+  typeOrOptions:
+    'permission' | 'role' | { type?: 'permission' | 'role'; failOpen?: boolean } = 'permission',
   options: { failOpen?: boolean } = {},
 ): () => boolean {
-  const type = typeof typeOrOptions === 'string' ? typeOrOptions : (typeOrOptions.type ?? 'permission');
+  const type =
+    typeof typeOrOptions === 'string' ? typeOrOptions : (typeOrOptions.type ?? 'permission');
   // SEC FIX (v1.2.6): SEC-A5 — fail-closed by default. Previously, when no
   // PermissionManager had been created (e.g. before auth bootstrapped), the
   // guard returned `true` and granted access to anyone. That is a foot-gun:
@@ -123,7 +130,8 @@ export function createGuard(
   // silently disable every guard in the app. The default is now `false`
   // (deny). Callers that genuinely want the legacy fail-open behaviour can
   // pass `{ failOpen: true }`.
-  const failOpen = (typeof typeOrOptions === 'string' ? options.failOpen : typeOrOptions.failOpen) === true;
+  const failOpen =
+    (typeof typeOrOptions === 'string' ? options.failOpen : typeOrOptions.failOpen) === true;
   return () => {
     const manager = getPermissionManager();
     if (!manager) {

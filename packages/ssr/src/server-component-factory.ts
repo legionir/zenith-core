@@ -21,6 +21,8 @@ import type { ServerComponent } from './server-component-types';
  *
  * @param name   نام کامپوننت.
  * @param render تابع رندر.
+ 
+ * @public
  */
 export function defineServerComponent(
   name: string,

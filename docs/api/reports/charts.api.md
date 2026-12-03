@@ -72,7 +72,7 @@ export interface ChartSeries {
 // @public (undocumented)
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'scatter';
 
-// @public
+// @public (undocumented)
 export function createChart(el: HTMLElement, options: ChartOptions): Chart;
 
 // @public
@@ -91,7 +91,7 @@ export { prefersReducedMotion }
 // @public (undocumented)
 export function processChart(el: HTMLElement, expr: string, context: Record<string, unknown>): () => void;
 
-// @public
+// @public (undocumented)
 export function renderChartSvg(options: ChartOptions, data: ChartRow[]): string;
 
 // (No @packageDocumentation comment for this package)

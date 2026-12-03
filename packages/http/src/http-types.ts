@@ -8,12 +8,14 @@
 // ============================================================
 
 /** #129: رویداد پیشرفت آپلود یا دانلود HTTP. */
+/** @public */
 export interface HttpProgressEvent {
   loaded: number;
   total: number;
   percent: number;
 }
 
+/** @public */
 export interface ZenithHttpOptions {
   /** Base URL prepended to relative paths */
   baseURL?: string;
@@ -64,6 +66,7 @@ export const REQUEST_INIT_ALLOWLIST: ReadonlyArray<keyof RequestInit> = Object.f
 // #54: Zenith-specific options live under `zenith?: ZenithHttpOptions` so standard
 // `RequestInit['cache']` (`RequestCache`) and `zenith.cache` (`CacheConfig`) do not collide.
 // Top-level Zenith fields remain supported as deprecated aliases for backward compatibility.
+/** @public */
 export interface HttpRequestOptions extends Omit<RequestInit, 'cache'> {
   /** #54: Namespace for Zenith-specific HTTP options */
   zenith?: ZenithHttpOptions;
@@ -90,6 +93,7 @@ export interface HttpRequestOptions extends Omit<RequestInit, 'cache'> {
   fetchImpl?: typeof fetch;
 }
 
+/** @public */
 export interface RetryConfig {
   /** Maximum number of retry attempts */
   maxAttempts?: number;
@@ -101,6 +105,7 @@ export interface RetryConfig {
   retryOn?: number[];
 }
 
+/** @public */
 export interface CacheConfig {
   /** Enable caching for this request */
   enabled?: boolean;
@@ -110,6 +115,7 @@ export interface CacheConfig {
   key?: string;
 }
 
+/** @public */
 export interface HttpResponse<T = unknown> {
   data: T;
   status: number;
@@ -118,6 +124,7 @@ export interface HttpResponse<T = unknown> {
   config: HttpRequestOptions;
 }
 
+/** @public */
 export interface HttpError extends Error {
   status?: number;
   statusText?: string;
@@ -125,10 +132,67 @@ export interface HttpError extends Error {
   config?: HttpRequestOptions;
 }
 
+import type { Signal } from '@zenith/state';
+
+/**
+ * Client facade returned by `http` (`@zenith/http`): the canonical
+ * `(url, options?)` form plus the deprecated positional overloads (#55).
+ * Declared explicitly (GH#56) so the `http` const's type does not leak
+ * `typeof httpPost/httpPut/httpPatch` — those helpers stay module-local.
+ * @public
+ */
+export interface HttpClient {
+  get<T = unknown>(url: string, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+  post<T = unknown>(
+    url: string,
+    options?: HttpRequestOptions & { data?: unknown },
+  ): Promise<HttpResponse<T>>;
+  /** @deprecated #55 — positional form; use `http.post(url, { data, ...options })`. */
+  post<T = unknown>(
+    url: string,
+    data?: unknown,
+    options?: HttpRequestOptions,
+  ): Promise<HttpResponse<T>>;
+  put<T = unknown>(
+    url: string,
+    options?: HttpRequestOptions & { data?: unknown },
+  ): Promise<HttpResponse<T>>;
+  /** @deprecated #55 — positional form; use `http.put(url, { data, ...options })`. */
+  put<T = unknown>(
+    url: string,
+    data?: unknown,
+    options?: HttpRequestOptions,
+  ): Promise<HttpResponse<T>>;
+  patch<T = unknown>(
+    url: string,
+    options?: HttpRequestOptions & { data?: unknown },
+  ): Promise<HttpResponse<T>>;
+  /** @deprecated #55 — positional form; use `http.patch(url, { data, ...options })`. */
+  patch<T = unknown>(
+    url: string,
+    data?: unknown,
+    options?: HttpRequestOptions,
+  ): Promise<HttpResponse<T>>;
+  delete<T = unknown>(url: string, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+  /** Create a reactive resource that auto-updates on refetch. */
+  resource<T = unknown>(
+    url: string,
+    options?: HttpRequestOptions,
+  ): {
+    data: Signal<T | null>;
+    loading: Signal<boolean>;
+    error: Signal<HttpError | null>;
+    refetch: () => Promise<void>;
+  };
+}
+
+/** @public */
 export type RequestInterceptor = (
   config: HttpRequestOptions,
 ) => HttpRequestOptions | Promise<HttpRequestOptions>;
 
+/** @public */
 export type ResponseInterceptor = (response: HttpResponse) => HttpResponse | Promise<HttpResponse>;
 
+/** @public */
 export type ErrorInterceptor = (error: HttpError) => void | Promise<void>;

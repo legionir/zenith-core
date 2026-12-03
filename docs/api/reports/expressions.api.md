@@ -7,7 +7,7 @@
 // @public
 export function assertType<T>(value: unknown, guard: (v: unknown) => v is T): value is T;
 
-// @public
+// @public (undocumented)
 export type ASTNode = {
     type: 'Literal';
     value: unknown;
@@ -64,7 +64,7 @@ export type ASTNode = {
     body: ASTNode;
 };
 
-// @public
+// @public (undocumented)
 function clearCache(): void;
 export { clearCache }
 export { clearCache as clearExpressionCache }
@@ -95,13 +95,13 @@ export function evaluateExpression(expr: string, context: object): unknown;
 // @public (undocumented)
 export type ExpressionType = 'string' | 'number' | 'boolean' | 'null' | 'undefined' | 'object' | 'array' | 'function' | 'unknown';
 
-// @public
+// @public (undocumented)
 export const FORBIDDEN_IDENTIFIERS: readonly string[];
 
-// @public
+// @public (undocumented)
 export const FORBIDDEN_PROPERTIES: readonly string[];
 
-// @public
+// @public (undocumented)
 export function getCacheSize(): number;
 
 // @public (undocumented)
@@ -119,49 +119,11 @@ export function inferType(value: unknown): ExpressionType;
 // @public
 export function isAssignableTo(value: unknown, expected: ExpressionType): boolean;
 
-// @public
+// @public (undocumented)
 export function isForbiddenIdentifier(name: string): boolean;
 
-// @internal
-export function lex(input: string): Token[];
-
-// @internal
-export class Parser {
-    constructor(input: string);
-    parse(): ASTNode;
-}
-
-// @public
+// @public (undocumented)
 export function sanitizeExpression(expr: string): string;
-
-// @internal
-export type Token = {
-    start: number;
-    end: number;
-} & ({
-    type: TokenType.Number;
-    value: number;
-} | {
-    type: TokenType.String | TokenType.Identifier | TokenType.Punctuator;
-    value: string;
-} | {
-    type: TokenType.EOF;
-    value: null;
-});
-
-// @internal
-export enum TokenType {
-    // (undocumented)
-    EOF = 4,
-    // (undocumented)
-    Identifier = 2,
-    // (undocumented)
-    Number = 0,
-    // (undocumented)
-    Punctuator = 3,
-    // (undocumented)
-    String = 1
-}
 
 // @public (undocumented)
 export interface TypeCheckResult {

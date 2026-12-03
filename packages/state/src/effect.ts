@@ -46,7 +46,7 @@ import { emitError } from './error';
 import { _getStateRuntime } from './runtime-state';
 // #115 (DEC-031): علامت routed تا scheduler خطای rethrowشدهٔ effect را دوباره
 // emit نکند (history تکراری نشود).
-import { markErrorRouted } from '@zenith/errors';
+import { markErrorRouted } from '@zenith/errors/internal';
 
 /**
  * IMP-07 (v1.3.0): Global error handler برای Effectها.

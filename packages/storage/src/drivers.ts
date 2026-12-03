@@ -13,6 +13,7 @@ import { deprecate } from '@zenith/errors';
 import type { CookieOptions, DriverName, IDBOptions, StorageDriver } from './types';
 
 /** درایور حافظه‌ای فرّار (پیش‌فرض SSR و fallback). */
+/** @public */
 export function memoryDriver(): StorageDriver {
   const map = new Map<string, string>();
   return {
@@ -74,10 +75,13 @@ function webDriver(name: 'local' | 'session'): StorageDriver {
   };
 }
 
+/** @public */
 export const localDriver: StorageDriver = webDriver('local');
+/** @public */
 export const sessionDriver: StorageDriver = webDriver('session');
 
 /** ساخت رشتهٔ کوکی از گزینه‌ها (SPEC: sameSite Strict، secure true، path /). */
+/** @public */
 export function buildCookieString(
   key: string,
   value: string,
@@ -98,6 +102,7 @@ export function buildCookieString(
  * هشدار امنیتی: کوکی‌نویسی کلاینت هرگز HttpOnly نمی‌تواند باشد — توکن
  * sessions هرگز به این درایور سپرده نمی‌شود (docs/security/auth.md، #62).
  */
+/** @public */
 export function cookieDriver(opts?: CookieOptions): StorageDriver {
   const readAll = (): Map<string, string> => {
     const map = new Map<string, string>();
@@ -165,11 +170,13 @@ function reqAsPromise(req: IdbReq): Promise<unknown> {
   });
 }
 
+/** @public */
 export interface IndexedDBDriver extends StorageDriver {
   /** subscribe به خطاهای نوشتن/تراکنش (createStorage به logger وصل می‌کند). */
   onWriteError(cb: (err: unknown) => void): void;
 }
 
+/** @public */
 export function indexedDBDriver(options: IDBOptions = {}): IndexedDBDriver {
   const dbName = options.db ?? 'zenith-storage';
   const storeName = options.store ?? 'kv';

@@ -4,22 +4,22 @@
 
 ```ts
 
-// @public
+// @public (undocumented)
 export type Cleanup = () => void;
 
-// @public
+// @public (undocumented)
 export function createDisposer(): Disposer;
 
-// @public
+// @public (undocumented)
 export function createId(prefix?: string): string;
 
-// @public
+// @public (undocumented)
 export function createReferenceRegistry<T>(options?: {
     onObserverError?: () => void;
     legacyMap?: Map<string, T>;
 }): ReferenceRegistry<T>;
 
-// @public
+// @public (undocumented)
 export function createScopedRegistry<T>(namespace: string, options?: {
     fallback?: () => ReferenceRegistry<T>;
 }): {
@@ -40,13 +40,13 @@ export function createScopedRegistry<T>(namespace: string, options?: {
 // @public
 export function defineDefaults<T extends object>(defaults: T): Readonly<T>;
 
-// @public
+// @public (undocumented)
 interface Disposable_2 {
     dispose(): void;
 }
 export { Disposable_2 as Disposable }
 
-// @public
+// @public (undocumented)
 export type Disposer = Disposable_2 & {
     add(cleanup: Cleanup | Disposable_2): void;
     run(): void;
@@ -54,10 +54,10 @@ export type Disposer = Disposable_2 & {
     isDisposed?(): boolean;
 };
 
-// @public
+// @public (undocumented)
 export function hasDOM(): boolean;
 
-// @public
+// @public (undocumented)
 export function hasWindow(): boolean;
 
 // @public
@@ -73,40 +73,40 @@ export function invariant(cond: unknown, message: string, opts?: {
     cause?: unknown;
 }): asserts cond;
 
-// @public
+// @public (undocumented)
 export type InvariantFn = typeof invariant;
 
-// @public
+// @public (undocumented)
 export function isReadable(value: unknown): value is Readable<unknown>;
 
-// @public
+// @public (undocumented)
 export function isServer(): boolean;
 
-// @public
+// @public (undocumented)
 export type MaybeReactive<T> = T | Readable<T>;
 
-// @public
+// @public (undocumented)
 export function mergeOptions<T extends object>(defaults: T, user?: unknown): T;
 
-// @public
+// @public (undocumented)
 export function parseBooleanAttr(value: string | null, def: boolean): boolean;
 
 // @public
 export function parseDuration(value: string | number): number | 'never';
 
-// @public
+// @public (undocumented)
 export function parseNumberAttr(value: string | null, def: number): number;
 
 // @public
 export function prefersReducedMotion(doc?: Document): boolean;
 
-// @public
+// @public (undocumented)
 export interface Readable<T = unknown> {
     // (undocumented)
     get(): T;
 }
 
-// @public
+// @public (undocumented)
 export interface ReferenceRegistry<T> extends Disposable_2 {
     // (undocumented)
     entries(): Array<[string, T]>;
@@ -124,20 +124,7 @@ export interface ReferenceRegistry<T> extends Disposable_2 {
     unregister(name: string): boolean;
 }
 
-// @public
-export function registerRegistryOwnerProvider(provider: () => RegistryOwner | null, options?: {
-    priority?: number;
-}): Cleanup;
-
-// @internal
-export interface RegistryOwner {
-    // (undocumented)
-    addCleanup(cleanup: Cleanup): void;
-    // (undocumented)
-    registries: Readonly<Record<string, ReferenceRegistry<unknown>>>;
-}
-
-// @public
+// @public (undocumented)
 export function resetIdCounter(): void;
 
 // @public
@@ -146,7 +133,7 @@ export function secureId(bytes?: number): string;
 // @public
 export function toValue<T>(value: MaybeReactive<T>): T;
 
-// @public
+// @public (undocumented)
 export interface ZenithGlobals {
     // (undocumented)
     __ZENITH__?: Record<string, unknown>;

@@ -35,6 +35,7 @@ export interface SSRAppContext {
 // render. Weak membership does not retain completed Apps.
 export const { factoryApps, activeApps } = getSSRAppOwnership();
 
+/** @public */
 export interface RenderOptions {
   /** Cancel pending rendering; no DOM/App work starts after cancellation. */
   signal?: AbortSignal;

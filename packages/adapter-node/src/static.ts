@@ -41,7 +41,7 @@ function within(root: string, file: string): boolean {
 }
 /** Traversal/symlink-safe streaming middleware; false means a clean miss. @public */
 export function serveStatic(directory: string, options?: StaticOptions): StaticHandler;
-/** @deprecated Use serveStatic(directory, options). */
+/** @deprecated Use serveStatic(directory, options).  @public */
 export function serveStatic(options: StaticOptions & { root: string }): StaticHandler;
 export function serveStatic(
   input: string | (StaticOptions & { root: string }),

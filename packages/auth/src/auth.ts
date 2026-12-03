@@ -55,8 +55,6 @@ export {
   clearAuth,
   clearAuthInternal,
   getDefaultAuth,
-  setAuthRegistryOwner,
-  type AuthRegistryOwner,
 } from './registry';
 export * from './functional';
 export {

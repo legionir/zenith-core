@@ -8,6 +8,24 @@ import { Cleanup } from '@zenith/shared';
 import { Disposable as Disposable_2 } from '@zenith/shared';
 
 // @public (undocumented)
+export interface Analytics extends Disposable_2 {
+    // (undocumented)
+    flush(): Promise<void>;
+    // (undocumented)
+    hasConsent(): boolean;
+    // (undocumented)
+    identify(id: string, traits?: Record<string, unknown>): void;
+    // (undocumented)
+    page(path?: string, props?: Record<string, unknown>): void;
+    // (undocumented)
+    setConsent(granted: boolean): void;
+    // (undocumented)
+    track(name: string, props?: Record<string, unknown>): void;
+    // (undocumented)
+    use(provider: AnalyticsProvider): Cleanup;
+}
+
+// @public (undocumented)
 export interface AnalyticsEvent {
     // (undocumented)
     readonly name: string;

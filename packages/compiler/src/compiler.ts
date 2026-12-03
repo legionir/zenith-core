@@ -1,17 +1,16 @@
-/** Established compiler import facade; one canonical factory and classification sets. */
 import type { TemplateStateTypes } from './template-typecheck';
+/** Established compiler import facade; one canonical factory and classification sets. */
 export { compileTemplate } from './engine';
 export { COMPILABLE_DIRECTIVES, RUNTIME_DIRECTIVES } from './directives';
 export type { CompiledTemplate } from './types';
 
 /**
  * Canonical compiler options (#50: `CompilerOptions` is the one unique
- * public name; `CompileOptions` below is the deprecated alias).
- *
- * NOTE: `types.ts` keeps an identical internal copy for `engine.ts` /
- * `session.ts` — those modules cannot import this facade (compiler →
- * engine → compiler would cycle, forbidden by #79 no-circular). Keep both
- * in sync; the public export is this one.
+ * public name; `CompileOptions` below is the deprecated alias). Single
+ * definition lives here in the facade (GH#56: a second copy in `types.ts`
+ * produced a `CompilerOptions$1` duplicate in the rolled-up declarations);
+ * `types.ts` re-exports it so `engine.ts` / `session.ts` keep importing
+ * it from there without a facade cycle (#79).
  * @public
  */
 export interface CompilerOptions {

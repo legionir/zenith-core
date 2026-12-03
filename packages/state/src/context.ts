@@ -39,7 +39,7 @@ export interface Owner {
   disposed: boolean;
 }
 
-/** Host integration context; root export retained as a compatibility bridge. @internal */
+/** Host integration context; canonical home is `@zenith/state/internal`. @internal */
 export interface EffectContext {
   owner: Owner | null;
   activeEffect: EffectSubscriber | null;
