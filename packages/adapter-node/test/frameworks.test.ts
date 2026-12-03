@@ -13,7 +13,16 @@ import {
 const template = '<main id="app"><!--zen-outlet--><h1 zen-text="title"></h1></main>';
 const servers: Server[] = [];
 afterEach(async () => {
-  await Promise.all(servers.splice(0).map(server => new Promise<void>((resolve, reject) => server.close(error => (error ? reject(error) : resolve())))));
+  await Promise.all(
+    servers
+      .splice(0)
+      .map(
+        (server) =>
+          new Promise<void>((resolve, reject) =>
+            server.close((error) => (error ? reject(error) : resolve())),
+          ),
+      ),
+  );
 });
 
 function baseOptions(extra: Partial<NodeHandlerOptions> = {}): NodeHandlerOptions {
@@ -27,7 +36,8 @@ function listen(handler: (req: IncomingMessage, res: ServerResponse) => void): P
     server.once('error', reject);
     server.listen(0, '127.0.0.1', () => {
       const address = server.address();
-      if (!address || typeof address === 'string') return reject(new Error('expected a TCP address'));
+      if (!address || typeof address === 'string')
+        return reject(new Error('expected a TCP address'));
       resolve(`http://127.0.0.1:${address.port}`);
     });
   });
@@ -36,10 +46,12 @@ function listen(handler: (req: IncomingMessage, res: ServerResponse) => void): P
 describe('Express middleware adapter', () => {
   it('renders through an Express-style (req, res, next) chain', async () => {
     const middleware = createExpressMiddleware(baseOptions());
-    const base = await listen((req, res) => middleware(req, res, () => {
-      res.statusCode = 404;
-      res.end('miss');
-    }));
+    const base = await listen((req, res) =>
+      middleware(req, res, () => {
+        res.statusCode = 404;
+        res.end('miss');
+      }),
+    );
     const response = await fetch(base);
     expect(response.status).toBe(200);
     const html = await response.text();
@@ -49,13 +61,17 @@ describe('Express middleware adapter', () => {
   });
 
   it('forwards route misses to next() without ending the response', async () => {
-    const middleware = toExpressMiddleware(createNodeHandler(baseOptions({ routes: ['/allowed'] })));
+    const middleware = toExpressMiddleware(
+      createNodeHandler(baseOptions({ routes: ['/allowed'] })),
+    );
     const next = vi.fn((..._args: unknown[]) => {});
-    const base = await listen((req, res) => middleware(req, res, (...args: unknown[]) => {
-      next(...args);
-      res.statusCode = 404;
-      res.end('miss');
-    }));
+    const base = await listen((req, res) =>
+      middleware(req, res, (...args: unknown[]) => {
+        next(...args);
+        res.statusCode = 404;
+        res.end('miss');
+      }),
+    );
     const response = await fetch(`${base}/elsewhere`);
     expect(response.status).toBe(404);
     expect(await response.text()).toBe('miss');
@@ -65,7 +81,7 @@ describe('Express middleware adapter', () => {
   it('forwards unexpected wrapper rejections to next(error)', async () => {
     const failing = toExpressMiddleware(() => Promise.reject(new Error('boom')) as never);
     const seen: unknown[] = [];
-    await new Promise<void>(resolve => {
+    await new Promise<void>((resolve) => {
       failing({}, {}, (error?: unknown) => {
         seen.push(error);
         resolve();
@@ -92,13 +108,16 @@ describe('Fastify route adapter', () => {
   it('translates a route miss to reply.callNotFound()', async () => {
     const handler = toFastifyHandler(createNodeHandler(baseOptions({ routes: ['/allowed'] })));
     const base = await listen((req, res) => {
-      handler({ raw: req }, {
-        raw: res,
-        callNotFound: () => {
-          res.statusCode = 404;
-          res.end('miss');
+      handler(
+        { raw: req },
+        {
+          raw: res,
+          callNotFound: () => {
+            res.statusCode = 404;
+            res.end('miss');
+          },
         },
-      });
+      );
     });
     const response = await fetch(`${base}/elsewhere`);
     expect(response.status).toBe(404);

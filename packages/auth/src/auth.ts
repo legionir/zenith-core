@@ -45,11 +45,41 @@
 
 // Compatibility facade. Modules below have no runtime back-edge to this barrel.
 export { Auth } from './engine';
-export { createAuth, registerAuth, getAuth, hasAuth, listAuths, unregisterAuth, clearAuth,
-  clearAuthInternal, getDefaultAuth, setAuthRegistryOwner, type AuthRegistryOwner } from './registry';
+export {
+  createAuth,
+  registerAuth,
+  getAuth,
+  hasAuth,
+  listAuths,
+  unregisterAuth,
+  clearAuth,
+  clearAuthInternal,
+  getDefaultAuth,
+  setAuthRegistryOwner,
+  type AuthRegistryOwner,
+} from './registry';
 export * from './functional';
-export { authConfigOptions, AUTH_CONFIG_DEFAULTS, authConfigSchema, resolveAuthConfig,
-  functionalAuthConfigOptions, FUNCTIONAL_AUTH_CONFIG_DEFAULTS, functionalAuthConfigSchema,
-  resolveFunctionalAuthConfig } from './options';
-export type { AuthUser, AuthState, AuthConfig, User, AuthTokens, FunctionalAuthState,
-  LoginCredentials, RegisterData, FunctionalAuthConfig, RouteGuard, AuthEvent, AuthEventListener } from './types';
+export {
+  authConfigOptions,
+  AUTH_CONFIG_DEFAULTS,
+  authConfigSchema,
+  resolveAuthConfig,
+  functionalAuthConfigOptions,
+  FUNCTIONAL_AUTH_CONFIG_DEFAULTS,
+  functionalAuthConfigSchema,
+  resolveFunctionalAuthConfig,
+} from './options';
+export type {
+  AuthUser,
+  AuthState,
+  AuthConfig,
+  User,
+  AuthTokens,
+  FunctionalAuthState,
+  LoginCredentials,
+  RegisterData,
+  FunctionalAuthConfig,
+  RouteGuard,
+  AuthEvent,
+  AuthEventListener,
+} from './types';

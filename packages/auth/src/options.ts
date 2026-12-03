@@ -73,4 +73,3 @@ export const FUNCTIONAL_AUTH_CONFIG_DEFAULTS = functionalAuthConfigOptions.DEFAU
 export const functionalAuthConfigSchema = functionalAuthConfigOptions.schema;
 export const resolveFunctionalAuthConfig = (cfg?: unknown): Required<FunctionalAuthConfig> =>
   functionalAuthConfigOptions.resolve(cfg);
-

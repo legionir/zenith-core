@@ -88,10 +88,7 @@ test('strict page renders with zero CSP violations', async ({ page, request }) =
   ).toEqual([]);
 });
 
-test('deliberate violation trips the gate (negative control)', async ({
-  page,
-  request,
-}) => {
+test('deliberate violation trips the gate (negative control)', async ({ page, request }) => {
   const diags = attachDiags(page);
 
   await page.goto('/e2e/csp-fixture.html?violate=1');

@@ -22,15 +22,13 @@ export type ExpressMiddleware = (
 export function toExpressMiddleware(handler: NodeHandler): ExpressMiddleware {
   return (req, res, next) => {
     try {
-      const done = (handler as unknown as (
-        request: IncomingMessage,
-        response: ServerResponse,
-        proceed?: () => void,
-      ) => Promise<void>)(
-        req as IncomingMessage,
-        res as ServerResponse,
-        next,
-      );
+      const done = (
+        handler as unknown as (
+          request: IncomingMessage,
+          response: ServerResponse,
+          proceed?: () => void,
+        ) => Promise<void>
+      )(req as IncomingMessage, res as ServerResponse, next);
       void Promise.resolve(done).catch(next);
     } catch (error) {
       next(error);

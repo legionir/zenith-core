@@ -55,7 +55,10 @@ function computeInp(events: EventEntry[]): number | null {
   const byInteraction = new Map<number, number>();
   for (const e of events) {
     if (!e.interactionId) continue;
-    byInteraction.set(e.interactionId, Math.max(byInteraction.get(e.interactionId) ?? 0, e.duration));
+    byInteraction.set(
+      e.interactionId,
+      Math.max(byInteraction.get(e.interactionId) ?? 0, e.duration),
+    );
   }
   return p98([...byInteraction.values()]);
 }
@@ -79,7 +82,9 @@ const OBSERVER_INIT = `(() => {
   }
 })();`;
 
-async function readVitals(page: { evaluate: <T>(fn: () => T) => Promise<T> }): Promise<VitalsSnapshot> {
+async function readVitals(page: {
+  evaluate: <T>(fn: () => T) => Promise<T>;
+}): Promise<VitalsSnapshot> {
   return page.evaluate(
     () =>
       (window as unknown as { __ZENITH_VITALS__: VitalsSnapshot }).__ZENITH_VITALS__ ?? {
@@ -124,7 +129,9 @@ for (const demo of DEMOS) {
           actions.push({ kind: 'click-button', target: label || `button#${i}`, real: true });
           await page.waitForTimeout(400);
         }
-        const inputs = page.locator('input:visible:enabled[type="text"], input:visible:enabled:not([type]), input:visible:enabled[type="search"]');
+        const inputs = page.locator(
+          'input:visible:enabled[type="text"], input:visible:enabled:not([type]), input:visible:enabled[type="search"]',
+        );
         if ((await inputs.count()) > 0) {
           await inputs.first().fill('zenith');
           actions.push({ kind: 'fill-input', target: 'first-text-input', real: true });
@@ -135,7 +142,11 @@ for (const demo of DEMOS) {
         // Guaranteed timing anchor: a click on static content always produces
         // an Event Timing entry, so INP is measurable even on pages whose
         // only real controls navigate away (flagged real:false).
-        await page.locator('main h1, main h2, h1').first().click({ timeout: 10_000 }).catch(() => {});
+        await page
+          .locator('main h1, main h2, h1')
+          .first()
+          .click({ timeout: 10_000 })
+          .catch(() => {});
         actions.push({ kind: 'click-heading-anchor', target: 'first-heading', real: false });
 
         // Snapshot the first view BEFORE any navigation (navigation wipes the
@@ -165,8 +176,7 @@ for (const demo of DEMOS) {
                 ...firstView.lcp.map((e) => e.startTime),
                 ...secondView.lcp.map((e) => e.startTime),
               );
-        const clsValue =
-          [...firstView.cls, ...secondView.cls].reduce((a, b) => a + b, 0) || 0;
+        const clsValue = [...firstView.cls, ...secondView.cls].reduce((a, b) => a + b, 0) || 0;
         const inpMs = computeInp([...firstView.events, ...secondView.events]);
 
         const realActions = actions.filter((a) => a.real);
@@ -189,10 +199,22 @@ for (const demo of DEMOS) {
             {
               demo: demo.name,
               run,
-              profile: { cpuThrottlingRate: CPU_THROTTLING_RATE, network: '4G', browser: browserName },
+              profile: {
+                cpuThrottlingRate: CPU_THROTTLING_RATE,
+                network: '4G',
+                browser: browserName,
+              },
               actions,
-              firstView: { lcpEntries: firstView.lcp.length, clsEntries: firstView.cls.length, eventEntries: firstView.events.length },
-              secondView: { lcpEntries: secondView.lcp.length, clsEntries: secondView.cls.length, eventEntries: secondView.events.length },
+              firstView: {
+                lcpEntries: firstView.lcp.length,
+                clsEntries: firstView.cls.length,
+                eventEntries: firstView.events.length,
+              },
+              secondView: {
+                lcpEntries: secondView.lcp.length,
+                clsEntries: secondView.cls.length,
+                eventEntries: secondView.events.length,
+              },
               summary: { lcpMs, inpMs, cls: clsValue },
               failures,
               diags,
@@ -202,7 +224,10 @@ for (const demo of DEMOS) {
           )}\n`,
         );
 
-        expect(failures, `web-vitals failures (${demo.name} run ${run}): ${failures.join('; ')}`).toEqual([]);
+        expect(
+          failures,
+          `web-vitals failures (${demo.name} run ${run}): ${failures.join('; ')}`,
+        ).toEqual([]);
       },
       { timeout: 120_000 },
     );

@@ -1,6 +1,19 @@
-import { test, expect, mountApp, getSignal, setSignal, snapshotDevtools, waitForHydration, expectNoA11yViolations, expectNoConsoleErrors, unmountApp } from '../packages/testing-e2e/src/index';
+import {
+  test,
+  expect,
+  mountApp,
+  getSignal,
+  setSignal,
+  snapshotDevtools,
+  waitForHydration,
+  expectNoA11yViolations,
+  expectNoConsoleErrors,
+  unmountApp,
+} from '../packages/testing-e2e/src/index';
 
-test('the shared fixture drives a real built signal and observes actual app readiness', async ({ page }) => {
+test('the shared fixture drives a real built signal and observes actual app readiness', async ({
+  page,
+}) => {
   await mountApp(page, { url: '/e2e/fixture.html' });
   expect(await getSignal(page, 'count')).toBe(0);
   await setSignal(page, 'count', 4);
@@ -24,13 +37,16 @@ test.describe('negative diagnostic acceptance fixtures', () => {
     expect(() => expectNoConsoleErrors(page)).toThrow();
   });
   test('an intentional serious a11y violation is rejected by actual axe', async ({ page }) => {
-    await page.setContent('<html lang="en"><title>Negative fixture</title><body><button></button></body></html>');
+    await page.setContent(
+      '<html lang="en"><title>Negative fixture</title><body><button></button></body></html>',
+    );
     await expect(expectNoA11yViolations(page)).rejects.toThrow();
   });
 });
 
-
-test('HTML/state mounting renders a real App, reacts to interaction and passes axe', async ({ page }) => {
+test('HTML/state mounting renders a real App, reacts to interaction and passes axe', async ({
+  page,
+}) => {
   await mountApp(page, {
     baseURL: '/e2e/app-harness.html',
     html: '<h1>Counter demo</h1><label>Count<input aria-label="Count" zen-model="count" /></label><p id="value" zen-text="count"></p>',
@@ -45,7 +61,9 @@ test('HTML/state mounting renders a real App, reacts to interaction and passes a
   await expect(page.locator('[data-zen-test-app]')).toHaveCount(0);
 });
 
-test('a real notification dialog consumes plugin mounting and shared a11y diagnostics', async ({ page }) => {
+test('a real notification dialog consumes plugin mounting and shared a11y diagnostics', async ({
+  page,
+}) => {
   await mountApp(page, {
     baseURL: '/e2e/app-harness.html',
     html: '<h1>Dialog component</h1><button zen-fixture-dialog>Open confirmation</button>',

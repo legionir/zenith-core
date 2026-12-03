@@ -2,13 +2,7 @@
 //
 // Data normalization: raw rows + options ⇒ scaled plot model. Pure (no DOM),
 // shared by the SVG builders and the reactive factory.
-import {
-  DEFAULTS,
-  PALETTE,
-  type ChartOptions,
-  type ChartRow,
-  type ChartSeries,
-} from './types';
+import { DEFAULTS, PALETTE, type ChartOptions, type ChartRow, type ChartSeries } from './types';
 
 export function escapeXml(value: string): string {
   return value

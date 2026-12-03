@@ -6,7 +6,6 @@
 import { output } from './output';
 import type { Finding } from './check-findings';
 
-
 /**
  * رنگی کردن خروجی terminal (ANSI).
  */

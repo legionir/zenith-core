@@ -9,10 +9,16 @@ export default {
       bind(el) {
         const dialogs = new Set();
         const onClick = () => {
-          const dialog = openDialog({
-            kind: 'confirm', title: 'Confirm change', message: 'Continue?',
-            confirmText: 'Continue', cancelText: 'Cancel',
-          }, { idPrefix: 'e2e-confirm' });
+          const dialog = openDialog(
+            {
+              kind: 'confirm',
+              title: 'Confirm change',
+              message: 'Continue?',
+              confirmText: 'Continue',
+              cancelText: 'Cancel',
+            },
+            { idPrefix: 'e2e-confirm' },
+          );
           dialogs.add(dialog);
         };
         el.addEventListener('click', onClick);

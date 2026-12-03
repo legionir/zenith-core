@@ -91,7 +91,13 @@ export function runCheck(
     }
   }
 
-  output.result({ filesChecked: files.length, filesWithIssues, errors: totalErrors, warnings: totalWarnings, infos: totalInfos });
+  output.result({
+    filesChecked: files.length,
+    filesWithIssues,
+    errors: totalErrors,
+    warnings: totalWarnings,
+    infos: totalInfos,
+  });
 
   // ── Summary ──
   output.line(colorize('━━━ Summary ━━━', 'bold'));

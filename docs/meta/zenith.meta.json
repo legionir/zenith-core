@@ -4,6 +4,16 @@
   "generatedFrom": "defineDirectiveMeta registry",
   "directives": [
     {
+      "name": "zen-accordion",
+      "description": "APG disclosure collection with controlled selection.",
+      "attributes": [
+        "zen-accordion-multiple",
+        "zen-accordion-collapsible",
+        "zen-accordion-transition",
+        "zen-accordion-transition-duration"
+      ]
+    },
+    {
       "name": "zen-action",
       "description": "اتصال یک action از رجیستری @zenith/actions به رویداد؛ form پارامتریک zen-action:<event>.<modifier> (گرامر §۱.۷).",
       "syntax": "<button zen-action=\"save\"> / <button zen-action:click.prevent=\"save\">",
@@ -26,6 +36,14 @@
       "docs": "https://zenith.dev/docs/transition#zen-animate"
     },
     {
+      "name": "zen-announce",
+      "description": "Text-only reactive live announcement.",
+      "attributes": [
+        "zen-announce-politeness",
+        "zen-announce-clear"
+      ]
+    },
+    {
       "name": "zen-auth",
       "description": "اتصال عنصر به نمونهٔ auth.",
       "syntax": "<div zen-auth=\"session\">…</div>",
@@ -39,6 +57,11 @@
       "attributes": [
         "config"
       ]
+    },
+    {
+      "name": "zen-autofocus",
+      "description": "Focus when a boolean expression becomes true.",
+      "attributes": []
     },
     {
       "name": "zen-bind",
@@ -59,12 +82,68 @@
       "docs": "https://zenith.dev/docs/runtime#zen-cloak"
     },
     {
+      "name": "zen-combobox",
+      "description": "Owned listbox with reactive options, controlled value and cancellable async search.",
+      "attributes": [
+        "zen-combobox-options",
+        "zen-combobox-option-label",
+        "zen-combobox-option-value",
+        "zen-combobox-filter",
+        "zen-combobox-allow-custom",
+        "zen-combobox-async",
+        "zen-combobox-debounce",
+        "zen-combobox-min-chars",
+        "zen-combobox-multiple",
+        "zen-combobox-transition",
+        "zen-combobox-transition-duration"
+      ]
+    },
+    {
       "name": "zen-component",
       "description": "تعریف کامپوننت سفارشی روی عنصر.",
       "syntax": "<div zen-component=\"user-card\" zen-props='{\"id\":1}'>",
       "docs": "https://zenith.dev/docs/components#zen-component",
       "attributes": [
         "zen-props"
+      ]
+    },
+    {
+      "name": "zen-date-picker",
+      "description": "تقویم جلالی/میلادی با محدودیت تاریخ، range و مالکیت فرم؛ رویداد canonical همراه bridge رویداد change.",
+      "syntax": "<zen-date-picker calendar=\"gregorian\" value=\"2024-02-29\" format=\"YYYY-MM-DD\" name=\"date\"></zen-date-picker>",
+      "attributes": [
+        "value",
+        "calendar",
+        "locale",
+        "min",
+        "max",
+        "first-day",
+        "format",
+        "disabled",
+        "readonly",
+        "required",
+        "name",
+        "form",
+        "range",
+        "disabled-dates",
+        "nonce"
+      ],
+      "docs": "https://zenith.dev/docs/ui#date-picker"
+    },
+    {
+      "name": "zen-dialog",
+      "description": "Modal or nonmodal dialog with owned focus, scroll and two-way open value.",
+      "attributes": [
+        "zen-dialog-modal",
+        "zen-dialog-role",
+        "zen-dialog-close-on-esc",
+        "zen-dialog-close-on-backdrop",
+        "zen-dialog-initial-focus",
+        "zen-dialog-return-focus",
+        "zen-dialog-scroll-lock",
+        "zen-dialog-portal",
+        "zen-dialog-transition",
+        "zen-dialog-transition-duration"
       ]
     },
     {
@@ -117,6 +196,15 @@
       ]
     },
     {
+      "name": "zen-focus-trap",
+      "description": "Reactive owned focus trap.",
+      "attributes": [
+        "zen-focus-trap-initial",
+        "zen-focus-trap-return",
+        "zen-focus-trap-escape"
+      ]
+    },
+    {
       "name": "zen-for",
       "description": "تکرار المان روی هر آیتم یک collection؛ باید با zen-key همراه باشد.",
       "syntax": "<li zen-for=\"item in items\" zen-key=\"item.id\">{{ item.name }}</li>",
@@ -133,6 +221,41 @@
       "attributes": [
         "zen-field",
         "zen-submit"
+      ]
+    },
+    {
+      "name": "zen-head",
+      "description": "Owned authored title/meta/link/base/JSON-LD head content.",
+      "attributes": [
+        "zen-head-key"
+      ]
+    },
+    {
+      "name": "zen-head-canonical",
+      "description": "Reactive canonical head entry.",
+      "attributes": [
+        "zen-head-key"
+      ]
+    },
+    {
+      "name": "zen-head-description",
+      "description": "Reactive description head entry.",
+      "attributes": [
+        "zen-head-key"
+      ]
+    },
+    {
+      "name": "zen-head-og-image",
+      "description": "Reactive og-image head entry.",
+      "attributes": [
+        "zen-head-key"
+      ]
+    },
+    {
+      "name": "zen-head-title",
+      "description": "Reactive title head entry.",
+      "attributes": [
+        "zen-head-key"
       ]
     },
     {
@@ -164,6 +287,11 @@
       "docs": "https://zenith.dev/docs/runtime#zen-if"
     },
     {
+      "name": "zen-inert",
+      "description": "Reactive owned inert lease.",
+      "attributes": []
+    },
+    {
       "name": "zen-intersection",
       "description": "lazy-load با IntersectionObserver.",
       "syntax": "<img zen-intersection=\"$onVisible\">",
@@ -188,6 +316,11 @@
       "docs": "https://zenith.dev/docs/router#zen-link"
     },
     {
+      "name": "zen-live",
+      "description": "Owned role, politeness and atomic live-region attributes.",
+      "attributes": []
+    },
+    {
       "name": "zen-locale",
       "description": "marker فقط؛ attribute langِ المان = locale جاری i18n (واکنشی).",
       "syntax": "<section zen-locale></section>",
@@ -198,6 +331,25 @@
       "description": "کش محاسبهٔ درون‌خطی برای بلوک.",
       "syntax": "<div zen-memo=\"$expensive\">…</div>",
       "docs": "https://zenith.dev/docs/runtime-core#zen-memo"
+    },
+    {
+      "name": "zen-menu",
+      "description": "Keyboard menu, check/radio items and nested submenus.",
+      "attributes": [
+        "zen-menu-trigger",
+        "zen-menu-placement",
+        "zen-menu-offset",
+        "zen-menu-flip",
+        "zen-menu-shift",
+        "zen-menu-arrow",
+        "zen-menu-trigger-on",
+        "zen-menu-return-focus",
+        "zen-menu-loop",
+        "zen-menu-typeahead",
+        "zen-menu-close-on-select",
+        "zen-menu-transition",
+        "zen-menu-transition-duration"
+      ]
     },
     {
       "name": "zen-model",
@@ -227,6 +379,23 @@
       "docs": "https://zenith.dev/docs/storage#zen-persist"
     },
     {
+      "name": "zen-popover",
+      "description": "Floating surface with a two-way open value and owned geometry.",
+      "attributes": [
+        "zen-popover-trigger",
+        "zen-popover-placement",
+        "zen-popover-offset",
+        "zen-popover-flip",
+        "zen-popover-shift",
+        "zen-popover-arrow",
+        "zen-popover-trigger-on",
+        "zen-popover-return-focus",
+        "zen-popover-role",
+        "zen-popover-transition",
+        "zen-popover-transition-duration"
+      ]
+    },
+    {
       "name": "zen-portal",
       "description": "جابجایی عنصر به container دیگر.",
       "syntax": "<div zen-portal=\"#modal-root\">",
@@ -243,6 +412,11 @@
       "description": "نگاشت propهای کامپوننت (JSON).",
       "syntax": "<div zen-component=\"card\" zen-props='{\"title\":\"x\"}'>",
       "docs": "https://zenith.dev/docs/components#zen-props"
+    },
+    {
+      "name": "zen-reduced-motion",
+      "description": "Owned reduced-motion preference.",
+      "attributes": []
     },
     {
       "name": "zen-ref",
@@ -275,6 +449,19 @@
       "description": "تعریف route در zen-router.",
       "syntax": "<div zen-route=\"/users\">…</div>",
       "docs": "https://zenith.dev/docs/router#zen-route"
+    },
+    {
+      "name": "zen-roving",
+      "description": "Keyboard roving tab stops with owned restoration.",
+      "attributes": [
+        "zen-roving-loop",
+        "zen-roving-selector"
+      ]
+    },
+    {
+      "name": "zen-scroll-lock",
+      "description": "Reactive counted scroll lock.",
+      "attributes": []
     },
     {
       "name": "zen-show",
@@ -347,10 +534,38 @@
       "docs": "https://zenith.dev/docs/i18n#zen-t-html"
     },
     {
+      "name": "zen-tabs",
+      "description": "APG tab collection with reactive controlled selection and lazy panels.",
+      "attributes": [
+        "zen-tabs-orientation",
+        "zen-tabs-activation",
+        "zen-tabs-lazy",
+        "zen-tabs-transition",
+        "zen-tabs-transition-duration"
+      ]
+    },
+    {
       "name": "zen-text",
       "description": "رندر متن واکنش‌گرا (textContent — بدون خطر تزریق HTML).",
       "syntax": "<span zen-text=\"$user.name\"></span>",
       "docs": "https://zenith.dev/docs/runtime#zen-text"
+    },
+    {
+      "name": "zen-tooltip",
+      "description": "Descriptive tooltip with independent focus and hover intent.",
+      "attributes": [
+        "zen-tooltip-trigger",
+        "zen-tooltip-placement",
+        "zen-tooltip-offset",
+        "zen-tooltip-flip",
+        "zen-tooltip-shift",
+        "zen-tooltip-arrow",
+        "zen-tooltip-delay",
+        "zen-tooltip-hide-delay",
+        "zen-tooltip-disabled",
+        "zen-tooltip-transition",
+        "zen-tooltip-transition-duration"
+      ]
     },
     {
       "name": "zen-transition",
