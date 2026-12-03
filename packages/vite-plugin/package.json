@@ -56,7 +56,6 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@zenith/state": "^1.4.0",
     "vite": "^6.4.4 || ^7.3.7"
   },
   "dependencies": {

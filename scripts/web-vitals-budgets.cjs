@@ -42,7 +42,9 @@ const VITAL_URLS = Object.freeze([
 
 /** Median of a non-empty numeric sample (pre-specified aggregation). */
 function summarizeRuns(values) {
-  const sorted = [...values].filter((v) => typeof v === 'number' && Number.isFinite(v)).sort((a, b) => a - b);
+  const sorted = [...values]
+    .filter((v) => typeof v === 'number' && Number.isFinite(v))
+    .sort((a, b) => a - b);
   if (sorted.length === 0) throw new Error('web-vitals: cannot summarize an empty sample');
   const mid = Math.floor(sorted.length / 2);
   return sorted.length % 2 === 1 ? sorted[mid] : (sorted[mid - 1] + sorted[mid]) / 2;

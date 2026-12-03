@@ -144,7 +144,9 @@ describe('#86 — the ≤5% verdict over predefined runs', () => {
   it('injectDeviation copies without mutating the input', () => {
     const run = cleanRun();
     const out = injectDeviation(run, 'dom.select-1k', 2);
-    expect(out.find((m) => m.id === 'dom.select-1k').value).toBe(run.find((m) => m.id === 'dom.select-1k').value * 2);
+    expect(out.find((m) => m.id === 'dom.select-1k').value).toBe(
+      run.find((m) => m.id === 'dom.select-1k').value * 2,
+    );
     expect(run.find((m) => m.id === 'dom.select-1k').value).toBe(10.3);
   });
 });

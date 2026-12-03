@@ -54,9 +54,7 @@ describe('@zenith/unplugin-zenith adapters (#164)', () => {
     expect(() => assertPortableOptions(undefined, 'rollup')).not.toThrow();
     expect(() => assertPortableOptions({}, 'webpack')).not.toThrow();
     expect(() => assertPortableOptions({ enableHtmlHMR: false }, 'vite')).not.toThrow();
-    expect(() =>
-      assertPortableOptions({ watchPatterns: ['pages/**'] }, 'vite'),
-    ).not.toThrow();
+    expect(() => assertPortableOptions({ watchPatterns: ['pages/**'] }, 'vite')).not.toThrow();
 
     const watchErr = catchError(() =>
       assertPortableOptions({ watchPatterns: ['pages/**'] }, 'rollup'),
@@ -68,9 +66,7 @@ describe('@zenith/unplugin-zenith adapters (#164)', () => {
     );
     expect(devtoolsErr.code).toBe('ZEN-2520');
 
-    const hmrErr = catchError(() =>
-      assertPortableOptions({ enableHtmlHMR: false }, 'rspack'),
-    );
+    const hmrErr = catchError(() => assertPortableOptions({ enableHtmlHMR: false }, 'rspack'));
     expect(hmrErr.code).toBe('ZEN-2521');
   });
 });

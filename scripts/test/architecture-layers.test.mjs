@@ -118,11 +118,14 @@ describe('#49 dependency-cruiser enforcement (sample trees)', () => {
   });
 
   it('a deep import into another package internals fails; its public entry is fine', () => {
+    // NOTE: the fixture file must not be a declared public subpath — the real
+    // @zenith/state exports './internal', so 'internal.ts' is a legitimate
+    // public entry and correctly raises no violation (publicSubpathEntries).
     const deep = cruise({
       'packages/router/src/index.ts':
-        "import { x } from '../../state/src/internal';\nexport const r = x;\n",
+        "import { x } from '../../state/src/impl';\nexport const r = x;\n",
       'packages/state/src/index.ts': 'export const s = 1;\n',
-      'packages/state/src/internal.ts': 'export const x = 1;\n',
+      'packages/state/src/impl.ts': 'export const x = 1;\n',
     });
     expect(deep).toContain('no-deep-import');
     const ok = cruise({
@@ -143,7 +146,9 @@ describe('#49 dependency-cruiser enforcement (sample trees)', () => {
       },
     );
     expect(r.status, r.stdout + r.stderr).toBe(0);
-  });
+    // depcruise over the whole workspace takes ~30s on this hardware; the
+    // default 20s vitest timeout is too short for the real tree.
+  }, 120_000);
 });
 
 describe('#49 dependency graph artifact', () => {

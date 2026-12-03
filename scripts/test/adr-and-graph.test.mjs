@@ -89,7 +89,7 @@ describe('#108 dependency graph docs', () => {
     const generated = renderArchitectureDoc(packageEdges(ROOT), layers);
     const onDisk = readFileSync(join(ROOT, 'docs/ARCHITECTURE-GRAPH.md'), 'utf8');
     expect(onDisk).toBe(generated);
-  });
+  }, 120_000); // dependency-cruiser render takes ~30s under parallel load
 
   it('lists every layer and only documented upward edges', () => {
     const doc = readFileSync(join(ROOT, 'docs/ARCHITECTURE-GRAPH.md'), 'utf8');

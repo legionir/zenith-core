@@ -14,11 +14,26 @@ const alias: AliasEntry[] = [
   { find: /^@zenith\/ssr\/edge$/, replacement: join(packagesDir, 'ssr/src/edge.ts') },
   { find: /^@zenith\/errors\/internal$/, replacement: join(packagesDir, 'errors/src/internal.ts') },
   { find: /^@zenith\/ssr\/internal$/, replacement: join(packagesDir, 'ssr/src/internal.ts') },
-  { find: /^@zenith\/expressions\/internal$/, replacement: join(packagesDir, 'expressions/src/internal.ts') },
-  { find: /^@zenith\/ui\/(position|dialog|popover|tooltip|tabs|menu|accordion|combobox|date-picker|portal)$/, replacement: join(packagesDir, 'ui/src/$1.ts') },
-  { find: /^@zenith\/analytics\/legacy$/, replacement: join(packagesDir, 'analytics/src/legacy.ts') },
-  { find: /^@zenith\/testing-e2e\/browser$/, replacement: join(packagesDir, 'testing-e2e/src/browser.ts') },
-  { find: /^@zenith\/realtime\/(testing|legacy)$/, replacement: join(packagesDir, 'realtime/src/$1.ts') },
+  {
+    find: /^@zenith\/expressions\/internal$/,
+    replacement: join(packagesDir, 'expressions/src/internal.ts'),
+  },
+  {
+    find: /^@zenith\/ui\/(position|dialog|popover|tooltip|tabs|menu|accordion|combobox|date-picker|portal)$/,
+    replacement: join(packagesDir, 'ui/src/$1.ts'),
+  },
+  {
+    find: /^@zenith\/analytics\/legacy$/,
+    replacement: join(packagesDir, 'analytics/src/legacy.ts'),
+  },
+  {
+    find: /^@zenith\/testing-e2e\/browser$/,
+    replacement: join(packagesDir, 'testing-e2e/src/browser.ts'),
+  },
+  {
+    find: /^@zenith\/realtime\/(testing|legacy)$/,
+    replacement: join(packagesDir, 'realtime/src/$1.ts'),
+  },
   // subpath first: @zenith/service-worker/sw
   {
     find: /^@zenith\/service-worker\/(sw|strategies)$/,
@@ -76,6 +91,11 @@ export default defineConfig({
   resolve: { alias },
   test: {
     environment: 'node',
+    // Test host printer for the errors diagnostic transport: without it
+    // `deprecate()` (and warning-severity hub emissions) are silently
+    // swallowed and every test spying on `console.warn` sees nothing.
+    // See vitest.setup.ts.
+    setupFiles: ['./vitest.setup.ts'],
     // #146: تست‌های سنگین تقویمی (۱۲۰٬۰۰۰ مقایسه با Intl + اسکن رفت‌وبرگشت
     // ۱۰۰۰..۳۰۰۰) از آستانهٔ پیش‌فرض ۵ ثانیه عبور می‌کنند؛ deterministic و بدون
     // network — فقط طولانی‌اند.

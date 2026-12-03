@@ -35,8 +35,7 @@ describe('#63 — strict-CSP fixture policy helpers', () => {
   });
 
   it('injects the nonce into every placeholder and nothing else', () => {
-    const html =
-      '<script nonce="{{NONCE}}" type="module">x</script><p>{{NONCE}}</p>';
+    const html = '<script nonce="{{NONCE}}" type="module">x</script><p>{{NONCE}}</p>';
     const out = injectFixtureNonce(html, 'n0nc3');
     expect(out).toBe('<script nonce="n0nc3" type="module">x</script><p>n0nc3</p>');
     expect(out).not.toContain(CSP_NONCE_PLACEHOLDER);

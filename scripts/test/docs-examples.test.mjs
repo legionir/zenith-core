@@ -45,7 +45,10 @@ describe('#106 documentation examples', () => {
     const { checked, failed } = checkDocExamples(ROOT);
     expect(failed, failed.map((f) => `${f.id}\n${f.diagnostics}`).join('\n')).toEqual([]);
     expect(checked).toBeGreaterThanOrEqual(10);
-  });
+    // The gate type-checks every marked example and takes ~9s alone, >20s
+    // under parallel load on a small VM — 120s timeout, same precedent as
+    // the api-surface-docs public-any test; assertions unchanged.
+  }, 120_000);
 
   it('the gate reports a broken example instead of passing silently', () => {
     const broken = [

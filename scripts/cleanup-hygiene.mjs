@@ -37,20 +37,42 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 export const BEHAVIORAL_ALLOWLIST = {
   // TransitionRun.cancel: لغو یک *اجرای* در حال انجام (run-scoped)؛
   // خودِ controller dispose() دارد.
-  'packages/transition/src/transition.ts': {
+  'packages/transition/src/transition-core.ts': {
+    cancel: 'run-scoped cancellation semantics, not lifecycle (DEC-032)',
+  },
+  'packages/transition/src/transition-types.ts': {
     cancel: 'run-scoped cancellation semantics, not lifecycle (DEC-032)',
   },
   // Zen.stop: فرمان خاموش‌کردن کامل اپ با usage متفاوت از dispose یک نمونه.
-  'packages/runtime/src/index.ts': {
+  'packages/runtime/src/api-types.ts': {
+    stop: 'framework shutdown verb, not per-instance lifecycle (DEC-032)',
+  },
+  'packages/runtime/src/zen.ts': {
     stop: 'framework shutdown verb, not per-instance lifecycle (DEC-032)',
   },
   // فیلد بولی نتیجهٔ validate — اصلاً متد نیست.
-  'packages/schema/src/validate.ts': {
+  'packages/schema/src/validate-check.ts': {
     stop: 'boolean result field, not a method (DEC-032)',
   },
   // tooling CLI: هندل server تستی.
   'packages/cli/src/lighthouse.ts': {
     stop: 'tooling-only server handle (DEC-032)',
+  },
+  // SWController.destroy: alias منسوخ برای dispose() در یک اعلان type-only؛
+  // فراخوانی deprecate('ZEN-DEPR-024', ...) در پیاده‌سازی (sw-register.ts) است،
+  // و interface نمی‌تواند آن را صدا بزند.
+  'packages/service-worker/src/sw-types.ts': {
+    destroy:
+      'deprecated alias for dispose() in a type-only declaration; deprecate() call lives in sw-register.ts (DEC-032)',
+  },
+  // شکل res در آداپتور SSR آینهٔ API گرهٔ Node است (destroyed/destroy)؛ عضو Zenith نیست.
+  'packages/ssr/src/render-adapters.ts': {
+    destroy: 'Node ServerResponse shape mirror, not a Zenith lifecycle member (DEC-032)',
+  },
+  // متغیر محلی Cleanup داخل processPortal (نام سایه، نه عضو عمومی)؛
+  // اسکنر متنی آن را عضو می‌بیند.
+  'packages/ui/src/portal.ts': {
+    stop: 'local Cleanup variable inside processPortal, not a public member (DEC-032)',
   },
 };
 
@@ -60,7 +82,7 @@ export const BEHAVIORAL_ALLOWLIST = {
  * گره خورده (نه یک handle برگشتی). فایل هم باید کامنت DEC-032 داشته باشد.
  */
 export const LIFECYCLE_HOOK_ALLOWLIST = {
-  'packages/runtime-core/src/index.ts': {
+  'packages/runtime-core/src/scope.ts': {
     onMount: 'component-scope lifecycle hook — teardown به dispose دامنه گره خورده (DEC-032)',
     onUnmount: 'component-scope lifecycle hook — teardown به dispose دامنه گره خورده (DEC-032)',
     onUpdate: 'component-scope lifecycle hook — teardown به dispose دامنه گره خورده (DEC-032)',
@@ -73,6 +95,26 @@ export const PROCESS_NAME_ALLOWLIST = {
     processFetchWithCache:
       'data-fetch utility returning Promise (misleading legacy prefix); its directive twin processFetch returns Cleanup (#116/DEC-032)',
   },
+  // processLazyDirective قرارداد disposes-array دارد (cleanup را در آرایهٔ
+  // ورودی ثبت می‌کند)، نه Cleanup برگشتی؛ نام process* گمراه‌کننده است.
+  'packages/runtime/src/directives/lazy.ts': {
+    processLazyDirective:
+      'disposes-array contract, not a Cleanup-returning process* (#116/DEC-032)',
+  },
+  // processNodeDirectives هم قرارداد disposes-array دارد (void).
+  'packages/runtime/src/node-directives.ts': {
+    processNodeDirectives:
+      'disposes-array contract, not a Cleanup-returning process* (#116/DEC-032)',
+  },
+  // processQueue تخلیه‌کنندهٔ صف mutation است (Promise<void>)، نه ثبت cleanup.
+  'packages/resource/src/mutations.ts': {
+    processQueue: 'mutation-queue drainer returning Promise<void> (#116/DEC-032)',
+  },
+  // bindSSRCallback یک wrapper تابع (ALS snapshot) برمی‌گرداند، نه دستهٔ لغو.
+  'packages/ssr/src/dom-context.ts': {
+    bindSSRCallback:
+      'ALS callback wrapper returning a function, not a Cleanup handle (#116/DEC-032)',
+  },
 };
 
 function listSources(dir, out = []) {
@@ -83,6 +125,104 @@ function listSources(dir, out = []) {
     else if (e.endsWith('.ts') && !e.endsWith('.d.ts')) out.push(p);
   }
   return out;
+}
+
+/** فضای خالی و کامنت‌ها را از `k` به بعد رد می‌کند. */
+function skipWsAndComments(text, k) {
+  while (k < text.length) {
+    if (/\s/.test(text[k])) {
+      k++;
+      continue;
+    }
+    if (text.startsWith('//', k)) {
+      const nl = text.indexOf('\n', k);
+      k = nl === -1 ? text.length : nl + 1;
+      continue;
+    }
+    if (text.startsWith('/*', k)) {
+      const end = text.indexOf('*/', k + 2);
+      k = end === -1 ? text.length : end + 2;
+      continue;
+    }
+    break;
+  }
+  return k;
+}
+
+/** اندیسِ درست بعد از `}` متناظر با `{` در `open` را برمی‌گرداند (-1 اگر بسته نشد). */
+function skipBalancedBraces(text, open) {
+  let depth = 0;
+  let inStr = null;
+  for (let k = open; k < text.length; k++) {
+    const c = text[k];
+    if (inStr) {
+      if (c === inStr) inStr = null;
+      continue;
+    }
+    if (c === "'" || c === '"' || c === '`') {
+      inStr = c;
+      continue;
+    }
+    if (c === '{') depth++;
+    else if (c === '}') {
+      depth--;
+      if (depth === 0) return k + 1;
+    }
+  }
+  return -1;
+}
+
+/**
+ * اندیس `{` بازکنندهٔ بدنهٔ تابع را از `start` (اولین کاراکتر بعد از `)`
+ * پارامترها) پیدا می‌کند.
+ * - بدون نوع بازگشتی: همان `{` بدنه است.
+ * - نوع بازگشتیِ شیئی (`: { dispose: () => void }`) و اجتماع آن‌ها
+ *   (`{…} | {…}`) اول رد می‌شوند تا `{` نوع با `{` بدنه اشتباه نشود.
+ * - `;` در عمق صفر یعنی امضای overload (بدون بدنه) → -2 برمی‌گردد.
+ * - پیدا نشد → -1.
+ * محدودیت شناخته‌شده: نوع بازگشتیِ `Foo<{…}>` (شیء داخل `<>` بدون پرانتز)
+ * پشتیبانی نمی‌شود — در مخزن چنین موردی نیست.
+ */
+function findBodyBrace(text, start) {
+  let k = skipWsAndComments(text, start);
+  if (text[k] === '{') return k;
+  if (text[k] === ';') return -2;
+  if (text[k] !== ':') return -1;
+  k++;
+  // بلوک‌های شیئیِ سر نوع بازگشتی (با `|`/`&` به‌هم پیوسته) را رد کن.
+  for (;;) {
+    k = skipWsAndComments(text, k);
+    if (text[k] !== '{') break;
+    k = skipBalancedBraces(text, k);
+    if (k === -1) return -1;
+    k = skipWsAndComments(text, k);
+    if (text[k] === '|' || text[k] === '&') {
+      k++;
+      continue;
+    }
+    break;
+  }
+  let depth = 0;
+  let inStr = null;
+  for (; k < text.length; k++) {
+    const c = text[k];
+    if (inStr) {
+      if (c === inStr) inStr = null;
+      continue;
+    }
+    if (c === "'" || c === '"' || c === '`') {
+      inStr = c;
+      continue;
+    }
+    if (c === '(' || c === '[') depth++;
+    else if (c === ')' || c === ']') depth--;
+    else if (c === '{') {
+      if (depth === 0) return k;
+      depth++;
+    } else if (c === '}') depth--;
+    else if (c === ';' && depth === 0) return -2;
+  }
+  return -1;
 }
 
 /**
@@ -115,7 +255,7 @@ export function checkCleanupHygiene(packagesDir, read) {
         const name = m[1];
         if (PROCESS_NAME_ALLOWLIST[relRepo]?.[name]) continue;
         if (LIFECYCLE_HOOK_ALLOWLIST[relRepo]?.[name]) continue;
-        // پیمایش تا )ِ بسته‌شوندهٔ پارامترها (تودرتو مجاز)، بعد اولین { بدنه.
+        // پیمایش تا )ِ بسته‌شوندهٔ پارامترها (تودرتو مجاز)، بعد `{` بدنه.
         const openParen = m.index + m[0].length - 1;
         let depth = 0;
         let i = openParen;
@@ -126,7 +266,11 @@ export function checkCleanupHygiene(packagesDir, read) {
             if (depth === 0) break;
           }
         }
-        const brace = text.indexOf('{', i);
+        // `;` یعنی امضای overload (بدون بدنه) — فقط پیاده‌سازی بررسی می‌شود،
+        // نه هر overload (وگرنه همان تابع چند بار با تکه‌های JSDoc/امضای بعدی
+        // خطا می‌خورد: processFetchWithCache، processResource و …).
+        const brace = findBodyBrace(text, i + 1);
+        if (brace === -2) continue;
         if (brace === -1) {
           errors.push(`${relRepo}: ${name} — پایان امضا پیدا نشد`);
           continue;
@@ -138,8 +282,14 @@ export function checkCleanupHygiene(packagesDir, read) {
           continue;
         }
         const ret = sig.slice(1).trim().replace(/\s+/g, ' ');
-        // controllerها خود تابع Cleanup‌اند (VirtualListController — DEC-032).
-        const ok = ret === '() => void' || ret === 'Cleanup' || ret.endsWith('Controller');
+        // controllerها خود تابع Cleanup‌اند (VirtualListController — DEC-032)؛
+        // شیء دارای `dispose: () => void` هم دستهٔ آزادسازی معتبر است
+        // (bindUIValue/bindTooltipContent/bindingScope — DEC-032).
+        const ok =
+          ret === '() => void' ||
+          ret === 'Cleanup' ||
+          ret.endsWith('Controller') ||
+          /dispose\s*:\s*\(\)\s*=>\s*void/.test(ret);
         if (!ok) {
           errors.push(
             `${relRepo}: ${name} — نوع بازگشتی "${ret}" باید Cleanup (() => void) باشد (#116 acceptance)`,

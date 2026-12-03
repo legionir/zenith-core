@@ -160,13 +160,17 @@ export function runTypecheckAll(root = process.cwd()) {
   rmSync(buildDir, { recursive: true, force: true });
   mkdirSync(buildDir, { recursive: true });
 
-  const dirs = ['packages', 'tools'].flatMap(parent => {
-    const base = join(root, parent);
-    if (!existsSync(base)) return [];
-    return readdirSync(base, { withFileTypes: true })
-      .filter(entry => entry.isDirectory() && existsSync(join(base, entry.name, 'tsconfig.json')))
-      .map(entry => ({ parent, name: entry.name }));
-  }).sort((a, b) => `${a.parent}/${a.name}`.localeCompare(`${b.parent}/${b.name}`));
+  const dirs = ['packages', 'tools']
+    .flatMap((parent) => {
+      const base = join(root, parent);
+      if (!existsSync(base)) return [];
+      return readdirSync(base, { withFileTypes: true })
+        .filter(
+          (entry) => entry.isDirectory() && existsSync(join(base, entry.name, 'tsconfig.json')),
+        )
+        .map((entry) => ({ parent, name: entry.name }));
+    })
+    .sort((a, b) => `${a.parent}/${a.name}`.localeCompare(`${b.parent}/${b.name}`));
 
   let failed = 0;
   /** @type {string[]} */

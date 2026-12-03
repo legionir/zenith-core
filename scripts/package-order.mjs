@@ -84,9 +84,11 @@ export function getPackageOrder(options = {}) {
         .slice(startIdx + 1)
         .map((f) => f.inKind)
         .concat(edge.kind);
-      if (cycleKinds.includes('dev')) {
+      // Only a cycle made of *dev* edges is breakable: a single runtime/peer
+      // edge on the cycle makes it a real hazard that must throw.
+      if (cycleKinds.every((kind) => kind === 'dev')) {
         logger.warn(
-          `⚠️  Workspace dependency cycle broken at a dev edge for ordering: ${cycleNames.join(' -> ')}`,
+          `⚠️  Dev-only workspace dependency cycle broken at a dev edge for ordering: ${cycleNames.join(' -> ')}`,
         );
         return; // drop this dev edge and keep cruising
       }

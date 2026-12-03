@@ -44,4 +44,33 @@ describe('@zenith/virtual-list inherited horizontal RTL (#100)', () => {
 
     list.dispose();
   });
+
+  it('positions items from left-to-right when an ancestor declares dir="ltr"', () => {
+    container.parentElement?.setAttribute('dir', 'ltr');
+    const items = Array.from({ length: 1_000 }, (_, i) => `Column ${i}`);
+    const list = createVirtualList({
+      container,
+      items,
+      direction: 'horizontal',
+      itemSize: 100,
+      overscan: 2,
+      renderItem: (label) => {
+        const el = document.createElement('div');
+        el.textContent = label;
+        return el;
+      },
+    });
+
+    const firstNode = container.querySelector('[data-zen-virtual-index="1"]') as HTMLElement;
+    expect(firstNode).toBeTruthy();
+    expect(firstNode.style.left).toBe('0px');
+    expect(firstNode.style.transform).toBe('translateX(100px)');
+
+    list.scrollToIndex(20, 'start');
+    expect(container.scrollLeft).toBe(2000);
+    expect(list.getState().offset).toBe(2000);
+    expect(list.visibleItems.get().some((v) => v.index === 20)).toBe(true);
+
+    list.dispose();
+  });
 });

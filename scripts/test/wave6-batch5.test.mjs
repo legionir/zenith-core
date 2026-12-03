@@ -249,9 +249,9 @@ describe('#94: telemetry gates (default-off + env/config precedence + PII)', () 
   });
 
   it('CLI: دستور ثبت‌شده و PRIVACY.md سیاست opt-in را مستند می‌کند', () => {
-    const cliIndex = readFileSync('packages/cli/src/index.ts', 'utf8');
+    const cliIndex = readFileSync('packages/cli/src/commands/legacy.ts', 'utf8');
     expect(cliIndex).toContain(".command('telemetry [action]')");
-    expect(cliIndex).toContain("import('./telemetry')");
+    expect(cliIndex).toContain("import('../telemetry')");
     const privacy = readFileSync('docs/PRIVACY.md', 'utf8');
     expect(privacy).toContain('opt-in');
     expect(privacy).toContain('ZENITH_TELEMETRY_ENDPOINT');
@@ -314,8 +314,8 @@ describe('#102: error i18n — EN catalog parity with RESERVED_ERROR_CODES', () 
     expect(getErrorMessage('ZEN-0000')).toBeUndefined();
   });
 
-  it('کدهای cli در check.ts فقط بازهٔ ZEN-90NN هستند (Z### قدیمی حذف شده)', () => {
-    const checkSrc = readFileSync('packages/cli/src/check.ts', 'utf8');
+  it('کدهای cli در check-analyze.ts فقط بازهٔ ZEN-90NN هستند (Z### قدیمی حذف شده)', () => {
+    const checkSrc = readFileSync('packages/cli/src/check-analyze.ts', 'utf8');
     expect(checkSrc).not.toMatch(/rule:\s*'Z\d{3}'/);
     expect(checkSrc).toContain("rule: 'ZEN-9001'");
     expect(checkSrc).toContain("rule: 'ZEN-9082'");

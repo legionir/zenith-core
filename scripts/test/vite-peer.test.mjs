@@ -56,6 +56,12 @@ describe('Vite peer installation contract (#13)', () => {
           '--package-lock-only',
           '--ignore-scripts',
           '--strict-peer-deps',
+          // The repo .npmrc sets legacy-peer-deps=true, which npm exports as
+          // npm_config_legacy_peer_deps=true to every npm/npx child process —
+          // including this vitest run — and that env flag silently defeats
+          // --strict-peer-deps (the install then succeeds). Pin it off on the
+          // CLI so the contract under test is what actually runs.
+          '--no-legacy-peer-deps',
           '--offline',
           '--no-audit',
           '--no-fund',

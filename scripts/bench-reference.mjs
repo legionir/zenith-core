@@ -28,6 +28,8 @@ const RESULTS_DIR = join(ROOT, 'benchmarks', 'results');
 
 /** Minimum independent runs — the acceptance criterion fixes this floor. */
 export const REFERENCE_RUNS = 5;
+/** Render a number with Persian digits, matching the Persian copy around it. */
+const toFaDigits = (n) => String(n).replace(/\d/g, (d) => '۰۱۲۳۴۵۶۷۸۹'[Number(d)]);
 /** The ≤5% claim: absolute per-run deviation vs baseline, every gated metric. */
 export const REFERENCE_TOLERANCE_PCT = 5;
 /** Exit code reserved for "wrong machine — refuse to compare". */
@@ -57,7 +59,7 @@ export function parseReferenceArgs(argv) {
       const n = Number(argv[++i]);
       if (!Number.isInteger(n) || n < REFERENCE_RUNS) {
         throw new Error(
-          `bench-reference: --runs باید عدد صحیح ≥ ${REFERENCE_RUNS} باشد (شاهد حداقل ۵ اجرای مستقل)`,
+          `bench-reference: --runs باید عدد صحیح ≥ ${toFaDigits(REFERENCE_RUNS)} باشد (شاهد حداقل ۵ اجرای مستقل)`,
         );
       }
       flags.runs = n;
@@ -95,11 +97,17 @@ export function checkReferenceEnvironment(live, recorded) {
  * is as much a non-reproduction as a 6% slowdown. Fail-closed: a gated metric
  * missing from ANY run fails the gate instead of being skipped.
  */
-export function evaluateReferenceRuns(runs, baselineMetrics, tolerancePct = REFERENCE_TOLERANCE_PCT) {
+export function evaluateReferenceRuns(
+  runs,
+  baselineMetrics,
+  tolerancePct = REFERENCE_TOLERANCE_PCT,
+) {
   const gatedIds = Object.values(baselineMetrics ?? {})
     .filter((m) => m && m.gate !== false && typeof m.value === 'number')
     .map((m) => m.id);
-  const informational = Object.values(baselineMetrics ?? {}).filter((m) => m && m.gate === false).length;
+  const informational = Object.values(baselineMetrics ?? {}).filter(
+    (m) => m && m.gate === false,
+  ).length;
   const failures = [];
   runs.forEach((runMetrics, runIndex) => {
     const byId = new Map((runMetrics ?? []).map((m) => [m?.id, m]));
@@ -132,9 +140,7 @@ export function evaluateReferenceRuns(runs, baselineMetrics, tolerancePct = REFE
  * same evaluateReferenceRuns path the real runs take.
  */
 export function injectDeviation(runMetrics, id, factor) {
-  return (runMetrics ?? []).map((m) =>
-    m?.id === id ? { ...m, value: m.value * factor } : m,
-  );
+  return (runMetrics ?? []).map((m) => (m?.id === id ? { ...m, value: m.value * factor } : m));
 }
 
 /** One independent run in a FRESH child process (same isolation rationale as bench.mjs). */
@@ -157,13 +163,18 @@ function selfCheck(baseline) {
   const ids = Object.values(baseline.metrics)
     .filter((m) => m.gate !== false)
     .map((m) => m.id);
-  if (ids.length === 0) throw new Error('bench-reference --self-check: متریک گیت‌شده‌ای در baseline نیست');
+  if (ids.length === 0)
+    throw new Error('bench-reference --self-check: متریک گیت‌شده‌ای در baseline نیست');
   const cleanRun = ids.map((id) => ({ id, value: baseline.metrics[id].value, unit: 'x' }));
   const clean = evaluateReferenceRuns([cleanRun], baseline.metrics);
-  if (!clean.pass) throw new Error('bench-reference --self-check: گیت روی اجراهای تمیز رد شد (باگ گیت)');
+  if (!clean.pass)
+    throw new Error('bench-reference --self-check: گیت روی اجراهای تمیز رد شد (باگ گیت)');
   const tampered = injectDeviation(cleanRun, ids[0], 1.5);
   const tripped = evaluateReferenceRuns([tampered], baseline.metrics);
-  if (tripped.pass) throw new Error('bench-reference --self-check: انحراف عمدی ۵۰٪ گیت را قرمز نکرد (گیت توخالی است)');
+  if (tripped.pass)
+    throw new Error(
+      'bench-reference --self-check: انحراف عمدی ۵۰٪ گیت را قرمز نکرد (گیت توخالی است)',
+    );
   if (tripped.failures[0]?.id !== ids[0] || tripped.failures[0]?.runIndex !== 0) {
     throw new Error('bench-reference --self-check: گزارش انحراف، متریک/ران درست را نشان نداد');
   }
@@ -182,7 +193,9 @@ async function main() {
     return 0;
   }
   if (!existsSync(BASELINE_PATH)) {
-    throw new Error('bench-reference: benchmarks/results/baseline.json وجود ندارد (اول `npm run bench:record`)');
+    throw new Error(
+      'bench-reference: benchmarks/results/baseline.json وجود ندارد (اول `npm run bench:record`)',
+    );
   }
   const baseline = JSON.parse(readFileSync(BASELINE_PATH, 'utf8'));
   if (flags.selfCheck) return selfCheck(baseline);
@@ -192,7 +205,9 @@ async function main() {
   if (!envCheck.ok) {
     console.error('❌ bench-reference: محیط با ماشین ثبت baseline یکی نیست — مقایسه امتناع شد:');
     for (const m of envCheck.mismatches) console.error(`   - ${m}`);
-    console.error('   ادعای «≤۵٪» فقط روی همان محیط معنا دارد؛ برای ثبت مجدد: npm run bench:record');
+    console.error(
+      '   ادعای «≤۵٪» فقط روی همان محیط معنا دارد؛ برای ثبت مجدد: npm run bench:record',
+    );
     return ENVIRONMENT_MISMATCH_EXIT;
   }
 
@@ -225,7 +240,9 @@ async function main() {
     )}\n`,
   );
 
-  console.log(`\n=== گیت مرجع ≤۵٪ (#86): ${verdict.checked} متریک گیت‌شده × ${verdict.runs} پاس ===`);
+  console.log(
+    `\n=== گیت مرجع ≤۵٪ (#86): ${verdict.checked} متریک گیت‌شده × ${verdict.runs} پاس ===`,
+  );
   if (verdict.pass) {
     console.log(
       `✅ هر ${verdict.checked} متریک گیت‌شده در هر ${verdict.runs} اجرای مستقل در ≤۵٪ baseline است — شاهد خام: ${evidencePath}`,

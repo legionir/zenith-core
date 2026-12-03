@@ -12,12 +12,7 @@
       "scheduler",
       "security"
     ],
-    "L1": [
-      "state",
-      "expressions",
-      "dependency-graph",
-      "devtools-core"
-    ],
+    "L1": ["state", "expressions", "dependency-graph", "devtools-core"],
     "L2": [
       "router",
       "events",
@@ -48,11 +43,7 @@
       "charts",
       "icons"
     ],
-    "L3": [
-      "runtime-core",
-      "runtime",
-      "ssr"
-    ],
+    "L3": ["runtime-core", "runtime", "ssr"],
     "L4": [
       "stateful",
       "crud",
@@ -64,9 +55,7 @@
       "ssg",
       "mock"
     ],
-    "L5": [
-      "zenith"
-    ],
+    "L5": ["zenith"],
     "TOOLING": [
       "compiler",
       "vite-plugin",

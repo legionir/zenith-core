@@ -47,7 +47,8 @@ const GROUPS = [
   {
     id: 'memory',
     title: '۳. حافظه',
-    intro: 'delta هیپ جاوااسکریپت به‌ازای هر signal — تخمین از پروب فرزند با `--expose-gc` (نه اندازهٔ دقیق).',
+    intro:
+      'delta هیپ جاوااسکریپت به‌ازای هر signal — تخمین از پروب فرزند با `--expose-gc` (نه اندازهٔ دقیق).',
   },
   {
     id: 'ssr',

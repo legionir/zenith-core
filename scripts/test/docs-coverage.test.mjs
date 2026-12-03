@@ -71,10 +71,7 @@ describe('typedoc reference + API inventory coverage (#103)', () => {
     expect(pkg.devDependencies.typedoc).toBeDefined();
     const ignore = readFileSync(join(ROOT, '.gitignore'), 'utf8');
     expect(ignore).toMatch(/^docs-site\/$/m);
-    const workflow = readFileSync(
-      join(ROOT, '.github', 'workflows', 'docs-pages.yml'),
-      'utf8',
-    );
+    const workflow = readFileSync(join(ROOT, '.github', 'workflows', 'docs-pages.yml'), 'utf8');
     expect(workflow).toContain('deploy-pages');
     expect(workflow).toMatch(/docs:reference|typedoc/);
   });

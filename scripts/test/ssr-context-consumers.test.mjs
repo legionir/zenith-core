@@ -6,7 +6,12 @@ import { pathToFileURL } from 'node:url';
 it('shares native Node DOM contexts and App leases across actual built SSR formats', () => {
   const directory = join(process.cwd(), 'packages/ssr/dist');
   const esm = pathToFileURL(join(directory, 'index.js')).href;
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     const require = createRequire(import.meta.url);
@@ -55,7 +60,10 @@ it('shares native Node DOM contexts and App leases across actual built SSR forma
     await assert.rejects(cjs.renderToString('<main>second claim</main>', {}, { app: () => app }),
       error => error.code === 'ZEN-1001');
     assert.equal(disposals, 1); source.dispose();
-  `], { cwd: process.cwd(), encoding: 'utf8', timeout: 15_000 });
+  `,
+    ],
+    { cwd: process.cwd(), encoding: 'utf8', timeout: 15_000 },
+  );
   // Final-phase coverage: absence of a built condition is a failure, never a skip.
   expect(result.error, result.stderr).toBeUndefined();
   expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);

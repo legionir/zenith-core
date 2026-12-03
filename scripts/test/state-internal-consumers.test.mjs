@@ -8,7 +8,12 @@ it('uses the canonical built root for each internal ESM/CJS condition without a 
   const directory = join(process.cwd(), 'packages/state/dist');
   const esm = pathToFileURL(join(directory, 'index.js')).href;
   const internalEsm = pathToFileURL(join(directory, 'internal.js')).href;
-  const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+  const result = spawnSync(
+    process.execPath,
+    [
+      '--input-type=module',
+      '-e',
+      `
     import assert from 'node:assert/strict';
     import { createRequire } from 'node:module';
     const require = createRequire(import.meta.url);
@@ -49,7 +54,10 @@ it('uses the canonical built root for each internal ESM/CJS condition without a 
     const child = cjsRoot.createOwner(); assert.equal(child.parent, owner);
     cjsRoot.disposeOwner(owner); assert.equal(child.disposed, true);
     root.setOwner(null); internal.setEffectContextStore(null);
-  `], { encoding: 'utf8', timeout: 15_000 });
+  `,
+    ],
+    { encoding: 'utf8', timeout: 15_000 },
+  );
   // Intentionally no missing-dist skip: these are final-phase built consumers.
   expect(result.error, result.stderr).toBeUndefined();
   expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
@@ -57,8 +65,13 @@ it('uses the canonical built root for each internal ESM/CJS condition without a 
 
 it('keeps internal declarations as canonical root references in both formats', () => {
   for (const extension of ['d.ts', 'd.cts']) {
-    const declarations = readFileSync(join(process.cwd(), 'packages/state/dist', `internal.${extension}`), 'utf8');
+    const declarations = readFileSync(
+      join(process.cwd(), 'packages/state/dist', `internal.${extension}`),
+      'utf8',
+    );
     expect(declarations).toMatch(/from\s+['"]@zenith\/state['"]/);
-    expect(declarations).not.toMatch(/\b(?:class|interface)\s+(?:Signal|Computed|Owner|EffectContext)\b/);
+    expect(declarations).not.toMatch(
+      /\b(?:class|interface)\s+(?:Signal|Computed|Owner|EffectContext)\b/,
+    );
   }
 });

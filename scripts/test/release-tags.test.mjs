@@ -6,6 +6,9 @@ it('does not silently classify untagged or deprecated-only symbols as public', (
 });
 it('keeps lifecycle and release level independent', () => {
   expect(releaseMetadata(['public', 'deprecated'])).toEqual({ tag: 'public', deprecated: true });
-  expect(releaseMetadata([{ name: 'beta' }, { name: 'deprecated' }])).toEqual({ tag: 'beta', deprecated: true });
+  expect(releaseMetadata([{ name: 'beta' }, { name: 'deprecated' }])).toEqual({
+    tag: 'beta',
+    deprecated: true,
+  });
   expect(releaseMetadata(['internal', 'public']).tag).toBe('conflicting');
 });

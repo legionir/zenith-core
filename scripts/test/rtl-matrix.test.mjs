@@ -33,11 +33,18 @@ describe('RTL matrix coverage (#100)', () => {
   it('flips APG horizontal keys by effective direction in every keyboard owner', () => {
     for (const [file, marker] of [
       ['packages/data-table/src/grid.ts', 'gridRtl'],
-      ['packages/ui/src/date-picker.ts', 'this.rtl ? 1 : -1'],
+      // prettier سه‌تایی تودرتو را چندخطی می‌کند؛ regex ترتیب
+      // ArrowLeft → rtl → ‎1/‎-1 (و ArrowRight → rtl → ‎-1/‎1) را می‌سنجد.
+      [
+        'packages/ui/src/date-picker.ts',
+        /'ArrowLeft'[\s\S]*?\? this\.rtl[\s\S]*?\? 1[\s\S]*?: -1[\s\S]*?'ArrowRight'[\s\S]*?\? this\.rtl[\s\S]*?\? -1[\s\S]*?: 1/,
+      ],
       ['packages/ui/src/menu.ts', "rtl() ? 'ArrowLeft' : 'ArrowRight'"],
-      ['packages/a11y/src/focus.ts', "rtl ? -1 : 1"],
+      ['packages/a11y/src/focus.ts', 'rtl ? -1 : 1'],
     ]) {
-      expect(read(file), file).toContain(marker);
+      const content = read(file);
+      if (marker instanceof RegExp) expect(content, file).toMatch(marker);
+      else expect(content, file).toContain(marker);
     }
   });
 

@@ -131,5 +131,5 @@ describe('sideEffects truthfulness (#70)', () => {
     // scheduler internals that a mere Priority import must not pull in
     expect(text).not.toContain('flushSync');
     expect(text).not.toContain('Infinite loop detected');
-  });
+  }, 120_000); // two real package builds take ~20s+ under parallel load
 });

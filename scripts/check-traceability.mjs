@@ -60,6 +60,9 @@ export function collectSourceClaims(rootDir = process.cwd()) {
     const pkgTests = existsSync(testDir)
       ? readdirSync(testDir)
           .filter((f) => /\.test\.(ts|mjs|js)$/.test(f))
+          // فایل‌های scratch گذرای workerهای موازی (__tmp-*/tmp-*) بخشی از
+          // حقیقت مخزن نیستند؛ در doc ثبت نمی‌شوند (#82/#172).
+          .filter((f) => !f.startsWith('__tmp-') && !f.startsWith('tmp-'))
           .sort()
           .map((f) => `packages/${pkgSlug}/test/${f}`)
       : [];

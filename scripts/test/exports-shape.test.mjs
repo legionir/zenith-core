@@ -85,11 +85,17 @@ describe('exports-shape: the subpath table is the single source', () => {
     names.push('bogus');
     expect(subpathNames('@zenith/schema')).toEqual(['zod', 'json-schema', 'attr']);
     // پکیج ناشناس = بدون زیرمسیر (نه خطا).
-    expect(subpathExports('@zenith/errors')).toEqual({ './internal': entryFor('internal', { dual: true }) });
-    expect(subpathExports('@zenith/state')).toEqual({ './internal': entryFor('internal', { dual: true }) });
+    expect(subpathExports('@zenith/errors')).toEqual({
+      './internal': entryFor('internal', { dual: true }),
+    });
+    expect(subpathExports('@zenith/state')).toEqual({
+      './internal': entryFor('internal', { dual: true }),
+    });
     // #57: ./program هم dual است (ورودی اصلی cli هم dual است) —
     // مصرف‌کننده بدون side-effectِ runCli به createProgram می‌رسد.
-    expect(subpathExports('@zenith/cli')).toEqual({ './program': entryFor('program', { dual: true }) });
+    expect(subpathExports('@zenith/cli')).toEqual({
+      './program': entryFor('program', { dual: true }),
+    });
   });
 
   it('every tabled subpath has a matching src/<name>.ts (a stale row fails CI)', () => {
@@ -186,7 +192,11 @@ describe('standardize-packages: subpaths are regenerated, never inherited', () =
   it('leaves packages without tabled subpaths untouched apart from the standard shape', () => {
     tmp = mkdtempSync(join(tmpdir(), 'zenith-exports-'));
     try {
-      const dir = fixturePackage('@zenith/errors', {
+      // NOTE: the fixture must use a package with genuinely no tabled subpaths.
+      // @zenith/errors used to be here, but PUBLIC_SUBPATHS (the single source
+      // of truth, asserted above) tables './internal' for it, so standardizing
+      // errors must add './internal' — @zenith/cache has no tabled subpaths.
+      const dir = fixturePackage('@zenith/cache', {
         '.': { types: './dist/index.d.ts', import: './dist/index.js', default: './dist/index.js' },
       });
       standardizePackages(join(tmp, 'packages'), '1.4.0');

@@ -61,7 +61,9 @@ describe('#55 — positional config is frozen and new APIs take options objects'
       if (category.kind === 'legacy') expect(Array.isArray(category.entries)).toBe(true);
       else expect(category.entries.length).toBeGreaterThan(0);
     }
-    expect(raw.categories.some((c) => c.id === 'legacy-positional' && c.kind === 'legacy')).toBe(true);
+    expect(raw.categories.some((c) => c.id === 'legacy-positional' && c.kind === 'legacy')).toBe(
+      true,
+    );
   });
 
   it('rejects an allowlist category without a data/legacy kind', () => {
@@ -103,7 +105,11 @@ describe('#55 — positional config is frozen and new APIs take options objects'
     ]);
     expect(lease('service-worker', 'applyStrategy')).toEqual([
       expect.objectContaining({
-        params: ['strategyName: CacheStrategyName', 'request: Request', 'options: CacheStrategyOptions'],
+        params: [
+          'strategyName: CacheStrategyName',
+          'request: Request',
+          'options: CacheStrategyOptions',
+        ],
       }),
     ]);
     // تغییر نوع یک پارامتر، lease را باطل می‌کند (گیت قرمز).
@@ -140,12 +146,22 @@ describe('#55 — positional config is frozen and new APIs take options objects'
   });
 
   it('reports stale allowlist rows for signatures that no longer exist', () => {
-    const dir = fixture('demo', 'api.ts', 'export function alive(host: string): void {\n  void host;\n}\n');
+    const dir = fixture(
+      'demo',
+      'api.ts',
+      'export function alive(host: string): void {\n  void host;\n}\n',
+    );
     try {
       const report = auditPositionalConfig({
         root: dir,
         allowlist: [
-          { pkg: 'demo', name: 'gone', category: 'data', kind: 'data', reason: 'تست: ردیف بی‌استفاده باید گزارش شود و گیت را قرمز کند' },
+          {
+            pkg: 'demo',
+            name: 'gone',
+            category: 'data',
+            kind: 'data',
+            reason: 'تست: ردیف بی‌استفاده باید گزارش شود و گیت را قرمز کند',
+          },
         ],
       });
       expect(report.violations).toEqual([]);
@@ -216,7 +232,9 @@ describe('#55 — positional config is frozen and new APIs take options objects'
 
     const eslintConfig = readFileSync(join(ROOT, 'eslint.config.mjs'), 'utf8');
     expect(eslintConfig).toMatch(/createOptionsObjectRule/);
-    expect(readFileSync(join(ROOT, 'scripts/positional-config-audit.mjs'), 'utf8')).toContain('../packages/eslint-plugin/src/rules/options-object.js');
+    expect(readFileSync(join(ROOT, 'scripts/positional-config-audit.mjs'), 'utf8')).toContain(
+      '../packages/eslint-plugin/src/rules/options-object.js',
+    );
     expect(eslintConfig).toMatch(/from '\.\/scripts\/positional-config-audit\.mjs'/);
     expect(eslintConfig).toContain('zenith/options-object');
     expect(eslintConfig).toMatch(/plugins: \{ zenith: zenithPlugin \}/);
@@ -311,14 +329,21 @@ afterEach(() => {
 });
 
 it('checks public overloads individually, not the non-callable implementation signature', () => {
-  const directory = fixture('demo', 'api.ts', [
-    'export function configure(value: string, options?: { timeout?: number }): void;',
-    '/** @deprecated Use the options overload. */',
-    'export function configure(value: string, timeout: number, retry?: number): void;',
-    'export function configure(value: string, options?: unknown, retry?: number): void {}',
-  ].join('\n'));
+  const directory = fixture(
+    'demo',
+    'api.ts',
+    [
+      'export function configure(value: string, options?: { timeout?: number }): void;',
+      '/** @deprecated Use the options overload. */',
+      'export function configure(value: string, timeout: number, retry?: number): void;',
+      'export function configure(value: string, options?: unknown, retry?: number): void {}',
+    ].join('\n'),
+  );
   try {
     const report = auditPositionalConfig({ root: directory, allowlist: [] });
-    expect(report.violations).toEqual([]); expect(report.signatures).toHaveLength(2);
-  } finally { rmSync(directory, { recursive: true, force: true }); }
+    expect(report.violations).toEqual([]);
+    expect(report.signatures).toHaveLength(2);
+  } finally {
+    rmSync(directory, { recursive: true, force: true });
+  }
 });

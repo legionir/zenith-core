@@ -7,7 +7,10 @@
  *
  * @packageDocumentation
  */
+import { existsSync } from 'node:fs';
 import { writeFileSync } from 'node:fs';
+import { dirname, join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { createReservedError } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import { defineOptions, s } from '@zenith/schema';
@@ -77,7 +80,10 @@ export const unpluginOptions = defineOptions<Required<ZenithUnpluginOptions>>(
       exclude: ['node_modules/**'],
       strict: false,
     }),
-    meta: s.default(s.union([s.boolean(), s.object({ file: s.optional(s.string({ min: 1 })) })]), false),
+    meta: s.default(
+      s.union([s.boolean(), s.object({ file: s.optional(s.string({ min: 1 })) })]),
+      false,
+    ),
     watchPatterns: s.default(s.array(s.string({ min: 1 })), []),
     autoInjectDevtools: s.default(s.boolean(), true),
     enableHtmlHMR: s.default(s.boolean(), true),
@@ -134,7 +140,10 @@ export interface ZenithMetaRecord {
 /** @public Portable hook implementation plus metadata access. */
 export interface CoreHooks {
   transformInclude(id: string): boolean;
-  transform(code: string, id: string): Promise<{ code: string; map: HtmlSourceMap | null } | undefined>;
+  transform(
+    code: string,
+    id: string,
+  ): Promise<{ code: string; map: HtmlSourceMap | null } | undefined>;
   resolveId(source: string): string | null;
   load(id: string): string | null;
   buildStart(): void;
@@ -159,19 +168,37 @@ export function createCoreHooks(raw?: unknown): {
   const meta: ZenithMetaRecord[] = [];
   let compileCount = 0;
 
+  /** A compiled JS module served virtually (`\0….zenith.js` or a bare `….zenith.js` id). */
+  const isVirtualZenithModule = (id: string): boolean =>
+    id.replace(/^\0/, '').replace(/^\//, '').endsWith('.zenith.js');
+
   const matches = (id: string): boolean =>
-    include.some((regex) => regex.test(id)) && !exclude.some((regex) => regex.test(id));
+    // Virtual compiled modules (`\0….zenith.js`, served by `load`) are
+    // JavaScript, never HTML: transforming them again would treat the JS
+    // as markup, append a second script tag and double the suffix
+    // (`index.zenith.js.zenith.js`).
+    !isVirtualZenithModule(id) &&
+    include.some((regex) => regex.test(id)) &&
+    !exclude.some((regex) => regex.test(id));
 
   const hooks: CoreHooks = {
     transformInclude(id: string): boolean {
       return matches(id);
     },
-    async transform(code: string, id: string): Promise<{ code: string; map: HtmlSourceMap | null } | undefined> {
+    async transform(
+      code: string,
+      id: string,
+    ): Promise<{ code: string; map: HtmlSourceMap | null } | undefined> {
+      // Only included ids are HTML to compile. Vite calls `transform`
+      // for every module (it has no transformInclude gate), so an
+      // included-check here is what keeps `.ts` sources that merely
+      // mention a directive name — and the virtual `.zenith.js` modules —
+      // from being treated as markup.
+      if (!matches(id)) return undefined;
       // #111 — `stateTypes` (بیرون از schema منجمد) در runtime با spread می‌آید؛
       // تایپ‌اش را اینجا می‌بینیم تا به transformHtml برسد (تایپ سطح پلاگین در فاز validation).
       const compile = options.compile as
-        | { enabled?: boolean; strict?: boolean; stateTypes?: TemplateStateTypes }
-        | undefined;
+        { enabled?: boolean; strict?: boolean; stateTypes?: TemplateStateTypes } | undefined;
       const enabled = compile?.enabled !== false;
       if (!enabled || !hasZenithDirectives(code)) return undefined;
       let result;
@@ -205,6 +232,27 @@ export function createCoreHooks(raw?: unknown): {
     resolveId(source: string): string | null {
       if (source.endsWith('.zenith.js') && pendingModules.has(source.replace(/^\//, ''))) {
         return `\0${source}`;
+      }
+      // The generated `.zenith.js` modules import `@zenith/*` bare
+      // specifiers. In an installed project the bundler resolves those
+      // from node_modules; in the monorepo (or a temp project built by the
+      // matrix test, which has no node_modules) resolve them to the
+      // workspace sources when they exist on disk, and leave resolution to
+      // the bundler otherwise.
+      if (source === '@zenith' || source.startsWith('@zenith/')) {
+        const [slug, ...rest] = source.slice('@zenith/'.length).split('/');
+        const here = dirname(fileURLToPath(import.meta.url));
+        const candidate = join(
+          here,
+          '..',
+          '..',
+          '..',
+          'packages',
+          slug ?? '',
+          'src',
+          `${rest.join('/') || 'index'}.ts`,
+        );
+        if (existsSync(candidate)) return candidate;
       }
       return null;
     },

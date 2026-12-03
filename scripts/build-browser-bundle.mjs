@@ -79,11 +79,18 @@ export async function buildBrowserBundles({
   );
   const version = umbrella.version;
 
-  const runtimeCore = readFileSync(
+  // ZENITH_RUNTIME_CORE_VERSION is defined in scope.ts; index.ts only
+  // re-exports it, so check the definition site (falling back to the barrel
+  // keeps the fake-root contract in the release test working).
+  const runtimeCoreIndex = readFileSync(
     join(root, 'packages', 'runtime-core', 'src', 'index.ts'),
     'utf8',
   );
-  const reported = /ZENITH_RUNTIME_CORE_VERSION\s*=\s*['"]([^'"]+)['"]/.exec(runtimeCore)?.[1];
+  const scopePath = join(root, 'packages', 'runtime-core', 'src', 'scope.ts');
+  const runtimeCoreScope = existsSync(scopePath) ? readFileSync(scopePath, 'utf8') : '';
+  const versionPattern = /ZENITH_RUNTIME_CORE_VERSION\s*=\s*['"]([^'"]+)['"]/;
+  const reported =
+    versionPattern.exec(runtimeCoreIndex)?.[1] ?? versionPattern.exec(runtimeCoreScope)?.[1];
   if (reported !== version) {
     throw new Error(
       `bundle version mismatch: packages/zenith is ${version} but the bundle would report ` +

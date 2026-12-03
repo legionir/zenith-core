@@ -7,7 +7,13 @@ export function zipFiles(files) {
   let offset = 0;
   const names = new Set();
   for (const { name, data } of [...files].sort((a, b) => a.name.localeCompare(b.name, 'en'))) {
-    if (!name || name.startsWith('/') || name.includes('\\') || name.split('/').some(p => p === '..' || p === '.' || p === '') || names.has(name)) {
+    if (
+      !name ||
+      name.startsWith('/') ||
+      name.includes('\\') ||
+      name.split('/').some((p) => p === '..' || p === '.' || p === '') ||
+      names.has(name)
+    ) {
       throw new Error(`Unsafe or duplicate ZIP member: ${name}`);
     }
     names.add(name);
@@ -17,7 +23,7 @@ export function zipFiles(files) {
     let crc = 0xffffffff;
     for (const byte of bytes) {
       crc ^= byte;
-      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ ((crc & 1) ? 0xedb88320 : 0);
+      for (let bit = 0; bit < 8; bit++) crc = (crc >>> 1) ^ (crc & 1 ? 0xedb88320 : 0);
     }
     crc = (crc ^ 0xffffffff) >>> 0;
     const local = Buffer.alloc(30);
@@ -43,7 +49,10 @@ export function zipFiles(files) {
   end.writeUInt32LE(0x06054b50);
   end.writeUInt16LE(names.size, 8);
   end.writeUInt16LE(names.size, 10);
-  end.writeUInt32LE(central.reduce((n, b) => n + b.length, 0), 12);
+  end.writeUInt32LE(
+    central.reduce((n, b) => n + b.length, 0),
+    12,
+  );
   end.writeUInt32LE(offset, 16);
   return Buffer.concat([...locals, ...central, end]);
 }

@@ -5,7 +5,9 @@
 //   dual (ESM + CJS)  "." : { import: { types: ./dist/x.d.ts,  default: ./dist/x.js  },
 //                             require: { types: ./dist/x.d.cts, default: ./dist/x.cjs } }
 //     — separate declaration files per format, otherwise `require` consumers get ESM-flavoured
-//       types ("Masquerading as ESM", arethetypeswrong FalseESM).
+//       types ("Masquerading as ESM", arethetypeswrong FalseESM). No top-level `types`:
+//       it would shadow `require.types` under node16-cjs; node10 subpath types come
+//       from the package-level `typesVersions` map instead.
 //   ESM-only          "." : { types: ./dist/x.d.ts, import: ./dist/x.js, default: ./dist/x.js }
 //     — `default` lets Node's `require(esm)` (>=20.19 / >=22.12) load it, which is what the CJS
 //       builds of the dual packages do for their ESM-only workspace dependencies (DEC-034).
@@ -14,6 +16,11 @@
 export function entryFor(name, { dual }) {
   const base = `./dist/${name}`;
   if (dual) {
+    // NOTE: no top-level `types` here — deliberately. node16-cjs resolves
+    // types through `require.types` (./dist/x.d.cts); a top-level `types`
+    // would shadow it with the ESM .d.ts and ATTW reports FalseESM
+    // ("Masquerading as ESM"). node10 subpath types come from the
+    // package-level `typesVersions` map instead (see #74).
     return {
       import: { types: `${base}.d.ts`, default: `${base}.js` },
       require: { types: `${base}.d.cts`, default: `${base}.cjs` },
@@ -78,7 +85,18 @@ export const PUBLIC_SUBPATHS = {
   '@zenith/service-worker': ['sw', 'strategies'],
   '@zenith/ssr': ['edge', 'internal'],
   '@zenith/expressions': ['internal'],
-  '@zenith/ui': ['position', 'dialog', 'popover', 'tooltip', 'tabs', 'menu', 'accordion', 'combobox', 'date-picker', 'portal'],
+  '@zenith/ui': [
+    'position',
+    'dialog',
+    'popover',
+    'tooltip',
+    'tabs',
+    'menu',
+    'accordion',
+    'combobox',
+    'date-picker',
+    'portal',
+  ],
   '@zenith/mock': ['worker'],
   '@zenith/schema': ['zod', 'json-schema', 'attr'],
   '@zenith/storage': ['signal'],
@@ -113,7 +131,15 @@ export function subpathExports(pkgName) {
   /** @type {Record<string, unknown>} */
   const out = {};
   for (const name of subpathNames(pkgName)) {
-    out[subpathKey(name)] = entryFor(name, { dual: ['@zenith/errors', '@zenith/state', '@zenith/router', '@zenith/service-worker', '@zenith/cli'].includes(pkgName) });
+    out[subpathKey(name)] = entryFor(name, {
+      dual: [
+        '@zenith/errors',
+        '@zenith/state',
+        '@zenith/router',
+        '@zenith/service-worker',
+        '@zenith/cli',
+      ].includes(pkgName),
+    });
   }
   return out;
 }

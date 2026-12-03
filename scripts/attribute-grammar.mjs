@@ -191,6 +191,9 @@ export function auditAttributeJsonParsing(files) {
     // فایل‌هایی که خودشان helper مشترک را پیاده می‌کنند مجازند.
     if (path.endsWith('packages/schema/src/attr.ts')) continue;
     if (path.endsWith('packages/schema/src/validate.ts')) continue; // parseConfigAttr
+    // #40: parseConfigAttr از validate.ts به validate-attr.ts استخراج شد؛
+    // خود helper مجاز است (JSON.parse داخل آن، نه روی مقدار attribute در مصرف‌کننده).
+    if (path.endsWith('packages/schema/src/validate-attr.ts')) continue;
     const lines = text.split('\n');
     lines.forEach((line, i) => {
       if (!line.includes('JSON.parse')) return;

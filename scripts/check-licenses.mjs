@@ -36,6 +36,17 @@ const ALLOWED = new Set([
   // MPL-2.0 (lightningcss — وابستگیٔ اختیاری vite): کپی‌لفت سطح فایل است و
   // با توزیع bundle تحت MIT سازگار محسوب می‌گردد (MPL §1.4/§3.3).
   'MPL-2.0',
+  // 0BSD (tslib — وابستگیٔ زمان‌اجرای TypeScript): پروانهٔ permissive تأییدشدهٔ
+  // OSI، بدون شرط انتساب؛ از MIT هم بازتر است.
+  '0BSD',
+  // Artistic-2.0 (خانوادهٔ istextorbinary — وابستگیٔ انتقالی vsce):
+  // پروانهٔ permissive تأییدشدهٔ OSI (اکوسیستم Perl)؛ توزیع مجدد با انتساب
+  // را می‌دهد و کپی‌لفت روی آثار ترکیبی نمی‌گذارد.
+  'Artistic-2.0',
+  // CC-BY-4.0 (caniuse-lite — دادهٔ سازگاری مرورگرها برای browserslist):
+  // پروانهٔ داده است، نه کد؛ فقط انتساب می‌خواهد و داده در باندل‌های منتشرشده
+  // بازتولید نمی‌شود (مصرف زمان-build).
+  'CC-BY-4.0',
 ]);
 
 // #74 / DEC-034: استثنای محدود و مستند برای ابزار «فقط-زمان-build».
@@ -46,6 +57,42 @@ const ALLOWED = new Set([
 // (فایل‌های `.d.ts` تولیدشده از کد خودمان) اثر مشتق نیست. شرط: فقط devDependency ریشه باشد و
 // هیچ پکیج قابل‌انتشاری آن را در dependencies/peerDependencies نداشته باشد.
 export const BUILD_ONLY_EXCEPTIONS = new Map([['rollup-plugin-dts', 'LGPL-3.0-only']]);
+
+// #78: استثنای دوم و محدود — باینری‌های ابزاریِ فقط-dev که هرگز منتشر نمی‌شوند.
+// برخلاف BUILD_ONLY_EXCEPTIONS این‌ها ابزار زمان-build با خروجیِ منتشرشده
+// نیستند؛ باینری‌های بومی/امضایی‌اند که فقط ابزارهای dev آن‌ها را اجرا می‌کنند
+// (miniflare برای تست‌های adapter-edge؛ vsce برای بسته‌بندی افزونهٔ VS Code).
+// پروانه (LGPL روی باینریِ libvips؛ شرایط مایکروسافت روی ابزار امضا) روی خودِ
+// باینری است — هیچ کد @zenith آن را لینک نمی‌کند و در هیچ پکیج منتشرشده‌ای
+// توزیع نمی‌شود. کلید پیشوند است تا روی هر پلتفرم (linux-x64، darwin-arm64، …)
+// همان خانواده پوشش داده شود؛ شرط: هیچ پکیج قابل‌انتشاری آن را (مستقیم) در
+// وابستگی‌هایش نداشته باشد (زنجیره‌های تأییدشده: sharp ← miniflare ←
+// devDependencies در adapter-edge؛ vsce-sign ← vsce ← devDependencies ریشه).
+export const DEV_ONLY_TOOL_EXCEPTIONS = new Map([
+  ['@img/sharp-libvips-', 'LGPL-3.0-or-later'],
+  ['@img/sharp-wasm32', 'Apache-2.0 AND LGPL-3.0-or-later AND MIT'],
+  ['@vscode/vsce-sign', 'SEE LICENSE IN LICENSE.txt'],
+]);
+
+function isDevOnlyToolException(name, lic) {
+  for (const [prefix, expectedLic] of DEV_ONLY_TOOL_EXCEPTIONS) {
+    if (name !== prefix && !name.startsWith(prefix)) continue;
+    if (lic !== expectedLic) return false;
+    const pkgsDir = join(root, 'packages');
+    for (const d of existsSync(pkgsDir) ? readdirSync(pkgsDir) : []) {
+      const f = join(pkgsDir, d, 'package.json');
+      if (!existsSync(f)) continue;
+      const m = JSON.parse(readFileSync(f, 'utf8'));
+      for (const field of ['dependencies', 'peerDependencies', 'optionalDependencies']) {
+        for (const dep of Object.keys(m[field] ?? {})) {
+          if (dep === name || dep.startsWith(prefix)) return false;
+        }
+      }
+    }
+    return true;
+  }
+  return false;
+}
 
 function isBuildOnlyException(name, lic) {
   if (BUILD_ONLY_EXCEPTIONS.get(name) !== lic) return false;
@@ -103,7 +150,11 @@ for (const dir of pkgDirs) {
   if (!lic && Array.isArray(j.licenses)) lic = j.licenses.map((l) => l.type).join(' OR ');
   if (!lic) continue; // برخی وابستگی‌های بدون فیلد license (مثل @types قدیمی) — هشدار نمی‌دهیم مگر strict
   lic = String(lic).trim().replace(/^"|"$/g, '');
-  if (!ALLOWED.has(lic) && !isBuildOnlyException(j.name, lic)) {
+  if (
+    !ALLOWED.has(lic) &&
+    !isBuildOnlyException(j.name, lic) &&
+    !isDevOnlyToolException(j.name, lic)
+  ) {
     violations.push(`${j.name ?? dir}@${j.version ?? '?'} → ${lic}`);
   }
 }

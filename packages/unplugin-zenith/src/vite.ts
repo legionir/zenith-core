@@ -12,6 +12,7 @@
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import type { Plugin, ViteDevServer, ResolvedConfig } from 'vite';
+import type { PreRenderedChunk } from 'rollup';
 import { logger } from '@zenith/logger';
 import { createCoreHooks, type ZenithUnpluginOptions } from './shared';
 import { globToRegex } from './plugin-glob';
@@ -96,6 +97,53 @@ export function zenithVite(options: ZenithUnpluginOptions = {}): Plugin {
     // در `build --watch` و build‌های مکرر از نشت حافظه جلوگیری می‌کند.
     buildStart() {
       hooks.buildStart();
+    },
+
+    // ── نام خروجی chunkهای compile‌شده ──
+    // Vite به‌طور پیش‌فرض ماژول‌های JS واردشده از HTML را با hash در
+    // `assets/` می‌نویسد (`index-HASH.js`)؛ قرارداد خروجی زنیت این است که
+    // ماژول compile‌شده با همان نام مجازی‌اش (`index.zenith.js`) در ریشهٔ
+    // dist بنشیند تا script tag نهایی به آن اشاره کند. آن chunk یک
+    // entry chunk است که facadeاش فایل HTML است (نه ماژول مجازی)، پس
+    // نام‌گذاری از روی metaی compile (فایل HTML ← نام ماژول) انجام می‌شود.
+    // chunkهای دیگر (کاربر/کتابخانه) دقیقاً الگوی قبلی خود را حفظ می‌کنند.
+    outputOptions(options) {
+      const prevEntry = options.entryFileNames;
+      const prevChunk = options.chunkFileNames;
+      // The previous naming is Rollup's `string | ((chunkInfo: PreRenderedChunk)
+      // => string) | undefined`; Rollup always passes a full PreRenderedChunk
+      // at runtime, so the resolver takes it whole instead of a `{ name }`
+      // subset (a subset is not assignable to PreRenderedChunk under
+      // strictFunctionTypes — that was the TS2345 here).
+      const resolvePrev = (
+        prev: string | ((chunkInfo: PreRenderedChunk) => string) | undefined,
+        chunkInfo: PreRenderedChunk,
+        fallback: string,
+      ) => (typeof prev === 'function' ? prev(chunkInfo) : (prev ?? fallback));
+      // Basename فایل HTML compile‌شده → نام ماژول مجازی‌اش.
+      const compiledModuleName = (facadeModuleId: string | null | undefined): string | null => {
+        if (!facadeModuleId) return null;
+        const base = facadeModuleId.split('/').pop() ?? '';
+        const record = hooks.getMeta().find((entry) => entry.file.split('/').pop() === base);
+        return record ? record.moduleName : null;
+      };
+      const isVirtualZenithChunk = (facadeModuleId: string | null | undefined): boolean =>
+        !!facadeModuleId &&
+        facadeModuleId.replace(/^\0/, '').replace(/^\//, '').endsWith('.zenith.js');
+      return {
+        ...options,
+        entryFileNames: (chunkInfo: PreRenderedChunk) => {
+          const moduleName = compiledModuleName(chunkInfo.facadeModuleId);
+          if (moduleName) return moduleName;
+          return resolvePrev(prevEntry, chunkInfo, 'assets/[name]-[hash].js');
+        },
+        chunkFileNames: (chunkInfo: PreRenderedChunk) => {
+          if (isVirtualZenithChunk(chunkInfo.facadeModuleId)) {
+            return chunkInfo.facadeModuleId!.replace(/^\0/, '').split('/').pop()!;
+          }
+          return resolvePrev(prevChunk, chunkInfo, 'assets/[name]-[hash].js');
+        },
+      };
     },
 
     // ── گزارش/متا در پایان build ──

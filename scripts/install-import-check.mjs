@@ -68,8 +68,8 @@ export function specifiersOf(manifest) {
 /** Select real package entry contracts, never skip all CJS for an old runtime. */
 export function consumerTargetsOf(manifest, canRequireEsm) {
   return specifiersOf(manifest)
-    .filter(spec => !(isExecutableEntry(manifest) && spec === manifest.name))
-    .map(spec => {
+    .filter((spec) => !(isExecutableEntry(manifest) && spec === manifest.name))
+    .map((spec) => {
       const key = spec === manifest.name ? '.' : `./${spec.slice(manifest.name.length + 1)}`;
       return { spec, cjs: isDualEntry(manifest.exports[key]) || canRequireEsm };
     });
@@ -148,12 +148,16 @@ export async function installImportCheck(root = process.cwd()) {
     `;
     writeFileSync(join(project, 'harness.mjs'), harness);
     for (const mode of ['esm', 'cjs']) {
-      const specs = JSON.stringify(targets.filter(target => mode === 'esm' || target.cjs).map(target => target.spec));
+      const specs = JSON.stringify(
+        targets.filter((target) => mode === 'esm' || target.cjs).map((target) => target.spec),
+      );
       const out = run('node', ['--no-warnings', 'harness.mjs', mode, specs], { cwd: project });
       for (const f of JSON.parse(out.trim().split('\n').pop())) problems.push(`[${mode}] ${f}`);
     }
     if (!canRequireEsm) {
-      console.warn('⚠ Node without require(esm): ESM-only entries omitted from CJS; all declared require entries checked.');
+      console.warn(
+        '⚠ Node without require(esm): ESM-only entries omitted from CJS; all declared require entries checked.',
+      );
     }
 
     // 4) the installed CLI binary reports its package version

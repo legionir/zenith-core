@@ -64,7 +64,14 @@ describe('eslint-plugin adoption contract (#159)', () => {
 
   it('proves every template rule with at least 5 valid and 5 invalid RuleTester cases', () => {
     const counts = fixtureCounts(read('packages/eslint-plugin/test/template.test.ts'));
-    expect(Object.keys(counts).sort()).toEqual(templateRuleNames().sort());
+    // Fixture keys are bare rule names ('a11y/button-name'); the runner in
+    // template.test.ts adds the `template/` prefix when looking up
+    // templateRules, so strip it here for the comparison.
+    expect(Object.keys(counts).sort()).toEqual(
+      templateRuleNames()
+        .map((name) => name.replace(/^template\//, ''))
+        .sort(),
+    );
     for (const [rule, { valid, invalid }] of Object.entries(counts)) {
       expect(valid, `${rule} valid`).toBeGreaterThanOrEqual(5);
       expect(invalid, `${rule} invalid`).toBeGreaterThanOrEqual(5);
@@ -73,7 +80,9 @@ describe('eslint-plugin adoption contract (#159)', () => {
 
   it('proves the main options-object rule with at least 5 valid and 5 invalid cases', () => {
     const src = read('packages/eslint-plugin/test/options-object.test.ts');
-    const block = src.match(/tester\.run\('zenith\/options-object', optionsObjectRule, \{(.*?)\n\}\);/s);
+    const block = src.match(
+      /tester\.run\('zenith\/options-object', optionsObjectRule, \{(.*?)\n\}\);/s,
+    );
     expect(block, 'main options-object run').not.toBeNull();
     const valid = block[1].match(/valid: \[(.*?)\],\n/s);
     expect(valid, 'valid block').not.toBeNull();
@@ -90,12 +99,18 @@ describe('eslint-plugin adoption contract (#159)', () => {
   });
 
   it('consumes the plugin in every scaffolded template (config + pinned dep + script)', () => {
-    expect(existsSync(join(ROOT, 'packages/templates/templates/shared/eslint.config.mjs'))).toBe(true);
+    expect(existsSync(join(ROOT, 'packages/templates/templates/shared/eslint.config.mjs'))).toBe(
+      true,
+    );
     const sharedPkg = JSON.parse(read('packages/templates/templates/shared/package.json'));
     expect(sharedPkg.scripts.lint).toBe('eslint .');
-    expect(sharedPkg.devDependencies['@zenith/eslint-plugin']).toBe('__ZENITH_ESLINT_PLUGIN__');
+    // Version tokens carry the `_VERSION__` suffix so they cannot collide
+    // with the `__ZENITH_STATE__` window global (templates/src/engine.ts).
+    expect(sharedPkg.devDependencies['@zenith/eslint-plugin']).toBe(
+      '__ZENITH_ESLINT_PLUGIN_VERSION__',
+    );
     // The engine resolves the token to the pinned range (no raw token ships).
-    expect(read('packages/templates/src/engine.ts')).toContain('__ZENITH_ESLINT_PLUGIN__');
+    expect(read('packages/templates/src/engine.ts')).toContain('__ZENITH_ESLINT_PLUGIN_VERSION__');
     expect(read('packages/templates/src/engine.ts')).toContain("'eslint.config.mjs'");
     const versions = read('packages/templates/src/versions.ts');
     expect(versions).toMatch(/'@zenith\/eslint-plugin': '\d+\.\d+\.\d+'/);

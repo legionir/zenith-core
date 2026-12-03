@@ -9,7 +9,9 @@ const WEBVIEW_SRC = join(ROOT, 'tools', 'vscode-extension', 'src', 'webview.ts')
 const PAGES = ['popup.html', 'devtools.html', 'graph-viewer.html'];
 
 function metaCsp(html) {
-  const m = /<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"[^>]*>/i.exec(html);
+  const m = /<meta[^>]*http-equiv="Content-Security-Policy"[^>]*content="([^"]+)"[^>]*>/i.exec(
+    html,
+  );
   return m ? m[1] : null;
 }
 
@@ -37,7 +39,10 @@ describe('extension strict CSP without unsafe-inline (#67)', () => {
       expect(html, page).not.toMatch(/\sstyle=/);
     }
     // stylesheets arrive only as same-package <link> targets that exist.
-    for (const [page, sheet] of [['popup.html', 'popup.css'], ['graph-viewer.html', 'graph-viewer.css']]) {
+    for (const [page, sheet] of [
+      ['popup.html', 'popup.css'],
+      ['graph-viewer.html', 'graph-viewer.css'],
+    ]) {
       const html = readFileSync(join(EXT, page), 'utf8');
       expect(html).toContain(`<link rel="stylesheet" href="${sheet}" />`);
       expect(existsSync(join(EXT, sheet)), sheet).toBe(true);
@@ -50,7 +55,9 @@ describe('extension strict CSP without unsafe-inline (#67)', () => {
       for (const m of html.matchAll(/<script\b([^>]*)>/gi)) {
         expect(m[1], `${page}: ${m[0]}`).toMatch(/\bsrc=/);
       }
-      expect(html, page).not.toMatch(/\son(click|load|error|input|change|submit|focus|blur|mouseover|message)=/i);
+      expect(html, page).not.toMatch(
+        /\son(click|load|error|input|change|submit|focus|blur|mouseover|message)=/i,
+      );
       // every page boots through the shared message validator.
       expect(html, page).toContain('<script src="message-schema.js">');
     }
@@ -61,7 +68,14 @@ describe('extension strict CSP without unsafe-inline (#67)', () => {
     expect(jsFiles.length).toBeGreaterThan(0);
     for (const file of jsFiles) {
       const src = readFileSync(join(EXT, file), 'utf8');
-      for (const sink of ['innerHTML', 'outerHTML', 'insertAdjacentHTML', 'document.write', 'eval(', 'new Function(']) {
+      for (const sink of [
+        'innerHTML',
+        'outerHTML',
+        'insertAdjacentHTML',
+        'document.write',
+        'eval(',
+        'new Function(',
+      ]) {
         expect(src, `${file}: ${sink}`).not.toContain(sink);
       }
       expect(src, file).not.toMatch(/set(Timeout|Interval)\(\s*['"]/);

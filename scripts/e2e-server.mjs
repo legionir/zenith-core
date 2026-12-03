@@ -65,9 +65,7 @@ const server = createServer(async (req, res) => {
       }
       try {
         const parsed = JSON.parse(body);
-        const items = Array.isArray(parsed)
-          ? parsed
-          : [parsed?.['csp-report'] ?? parsed];
+        const items = Array.isArray(parsed) ? parsed : [parsed?.['csp-report'] ?? parsed];
         for (const item of items) {
           if (item && typeof item === 'object' && cspReports.length < MAX_CSP_REPORTS) {
             cspReports.push(item);
@@ -122,7 +120,11 @@ const server = createServer(async (req, res) => {
     return;
   }
   if (requestPath === '/e2e/realtime-events') {
-    res.writeHead(200, { 'content-type': 'text/event-stream', 'cache-control': 'no-cache', connection: 'keep-alive' });
+    res.writeHead(200, {
+      'content-type': 'text/event-stream',
+      'cache-control': 'no-cache',
+      connection: 'keep-alive',
+    });
     res.write('data: {"value":42}\n\n');
     const keepAlive = setInterval(() => res.write(': heartbeat\n\n'), 1000);
     res.on('close', () => clearInterval(keepAlive));
@@ -135,7 +137,8 @@ const server = createServer(async (req, res) => {
   // Test-only fixture data, never persisted.
   if (requestPath === '/api/products' || requestPath.startsWith('/api/products/')) {
     const id = requestPath === '/api/products' ? null : requestPath.slice('/api/products/'.length);
-    const found = id === null ? ECOMMERCE_PRODUCTS : ECOMMERCE_PRODUCTS.find((p) => String(p.id) === id);
+    const found =
+      id === null ? ECOMMERCE_PRODUCTS : ECOMMERCE_PRODUCTS.find((p) => String(p.id) === id);
     if (found === undefined) {
       res.writeHead(404, { 'content-type': 'application/json; charset=utf-8' });
       res.end(req.method === 'HEAD' ? undefined : JSON.stringify({ message: 'Not found' }));
@@ -145,7 +148,8 @@ const server = createServer(async (req, res) => {
     res.end(req.method === 'HEAD' ? undefined : JSON.stringify(found));
     return;
   }
-  const fixturePath = requestPath === '/e2e/zenith-mock-sw.js' ? '/packages/mock/dist/worker.js' : requestPath;
+  const fixturePath =
+    requestPath === '/e2e/zenith-mock-sw.js' ? '/packages/mock/dist/worker.js' : requestPath;
   const absPath = join(ROOT, normalize(fixturePath));
   if (!absPath.startsWith(ROOT + '/') && absPath !== ROOT) {
     res.writeHead(403).end('forbidden');
@@ -163,10 +167,17 @@ const server = createServer(async (req, res) => {
 });
 
 const sockets = new WebSocketServer({ noServer: true, maxPayload: 1024 });
-sockets.on('connection', socket => socket.on('message', frame => socket.send(frame.toString())));
+sockets.on('connection', (socket) =>
+  socket.on('message', (frame) => socket.send(frame.toString())),
+);
 server.on('upgrade', (req, socket, head) => {
-  if ((req.url ?? '').split('?')[0] !== '/e2e/realtime-socket') { socket.destroy(); return; }
-  sockets.handleUpgrade(req, socket, head, connection => sockets.emit('connection', connection, req));
+  if ((req.url ?? '').split('?')[0] !== '/e2e/realtime-socket') {
+    socket.destroy();
+    return;
+  }
+  sockets.handleUpgrade(req, socket, head, (connection) =>
+    sockets.emit('connection', connection, req),
+  );
 });
 
 server.listen(PORT, '0.0.0.0', () => {

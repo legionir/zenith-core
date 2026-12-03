@@ -10,8 +10,12 @@ describe('lazy heavy directives static gate (#88)', () => {
     const walker = read('packages/runtime/src/walk-tree.ts');
     // Type-only imports are erased (bundler-safe); value imports would
     // drag the chunks back into the entry.
-    expect(walker).not.toMatch(/import \{[^}]*processDatePicker[^}]*\} from '\.\/directives\/date-picker'/);
-    expect(walker).not.toMatch(/import \{[^}]*processVirtualRepeat[^}]*\} from '\.\/directives\/virtual-repeat'/);
+    expect(walker).not.toMatch(
+      /import \{[^}]*processDatePicker[^}]*\} from '\.\/directives\/date-picker'/,
+    );
+    expect(walker).not.toMatch(
+      /import \{[^}]*processVirtualRepeat[^}]*\} from '\.\/directives\/virtual-repeat'/,
+    );
     expect(walker).toMatch(/import type \{ processVirtualRepeat \}/);
     expect(walker).toMatch(/import type \{ processDatePicker \}/);
     expect(walker).toContain('processLazyDirective');

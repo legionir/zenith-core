@@ -27,9 +27,7 @@ async function call(api, method, path, { token = null, body = undefined } = {}) 
     init.headers['content-type'] = 'application/json';
     init.body = JSON.stringify(body);
   }
-  const res = await api.server.handle(
-    new Request(`http://localhost${path}`, init),
-  );
+  const res = await api.server.handle(new Request(`http://localhost${path}`, init));
   return { status: res.status, body: await res.json().catch(() => ({})) };
 }
 

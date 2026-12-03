@@ -10,7 +10,9 @@ const directory = await mkdtemp(join(tmpdir(), 'zenith-edge-deno-'));
 try {
   const result = await bundleWorker();
   await writeFile(join(directory, 'worker.mjs'), result.outputFiles[0].text);
-  await writeFile(join(directory, 'edge_test.ts'), `
+  await writeFile(
+    join(directory, 'edge_test.ts'),
+    `
 import worker from './worker.mjs';
 Deno.test('100 explicit-context Deno requests and safe hydration', async () => {
   const nonces = new Set<string>();
@@ -24,9 +26,17 @@ Deno.test('100 explicit-context Deno requests and safe hydration', async () => {
   }));
   if (nonces.size !== 100) throw new Error('Deno nonce reuse');
 });
-`);
+`,
+  );
   await new Promise((resolve, reject) => {
-    const child = spawn('deno', ['test', '--no-check', join(directory, 'edge_test.ts')], { stdio: 'inherit' });
-    child.on('error', reject); child.on('exit', code => code === 0 ? resolve() : reject(new Error(`Deno validation failed (${code})`)));
+    const child = spawn('deno', ['test', '--no-check', join(directory, 'edge_test.ts')], {
+      stdio: 'inherit',
+    });
+    child.on('error', reject);
+    child.on('exit', (code) =>
+      code === 0 ? resolve() : reject(new Error(`Deno validation failed (${code})`)),
+    );
   });
-} finally { await rm(directory, { recursive: true, force: true }); }
+} finally {
+  await rm(directory, { recursive: true, force: true });
+}

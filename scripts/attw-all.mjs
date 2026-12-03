@@ -50,7 +50,15 @@ export async function attwAll(root = process.cwd()) {
 
       const dual = isDualEntry(manifest.exports?.['.']);
       const problems = (analysis.problems ?? [])
-        .filter((p) => dual || !ESM_ONLY_IGNORED.has(p.resolutionKind))
+        .filter((p) => {
+          // Dual / ESM-only is a per-ENTRYPOINT property, not per-package: a
+          // dual root can own ESM-only subpaths (ssr ./edge, expressions
+          // ./internal), whose node10 / node16-cjs problems are the esm-only
+          // profile's ignored modes. A problem without an entrypoint falls
+          // back to the root shape.
+          const entry = p.entrypoint ? manifest.exports?.[p.entrypoint] : manifest.exports?.['.'];
+          return isDualEntry(entry) || !ESM_ONLY_IGNORED.has(p.resolutionKind);
+        })
         .map(
           (p) =>
             `${p.kind}${p.resolutionKind ? ` [${p.resolutionKind}]` : ''}${

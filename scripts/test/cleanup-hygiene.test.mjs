@@ -53,7 +53,7 @@ describe('checkCleanupHygiene — rule 1b: on* registration APIs return Cleanup 
   });
 
   it('honours the lifecycle-hook allowlist (register-only hooks in a scope) and requires the DEC-032 comment', () => {
-    expect(Object.keys(LIFECYCLE_HOOK_ALLOWLIST['packages/runtime-core/src/index.ts'])).toEqual([
+    expect(Object.keys(LIFECYCLE_HOOK_ALLOWLIST['packages/runtime-core/src/scope.ts'])).toEqual([
       'onMount',
       'onUnmount',
       'onUpdate',
@@ -63,7 +63,7 @@ describe('checkCleanupHygiene — rule 1b: on* registration APIs return Cleanup 
       .map((n) => `export function ${n}(fn: () => void): void { void fn; }`)
       .join('\n');
     const withComment = makeFixture(join(tmp, 'r1b-life'), {
-      'packages/runtime-core/src/index.ts': [
+      'packages/runtime-core/src/scope.ts': [
         '// DEC-032: lifecycle hooks are scope-bound, not unsubscribe handles.',
         lifecycleHooks,
       ].join('\n'),
@@ -71,7 +71,7 @@ describe('checkCleanupHygiene — rule 1b: on* registration APIs return Cleanup 
     expect(checkCleanupHygiene(pkgs(join(tmp, 'r1b-life')), withComment).errors).toEqual([]);
 
     const withoutComment = makeFixture(join(tmp, 'r1b-life2'), {
-      'packages/runtime-core/src/index.ts': lifecycleHooks + '\n',
+      'packages/runtime-core/src/scope.ts': lifecycleHooks + '\n',
     });
     const res = checkCleanupHygiene(pkgs(join(tmp, 'r1b-life2')), withoutComment);
     expect(res.errors).toEqual([expect.stringContaining('DEC-032')]);
@@ -79,7 +79,7 @@ describe('checkCleanupHygiene — rule 1b: on* registration APIs return Cleanup 
 
   it('flags a stale lifecycle-allowlist file (hook renamed away)', () => {
     const read = makeFixture(join(tmp, 'r1b-life3'), {
-      'packages/runtime-core/src/index.ts': '// DEC-032\nexport const x = 1;\n',
+      'packages/runtime-core/src/scope.ts': '// DEC-032\nexport const x = 1;\n',
     });
     const res = checkCleanupHygiene(pkgs(join(tmp, 'r1b-life3')), read);
     expect(res.errors.some((e) => e.includes('LIFECYCLE_HOOK_ALLOWLIST'))).toBe(true);
@@ -233,7 +233,7 @@ describe('checkCleanupHygiene — rule 2: destroy/cancel/stop must be alias or a
   it('accepts a behavioral allowlist member when the file also cites DEC-032', () => {
     const root = join(tmp, 'r2-allow');
     const read = makeFixture(root, {
-      'packages/transition/src/transition.ts':
+      'packages/transition/src/transition-types.ts':
         '// DEC-032: cancel یک لغو run-scoped است، نه چرخهٔ عمر\n' +
         'export class TransitionRun {\n  cancel(): void {}\n}\n',
     });
@@ -246,7 +246,7 @@ describe('checkCleanupHygiene — rule 2: destroy/cancel/stop must be alias or a
   it('RED: allowlist member but file lacks the DEC-032 comment', () => {
     const root = join(tmp, 'r2-allow-nocomment');
     const read = makeFixture(root, {
-      'packages/transition/src/transition.ts': 'export class T {\n  cancel(): void {}\n}\n',
+      'packages/transition/src/transition-types.ts': 'export class T {\n  cancel(): void {}\n}\n',
     });
     const { errors } = checkCleanupHygiene(pkgs(root), read);
     expect(errors.some((e) => e.includes('DEC-032'))).toBe(true);
@@ -256,7 +256,7 @@ describe('checkCleanupHygiene — rule 2: destroy/cancel/stop must be alias or a
     const root = join(tmp, 'r2-stale');
     const read = makeFixture(root, {
       // allowlist expects `cancel` in transition.ts, but file only has dispose
-      'packages/transition/src/transition.ts':
+      'packages/transition/src/transition-types.ts':
         '// DEC-032\nexport class T {\n  dispose(): void {}\n}\n',
     });
     const { errors } = checkCleanupHygiene(pkgs(root), read);
