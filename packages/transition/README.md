@@ -31,6 +31,19 @@ await zenAnimate(el, ANIMATE_PRESETS.fadeIn, { duration: 250 });
 
 > احترام به `prefers-reduced-motion` و transition مسیر روت در issue #133 دنبال می‌شود.
 
+## گزینه‌ها (TransitionOptions — `createTransition(name, options?)`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `duration` | `300` (ms) | مدت زمان transition — فقط fallback |
+| `name` | — | نام transition (مثل `'fade'`)؛ در `createTransition` از آرگومان اول می‌آید |
+| `onComplete` | — | callback سازگاری برای پایان transitionهای قدیمی |
+| `classes` | کلاس‌های پیش‌فرض `zen-enter-*` / `zen-leave-*` | جایگزین کلاس‌های enter/leave (`enterFrom`/`enterActive`/`enterTo`/`leaveFrom`/`leaveActive`/`leaveTo`) |
+| `onBeforeEnter` / `onAfterEnter` | — | هوک‌های پیش/پس از ورود |
+| `onBeforeLeave` / `onAfterLeave` | — | هوک‌های پیش/پس از خروج |
+
+`zenAnimate(el, config)` (Web Animations API) گزینه‌های `ZenAnimateConfig` را می‌گیرد: `keyframes` (اجباری)، `duration: 300`، `easing: 'ease'`، `delay: 0`، `fill: 'forwards'`، `onFinish?`. `animateGroup(elements, { direction, name, duration: 300, staggerDelay: 50 })` تأخیر پلکانی بین عناصر دارد.
+
 مشخصات کامل: [docs/packages/transition.md](../../docs/packages/transition.md)
 
 ## مستندات مرتبط

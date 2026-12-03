@@ -3,7 +3,7 @@
   "entryPoints": ["packages/*/src/index.ts"],
   "entryPointStrategy": "expand",
   "out": "docs-site/api",
-  "tsconfig": "tsconfig.json",
+  "tsconfig": "tsconfig.typedoc.json",
   "readme": "README.md",
   "name": "Zenith Framework — API Reference",
   "includeVersion": true,

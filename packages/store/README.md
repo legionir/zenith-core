@@ -27,6 +27,25 @@ const cart = useCart(); // singleton: همان نمونهٔ ثبت‌شده
 cart.add('book');
 ```
 
+## گزینه‌ها (StoreDefinition — `defineStore(name, definition)`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `state` | — (اجباری) | تابع بازگرداندن state اولیه |
+| `getters` | — | computedها؛ خواندن با `store.<getter>.get()` (فقط `this.getters.*` داخل اکشن‌ها unwrap می‌شود) |
+| `actions` | — | متدها؛ `this` همان StoreContext است |
+| `persist` | — (خاموش) | `true` یا `StorePersistOptions` (#127) |
+
+`persist` با `StorePersistOptions`:
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `key` | — | کلید storage |
+| `storage` | — | پیاده‌سازی `StorePersistStorage` (`getItem`/`setItem`/`removeItem?`) |
+| `version` | `1` | نسخهٔ دادهٔ ذخیره‌شده (برای `migrate`) |
+| `migrate` | — | `(persistedState, oldVersion) => S` |
+| `pick` / `omit` | — | زیرمجموعهٔ فیلدهای state برای ذخیره |
+
 ## مستندات مرتبط
 
 - [ARCHITECTURE.md §۴](../../ARCHITECTURE.md)

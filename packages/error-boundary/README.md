@@ -28,6 +28,23 @@ import { showFallback, recoverFromError } from '@zenith/error-boundary';
 > `onError`/`reportError`/`errorSignal`/`clearError` wrapper روی hub واحد در
 > `@zenith/errors` هستند و `ZenithError` همان کلاس `@zenith/errors` است.
 
+## گزینه‌ها (ErrorBoundaryOptions — `processErrorBoundary(el, { processChildren, disposes, ...options })`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `retry.attempts` | `0` | تعداد تلاش مجدد خودکار (#134) |
+| `retry.delay` | `200` (ms) | فاصلهٔ پایهٔ تلاش مجدد |
+| `retry.factor` | `2` | ضریب backoff بین تلاش‌ها |
+| `fallback` | تمپلیت `zen-fallback` یا ویژگی `zen-error-fallback` | رشته یا تابع `(error) => string` برای UI جانشین |
+
+`addReporter(reporter, options?)` با ErrorReporterOptions:
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `redactPII` | `true` | حذف فیلدهای حساس (PII) از گزارش |
+| `redactKeys` | — | نام کلیدهای حساس اضافه برای حذف |
+| `enrichContext` | — | آبجکت یا تابع افزودن context (مثل `route`، `userId`، `release`) |
+
 ## مستندات مرتبط
 
 - [docs/api/error-management.md](../../docs/api/error-management.md)

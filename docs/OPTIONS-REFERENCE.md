@@ -15,10 +15,10 @@
 | `@zenith/charts` | `ChartOptions` | `DEFAULTS` |
 | `@zenith/cli` | `LighthouseOptions`, `OutputSessionOptions`, `SsgCliOptions` | `DEFAULTS` |
 | `@zenith/codemod` | `RunCodemodsOptions` | `DEFAULTS` |
-| `@zenith/compiler` | `ParityRunnerOptions`, `CompilerOptions` | `DEFAULTS` |
+| `@zenith/compiler` | `CompilerOptions`, `ParityRunnerOptions` | `DEFAULTS` |
 | `@zenith/components` | `LoadComponentOptions` | `DEFAULTS` |
 | `@zenith/create-zenith` | — | `DEFAULTS` |
-| `@zenith/data` | `FetchCacheReadOptions`, `FetchCacheWriteOptions`, `ProcessFetchWithCacheOptions`, `PerformFetchOptions`, `InfiniteQueryOptions`, `MutationOptions` | `DEFAULTS` |
+| `@zenith/data` | `PerformFetchOptions`, `FetchCacheReadOptions`, `FetchCacheWriteOptions`, `ProcessFetchWithCacheOptions`, `InfiniteQueryOptions`, `MutationOptions` | `DEFAULTS` |
 | `@zenith/data-table` | `DataTableOptions`, `CsvExportOptions`, `ColumnFilterOptions` | `DEFAULTS` |
 | `@zenith/devtools` | `PanelStateChangeOptions`, `StaticForOptions`, `ResourceDestroyOptions` | `DEFAULTS` |
 | `@zenith/devtools-core` | `DevtoolsCoreOptions`, `GraphSignalOptions`, `GraphDirectiveOptions` | `DEVTOOLS_CORE_DEFAULTS` |
@@ -36,7 +36,7 @@
 | `@zenith/notifications` | `NotifyOptions`, `ConfirmOptions`, `AlertOptions` | `DEFAULTS` |
 | `@zenith/realtime` | `ReconnectOptions`, `RealtimeOptions` | `DEFAULTS` |
 | `@zenith/resource` | `RequestOptions` | `DEFAULTS` |
-| `@zenith/router` | `RouteAnnouncerOptions`, `NavigateOptions` | `DEFAULTS` |
+| `@zenith/router` | `RouterRouteAnnouncerOptions`, `NavigateOptions` | `DEFAULTS` |
 | `@zenith/runtime` | `ZenStartOptions`, `CustomDirectiveOptions`, `ParityDivergenceOptions`, `ParityAssertionOptions` | `ZEN_START_OPTIONS_DEFAULTS` |
 | `@zenith/runtime-core` | `AppSsrOptions`, `AppOptions`, `ResolvedAppOptions` | `APP_OPTIONS_DEFAULTS` |
 | `@zenith/schema` | `ParseJsonAttrOptions`, `ValidateOptions`, `DefinedOptions` | `DEFAULTS` |
@@ -48,7 +48,7 @@
 | `@zenith/store` | `StorePersistOptions` | `DEFAULTS` |
 | `@zenith/suspense` | `SuspenseContextOptions`, `SuspenseOptions`, `TrackPromiseOptions`, `WithTimeoutOptions` | `DEFAULTS` |
 | `@zenith/templates` | `ScaffoldOptions` | `DEFAULTS` |
-| `@zenith/testing` | `A11yAuditOptions`, `DirectiveTestOptions`, `RenderOptions` | `DEFAULTS` |
+| `@zenith/testing` | `A11yAuditOptions`, `DirectiveTestOptions`, `TestRenderOptions` | `DEFAULTS` |
 | `@zenith/testing-e2e` | `TestBridgeOptions`, `BrowserMountOptions`, `E2eOptions` | `DEFAULTS` |
 | `@zenith/theme` | `ThemeOptions` | `DEFAULTS` |
 | `@zenith/transition` | `AnimateCallOptions`, `AnimateDirectionOptions`, `AnimateGroupOptions`, `TransitionOptions`, `LegacyDirectionOptions` | `DEFAULTS` |
