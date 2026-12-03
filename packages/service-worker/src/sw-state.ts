@@ -5,7 +5,6 @@
 
 import type { SWRuntimeConfig, QueuedMutation } from './sw-types';
 
-
 /**
  * FEATURE (v0.5.0): نام‌گذاریِ ثابت برای IndexedDB.
  */
@@ -60,6 +59,7 @@ export let _queue: QueuedMutation[] = [];
  * مقدار دقیق در IndexedDB است و ممکن است در لحظه کمی متفاوت باشد. برای مقدار دقیق
  * از `loadQueue()` استفاده کنید.
  */
+/** @public */
 export function getQueueSize(): number {
   return _queue.length;
 }
@@ -67,6 +67,7 @@ export function getQueueSize(): number {
 /**
  * FEATURE (v0.4.0): دریافت پیکربندی فعلی (برای تست و DevTools).
  */
+/** @public */
 export function getConfig(): SWRuntimeConfig | null {
   return _config;
 }

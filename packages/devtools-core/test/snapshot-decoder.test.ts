@@ -2,13 +2,13 @@ import { afterEach, expect, it } from 'vitest';
 import { signal } from '@zenith/state';
 import {
   DEVTOOLS_HOOK_VERSION,
-  clearDevtoolsRegistryInternal,
   hook,
   installDevtoolsCore,
   registerSignal,
   restore,
   snapshot,
 } from '../src';
+import { clearDevtoolsRegistryInternal } from '../src/internal';
 const cleanups: Array<() => void> = [];
 afterEach(() => {
   for (const cleanup of cleanups.splice(0).reverse()) cleanup();

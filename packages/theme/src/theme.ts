@@ -11,9 +11,12 @@ import { createStorage, type ZenithStorage } from '@zenith/storage';
 import { createReservedError } from '@zenith/errors';
 import type { Disposable } from '@zenith/shared';
 
+/** @public */
 export type ThemeMode = 'light' | 'dark' | 'system';
+/** @public */
 export type ThemeDir = 'ltr' | 'rtl';
 
+/** @public */
 export interface ThemeTokenSet {
   /** مقدارهای هر توکن در حالت light (مثل --zen-bg: '#ffffff') */
   light: Record<string, string>;
@@ -21,6 +24,7 @@ export interface ThemeTokenSet {
   dark: Record<string, string>;
 }
 
+/** @public */
 export interface ThemeOptions {
   defaultMode?: ThemeMode;
   storageKey?: string;
@@ -39,6 +43,7 @@ export interface ThemeOptions {
   document?: Document;
 }
 
+/** @public */
 export interface Theme extends Disposable {
   readonly mode: Signal<ThemeMode>;
   readonly resolved: ReadonlySignal<'light' | 'dark'>;
@@ -54,6 +59,8 @@ export interface Theme extends Disposable {
  * #53 / #161: پیش‌فرض‌های منجمد تم.
  * @default { defaultMode: 'system', storageKey: 'zen.theme', attribute: 'data-theme', tokenPrefix: '--zen', dir: 'auto', transitionDisabledOnChange: true, cookie: false }
  * @since 1.4.0
+ 
+ * @public
  */
 export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   defaultMode: 'system' as ThemeMode,
@@ -105,6 +112,7 @@ function writeCookieMode(name: string, value: ThemeMode, doc?: Document): void {
  *     dir) و در localStorage یا cookie ذخیره می‌گردد؛
  *   - رویداد storage بین تب‌ها حالت را همگام می‌کند.
  */
+/** @public */
 export function createTheme(options: ThemeOptions = {}): Theme {
   const opts = { ...DEFAULTS, ...options };
   const doc = options.document ?? (typeof document !== 'undefined' ? document : undefined);
@@ -246,6 +254,7 @@ export function createTheme(options: ThemeOptions = {}): Theme {
  *
  * بهترین نقطه: قبل از هر stylesheet بدنه و با CSP nonce پروژه.
  */
+/** @public */
 export function themeInitScript(opts?: {
   nonce?: string;
   storageKey?: string;
@@ -282,6 +291,7 @@ export function themeInitScript(opts?: {
 /**
  * #161: پلاگین رسمی `app.use(themePlugin(options))`.
  */
+/** @public */
 export function themePlugin(options: ThemeOptions = {}) {
   return {
     name: 'zenith:theme',

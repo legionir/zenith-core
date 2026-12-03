@@ -49,11 +49,13 @@ import type { DelegationPhase } from './binding-cache';
  * - `ShadowRoot`: برای اجزای Web Component با Shadow DOM.
  * - `HTMLElement`: برای یک subtree خاص (مثلاً یک micro-frontend).
  */
+/** @public */
 export type DelegationRoot = Document | ShadowRoot | HTMLElement;
 
 /**
  * FEATURE (v1.3.0): Options برای `initEventDelegation`.
  */
+/** @public */
 export interface InitEventDelegationOptions {
   /**
    * ریشه‌ای که Listener ها روی آن ثبت می‌شوند.
@@ -88,6 +90,8 @@ export interface InitEventDelegationOptions {
  * @param state   آبجکت State کاربر.
  * @param options FEATURE (v1.3.0): `{ root }` برای custom delegation root.
  * @returns تابع teardown برای حذف تمام Listenerها.
+ 
+ * @public
  */
 export function initEventDelegation(
   state: Record<string, unknown>,

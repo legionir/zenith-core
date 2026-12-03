@@ -4,7 +4,14 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 
-it('uses the canonical built root for each internal ESM/CJS condition without a second runtime', () => {
+// #56: the internal entry is canonical now — the root no longer exports the
+// host hooks at all. What this fixture pins instead: (a) the internal entry
+// exports exactly the host-hook names in both formats, (b) the internal
+// entry's live bindings drive the ROOT's effect machinery (context/instance
+// state is globalThis-keyed, so the two bundles share one store — no
+// second runtime), and (c) the ESM and CJS internal entries agree with
+// each other and with the root across formats.
+it('uses the canonical built internal entry for each ESM/CJS condition without a second runtime', () => {
   const directory = join(process.cwd(), 'packages/state/dist');
   const esm = pathToFileURL(join(directory, 'index.js')).href;
   const internalEsm = pathToFileURL(join(directory, 'internal.js')).href;
@@ -25,14 +32,16 @@ it('uses the canonical built root for each internal ESM/CJS condition without a 
     assert.equal(root.getSignalObserver(), observer);
     const source = root.signal(0);
     assert.equal(created, 1); restoreObserver();
+    // The root no longer exports the host hooks (#56); the internal entry is canonical.
+    for (const name of ['setEffectContextStore', 'getEffectPriority', 'isGlobalObservationEnabled', 'registerStateInstance', 'resetStateInstanceTrackingForTesting', 'resetErrorHubForTesting'])
+      assert.equal(root[name], undefined, name);
     const cjsRoot = require(${JSON.stringify(join(directory, 'index.cjs'))});
     const cjsInternal = require(${JSON.stringify(join(directory, 'internal.cjs'))});
     for (const [canonical, facade] of [[root, internal], [cjsRoot, cjsInternal]]) {
       assert.deepEqual(Object.keys(facade).sort(), [
         'getEffectPriority', 'isGlobalObservationEnabled', 'registerStateInstance',
-        'resetStateInstanceTrackingForTesting', 'setEffectContextStore',
+        'resetErrorHubForTesting', 'resetStateInstanceTrackingForTesting', 'setEffectContextStore',
       ]);
-      for (const name of Object.keys(facade)) assert.equal(facade[name], canonical[name], name);
       const context = { owner: null, activeEffect: null, activeCleanupRegistration: null };
       facade.setEffectContextStore(() => context);
       let observedPriority;
@@ -63,15 +72,26 @@ it('uses the canonical built root for each internal ESM/CJS condition without a 
   expect(result.status, `${result.stdout}\n${result.stderr}`).toBe(0);
 });
 
-it('keeps internal declarations as canonical root references in both formats', () => {
+it('keeps internal declarations as canonical internal references in both formats', () => {
   for (const extension of ['d.ts', 'd.cts']) {
     const declarations = readFileSync(
       join(process.cwd(), 'packages/state/dist', `internal.${extension}`),
       'utf8',
     );
-    expect(declarations).toMatch(/from\s+['"]@zenith\/state['"]/);
+    // #56: the internal entry bundles its defining modules directly; it no
+    // longer re-exports from the root, so no `@zenith/state` reference remains.
+    expect(declarations).not.toMatch(/from\s+['"]@zenith\/state['"]/);
+    // The host-hook type is declared here now (canonical home), while the
+    // root-owned constructors stay out of the internal entry's exports.
+    // (GH#56: `EffectSubscriber` / `Owner` share the export list, so the
+    // match must allow sibling names.)
+    expect(declarations).toMatch(/export\s+type\s*\{[^}]*\bEffectContext\b[^}]*\}/);
     expect(declarations).not.toMatch(
-      /\b(?:class|interface)\s+(?:Signal|Computed|Owner|EffectContext)\b/,
+      /export\s+(?:class|interface|type)\s+(?:Signal|Computed|Owner)\b/,
     );
+    // The errors-owned reset is re-exported from `@zenith/errors/internal`,
+    // not inlined and not taken from the errors root.
+    expect(declarations).toMatch(/from\s+['"]@zenith\/errors\/internal['"]/);
+    expect(declarations).not.toMatch(/from\s+['"]@zenith\/errors['"]/);
   }
 });

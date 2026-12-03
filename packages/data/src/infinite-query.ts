@@ -6,6 +6,7 @@
 import { signal, type Signal } from '@zenith/state';
 import { deprecate } from '@zenith/errors';
 
+/** @public */
 export interface InfiniteQueryOptions<TPage = unknown, TPageParam = number> {
   key: string;
   fn: (pageParam: TPageParam) => Promise<TPage>;
@@ -13,11 +14,13 @@ export interface InfiniteQueryOptions<TPage = unknown, TPageParam = number> {
   getNextPageParam: (lastPage: TPage, allPages: TPage[]) => TPageParam | undefined | null;
 }
 
+/** @public */
 export type LegacyInfiniteQueryRest<TPage = unknown, TPageParam = number> = Omit<
   InfiniteQueryOptions<TPage, TPageParam>,
   'key' | 'fn'
 >;
 
+/** @public */
 export interface InfiniteQueryController<TPage = unknown> {
   pages: Signal<TPage[]>;
   loading: Signal<boolean>;
@@ -27,10 +30,11 @@ export interface InfiniteQueryController<TPage = unknown> {
   reset: () => void;
 }
 
+/** @public */
 export function createInfiniteQuery<TPage = unknown, TPageParam = number>(
   options: InfiniteQueryOptions<TPage, TPageParam>,
 ): InfiniteQueryController<TPage>;
-/** @deprecated Use `createInfiniteQuery({ key, fn, ...options })` instead (#55, ZEN-DEPR-036). */
+/** @deprecated Use `createInfiniteQuery({ key, fn, ...options })` instead (#55, ZEN-DEPR-036).  @public */
 export function createInfiniteQuery<TPage = unknown, TPageParam = number>(
   key: string,
   fn: (pageParam: TPageParam) => Promise<TPage>,

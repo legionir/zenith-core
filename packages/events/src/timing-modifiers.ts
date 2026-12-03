@@ -21,6 +21,7 @@
  * The signature of a Zenith event handler. Mirrors the ActionFn shape but
  * without the ActionContext wrapper, so it can wrap any callback.
  */
+/** @public */
 export type TimedHandler = (event: Event) => void;
 
 /**
@@ -32,6 +33,8 @@ export type TimedHandler = (event: Event) => void;
  * @returns The wrapped handler. The returned function also carries a
  *          `.cancel()` method so callers can flush pending timers during
  *          teardown.
+ 
+ * @public
  */
 export function applyTimingModifiers(
   handler: TimedHandler,

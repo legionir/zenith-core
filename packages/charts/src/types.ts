@@ -7,16 +7,20 @@ import { s, defineOptions, type Schema } from '@zenith/schema';
 import type { ReadonlySignal } from '@zenith/state';
 import type { Disposable } from '@zenith/shared';
 
+/** @public */
 export type ChartType = 'line' | 'area' | 'bar' | 'pie' | 'scatter';
 
+/** @public */
 export type ChartRow = Record<string, string | number | Date | null | undefined>;
 
+/** @public */
 export interface ChartSeries {
   key: string;
   label?: string;
   color?: string;
 }
 
+/** @public */
 export interface ChartOptions {
   type: ChartType;
   data: ChartRow[] | ReadonlySignal<ChartRow[]>;
@@ -34,6 +38,7 @@ export interface ChartOptions {
   colors?: string[];
 }
 
+/** @public */
 export interface Chart extends Disposable {
   update(data: ChartRow[]): void;
   resize(): void;
@@ -45,6 +50,8 @@ export interface Chart extends Disposable {
  * #53 / #169: پیش‌فرض‌های منجمد charts.
  * @default { height: 300, legend: true, tooltip: true, animate: true, a11yTable: true, locale: 'en-US' }
  * @since 1.4.0
+ 
+ * @public
  */
 export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   height: 300,
@@ -56,6 +63,7 @@ export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   locale: 'en-US' as string,
 });
 
+/** @public */
 export const chartOptionsSchema = defineOptions<ChartOptions>(
   'ChartOptions',
   s.object({

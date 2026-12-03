@@ -94,6 +94,8 @@ function injectDefaultStyles(): void {
  * @param loadingText Optional label to show while loading.
  * @param context     The current reactive context.
  * @returns Dispose function — removes the button and cleans up timers.
+ 
+ * @public
  */
 export function processStatefulButton(
   el: HTMLElement,

@@ -4,7 +4,8 @@
     "outDir": "./dist",
     "rootDir": "./src",
     "paths": {
-      "@zenith/expressions": ["./src/index.ts"]
+      "@zenith/expressions": ["./src/index.ts"],
+      "@zenith/expressions/internal": ["./src/internal.ts"]
     }
   },
   "include": ["src/**/*"]

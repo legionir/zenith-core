@@ -35,6 +35,7 @@ function normalizePath(urlPath: string): string {
   return urlPath.replace(/\/{2,}/g, '/').replace(/\/+$/, '') || '/';
 }
 
+/** @public */
 export function matchRoute(pattern: string, path: string): Record<string, string> | null {
   // ── Wildcard `**` — با هر مسیری تطبیق می‌خورد ──
   if (pattern === '**') {
@@ -76,6 +77,8 @@ export function matchRoute(pattern: string, path: string): Record<string, string
  * @param routes   لیست مسیرها (با فیلدهای `path` و `src`).
  * @param path     مسیر فعلی.
  * @returns اولین مسیر منطبق همراه با params، یا `null` اگر هیچ‌کدام منطبق نبود.
+ 
+ * @public
  */
 export function findMatchingRoute<T extends { path: string }>(
   routes: T[],

@@ -6,6 +6,7 @@
 /**
  * سطح اولویت یک Effect — عدد پایین‌تر = اولویت بالاتر.
  */
+/** @public */
 export enum Priority {
   urgent = 0,
   high = 1,
@@ -17,6 +18,7 @@ export enum Priority {
 /**
  * ورودی اولویت — هم enum و هم رشته‌ی legacy پشتیبانی می‌شود.
  */
+/** @public */
 export type PriorityInput = Priority | 'urgent' | 'high' | 'normal' | 'low' | 'idle';
 
 const PRIORITY_STRING_MAP: Record<string, Priority> = {

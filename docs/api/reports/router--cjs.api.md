@@ -20,7 +20,7 @@ export function beforeEach(guard: NavigationGuard): () => void;
 // @public (undocumented)
 export function cleanupRouter(): void;
 
-// @public
+// @public (undocumented)
 export function clearRouteCache(): void;
 
 // @public
@@ -29,7 +29,7 @@ export const DEFAULTS: Readonly<{
     replace: false;
 }>;
 
-// @public
+// @public (undocumented)
 export function defineRoutes(routes: Route[]): Route[];
 
 // @public
@@ -58,7 +58,7 @@ export interface NavigateOptions {
     transition?: boolean;
 }
 
-// @public
+// @public (undocumented)
 export type NavigationAfterHook = (to: string, from: string) => void | Promise<void>;
 
 // @public
@@ -67,13 +67,13 @@ export type NavigationGuard = (to: string, from: string) => boolean | string | P
 // @public (undocumented)
 export function prefetchRoute(src: string): void;
 
-// @public
+// @public (undocumented)
 export function processRouter(el: HTMLElement, processChildren: (node: HTMLElement, disposes: (() => void)[]) => void, parentDisposes: (() => void)[]): () => void;
 
 // @public
 export function registerRouterCleanup(fn: () => void): () => void;
 
-// @public
+// @public (undocumented)
 export interface Route {
     // (undocumented)
     children?: Route[];
@@ -93,7 +93,7 @@ export interface Route {
 // @public @deprecated (undocumented)
 export type RouteAnnouncerOptions = RouterRouteAnnouncerOptions;
 
-// @public
+// @public (undocumented)
 export interface RouteContext {
     // (undocumented)
     name?: string;
@@ -143,7 +143,7 @@ export function runWithRoute<T>(initialPath: string, fn: () => Promise<T> | T): 
 // @public
 export function runWithRouteSync<T>(initialPath: string, fn: () => T): T;
 
-// @public
+// @public (undocumented)
 export interface ScrollBehaviorFn {
     // (undocumented)
     (to: string, options: {
@@ -160,7 +160,7 @@ export interface ScrollBehaviorFn {
     } | false | null | undefined;
 }
 
-// @public
+// @public (undocumented)
 export interface ScrollPosition {
     // (undocumented)
     left: number;
@@ -174,10 +174,10 @@ export function setRouteParams(params: Record<string, string>): void;
 // @public
 export function setScrollBehavior(fn: ScrollBehaviorFn | null): () => void;
 
-// @public
+// @public (undocumented)
 export function syncActiveRouteLinks(currentPath: string, root?: ParentNode | undefined): void;
 
-// @public
+// @public (undocumented)
 export function useRoute(): RouteContext;
 
 // (No @packageDocumentation comment for this package)

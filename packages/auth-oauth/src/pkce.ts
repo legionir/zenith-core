@@ -5,6 +5,7 @@
 import { developerError } from '@zenith/errors';
 
 /** تولید رشتهٔ تصادفی base64url از سیستم crypto (browser/Node 19+). */
+/** @public */
 export function randomToken(byteLength = 32): string {
   const cryptoApi = (globalThis as unknown as { crypto?: Crypto }).crypto;
   const bytes = new Uint8Array(byteLength);
@@ -28,6 +29,7 @@ export function randomToken(byteLength = 32): string {
   return base64url(bytes);
 }
 
+/** @public */
 export function base64url(bytes: Uint8Array): string {
   let binary = '';
   for (let i = 0; i < bytes.length; i++) binary += String.fromCharCode(bytes[i]!);
@@ -38,6 +40,7 @@ export function base64url(bytes: Uint8Array): string {
 }
 
 /** SHA-256 challenge برای code_verifier (S256). */
+/** @public */
 export async function pkceChallenge(verifier: string): Promise<string> {
   const cryptoApi = (globalThis as unknown as { crypto?: Crypto }).crypto;
   const enc = new TextEncoder();

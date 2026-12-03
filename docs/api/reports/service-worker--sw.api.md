@@ -7,19 +7,22 @@
 import { Schema } from '@zenith/schema';
 import * as _zenith_schema from '@zenith/schema';
 
+// @public (undocumented)
+export type CacheStrategyName = 'cacheFirst' | 'networkFirst' | 'staleWhileRevalidate' | 'networkOnly' | 'cacheOnly' | 'cacheThenNetwork';
+
 // @public
 export function cleanupSWListeners(): void;
 
-// @public
+// @public (undocumented)
 export function getConfig(): SWRuntimeConfig | null;
 
-// @public
+// @public (undocumented)
 export function getQueueSize(): number;
 
 // @public (undocumented)
 export const resolveSWRuntimeConfig: (cfg?: unknown) => SWRuntimeConfig;
 
-// @public
+// @public (undocumented)
 export interface RouteMatcher {
     cacheName?: string;
     method?: string;
@@ -40,7 +43,7 @@ export function setupSW(config: SWRuntimeConfig): void;
 // @public (undocumented)
 export const SW_RUNTIME_CONFIG_DEFAULTS: Readonly<SWRuntimeConfig>;
 
-// @public
+// @public (undocumented)
 export interface SWRuntimeConfig {
     backgroundSyncQueueName?: string;
     cachePrefix?: string;

@@ -10,10 +10,20 @@ import { Disposable as Disposable_2 } from '@zenith/shared';
 // @public (undocumented)
 export function addSink(sink: LogSink): Cleanup;
 
-// @public
+// @public (undocumented)
 export function beaconSink(opts: BeaconSinkOptions): LogSink;
 
-// @public
+// @public (undocumented)
+export interface BeaconSinkOptions {
+    batchSize: number;
+    flushInterval: number;
+    // (undocumented)
+    headers?: Record<string, string>;
+    // (undocumented)
+    url: string;
+}
+
+// @public (undocumented)
 export interface BufferSink extends LogSink {
     // (undocumented)
     clear(): void;
@@ -21,7 +31,7 @@ export interface BufferSink extends LogSink {
     entries(): LogEntry[];
 }
 
-// @public
+// @public (undocumented)
 export function bufferSink(opts?: BufferSinkOptions): BufferSink;
 
 // @public (undocumented)
@@ -29,7 +39,7 @@ export interface BufferSinkOptions {
     maxEntries?: number;
 }
 
-// @public
+// @public (undocumented)
 export function consoleSink(opts?: ConsoleSinkOptions): LogSink;
 
 // @public (undocumented)
@@ -37,7 +47,7 @@ export interface ConsoleSinkOptions {
     requestId?: () => string | null;
 }
 
-// @public
+// @public (undocumented)
 export function createLogger(opts?: LoggerOptions): FullLogger;
 
 // @public
@@ -50,15 +60,15 @@ export const DEFAULTS: Readonly<{
 // @public @deprecated (undocumented)
 export function deprecate(oldName: string, newName: string, since: string, opts?: OnceOptions): void;
 
-// @public
+// @public (undocumented)
 export type FullLogger = Logger & Disposable_2 & {
     setLevel(level: LogLevel): void;
 };
 
-// @public
+// @public (undocumented)
 export function installDiagnosticLogger(next?: Logger): Cleanup;
 
-// @public
+// @public (undocumented)
 export interface LogEntry {
     code?: string;
     details?: Record<string, unknown>;
@@ -73,10 +83,10 @@ export interface LogEntry {
     text?: string;
 }
 
-// @public
+// @public (undocumented)
 export type LogFormat = (entry: LogEntry) => string;
 
-// @public
+// @public (undocumented)
 export interface Logger {
     addSink(sink: LogSink): Cleanup;
     child(scope: string): Logger;
@@ -93,10 +103,10 @@ export interface Logger {
     warnOnce(key: string, msg: string): void;
 }
 
-// @public
+// @public (undocumented)
 export const logger: FullLogger;
 
-// @public
+// @public (undocumented)
 export interface LoggerOptions {
     clock?: () => number;
     format?: LogFormat;
@@ -106,13 +116,13 @@ export interface LoggerOptions {
     sinks?: LogSink[];
 }
 
-// @public
+// @public (undocumented)
 export type LogLevel = 'debug' | 'info' | 'warn' | 'error' | 'silent';
 
-// @public
+// @public (undocumented)
 export type LogRecordLevel = Exclude<LogLevel, 'silent'>;
 
-// @public
+// @public (undocumented)
 export interface LogSink {
     // (undocumented)
     (entry: LogEntry): void | Promise<void>;
@@ -132,7 +142,7 @@ export function setLogLevel(level: LogLevel): void;
 // @public (undocumented)
 export function warnDeprecated(oldName: string, newName: string, since: string, opts?: OnceOptions): void;
 
-// @public
+// @public (undocumented)
 export function warnOnce(key: string, msg: string, opts?: OnceOptions): void;
 
 // (No @packageDocumentation comment for this package)

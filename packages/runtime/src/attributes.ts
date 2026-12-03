@@ -19,6 +19,8 @@
  *   function MyComponent(props: ZenithAttributes & { children?: React.ReactNode }) {
  *     return <div {...props} />;
  *   }
+ 
+ * @public
  */
 export interface ZenithAttributes {
   // ── DOM Directives ──
@@ -159,6 +161,7 @@ export interface ZenithAttributes {
  *
  * اجازه می‌دهد `zen-bind:<attr>` برای هر attribute‌ای استفاده شود.
  */
+/** @public */
 export type ZenBindAttribute = `zen-bind:${string}`;
 
 /**
@@ -166,6 +169,7 @@ export type ZenBindAttribute = `zen-bind:${string}`;
  *
  * این type ترکیبی از `ZenithAttributes` و generic `zen-bind:*` است.
  */
+/** @public */
 export type AllZenithAttributes = ZenithAttributes & {
   [key: ZenBindAttribute]: string | undefined;
 };

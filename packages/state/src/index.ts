@@ -12,24 +12,14 @@ export type { EffectSubscriber } from './effect-subscriber';
 export { signal, Signal, untrack, type ReadonlySignal } from './signal';
 // #141: import type-only برای alias محلی MaybeSignal (پایین همین فایل).
 import type { Readable } from './readable';
-// Legacy integration names remain for compatibility; hosts use @zenith/state/internal.
 // BUG-05 FIX (v1.3.0): Re-export از ./context برای شکستن circular dependency.
-export {
-  setEffectContextStore,
-  isGlobalObservationEnabled,
-  type EffectContext,
-  createOwner,
-  disposeOwner,
-  getOwner,
-  setOwner,
-  onCleanup,
-  resetStateInstanceTrackingForTesting,
-  type Owner,
-} from './context';
+// #56: host hooks (setEffectContextStore, isGlobalObservationEnabled,
+// EffectContext, resetStateInstanceTrackingForTesting) live in
+// `@zenith/state/internal` now; hosts use that subpath.
+export { createOwner, disposeOwner, getOwner, setOwner, onCleanup, type Owner } from './context';
 // IMP-07 (v1.3.0): export onEffectError برای Error Boundary.
 export {
   effect,
-  getEffectPriority,
   setCurrentPriority,
   getCurrentPriority,
   onEffectError,
@@ -77,10 +67,8 @@ export {
   getErrorHistory,
   clearErrorHistory,
   setErrorLogger,
-  resetErrorHubForTesting,
   setDevMode,
   isDevMode,
-  registerStateInstance,
 } from './error';
 export type { ZenithError, ErrorHandler, ErrorSeverity, ErrorCategory } from './error';
 

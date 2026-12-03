@@ -5,6 +5,7 @@
 ```ts
 
 import { Priority } from '@zenith/scheduler';
+import { resetErrorHubForTesting } from '@zenith/errors/internal';
 
 // @internal
 export interface EffectContext {
@@ -20,14 +21,33 @@ export interface EffectContext {
     registerDisposal?: (cleanup: () => void) => void;
 }
 
+// @public
+export type EffectSubscriber = () => void;
+
 // @internal
 export function getEffectPriority(effectFn: EffectSubscriber): Priority;
 
 // @internal
 export function isGlobalObservationEnabled(): boolean;
 
+// @public
+export interface Owner {
+    // (undocumented)
+    children: Set<Owner>;
+    // (undocumented)
+    cleanup: Set<() => void>;
+    // (undocumented)
+    disposed: boolean;
+    // (undocumented)
+    id?: string;
+    // (undocumented)
+    parent?: Owner | null;
+}
+
 // @internal
 export function registerStateInstance(token?: object): number;
+
+export { resetErrorHubForTesting }
 
 // @internal
 export function resetStateInstanceTrackingForTesting(): void;

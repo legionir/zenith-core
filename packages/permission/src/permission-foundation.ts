@@ -11,6 +11,8 @@
  *
  * @param obj Any object to freeze.
  * @returns The same reference, now deeply frozen.
+ 
+ * @public
  */
 export function deepFreeze<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') return obj;
@@ -32,6 +34,7 @@ export function deepFreeze<T>(obj: T): T {
 /**
  * وضعیت Permission.
  */
+/** @public */
 export interface PermissionState {
   /** Role های کاربر فعلی. */
   roles: string[];

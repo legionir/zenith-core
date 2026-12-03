@@ -16,7 +16,8 @@ import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
 import { effect } from '@zenith/state';
 import { flushSync } from '@zenith/scheduler';
 import { createApp, type App } from '../../runtime/src/index.ts';
-import { i18nPlugin, useI18n, __resetActiveI18n } from '../src/index';
+import { i18nPlugin, useI18n } from '../src/index';
+import { __resetActiveI18n } from '../src/internal';
 import type { I18n } from '../src/index';
 
 const FA = {

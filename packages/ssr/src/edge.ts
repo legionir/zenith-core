@@ -2,7 +2,6 @@
  * Explicit-document SSR. This entry intentionally never imports the Node SSR
  * barrel, a DOM implementation, async-local storage or ambient DOM globals.
  * Async data loading belongs outside this synchronous, request-owned mount.
- * @packageDocumentation
  */
 import { createApp, type App } from '@zenith/runtime-core';
 import { createHead, renderHead, type HeadInput, type HeadManager } from '@zenith/head';

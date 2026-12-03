@@ -34,7 +34,7 @@ export {
   getModuleName,
 } from './compile-scan';
 /** @public */
-export { transformHtml } from './compile-transform';
+export { transformHtml, type TransformHtmlOptions } from './compile-transform';
 /** @public */
 export { analyzeHtml } from './compile-analyze';
 /** @public */

@@ -1,6 +1,7 @@
 // #142 — انواع @zenith/schema (SPEC §۲.۲).
 
 /** گره‌های schema — union تمیزشده؛ هر سازندهٔ `s.*` یکی می‌سازد. */
+/** @public */
 export type SchemaNode =
   | { kind: 'string'; min?: number; max?: number; pattern?: string }
   | { kind: 'number'; min?: number; max?: number; int?: boolean }
@@ -18,11 +19,14 @@ export type SchemaNode =
   | { kind: 'default'; inner: SchemaNode; value: unknown }
   | { kind: 'custom'; check: (v: unknown) => boolean; expected: string };
 
+/** @public */
 export type SchemaKind = SchemaNode['kind'];
 
+/** @public */
 export type IssueCode = 'ZEN-1001' | 'ZEN-1002' | 'ZEN-1004';
 
 /** یک ناکامی اعتبارسنجی با مسیر دقیق (معیار پذیرش: مسیر + انتظار + مقدار). */
+/** @public */
 export interface Issue {
   readonly path: readonly (string | number)[];
   readonly code: IssueCode;
@@ -31,8 +35,10 @@ export interface Issue {
   readonly message: string;
 }
 
+/** @public */
 export type ValidateMode = 'throw' | 'warn' | 'result';
 
+/** @public */
 export interface ValidateOptions {
   /** dev: throw، prod: warn — با `__ZENITH_DEV__` (DEC-020 قرارداد). */
   mode?: ValidateMode;
@@ -46,11 +52,13 @@ export interface ValidateOptions {
   name?: string;
 }
 
+/** @public */
 export type ResolvedValidateOptions = Required<Omit<ValidateOptions, 'name'>> & {
   name?: string;
 };
 
 /** متادیتای یک directive برای `zenith.meta.json` / `html.customData.json`. */
+/** @public */
 export interface DirectiveMeta {
   readonly name: string; // مثل 'zen-if'
   readonly description: string;
@@ -65,6 +73,8 @@ export interface DirectiveMeta {
 }
 
 /** خروجی JSON Schema (Draft 2020-12) — ساختار باز؛ گیت با meta-schema تست می‌شود. */
+/** @public */
 export type JsonSchema = Record<string, unknown>;
 
+/** @public */
 export type SafeResult<T> = { ok: true; value: T } | { ok: false; issues: readonly Issue[] };

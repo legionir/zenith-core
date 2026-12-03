@@ -9,6 +9,7 @@ import { isPlainObject } from './validate-check';
  * schema تایپ‌شده: همان `SchemaNode` با برند نوعِ خروجی `__type` (فقط در
  * سطح type؛ هیچ‌وقت در runtime مقدار نمی‌گیرد).
  */
+/** @public */
 export interface Schema<T = unknown> {
   readonly kind: string;
   readonly [key: string]: unknown;
@@ -16,8 +17,10 @@ export interface Schema<T = unknown> {
   readonly __type?: T;
 }
 
+/** @public */
 export type Infer<S> = S extends Schema<infer T> ? T : never;
 
+/** @public */
 export type ShapeOf<S extends Record<string, Schema<unknown>>> = {
   [K in keyof S]: Infer<S[K]>;
 };
@@ -26,11 +29,13 @@ function node<T>(n: SchemaNode): Schema<T> {
   return n as unknown as Schema<T>;
 }
 
+/** @public */
 export interface StringOpts {
   min?: number;
   max?: number;
   pattern?: string;
 }
+/** @public */
 export interface NumberOpts {
   min?: number;
   max?: number;
@@ -38,6 +43,7 @@ export interface NumberOpts {
 }
 
 /** سازنده‌های گره schema (SPEC §۲.۲ `s`). */
+/** @public */
 export const s = {
   string(opts: StringOpts = {}): Schema<string> {
     return node({ kind: 'string', ...opts });
@@ -93,6 +99,7 @@ export const s = {
 };
 
 /** آیا مقدار یک گره schema معتبر است؟ (سازگار با serialize/JSON round-trip جز `custom`). */
+/** @public */
 export function isSchemaNode(value: unknown): value is SchemaNode {
   return isPlainObject(value) && typeof value.kind === 'string';
 }

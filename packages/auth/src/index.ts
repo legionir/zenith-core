@@ -62,6 +62,3 @@ export {
   type AuthAppHost,
   type AuthPluginOptions,
 } from './app-registry';
-
-// Higher-layer ownership bridge; not an application configuration API.
-export { setAuthRegistryOwner, type AuthRegistryOwner } from './auth';

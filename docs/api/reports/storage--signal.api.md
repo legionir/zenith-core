@@ -22,7 +22,7 @@ export interface CreateStorageSignalOptions<T = unknown> extends StoredSignalOpt
     key: string;
 }
 
-// @public
+// @public (undocumented)
 export interface SetOptions {
     ttl?: number | 'never';
 }
@@ -30,7 +30,7 @@ export interface SetOptions {
 // @public (undocumented)
 export function signal<T>(key: string, initial: T, options?: StoredSignalOptions): StorageSignal<T>;
 
-// @public
+// @public (undocumented)
 export interface StorageEventPayload<T = unknown> {
     // (undocumented)
     key: string;
@@ -39,7 +39,7 @@ export interface StorageEventPayload<T = unknown> {
     value: T | undefined;
 }
 
-// @public
+// @public (undocumented)
 export interface StorageSignal<T = unknown> extends Readable<T>, Disposable_2 {
     // (undocumented)
     set(value: T): void;
@@ -47,10 +47,10 @@ export interface StorageSignal<T = unknown> extends Readable<T>, Disposable_2 {
     subscribe(cb: (value: T) => void): Cleanup;
 }
 
-// @public
+// @public (undocumented)
 export type StoredSignalOptions = SetOptions;
 
-// @public
+// @public (undocumented)
 export interface ZenithStorage extends Disposable_2 {
     // (undocumented)
     clear(): void;

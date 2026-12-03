@@ -8,10 +8,9 @@ import { createTransition } from './transition-core';
 import { validateEasing } from './transition-group';
 import type { TransitionRun } from './transition-types';
 
-
-
 // ── #55: Options-object signatures for animate / animateEnter / animateLeave ──
 
+/** @public */
 export interface AnimateCallOptions {
   keyframes: Keyframe[];
   duration?: number;
@@ -21,6 +20,7 @@ export interface AnimateCallOptions {
   onFinish?: () => void;
 }
 
+/** @public */
 export interface AnimateDirectionOptions {
   name?: string;
   duration?: number;
@@ -31,9 +31,12 @@ export interface AnimateDirectionOptions {
 /**
  * Run a WAAPI animation on `el` using an options object (#55).
  */
+/** @public */
 export function animate(el: HTMLElement, options: AnimateCallOptions): Promise<void>;
 /**
  * @deprecated Use `animate(el, { keyframes, duration, easing, delay, fill, onFinish })` (#55, ZEN-DEPR-039).
+ 
+ * @public
  */
 export function animate(
   el: HTMLElement,
@@ -101,9 +104,12 @@ export function animate(
 /**
  * Run an enter transition on `el` using an options object (#55).
  */
+/** @public */
 export function animateEnter(el: HTMLElement, options?: AnimateDirectionOptions): TransitionRun;
 /**
  * @deprecated Use `animateEnter(el, { name, duration, easing, onFinish })` (#55, ZEN-DEPR-040).
+ 
+ * @public
  */
 export function animateEnter(
   el: HTMLElement,
@@ -144,9 +150,12 @@ export function animateEnter(
 /**
  * Run a leave transition on `el` using an options object (#55).
  */
+/** @public */
 export function animateLeave(el: HTMLElement, options?: AnimateDirectionOptions): TransitionRun;
 /**
  * @deprecated Use `animateLeave(el, { name, duration, easing, onFinish })` (#55, ZEN-DEPR-041).
+ 
+ * @public
  */
 export function animateLeave(
   el: HTMLElement,
@@ -187,11 +196,12 @@ export function animateLeave(
 /**
  * #133: اجرای انتقال بین دو صفحهٔ مسیریاب (`mode: 'out-in' | 'in-out'`) با رعایت `prefersReducedMotion`.
  */
+/** @public */
 export async function runRouteTransition(
   elements: { outEl: HTMLElement | null; inEl: HTMLElement | null },
   options?: { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
 ): Promise<void>;
-/** @deprecated Use `runRouteTransition({ outEl, inEl }, options)`. */
+/** @deprecated Use `runRouteTransition({ outEl, inEl }, options)`.  @public */
 export async function runRouteTransition(
   outEl: HTMLElement | null,
   inEl: HTMLElement | null,
@@ -199,13 +209,26 @@ export async function runRouteTransition(
 ): Promise<void>;
 export async function runRouteTransition(
   outElOrElements: HTMLElement | null | { outEl: HTMLElement | null; inEl: HTMLElement | null },
-  inElOrOptions?: HTMLElement | null | { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
+  inElOrOptions?:
+    HTMLElement | null | { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
   legacyOptions?: { name?: string; duration?: number; mode?: 'out-in' | 'in-out' },
 ): Promise<void> {
-  const isOptionsForm = outElOrElements !== null && typeof outElOrElements === 'object' && !(outElOrElements instanceof HTMLElement) && 'outEl' in outElOrElements && 'inEl' in outElOrElements;
-  const outEl = isOptionsForm ? (outElOrElements as { outEl: HTMLElement | null }).outEl : (outElOrElements as HTMLElement | null);
-  const inEl = isOptionsForm ? (outElOrElements as { inEl: HTMLElement | null }).inEl : (inElOrOptions as HTMLElement | null);
-  const options = isOptionsForm ? ((inElOrOptions as { name?: string; duration?: number; mode?: 'out-in' | 'in-out' } | undefined) ?? {}) : (legacyOptions ?? {});
+  const isOptionsForm =
+    outElOrElements !== null &&
+    typeof outElOrElements === 'object' &&
+    !(outElOrElements instanceof HTMLElement) &&
+    'outEl' in outElOrElements &&
+    'inEl' in outElOrElements;
+  const outEl = isOptionsForm
+    ? (outElOrElements as { outEl: HTMLElement | null }).outEl
+    : (outElOrElements as HTMLElement | null);
+  const inEl = isOptionsForm
+    ? (outElOrElements as { inEl: HTMLElement | null }).inEl
+    : (inElOrOptions as HTMLElement | null);
+  const options = isOptionsForm
+    ? ((inElOrOptions as
+        { name?: string; duration?: number; mode?: 'out-in' | 'in-out' } | undefined) ?? {})
+    : (legacyOptions ?? {});
   const { name = 'fade', duration = 200, mode = 'out-in' } = options;
   const controller = createTransition(name, { duration });
   try {

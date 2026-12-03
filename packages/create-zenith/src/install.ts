@@ -27,7 +27,11 @@ export interface SpawnHost {
 }
 
 const nodeSpawn: SpawnHost = {
-  run: (cmd, argsOrOptions: readonly string[] | { args: readonly string[]; cwd: string }, cwd?: string) => {
+  run: (
+    cmd,
+    argsOrOptions: readonly string[] | { args: readonly string[]; cwd: string },
+    cwd?: string,
+  ) => {
     const args = 'args' in argsOrOptions ? argsOrOptions.args : argsOrOptions;
     const resolvedCwd = 'args' in argsOrOptions ? argsOrOptions.cwd : cwd!;
     try {
@@ -84,18 +88,17 @@ export function runInstall(
   pm: CreatePackageManager,
   options: { cwd: string; spawn?: SpawnHost },
 ): number;
-/** @deprecated Use `runInstall(pm, { cwd, spawn })`. */
-export function runInstall(
-  pm: CreatePackageManager,
-  cwd: string,
-  spawn?: SpawnHost,
-): number;
+/** @deprecated Use `runInstall(pm, { cwd, spawn })`.  @public */
+export function runInstall(pm: CreatePackageManager, cwd: string, spawn?: SpawnHost): number;
 export function runInstall(
   pm: CreatePackageManager,
   cwdOrOptions: string | { cwd: string; spawn?: SpawnHost },
   spawn: SpawnHost = nodeSpawn,
 ): number {
-  const { cwd, spawn: resolvedSpawn } = typeof cwdOrOptions === 'object' ? { cwd: cwdOrOptions.cwd, spawn: cwdOrOptions.spawn ?? spawn } : { cwd: cwdOrOptions, spawn };
+  const { cwd, spawn: resolvedSpawn } =
+    typeof cwdOrOptions === 'object'
+      ? { cwd: cwdOrOptions.cwd, spawn: cwdOrOptions.spawn ?? spawn }
+      : { cwd: cwdOrOptions, spawn };
   return resolvedSpawn.run(pm, buildInstallArgs(pm), cwd).status;
 }
 

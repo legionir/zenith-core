@@ -92,6 +92,8 @@ function isAuthSignal(value: unknown): value is Pick<Signal<AuthState>, 'get'> {
  * @param context    Context والد.
  * @param state      State اصلی (شامل Auth instance).
  * @returns تابع Dispose.
+ 
+ * @public
  */
 export function processAuthView(
   el: HTMLElement,

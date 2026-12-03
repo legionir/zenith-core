@@ -7,7 +7,33 @@
 // @public
 export function fromZod(zodSchema: ZodLike): Schema<unknown>;
 
-// @public
+// @public (undocumented)
+export interface Issue {
+    // (undocumented)
+    readonly code: IssueCode;
+    // (undocumented)
+    readonly expected: string;
+    // (undocumented)
+    readonly message: string;
+    // (undocumented)
+    readonly path: readonly (string | number)[];
+    // (undocumented)
+    readonly received: string;
+}
+
+// @public (undocumented)
+export type IssueCode = 'ZEN-1001' | 'ZEN-1002' | 'ZEN-1004';
+
+// @public (undocumented)
+export type SafeResult<T> = {
+    ok: true;
+    value: T;
+} | {
+    ok: false;
+    issues: readonly Issue[];
+};
+
+// @public (undocumented)
 export interface Schema<T = unknown> {
     // (undocumented)
     readonly [key: string]: unknown;

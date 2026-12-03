@@ -11,6 +11,8 @@
  * @property name   نام یکتای کامپوننت (در registry).
  * @property render تابعی که props می‌گیرد و HTML برمی‌گرداند.
  *                  می‌تواند async باشد (مثلاً برای fetch داده از DB).
+ 
+ * @public
  */
 export interface ServerComponent {
   readonly name: string;

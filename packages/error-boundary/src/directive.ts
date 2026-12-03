@@ -35,12 +35,14 @@ interface BoundaryElement extends HTMLElement {
 /**
  * #134: گزینه‌های Error Boundary محلی شامل تلاش مجدد خودکار با backoff و fallback قابل‌پیکربندی.
  */
+/** @public */
 export interface ErrorBoundaryRetryOptions {
   attempts?: number;
   delay?: number;
   factor?: number;
 }
 
+/** @public */
 export interface ErrorBoundaryOptions {
   retry?: ErrorBoundaryRetryOptions;
   fallback?: string | ((error: unknown) => string);
@@ -55,6 +57,8 @@ export interface ErrorBoundaryOptions {
  *                        اختیاری تلاش مجدد و fallback (#134).
  * @returns Cleanup تابعی idempotent که unsubscribe و dispose فرزندان را انجام
  *           می‌دهد (#116: همهٔ `process*` باید `Cleanup` برگردانند).
+ 
+ * @public
  */
 export function processErrorBoundary(
   el: HTMLElement,
@@ -63,7 +67,7 @@ export function processErrorBoundary(
     disposes: (() => void)[];
   } & ErrorBoundaryOptions,
 ): () => void;
-/** @deprecated #55 — positional form; use `processErrorBoundary(el, { processChildren, disposes, ...options })`. */
+/** @deprecated #55 — positional form; use `processErrorBoundary(el, { processChildren, disposes, ...options })`.  @public */
 export function processErrorBoundary(
   el: HTMLElement,
   processChildren: (node: HTMLElement, disposes: (() => void)[]) => void,
@@ -82,7 +86,9 @@ export function processErrorBoundary(
   options: ErrorBoundaryOptions = {},
 ): () => void {
   const isLegacy = typeof processChildrenOrOptions === 'function';
-  const processChildren = isLegacy ? processChildrenOrOptions : processChildrenOrOptions.processChildren;
+  const processChildren = isLegacy
+    ? processChildrenOrOptions
+    : processChildrenOrOptions.processChildren;
   const resolvedDisposes = isLegacy ? disposes! : processChildrenOrOptions.disposes;
   const resolvedOptions: ErrorBoundaryOptions = isLegacy ? options : processChildrenOrOptions;
   // ── ۱. پیدا کردن fallback template یا attribute ──
@@ -167,7 +173,8 @@ export function processErrorBoundary(
         return;
       }
 
-      const customFn = (el as BoundaryElement).__zenithFallbackFn__ as ((e: unknown) => string) | null;
+      const customFn = (el as BoundaryElement).__zenithFallbackFn__ as
+        ((e: unknown) => string) | null;
       const renderedFallback = customFn ? customFn(zenithError) : fallbackContent;
       showFallback(el, renderedFallback);
     }
@@ -205,6 +212,8 @@ export function processErrorBoundary(
  *
  * @param el       عنصر هدف.
  * @param fallback محتوای fallback (HTML).
+ 
+ * @public
  */
 export function showFallback(el: HTMLElement, fallback: string): void {
   el.innerHTML = fallback;
@@ -213,6 +222,7 @@ export function showFallback(el: HTMLElement, fallback: string): void {
 /**
  * بازیابی محتوای اصلی (پنهان کردن fallback).
  */
+/** @public */
 export function recoverFromError(el: HTMLElement): void {
   clearError();
   const originalHTML = (el as BoundaryElement).__zenithOriginalHTML__;
@@ -235,6 +245,7 @@ export function recoverFromError(el: HTMLElement): void {
 /**
  * #134: بازنشانی کامل وضعیت Error Boundary (شمارندهٔ تلاش مجدد و محتوای اصلی).
  */
+/** @public */
 export function resetErrorBoundary(el: HTMLElement): void {
   (el as BoundaryElement).__zenithRetryCount__ = 0;
   recoverFromError(el);

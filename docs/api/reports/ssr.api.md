@@ -5,26 +5,15 @@
 ```ts
 
 import { ActionFn } from '@zenith/runtime';
-import { ActionRegistry } from '@zenith/runtime';
 import { App } from '@zenith/runtime';
 import { createHead } from '@zenith/head';
 import { Disposer } from '@zenith/shared';
-import { EffectContext } from '@zenith/state/internal';
 import { HeadManager } from '@zenith/head';
-import { RegistryOwner } from '@zenith/shared';
 import { renderHead } from '@zenith/head';
 import { titleFromRoute } from '@zenith/head';
 import * as _zenith_head from '@zenith/head';
 
 // @public (undocumented)
-export interface AsyncContextStore<T> {
-    // (undocumented)
-    getStore(): T | undefined;
-    // (undocumented)
-    run<R>(store: T, callback: () => R): R;
-}
-
-// @public
 export function calculateChecksum(content: string): string;
 
 // @public (undocumented)
@@ -33,14 +22,11 @@ export function clearHydrationData(): void;
 // @public @deprecated
 export function clearServerComponents(): void;
 
-// @public
+// @public (undocumented)
 export function clearSSRTemplateCache(): void;
 
 // @public
 export function cloneRequestState(input: Record<string, unknown>, options: RequestStateOptions): Record<string, unknown>;
-
-// @internal
-export function createAsyncContextStore<T>(): AsyncContextStore<T>;
 
 // @public (undocumented)
 export const createCloudflareHandler: typeof createFetchHandler;
@@ -48,12 +34,12 @@ export const createCloudflareHandler: typeof createFetchHandler;
 // @public (undocumented)
 export const createDenoHandler: typeof createFetchHandler;
 
-// @public
+// @public (undocumented)
 export function createFetchHandler(options: SSRAdapterOptions): (request: Request) => Promise<Response>;
 
 export { createHead }
 
-// @public
+// @public (undocumented)
 export function createNodeHandler(options: SSRAdapterOptions): (req: {
     url?: string;
     method?: string;
@@ -81,56 +67,14 @@ export const DEFAULTS: Readonly<{
 // @public
 export function defineServerComponent(name: string, render: (props: Record<string, unknown>) => Promise<string> | string): ServerComponent;
 
-// @public
+// @public (undocumented)
 export function defineStaticRoutes(routes: Array<string | StaticRouteDef | RouterLikeRoute>): StaticRouteDef[];
 
 // @public (undocumented)
 export function deserializeState(serializedState: unknown): Record<string, unknown>;
 
-// @public
+// @public (undocumented)
 export function deserializeStateFromString(serialized: string): Record<string, unknown>;
-
-// @internal (undocumented)
-export const domAls: AsyncContextStore<DOMGlobals>;
-
-// @internal
-export interface DOMGlobals {
-    // (undocumented)
-    actionRegistry?: ActionRegistry;
-    // (undocumented)
-    componentRegistry?: Map<string, HTMLTemplateElement>;
-    // (undocumented)
-    document?: SSRDOMWindow['document'];
-    // (undocumented)
-    DOMParser?: SSRDOMWindow['DOMParser'];
-    effectContext?: EffectContext;
-    // (undocumented)
-    Element?: SSRDOMWindow['Element'];
-    // (undocumented)
-    Event?: SSRDOMWindow['Event'];
-    // (undocumented)
-    head?: HeadManager;
-    // (undocumented)
-    history?: SSRDOMWindow['history'];
-    // (undocumented)
-    HTMLElement?: SSRDOMWindow['HTMLElement'];
-    // (undocumented)
-    KeyboardEvent?: SSRDOMWindow['KeyboardEvent'];
-    // (undocumented)
-    locale?: string;
-    // (undocumented)
-    location?: SSRDOMWindow['location'];
-    // (undocumented)
-    MouseEvent?: SSRDOMWindow['MouseEvent'];
-    // (undocumented)
-    Node?: SSRDOMWindow['Node'];
-    // (undocumented)
-    registryOwner?: RegistryOwner;
-    // (undocumented)
-    serverComponents?: Map<string, ServerComponent>;
-    // (undocumented)
-    window?: SSRDOMWindow;
-}
 
 // @public (undocumented)
 export function generateFullPage(result: SSRResult, head?: string, nonce?: string): string;
@@ -138,40 +82,34 @@ export function generateFullPage(result: SSRResult, head?: string, nonce?: strin
 // @public (undocumented)
 export function generateHydrationScript(result: SSRResult, nonce?: string): string;
 
-// @public
+// @public (undocumented)
 export function generateRobotsTxt(opts?: boolean | {
     userAgent?: string;
     disallow?: string[];
     sitemapUrl?: string;
 }): string;
 
-// @public
+// @public (undocumented)
 export function generateSitemapXml(urls: string[], opts?: {
     changefreq?: string;
     priority?: number;
     lastmod?: string;
 }): string;
 
-// @internal
-export function getDOMGlobals(): DOMGlobals | undefined;
-
-// @public
+// @public (undocumented)
 export function getEnvironment(): 'server' | 'client';
 
-// @public
+// @public (undocumented)
 export function getServerComponent(name: string): ServerComponent | undefined;
 
-// @internal
-export function getSSRRuntimeEnv(): 'node' | 'edge' | 'browser';
-
-// @public
+// @public (undocumented)
 export function getSSRTemplateCacheStats(): {
     cachedTemplates: number;
     pooledDOMInstances: number;
     parseCountFor: (html: string) => number;
 };
 
-// @public
+// @public (undocumented)
 export function hasServerComponent(name: string): boolean;
 
 export { HeadManager }
@@ -192,40 +130,34 @@ export interface HydrationResult {
     success: boolean;
 }
 
-// @public
+// @public (undocumented)
 export function injectState(html: string, state: string): string;
 
 // @public
 export function inlineServerComponents(html: string, state?: Record<string, unknown>): Promise<string>;
 
-// @internal
-export function installDOMGlobalGetters(): void;
-
-// @internal
-export function isAsyncLocalStorageAvailable(): boolean;
-
-// @public
+// @public (undocumented)
 export function isClient(): boolean;
 
 // @public (undocumented)
 export function isHydrationMode(): boolean;
 
-// @public
+// @public (undocumented)
 export function isServer(): boolean;
 
-// @public
+// @public (undocumented)
 export function listServerComponents(): string[];
 
-// @public
+// @public (undocumented)
 export function loadPreloadedState(): Record<string, unknown> | null;
 
-// @public
+// @public (undocumented)
 export function makeCloseMarker(name: string): string;
 
-// @public
+// @public (undocumented)
 export function makeOpenMarker(name: string): string;
 
-// @public
+// @public (undocumented)
 export function prerender(options: PrerenderOptions): Promise<PrerenderArtifacts>;
 
 // @public (undocumented)
@@ -332,6 +264,12 @@ export function renderSSRHead(head?: SSRHeadInput | string | HeadManager, i18n?:
 };
 
 // @public
+export interface RenderSSRHeadOptions {
+    fallbackLocale?: string;
+    i18n?: SSRI18nInput;
+}
+
+// @public (undocumented)
 export function renderToReadableStream(input: {
     html: string;
     state: Record<string, unknown>;
@@ -340,7 +278,7 @@ export function renderToReadableStream(input: {
 // @public @deprecated (undocumented)
 export function renderToReadableStream(html: string, state: Record<string, unknown>, options?: StreamOptions): ReadableStream<Uint8Array>;
 
-// @public
+// @public (undocumented)
 export function renderToStream(html: string, options: StreamOptions & {
     state: Record<string, unknown>;
 }): AsyncGenerator<StreamChunk>;
@@ -348,7 +286,7 @@ export function renderToStream(html: string, options: StreamOptions & {
 // @public @deprecated (undocumented)
 export function renderToStream(html: string, state: Record<string, unknown>, options?: StreamOptions): AsyncGenerator<StreamChunk>;
 
-// @public
+// @public (undocumented)
 export function renderToString(html: string, options?: RenderOptions & {
     state?: Record<string, unknown>;
 }): Promise<SSRResult>;
@@ -375,19 +313,19 @@ export interface RouterLikeRoute {
     path: string;
 }
 
-// @public
+// @public (undocumented)
 export function runOnClient<T>(fn: () => T): T | undefined;
 
-// @public
+// @public (undocumented)
 export function runOnServer<T>(fn: () => T): T | undefined;
 
-// @public
+// @public (undocumented)
 export function serializeState(state: Record<string, unknown>): string;
 
 // @public (undocumented)
 export const SERVER_COMPONENT_CLOSE_PREFIX = "/zenith-server-component:";
 
-// @public
+// @public (undocumented)
 export const SERVER_COMPONENT_OPEN_PREFIX = "zenith-server-component:";
 
 // @public
@@ -574,13 +512,13 @@ export { titleFromRoute }
 // @public
 export function unregisterServerComponent(name: string): boolean;
 
-// @public
+// @public (undocumented)
 export function useHead(input: SSRHeadInput, head?: HeadManager): _zenith_head.HeadEntry;
 
-// @public
+// @public (undocumented)
 export function validateHydration(clientState: unknown, serverState: unknown): boolean;
 
-// @public
+// @public (undocumented)
 export function validateHydrationChecksum(serverHtml: string, clientRoot: HTMLElement): boolean;
 
 // (No @packageDocumentation comment for this package)

@@ -28,8 +28,9 @@ import { type Readable, type WritableCapability, isReadable, isWritable } from '
 /**
  * Type of the route signal provider function.
  * برمی‌گرداند `{ path: string; params: Record<string, string> } | undefined`.
+ * @public
  */
-type RouteStateProvider = () => { path: string; params: Record<string, string> } | undefined;
+export type RouteStateProvider = () => { path: string; params: Record<string, string> } | undefined;
 
 /**
  * Provider تزریق‌شده برای Route Signal.
@@ -52,6 +53,8 @@ let routeSignalProvider: RouteStateProvider | null = null;
  *   setRouteSignalProvider(() => routeSignal.get());
  *
  * @param provider تابعی که RouteState فعلی را برمی‌گرداند، یا null برای غیرفعال‌سازی.
+ 
+ * @public
  */
 export function setRouteSignalProvider(provider: RouteStateProvider | null): void {
   routeSignalProvider = provider;

@@ -8,6 +8,7 @@ import { routeSignal } from './route-state';
 /**
  * Route definition interface.
  */
+/** @public */
 export interface Route {
   path: string;
   component?: string | (() => Promise<unknown>);
@@ -22,6 +23,7 @@ export interface Route {
 /**
  * Current route information.
  */
+/** @public */
 export interface RouteContext {
   path: string;
   params: Record<string, string>;
@@ -32,6 +34,7 @@ export interface RouteContext {
 /**
  * Define application routes.
  */
+/** @public */
 export function defineRoutes(routes: Route[]): Route[] {
   return routes;
 }
@@ -39,6 +42,7 @@ export function defineRoutes(routes: Route[]): Route[] {
 /**
  * Get current route context.
  */
+/** @public */
 export function useRoute(): RouteContext {
   const current = routeSignal.get();
   return {

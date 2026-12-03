@@ -36,11 +36,15 @@ export {
 } from './http';
 /** @public */
 export type {
+  HttpClient,
   HttpRequestOptions,
   ZenithHttpOptions,
   HttpProgressEvent,
   HttpResponse,
   HttpError,
+  RequestInterceptor,
+  ResponseInterceptor,
+  ErrorInterceptor,
   RetryConfig,
   CacheConfig,
   RealtimeStatus,

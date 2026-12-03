@@ -13,6 +13,7 @@ export {
 export { persistStore } from './persist';
 export type {
   Store,
+  StoreBase,
   StoreDefinition,
   StoreContext,
   StorePersistOptions,

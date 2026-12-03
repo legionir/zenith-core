@@ -48,6 +48,8 @@ import { logger } from '@zenith/logger';
  *                     مثلاً "$loadImage" که context.$loadImage یک تابع است.
  * @param context      آبجکت Context.
  * @returns تابع Dispose برای پاکسازی.
+ 
+ * @public
  */
 export function processIntersection(
   el: HTMLElement,

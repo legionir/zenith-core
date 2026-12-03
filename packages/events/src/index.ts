@@ -14,6 +14,7 @@ export {
   NON_BUBBLING_EVENTS,
   resetPassiveWarnings,
   type DelegatedEventName,
+  type ApplyBehaviorModifiersOptions,
 } from './modifiers';
 export { clearBindingCache } from './binding-cache';
 export { parseBinding, checkKeyboardModifiers, type ParsedEventBinding } from './modifier-parse';

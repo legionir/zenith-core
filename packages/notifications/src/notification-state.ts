@@ -16,6 +16,7 @@ import {
 // Internal State
 // ============================================================
 
+/** @public */
 export const notifications = signal<Notification[]>([]);
 export const queuedNotifications = signal<Notification[]>([]);
 export const activeAlerts = signal<

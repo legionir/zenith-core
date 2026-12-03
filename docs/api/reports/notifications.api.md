@@ -212,9 +212,6 @@ export function renderAccessibleDialog(options: AlertOptions | ConfirmOptions, i
 // @public (undocumented)
 export function renderAccessibleToast(notification: Notification_2, doc?: Document): HTMLElement;
 
-// @internal (undocumented)
-export function resetNotificationsInternal(): void;
-
 // @public (undocumented)
 export function resumeAutoDismiss(id: string): boolean;
 

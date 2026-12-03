@@ -1,6 +1,5 @@
 import { afterEach, expect, it } from 'vitest';
 import {
-  clearDevtoolsRegistryInternal,
   getRegisteredApps,
   getRegisteredCaches,
   getRegisteredStores,
@@ -8,6 +7,7 @@ import {
   registerDevtoolsCache,
   registerDevtoolsStore,
 } from '../src';
+import { clearDevtoolsRegistryInternal } from '../src/internal';
 
 afterEach(() => {
   clearDevtoolsRegistryInternal();

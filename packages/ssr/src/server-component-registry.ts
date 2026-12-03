@@ -27,6 +27,8 @@ const serverComponentRegistry = createScopedRegistry<ServerComponent>('serverCom
  * @throws اگر comp نامعتبر باشد (بدون name یا render).
  * @returns #116 cleanup protocol: یک `Cleanup` idempotent که فقط در صورتی
  *           comp را حذف می‌کند که همان name هنوز به همین comp نگاشت شده باشد.
+ 
+ * @public
  */
 export function registerServerComponent(comp: ServerComponent): () => void {
   if (!comp || typeof comp.name !== 'string' || comp.name.length === 0) {
@@ -59,6 +61,7 @@ export function registerServerComponent(comp: ServerComponent): () => void {
  * فقط رجیستری owner جاری خوانده می‌شود؛ request/App غایب را با مقدار global
  * پر نمی‌کند. کامپوننت‌های مشترک را صریحاً در RenderOptions.serverComponents بدهید.
  */
+/** @public */
 export function getServerComponent(name: string): ServerComponent | undefined {
   return serverComponentRegistry.get(name);
 }
@@ -68,17 +71,21 @@ export function getServerComponent(name: string): ServerComponent | undefined {
  * برای تست‌ها و HMR.
  *
  * @returns true اگر حذف شد، false اگر وجود نداشت.
+ 
+ * @public
  */
 export function unregisterServerComponent(name: string): boolean {
   return serverComponentRegistry.delete(name);
 }
 
 /** #118: بررسی وجود ServerComponent در رجیستری (`hasX`). */
+/** @public */
 export function hasServerComponent(name: string): boolean {
   return serverComponentRegistry.has(name);
 }
 
 /** #118: فهرست نام تمام ServerComponentهای ثبت‌شده (`listXs`). */
+/** @public */
 export function listServerComponents(): string[] {
   return [...serverComponentRegistry.keys()];
 }

@@ -1,4 +1,4 @@
-/** Request-isolated Fetch adapters, without importing the Node SSR entry. @packageDocumentation */
+/** Request-isolated Fetch adapters, without importing the Node SSR entry. */
 import { renderToString, type EdgeRenderContext, type EdgeI18nInput } from '@zenith/ssr/edge';
 import { createReservedError } from '@zenith/errors';
 import { logger } from '@zenith/logger';

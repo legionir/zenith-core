@@ -159,6 +159,7 @@ export function setCachedData(
 /**
  * پاک کردن کامل کش.
  */
+/** @public */
 export function clearFetchCache(): void {
   _fetchCache.clear();
 }
@@ -168,6 +169,7 @@ const _invalidateHooks = new Set<(tags: string[]) => void>();
 /**
  * #130: ثبت یک قلاب باطل‌سازی سراسری برای هماهنگ‌سازی کش‌های `data`، `resource` و `http`.
  */
+/** @public */
 export function registerInvalidateHook(fn: (tags: string[]) => void): () => void {
   _invalidateHooks.add(fn);
   let removed = false;
@@ -181,6 +183,7 @@ export function registerInvalidateHook(fn: (tags: string[]) => void): () => void
 /**
  * #130: باطل‌سازی سراسری کش بر اساس تگ‌ها (`invalidate(tags)`).
  */
+/** @public */
 export function invalidateFetchCache(tags?: string | string[]): void {
   if (!tags) {
     _fetchCache.clear();
@@ -206,6 +209,8 @@ export function invalidateFetchCache(tags?: string | string[]): void {
  * @param url URL درخواست.
  * @param ttl زمان اعتبار کش به میلی‌ثانیه (پیش‌فرض: ۳۰ ثانیه).
  * @returns Promise داده.
+ 
+ * @public
  */
 export interface ProcessFetchWithCacheOptions {
   /** زمان اعتبار کش به میلی‌ثانیه. @default 30000 */
@@ -215,11 +220,12 @@ export interface ProcessFetchWithCacheOptions {
 // #116: نام process* گمراه‌کننده است — این یک utility داده است که Promise
 // برمی‌گرداند، نه ثبت cleanup؛ در PROCESS_NAME_ALLOWLIST گیت cleanup-hygiene
 // ثبت شده است.
+/** @public */
 export function processFetchWithCache(
   url: string,
   options?: ProcessFetchWithCacheOptions,
 ): Promise<unknown>;
-/** @deprecated #55 — امضای positional؛ از `processFetchWithCache(url, { ttl })` استفاده کنید (ZEN-DEPR-066). */
+/** @deprecated #55 — امضای positional؛ از `processFetchWithCache(url, { ttl })` استفاده کنید (ZEN-DEPR-066).  @public */
 export function processFetchWithCache(url: string, ttl?: number): Promise<unknown>;
 export function processFetchWithCache(
   url: string,
@@ -276,6 +282,8 @@ export type { FetchState };
  *                        امضا: (node, context, disposes) => void
  * @param disposes        آرایه‌ی dispose functions والد (سازگاری — #116).
  * @returns Cleanup تابعی idempotent (#116: همهٔ `process*` → `Cleanup`).
+ 
+ * @public
  */
 export function processFetch(
   el: HTMLElement,
@@ -474,6 +482,8 @@ export function processFetch(
  * @deprecated #119 — نام `invalidate` با `@zenith/resource.invalidate`
  * (باطل‌سازی Resourceها) هم‌نام و مبهم بود. از `invalidateFetchCache`
  * استفاده کنید (ZEN-DEPR-046؛ حذف در ۲.۰).
+ 
+ * @public
  */
 export function invalidate(tags?: string | string[]): void {
   deprecate('ZEN-DEPR-046', 'invalidate (@zenith/data)', 'invalidateFetchCache');

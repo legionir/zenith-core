@@ -2,7 +2,12 @@
 import { logger } from '@zenith/logger';
 import { compileTemplate, type CompiledTemplate, type TemplateStateTypes } from '@zenith/compiler';
 import { compile as compileExpression } from '@zenith/expressions';
-import { compileOptions, type CompileOptions, type HtmlSourceMap, type TransformResult } from './compile-types';
+import {
+  compileOptions,
+  type CompileOptions,
+  type HtmlSourceMap,
+  type TransformResult,
+} from './compile-types';
 import {
   EXPRESSION_DIRECTIVES,
   replaceAll,
@@ -33,7 +38,7 @@ function stableStateTypesKey(stateTypes: TemplateStateTypes): string {
  */
 const VLQ_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/';
 function vlq(value: number): string {
-  let v = value < 0 ? ((-value) << 1) | 1 : value << 1;
+  let v = value < 0 ? (-value << 1) | 1 : value << 1;
   let out = '';
   do {
     let digit = v & 31;
@@ -69,7 +74,13 @@ export function htmlSourceMap(original: string, options: HtmlSourceMapOptions): 
     origLine += 1;
     first = false;
   }
-  return { version: 3, sources: [source], sourcesContent: [original], names: [], mappings: segments.join(';') };
+  return {
+    version: 3,
+    sources: [source],
+    sourcesContent: [original],
+    names: [],
+    mappings: segments.join(';'),
+  };
 }
 
 /**
@@ -88,11 +99,12 @@ export interface TransformHtmlOptions extends CompileOptions {
   htmlPath: string;
   stateTypes?: TemplateStateTypes;
 }
+/** @public */
 export async function transformHtml(
   html: string,
   options: TransformHtmlOptions,
 ): Promise<TransformResult>;
-/** @deprecated Use `transformHtml(html, { htmlPath, ...options })` instead. */
+/** @deprecated Use `transformHtml(html, { htmlPath, ...options })` instead.  @public */
 export async function transformHtml(
   html: string,
   htmlPath: string,
@@ -103,7 +115,8 @@ export async function transformHtml(
   htmlPathOrOptions: string | TransformHtmlOptions,
   legacyOptions: CompileOptions & { stateTypes?: TemplateStateTypes } = {},
 ): Promise<TransformResult> {
-  const htmlPath = typeof htmlPathOrOptions === 'string' ? htmlPathOrOptions : htmlPathOrOptions.htmlPath;
+  const htmlPath =
+    typeof htmlPathOrOptions === 'string' ? htmlPathOrOptions : htmlPathOrOptions.htmlPath;
   const options = typeof htmlPathOrOptions === 'string' ? legacyOptions : htmlPathOrOptions;
   // #111 — stateTypes خارج از schema است (validate «unknown option» می‌دهد)؛
   // پس قبل از resolve جدا می‌شود تا اعتبارسنجی #52 دست‌نخورده بماند.
@@ -196,7 +209,11 @@ export async function transformHtml(
     // در حالت غیر strict، fallback به runtime walker
     return {
       html,
-      map: htmlSourceMap(html, { generated: html, source: htmlPath, moduleName: getModuleName(htmlPath) }),
+      map: htmlSourceMap(html, {
+        generated: html,
+        source: htmlPath,
+        moduleName: getModuleName(htmlPath),
+      }),
       js: null,
       moduleName: getModuleName(htmlPath),
       directiveCount: directives.length,
@@ -230,8 +247,10 @@ export async function transformHtml(
       strippedHtml = replaceAll(strippedHtml, d.fullMatch, runtimeAttr);
       continue;
     }
-    // در غیر این صورت، آن را با data-zenith-compiled جایگزین کن
-    const compiledAttr = ` data-zenith-compiled="${d.name}"`;
+    // در غیر این صورت، آن را با data-zenith-compiled جایگزین کن.
+    // مقدار فقط حضور است (`true`) — نام directive این‌جا نمی‌آید تا
+    // خروجی compile‌شده رشتهٔ خام directive (مثل `zen-text`) را نشت ندهد.
+    const compiledAttr = ` data-zenith-compiled="true"`;
     // FIX (B-4): از replaceAll به‌جای replace استفاده می‌کنیم تا اگر
     // یک directive دو بار در یک صفحه استفاده شود، هر دو occurrence
     // جایگزین شوند. String.prototype.replace() فقط اولین occurrence را

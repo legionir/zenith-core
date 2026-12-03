@@ -21,7 +21,7 @@ import type { EffectSubscriber } from './effect-subscriber';
 import { scheduleEffect } from '@zenith/scheduler';
 import { notifySignalCreate, notifySignalChange, notifySignalDispose } from './observer';
 // Bug Fix #2: برای خواندن priority ذخیره‌شده روی هر Effect.
-import { getEffectPriority } from './effect';
+import { getEffectPriority } from '@zenith/state/internal';
 // BUG-05 FIX (v1.3.0): Context functions از ماژول مجزای context.ts
 // برای شکستن circular dependency با effect.ts.
 import { _getMutableContext, registerCleanup } from './context';
@@ -268,15 +268,8 @@ export function untrack<T>(fn: () => T): T {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Context EffectSubscribers (Re-exports از context.ts)
 // ─────────────────────────────────────────────────────────────
-//
-// BUG-05 FIX (v1.3.0): ALL context-related functions (EffectContext,
-// setEffectContextStore, setActiveEffect, getActiveEffect,
-// setActiveCleanupRegistration, registerCleanup, _getMutableContext)
-// to ماژول مجزای context.ts منتقل شده‌اند تا circular dependency
-// بین signal.ts و effect.ts شکسته شود.
-//
-// برای backward compatibility، اینجا re-export می‌کنیم.
-export type { EffectContext } from './context';
-export { setEffectContextStore } from './context';
+// Context EffectSubscribers live in ./context.ts; the host hooks
+// (EffectContext, setEffectContextStore) are exported from
+// `@zenith/state/internal` (#56), not from this module.
+// ─────────────────────────────────────────────────────────────

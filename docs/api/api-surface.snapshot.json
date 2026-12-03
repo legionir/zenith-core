@@ -220,6 +220,12 @@
         "deprecated": false
       },
       {
+        "name": "ActionRegisterOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "ActionRegistry",
         "kind": "class",
         "tag": "public",
@@ -276,7 +282,7 @@
       {
         "name": "setActionRegistryStore",
         "kind": "function",
-        "tag": "internal",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -642,6 +648,12 @@
     "entry": "src/legacy.ts",
     "exports": [
       {
+        "name": "Analytics",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "AnalyticsEvent",
         "kind": "interface",
         "tag": "public",
@@ -777,12 +789,6 @@
         "name": "AuthRegistry",
         "kind": "interface",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "AuthRegistryOwner",
-        "kind": "interface",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -1008,12 +1014,6 @@
         "deprecated": false
       },
       {
-        "name": "setAuthRegistryOwner",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "unregisterAuth",
         "kind": "function",
         "tag": "public",
@@ -1023,6 +1023,32 @@
         "name": "User",
         "kind": "interface",
         "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/auth/internal": {
+    "slug": "auth",
+    "subpath": "internal",
+    "target": "universal",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "AuthRegistryOwner",
+        "kind": "interface",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "AuthRegistryStore",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "setAuthRegistryOwner",
+        "kind": "function",
+        "tag": "internal",
         "deprecated": false
       }
     ]
@@ -1182,6 +1208,12 @@
         "deprecated": false
       },
       {
+        "name": "CacheLoadOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "CacheOptions",
         "kind": "interface",
         "tag": "public",
@@ -1266,12 +1298,6 @@
         "deprecated": false
       },
       {
-        "name": "resetCachesInternal",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "setSignalAdapter",
         "kind": "function",
         "tag": "public",
@@ -1287,6 +1313,20 @@
         "name": "unregisterCache",
         "kind": "function",
         "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/cache/internal": {
+    "slug": "cache",
+    "subpath": "internal",
+    "target": "universal",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "resetCachesInternal",
+        "kind": "function",
+        "tag": "internal",
         "deprecated": false
       }
     ]
@@ -1460,7 +1500,19 @@
         "deprecated": false
       },
       {
+        "name": "TextEdit",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "TextResult",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Transform",
         "kind": "interface",
         "tag": "public",
         "deprecated": false
@@ -1472,8 +1524,20 @@
         "deprecated": false
       },
       {
+        "name": "TransformContext",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "TransformId",
         "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TransformOutput",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -1724,6 +1788,12 @@
         "deprecated": false
       },
       {
+        "name": "LoadComponentOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "loadComponents",
         "kind": "function",
         "tag": "public",
@@ -1756,7 +1826,7 @@
       {
         "name": "setComponentRegistryStore",
         "kind": "function",
-        "tag": "internal",
+        "tag": "conflicting",
         "deprecated": false
       },
       {
@@ -1852,7 +1922,7 @@
       {
         "name": "runInstall",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -2480,12 +2550,6 @@
         "deprecated": true
       },
       {
-        "name": "clearDevtoolsRegistryInternal",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "clearRegistry",
         "kind": "function",
         "tag": "public",
@@ -2513,12 +2577,6 @@
         "name": "DEVTOOLS_HOOK_VERSION",
         "kind": "const",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "devtoolsCoreOptions",
-        "kind": "const",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -2799,6 +2857,32 @@
       }
     ]
   },
+  "@zenith/devtools-core/internal": {
+    "slug": "devtools-core",
+    "subpath": "internal",
+    "target": "universal",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "clearDevtoolsRegistryInternal",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "devtoolsCoreOptions",
+        "kind": "const",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "DevtoolsCoreOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
   "@zenith/error-boundary": {
     "slug": "error-boundary",
     "target": "browser",
@@ -3038,12 +3122,6 @@
         "deprecated": false
       },
       {
-        "name": "errorHubGeneration",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "ErrorLocale",
         "kind": "type",
         "tag": "public",
@@ -3104,12 +3182,6 @@
         "deprecated": false
       },
       {
-        "name": "isErrorRouted",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "isZenithError",
         "kind": "function",
         "tag": "public",
@@ -3131,12 +3203,6 @@
         "name": "LEGACY_ERROR_MESSAGES_EN",
         "kind": "const",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "markErrorRouted",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -3173,12 +3239,6 @@
         "name": "resetDeprecationWarnings",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "resetErrorHubForTesting",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -3274,6 +3334,12 @@
     "entry": "src/internal.ts",
     "exports": [
       {
+        "name": "errorHubGeneration",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
         "name": "HostPrinter",
         "kind": "type",
         "tag": "internal",
@@ -3282,6 +3348,24 @@
       {
         "name": "HostSeverity",
         "kind": "type",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "isErrorRouted",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "markErrorRouted",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "resetErrorHubForTesting",
+        "kind": "function",
         "tag": "internal",
         "deprecated": false
       },
@@ -3310,6 +3394,12 @@
         "deprecated": false
       },
       {
+        "name": "LegacySignature",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "optionsObjectRule",
         "kind": "value",
         "tag": "public",
@@ -3324,6 +3414,12 @@
       {
         "name": "ruleContracts",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RuleOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -3346,6 +3442,12 @@
         "deprecated": false
       },
       {
+        "name": "ApplyBehaviorModifiersOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "applyTimingModifiers",
         "kind": "function",
         "tag": "public",
@@ -3354,25 +3456,25 @@
       {
         "name": "BUILTIN_MODIFIERS",
         "kind": "const",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "checkKeyboardModifiers",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "clearBindingCache",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "clearEventModifiers",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -3402,7 +3504,7 @@
       {
         "name": "EventModifierHandler",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -3414,7 +3516,7 @@
       {
         "name": "getEventModifier",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -3426,7 +3528,7 @@
       {
         "name": "hasEventModifier",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -3456,13 +3558,13 @@
       {
         "name": "parseBinding",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "ParsedEventBinding",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -3474,7 +3576,7 @@
       {
         "name": "registerEventModifier",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -3498,7 +3600,7 @@
       {
         "name": "unregisterEventModifier",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       }
     ]
@@ -3622,33 +3724,9 @@
         "deprecated": false
       },
       {
-        "name": "lex",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "Parser",
-        "kind": "class",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "sanitizeExpression",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "Token",
-        "kind": "type",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "TokenType",
-        "kind": "enum",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -3694,10 +3772,13 @@
     "subpath": "internal",
     "target": "universal",
     "entry": "src/internal.ts",
-    "reexports": [
-      "@zenith/expressions"
-    ],
     "exports": [
+      {
+        "name": "ASTNode",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
       {
         "name": "lex",
         "kind": "function",
@@ -4389,6 +4470,12 @@
         "deprecated": true
       },
       {
+        "name": "ErrorInterceptor",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "getHttpConfig",
         "kind": "function",
         "tag": "public",
@@ -4403,6 +4490,12 @@
       {
         "name": "HTTP_REQUEST_OPTIONS_DEFAULTS",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "HttpClient",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -4479,6 +4572,12 @@
         "deprecated": false
       },
       {
+        "name": "RequestInterceptor",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "resolveCacheConfig",
         "kind": "const",
         "tag": "public",
@@ -4493,6 +4592,12 @@
       {
         "name": "resolveRetryConfig",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ResponseInterceptor",
+        "kind": "type",
         "tag": "public",
         "deprecated": false
       },
@@ -4544,12 +4649,6 @@
     "slug": "i18n",
     "target": "universal",
     "exports": [
-      {
-        "name": "__resetActiveI18n",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
       {
         "name": "addDaysJalali",
         "kind": "function",
@@ -4767,6 +4866,18 @@
         "deprecated": false
       },
       {
+        "name": "I18nReadonlySignal",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "I18nSignal",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "i18nStateGlobals",
         "kind": "function",
         "tag": "public",
@@ -4869,6 +4980,12 @@
         "deprecated": false
       },
       {
+        "name": "ResolvedI18nOptions",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "resolveHorizontalStep",
         "kind": "function",
         "tag": "public",
@@ -4925,6 +5042,62 @@
       {
         "name": "useI18n",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/i18n/internal": {
+    "slug": "i18n",
+    "subpath": "internal",
+    "target": "universal",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "__resetActiveI18n",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "DetectContext",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "I18n",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "I18nParams",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "I18nReadonlySignal",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "I18nSignal",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Messages",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TCallOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -5219,7 +5392,7 @@
       {
         "name": "attachStdioTransport",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -5231,7 +5404,7 @@
       {
         "name": "codeActionsFor",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -5255,7 +5428,7 @@
       {
         "name": "computeDiagnostics",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -5351,13 +5524,13 @@
       {
         "name": "findSignalDefinition",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "findSignalReferences",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -5657,7 +5830,7 @@
       {
         "name": "renameSignal",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -5813,6 +5986,12 @@
       {
         "name": "beaconSink",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "BeaconSinkOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -6292,12 +6471,6 @@
         "deprecated": false
       },
       {
-        "name": "resetNotificationsInternal",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "resumeAutoDismiss",
         "kind": "function",
         "tag": "public",
@@ -6325,6 +6498,20 @@
         "name": "toasts",
         "kind": "const",
         "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/notifications/internal": {
+    "slug": "notifications",
+    "subpath": "internal",
+    "target": "browser",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "resetNotificationsInternal",
+        "kind": "function",
+        "tag": "internal",
         "deprecated": false
       }
     ]
@@ -6572,7 +6759,25 @@
       {
         "name": "injectRealtimeMessage",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Realtime",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RealtimeEvent",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RealtimeStatus",
+        "kind": "type",
+        "tag": "public",
         "deprecated": false
       }
     ]
@@ -6602,10 +6807,28 @@
         "deprecated": true
       },
       {
+        "name": "Realtime",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "RealtimeClient",
         "kind": "interface",
         "tag": "public",
         "deprecated": true
+      },
+      {
+        "name": "RealtimeClock",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RealtimeEvent",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
       },
       {
         "name": "RealtimeOptions",
@@ -6615,6 +6838,24 @@
       },
       {
         "name": "RealtimeStatus",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ReconnectOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SocketTransport",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SseTransport",
         "kind": "type",
         "tag": "public",
         "deprecated": false
@@ -6988,6 +7229,12 @@
         "deprecated": false
       },
       {
+        "name": "AnalyticsHandler",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "AnalyticsInstance",
         "kind": "type",
         "tag": "public",
@@ -7134,7 +7381,7 @@
       {
         "name": "computePosition",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -7236,6 +7483,12 @@
       {
         "name": "DirectiveDefinition",
         "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "DisposeFn",
+        "kind": "type",
         "tag": "public",
         "deprecated": false
       },
@@ -7408,72 +7661,6 @@
         "deprecated": false
       },
       {
-        "name": "hydrateBind",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateBindExpr",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateHtml",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateHtmlExpr",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateHtmlTrusted",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateIf",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateModel",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateShow",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateShowExpr",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateText",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "hydrateTextExpr",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
         "name": "HydrationMismatch",
         "kind": "interface",
         "tag": "public",
@@ -7530,6 +7717,12 @@
       {
         "name": "isDevtoolsHookInstalled",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "IslandProcessChildren",
+        "kind": "type",
         "tag": "public",
         "deprecated": false
       },
@@ -7642,6 +7835,12 @@
         "deprecated": false
       },
       {
+        "name": "MemoProcessChildren",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "navigate",
         "kind": "function",
         "tag": "public",
@@ -7686,7 +7885,7 @@
       {
         "name": "parseBinding",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -7770,7 +7969,7 @@
       {
         "name": "processLazyDirective",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -7930,6 +8129,12 @@
         "deprecated": false
       },
       {
+        "name": "RouteStateProvider",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "RuntimeCorePlugin",
         "kind": "interface",
         "tag": "public",
@@ -7968,7 +8173,7 @@
       {
         "name": "setActionRegistryStore",
         "kind": "function",
-        "tag": "internal",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -7980,7 +8185,7 @@
       {
         "name": "setComponentRegistryStore",
         "kind": "function",
-        "tag": "internal",
+        "tag": "conflicting",
         "deprecated": false
       },
       {
@@ -8068,6 +8273,12 @@
         "deprecated": false
       },
       {
+        "name": "VirtualProcessChildren",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "walkAndBind",
         "kind": "function",
         "tag": "public",
@@ -8082,6 +8293,12 @@
       {
         "name": "ZEN_START_OPTIONS_DEFAULTS",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenApi",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -8137,6 +8354,92 @@
         "name": "zenStartOptionsSchema",
         "kind": "const",
         "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/runtime/internal": {
+    "slug": "runtime",
+    "subpath": "internal",
+    "target": "browser",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "CompiledExpr",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "DisposeFn",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateBind",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateBindExpr",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateHtml",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateHtmlExpr",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateHtmlTrusted",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateIf",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateModel",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateShow",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateShowExpr",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateText",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "hydrateTextExpr",
+        "kind": "function",
+        "tag": "internal",
         "deprecated": false
       }
     ]
@@ -8458,12 +8761,6 @@
         "deprecated": false
       },
       {
-        "name": "resetSchedulerInstanceTrackingForTesting",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "schedule",
         "kind": "function",
         "tag": "public",
@@ -8503,6 +8800,20 @@
         "name": "setSchedulerHooks",
         "kind": "function",
         "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/scheduler/internal": {
+    "slug": "scheduler",
+    "subpath": "internal",
+    "target": "universal",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "resetSchedulerInstanceTrackingForTesting",
+        "kind": "function",
+        "tag": "internal",
         "deprecated": false
       }
     ]
@@ -8592,7 +8903,7 @@
       {
         "name": "NumberOpts",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -8658,7 +8969,7 @@
       {
         "name": "StringOpts",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -8724,9 +9035,27 @@
         "deprecated": false
       },
       {
+        "name": "Issue",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "IssueCode",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SafeResult",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "Schema",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -8758,13 +9087,13 @@
       {
         "name": "JsonSchema",
         "kind": "type",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "Schema",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -8808,7 +9137,7 @@
       {
         "name": "Schema",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       }
     ]
@@ -8926,6 +9255,12 @@
         "deprecated": false
       },
       {
+        "name": "CacheStrategyName",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "createKillSwitchScript",
         "kind": "function",
         "tag": "public",
@@ -9010,6 +9345,12 @@
         "deprecated": false
       },
       {
+        "name": "RouteMatcher",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "routeMatcherOptions",
         "kind": "const",
         "tag": "public",
@@ -9052,6 +9393,12 @@
         "deprecated": false
       },
       {
+        "name": "SWRuntimeConfig",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "swRuntimeConfigOptions",
         "kind": "const",
         "tag": "public",
@@ -9082,8 +9429,20 @@
         "deprecated": false
       },
       {
+        "name": "ZenithPluginStructural",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "zenithSWPlugin",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenLikeForSW",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -9095,6 +9454,12 @@
     "target": "worker",
     "entry": "src/sw.ts",
     "exports": [
+      {
+        "name": "CacheStrategyName",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
       {
         "name": "cleanupSWListeners",
         "kind": "function",
@@ -9374,18 +9739,6 @@
         "deprecated": false
       },
       {
-        "name": "registerRegistryOwnerProvider",
-        "kind": "function",
-        "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "RegistryOwner",
-        "kind": "interface",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "resetIdCounter",
         "kind": "function",
         "tag": "public",
@@ -9411,16 +9764,48 @@
       }
     ]
   },
+  "@zenith/shared/internal": {
+    "slug": "shared",
+    "subpath": "internal",
+    "target": "universal",
+    "entry": "src/internal.ts",
+    "exports": [
+      {
+        "name": "Cleanup",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Disposable",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ReferenceRegistry",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "registerRegistryOwnerProvider",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "RegistryOwner",
+        "kind": "interface",
+        "tag": "internal",
+        "deprecated": false
+      }
+    ]
+  },
   "@zenith/ssr": {
     "slug": "ssr",
     "target": "node",
     "exports": [
-      {
-        "name": "AsyncContextStore",
-        "kind": "interface",
-        "tag": "unclassified",
-        "deprecated": false
-      },
       {
         "name": "calculateChecksum",
         "kind": "function",
@@ -9449,12 +9834,6 @@
         "name": "cloneRequestState",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "createAsyncContextStore",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -9518,18 +9897,6 @@
         "deprecated": false
       },
       {
-        "name": "domAls",
-        "kind": "const",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "DOMGlobals",
-        "kind": "interface",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "generateFullPage",
         "kind": "function",
         "tag": "public",
@@ -9554,12 +9921,6 @@
         "deprecated": false
       },
       {
-        "name": "getDOMGlobals",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "getEnvironment",
         "kind": "function",
         "tag": "public",
@@ -9569,12 +9930,6 @@
         "name": "getServerComponent",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "getSSRRuntimeEnv",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -9617,18 +9972,6 @@
         "name": "inlineServerComponents",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "installDOMGlobalGetters",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "isAsyncLocalStorageAvailable",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -9724,6 +10067,12 @@
       {
         "name": "renderSSRHead",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RenderSSRHeadOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -9958,14 +10307,11 @@
     "subpath": "internal",
     "target": "node",
     "entry": "src/internal.ts",
-    "reexports": [
-      "@zenith/ssr"
-    ],
     "exports": [
       {
         "name": "AsyncContextStore",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "internal",
         "deprecated": false
       },
       {
@@ -10008,6 +10354,24 @@
         "name": "isAsyncLocalStorageAvailable",
         "kind": "function",
         "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "ServerComponent",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SSRDocument",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SSRDOMWindow",
+        "kind": "interface",
+        "tag": "public",
         "deprecated": false
       }
     ]
@@ -10107,12 +10471,6 @@
         "deprecated": false
       },
       {
-        "name": "EffectContext",
-        "kind": "interface",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "EffectFn",
         "kind": "type",
         "tag": "public",
@@ -10173,12 +10531,6 @@
         "deprecated": false
       },
       {
-        "name": "getEffectPriority",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "getErrorHistory",
         "kind": "function",
         "tag": "public",
@@ -10218,12 +10570,6 @@
         "name": "isDevMode",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "isGlobalObservationEnabled",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -10311,24 +10657,6 @@
         "deprecated": true
       },
       {
-        "name": "registerStateInstance",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "resetErrorHubForTesting",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "resetStateInstanceTrackingForTesting",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "setCurrentPriority",
         "kind": "function",
         "tag": "public",
@@ -10338,12 +10666,6 @@
         "name": "setDevMode",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "setEffectContextStore",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -10456,13 +10778,19 @@
     "target": "universal",
     "entry": "src/internal.ts",
     "reexports": [
-      "@zenith/state"
+      "@zenith/errors/internal"
     ],
     "exports": [
       {
         "name": "EffectContext",
         "kind": "interface",
         "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "EffectSubscriber",
+        "kind": "type",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -10478,7 +10806,19 @@
         "deprecated": false
       },
       {
+        "name": "Owner",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "registerStateInstance",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
+        "name": "resetErrorHubForTesting",
         "kind": "function",
         "tag": "internal",
         "deprecated": false
@@ -10758,7 +11098,7 @@
       {
         "name": "SetOptions",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -10770,13 +11110,13 @@
       {
         "name": "StorageEventPayload",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "StorageSignal",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -10788,7 +11128,7 @@
       {
         "name": "ZenithStorage",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       }
     ]
@@ -10853,6 +11193,12 @@
       },
       {
         "name": "StoreActionContext",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "StoreBase",
         "kind": "interface",
         "tag": "public",
         "deprecated": false
@@ -11124,6 +11470,12 @@
       {
         "name": "TEMPLATE_PACKAGE_VERSIONS",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TemplateVars",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -11442,7 +11794,7 @@
       {
         "name": "setSignal",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -11694,6 +12046,12 @@
         "deprecated": false
       },
       {
+        "name": "AnimateGroupOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": true
+      },
+      {
         "name": "animateLeave",
         "kind": "function",
         "tag": "public",
@@ -11732,6 +12090,12 @@
       {
         "name": "leaveTransition",
         "kind": "function",
+        "tag": "public",
+        "deprecated": true
+      },
+      {
+        "name": "LegacyDirectionOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": true
       },
@@ -11846,7 +12210,13 @@
       {
         "name": "autoUpdate",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Calendar",
+        "kind": "type",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -11882,7 +12252,7 @@
       {
         "name": "computePosition",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -12160,6 +12530,12 @@
         "kind": "class",
         "tag": "public",
         "deprecated": false
+      },
+      {
+        "name": "ZenDatePickerBase",
+        "kind": "const",
+        "tag": "public",
+        "deprecated": false
       }
     ]
   },
@@ -12172,13 +12548,13 @@
       {
         "name": "autoUpdate",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
         "name": "computePosition",
         "kind": "function",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -12246,8 +12622,20 @@
     "entry": "src/popover.ts",
     "exports": [
       {
+        "name": "ComputePositionOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "createPopover",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Placement",
+        "kind": "type",
         "tag": "public",
         "deprecated": false
       },
@@ -12540,6 +12928,12 @@
     "entry": "src/date-picker.ts",
     "exports": [
       {
+        "name": "Calendar",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "createDatePicker",
         "kind": "function",
         "tag": "public",
@@ -12602,6 +12996,12 @@
       {
         "name": "ZenDatePicker",
         "kind": "class",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenDatePickerBase",
+        "kind": "const",
         "tag": "public",
         "deprecated": false
       }
@@ -12758,6 +13158,12 @@
         "deprecated": false
       },
       {
+        "name": "TransformHtmlOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "TransformResult",
         "kind": "interface",
         "tag": "public",
@@ -12882,7 +13288,7 @@
       {
         "name": "CompileOptions",
         "kind": "type",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": true
       },
       {
@@ -12894,7 +13300,7 @@
       {
         "name": "VitePluginCompileOptions",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -12920,13 +13326,13 @@
       {
         "name": "CompileOptions",
         "kind": "type",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": true
       },
       {
         "name": "VitePluginCompileOptions",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -12952,13 +13358,13 @@
       {
         "name": "CompileOptions",
         "kind": "type",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": true
       },
       {
         "name": "VitePluginCompileOptions",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -12984,13 +13390,13 @@
       {
         "name": "CompileOptions",
         "kind": "type",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": true
       },
       {
         "name": "VitePluginCompileOptions",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -13016,13 +13422,13 @@
       {
         "name": "CompileOptions",
         "kind": "type",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": true
       },
       {
         "name": "VitePluginCompileOptions",
         "kind": "interface",
-        "tag": "unclassified",
+        "tag": "public",
         "deprecated": false
       },
       {
@@ -13926,12 +14332,6 @@
     ],
     "exports": [
       {
-        "name": "AsyncContextStore",
-        "kind": "interface",
-        "tag": "unclassified",
-        "deprecated": false
-      },
-      {
         "name": "calculateChecksum",
         "kind": "function",
         "tag": "public",
@@ -13959,12 +14359,6 @@
         "name": "cloneRequestState",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "createAsyncContextStore",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -14028,18 +14422,6 @@
         "deprecated": false
       },
       {
-        "name": "domAls",
-        "kind": "const",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "DOMGlobals",
-        "kind": "interface",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "generateFullPage",
         "kind": "function",
         "tag": "public",
@@ -14064,12 +14446,6 @@
         "deprecated": false
       },
       {
-        "name": "getDOMGlobals",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
         "name": "getEnvironment",
         "kind": "function",
         "tag": "public",
@@ -14079,12 +14455,6 @@
         "name": "getServerComponent",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "getSSRRuntimeEnv",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -14127,18 +14497,6 @@
         "name": "inlineServerComponents",
         "kind": "function",
         "tag": "public",
-        "deprecated": false
-      },
-      {
-        "name": "installDOMGlobalGetters",
-        "kind": "function",
-        "tag": "internal",
-        "deprecated": false
-      },
-      {
-        "name": "isAsyncLocalStorageAvailable",
-        "kind": "function",
-        "tag": "internal",
         "deprecated": false
       },
       {
@@ -14234,6 +14592,12 @@
       {
         "name": "renderSSRHead",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RenderSSRHeadOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -15033,6 +15397,18 @@
       {
         "name": "watch",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "WatchOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "WatchSource",
+        "kind": "type",
         "tag": "public",
         "deprecated": false
       },

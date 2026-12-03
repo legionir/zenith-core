@@ -8,6 +8,7 @@
 import { ZenithError } from '@zenith/errors';
 import { renderToString, generateFullPage, type SSRHeadInput, type SSRI18nInput } from './render';
 
+/** @public */
 export interface StaticRouteDef {
   path: string;
   prerender?: boolean;
@@ -17,6 +18,7 @@ export interface StaticRouteDef {
   state?: Record<string, unknown>;
 }
 
+/** @public */
 export interface RouterLikeRoute {
   path: string;
   meta?: Record<string, unknown> & {
@@ -28,6 +30,7 @@ export interface RouterLikeRoute {
 /**
  * #163: تبدیل تعریف‌های ساده/build-time به مسیرهای استاتیک.
  */
+/** @public */
 export function defineStaticRoutes(
   routes: Array<string | StaticRouteDef | RouterLikeRoute>,
 ): StaticRouteDef[] {
@@ -48,6 +51,7 @@ export function defineStaticRoutes(
     .filter((r) => r.prerender !== false);
 }
 
+/** @public */
 export interface PrerenderOptions {
   routes: Array<string | StaticRouteDef | RouterLikeRoute>;
   template: string;
@@ -68,6 +72,7 @@ export interface PrerenderOptions {
   i18n?: SSRI18nInput | ((route: StaticRouteDef, url: string) => SSRI18nInput | undefined);
 }
 
+/** @public */
 export interface PrerenderReport {
   rendered: number;
   failed: Array<{ route: string; error: string }>;
@@ -75,6 +80,7 @@ export interface PrerenderReport {
   routes: string[];
 }
 
+/** @public */
 export interface PrerenderArtifacts {
   files: Map<string, string>;
   report: PrerenderReport;
@@ -89,6 +95,7 @@ function escapeXml(value: string): string {
 }
 
 /** #163: تولید robots.txt. */
+/** @public */
 export function generateRobotsTxt(
   opts: boolean | { userAgent?: string; disallow?: string[]; sitemapUrl?: string } = true,
 ): string {
@@ -103,6 +110,7 @@ export function generateRobotsTxt(
 }
 
 /** #163: تولید sitemap.xml معتبر (UTF-8) از URLهای کامل. */
+/** @public */
 export function generateSitemapXml(
   urls: string[],
   opts: { changefreq?: string; priority?: number; lastmod?: string } = {},
@@ -161,6 +169,7 @@ async function resolveStaticPaths(route: StaticRouteDef): Promise<string[]> {
  * #163: prerender ایستای مسیرها. خروجی Map مسیرفایل→HTML است (fs-free)؛
  * نوشتن روی دیسک به CLI واگذار می‌شود.
  */
+/** @public */
 export async function prerender(options: PrerenderOptions): Promise<PrerenderArtifacts> {
   const startedAt = Date.now();
   const defs = defineStaticRoutes(options.routes);

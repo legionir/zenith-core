@@ -41,11 +41,4 @@ export { invariant, type InvariantFn } from './assert';
 /** @public */
 export { prefersReducedMotion } from './media';
 /** @public */
-export {
-  createReferenceRegistry,
-  createScopedRegistry,
-  registerRegistryOwnerProvider,
-  type ReferenceRegistry,
-} from './registry';
-/** @internal Lower-layer adapters resolve an owner without importing runtime-core. */
-export type { RegistryOwner } from './registry';
+export { createReferenceRegistry, createScopedRegistry, type ReferenceRegistry } from './registry';

@@ -4,6 +4,7 @@ import { s, defineOptions } from '@zenith/schema';
 /**
  * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).
  */
+/** @public */
 export interface VitePluginCompileOptions {
   /**
    * آیا compile در build time فعال باشد؟
@@ -30,12 +31,15 @@ export interface VitePluginCompileOptions {
 
 /**
  * @deprecated از `VitePluginCompileOptions` استفاده کنید (#50: رفع ابهام با `CompilerOptions`).
+ 
+ * @public
  */
 export type CompileOptions = VitePluginCompileOptions;
 
 /**
  * #52 — Schema و پیش‌فرض‌های فریزشده برای `CompileOptions`.
  */
+/** @public */
 export const compileOptions = defineOptions<Required<CompileOptions>>(
   'CompileOptions',
   s.object({
@@ -46,8 +50,11 @@ export const compileOptions = defineOptions<Required<CompileOptions>>(
   }),
 );
 
+/** @public */
 export const COMPILE_OPTIONS_DEFAULTS = compileOptions.DEFAULTS;
+/** @public */
 export const compileOptionsSchema = compileOptions.schema;
+/** @public */
 export const resolveCompileOptions = (opts?: unknown): Required<CompileOptions> =>
   compileOptions.resolve(opts);
 
@@ -70,6 +77,7 @@ export interface HtmlSourceMap {
 /**
  * نتیجه‌ی transform یک فایل HTML.
  */
+/** @public */
 export interface TransformResult {
   /** HTML تغییر یافته (بدون directiveها، با script tag اضافه‌شده). */
   html: string;

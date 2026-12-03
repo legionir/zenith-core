@@ -10,7 +10,7 @@ export const DEFAULTS: Readonly<{
     coerce: false;
 }>;
 
-// @public
+// @public (undocumented)
 export function defineDirectiveMeta(meta: DirectiveMeta): DirectiveMeta;
 
 // @public (undocumented)
@@ -23,10 +23,10 @@ export interface DefinedOptions<T> {
     readonly schema: Schema<T>;
 }
 
-// @public
+// @public (undocumented)
 export function defineOptions<T>(name: string, schema: Schema<T>, defaults?: Partial<T>): DefinedOptions<T>;
 
-// @public
+// @public (undocumented)
 export interface DirectiveMeta {
     readonly attributes?: readonly string[];
     // (undocumented)
@@ -41,10 +41,10 @@ export interface DirectiveMeta {
 // @public
 export function fromJsonSchema(doc: JsonSchema): Schema<unknown>;
 
-// @public
+// @public (undocumented)
 export function getRegisteredDirectiveMetas(): DirectiveMeta[];
 
-// @public
+// @public (undocumented)
 export interface HtmlCustomData {
     // (undocumented)
     globalAttributes: Record<string, {
@@ -66,10 +66,10 @@ export interface HtmlCustomData {
 // @public (undocumented)
 export type Infer<S> = S extends Schema<infer T> ? T : never;
 
-// @public
+// @public (undocumented)
 export function isSchemaNode(value: unknown): value is SchemaNode;
 
-// @public
+// @public (undocumented)
 export interface Issue {
     // (undocumented)
     readonly code: IssueCode;
@@ -86,7 +86,7 @@ export interface Issue {
 // @public (undocumented)
 export type IssueCode = 'ZEN-1001' | 'ZEN-1002' | 'ZEN-1004';
 
-// @public
+// @public (undocumented)
 export type JsonSchema = Record<string, unknown>;
 
 // @public (undocumented)
@@ -99,7 +99,7 @@ export interface NumberOpts {
     min?: number;
 }
 
-// @public
+// @public (undocumented)
 export function parseConfigAttr<T>(el: Element, attr: string, schema: Schema<T>): T;
 
 // @public (undocumented)
@@ -107,7 +107,7 @@ export type ResolvedValidateOptions = Required<Omit<ValidateOptions, 'name'>> & 
     name?: string;
 };
 
-// @public
+// @public (undocumented)
 export const s: {
     string(opts?: StringOpts): Schema<string>;
     number(opts?: NumberOpts): Schema<number>;
@@ -142,10 +142,10 @@ export type SafeResult<T> = {
     issues: readonly Issue[];
 };
 
-// @public
+// @public (undocumented)
 export function safeValidate<T>(schema: Schema<T>, input: unknown, opts?: Omit<ValidateOptions, 'mode'>): SafeResult<T>;
 
-// @public
+// @public (undocumented)
 export interface Schema<T = unknown> {
     // (undocumented)
     readonly [key: string]: unknown;
@@ -157,7 +157,7 @@ export interface Schema<T = unknown> {
 // @public (undocumented)
 export type SchemaKind = SchemaNode['kind'];
 
-// @public
+// @public (undocumented)
 export type SchemaNode = {
     kind: 'string';
     min?: number;
@@ -208,7 +208,7 @@ export type SchemaNode = {
     expected: string;
 };
 
-// @public
+// @public (undocumented)
 export function setSchemaWarnReporter(fn: WarnReporter | undefined): void;
 
 // @public (undocumented)
@@ -235,7 +235,7 @@ export function toHtmlCustomData(metas: readonly DirectiveMeta[]): HtmlCustomDat
 // @public
 export function toJsonSchema<T>(schema: Schema<T>): JsonSchema;
 
-// @public
+// @public (undocumented)
 export function validate<T>(schema: Schema<T>, input: unknown, opts?: ValidateOptions): T;
 
 // @public (undocumented)
@@ -253,7 +253,7 @@ export interface ValidateOptions {
 // @public (undocumented)
 export type WarnReporter = (message: string, issues: readonly Issue[]) => void;
 
-// @public
+// @public (undocumented)
 export interface ZenithMetaDoc {
     // (undocumented)
     readonly $schema: './zenith.meta.schema.json';

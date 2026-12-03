@@ -1,6 +1,7 @@
 import { invariant } from './assert';
 import type { Cleanup, Disposable } from './types';
 /** A reference registry: registering a borrowed value does not transfer its lifecycle. */
+/** @public */
 export interface ReferenceRegistry<T> extends Disposable {
   register(name: string, value: T): Cleanup;
   get(name: string): T | undefined;
@@ -11,6 +12,7 @@ export interface ReferenceRegistry<T> extends Disposable {
   subscribe(listener: (name: string | null) => void): Cleanup;
 }
 /** Each registration owns its token, including replacement with the same object. */
+/** @public */
 export function createReferenceRegistry<T>(
   options: { onObserverError?: () => void; legacyMap?: Map<string, T> } = {},
 ): ReferenceRegistry<T> {
@@ -85,12 +87,27 @@ export interface RegistryOwner {
   registries: Readonly<Record<string, ReferenceRegistry<unknown>>>;
   addCleanup(cleanup: Cleanup): void;
 }
-const providers: Array<{ resolve: () => RegistryOwner | null; priority: number }> = [];
+type RegistryOwnerProviderEntry = { resolve: () => RegistryOwner | null; priority: number };
+// #56: index.js و internal.js هر دو این ماژول را bundle می‌کنند؛ providers روی
+// globalThis زندگی می‌کند تا registerRegistryOwnerProvider (internal) و
+// resolveOwner (public) یک لیست واحد ببینند.
+const REGISTRY_PROVIDERS_KEY = Symbol.for('zenith.shared.registry-owners.v1');
+function getRegistryOwnerProviders(): RegistryOwnerProviderEntry[] {
+  const g = globalThis as unknown as Record<symbol, RegistryOwnerProviderEntry[] | undefined>;
+  let providers = g[REGISTRY_PROVIDERS_KEY];
+  if (!providers) {
+    providers = [];
+    g[REGISTRY_PROVIDERS_KEY] = providers;
+  }
+  return providers;
+}
 /** Install synchronous access to an App or an async-context-local SSR owner. */
+/** @internal */
 export function registerRegistryOwnerProvider(
   provider: () => RegistryOwner | null,
   options: { priority?: number } = {},
 ): Cleanup {
+  const providers = getRegistryOwnerProviders();
   const entry = { resolve: provider, priority: options.priority ?? 0 };
   providers.push(entry);
   providers.sort((a, b) => a.priority - b.priority);
@@ -103,6 +120,7 @@ export function registerRegistryOwnerProvider(
   };
 }
 function resolveOwner(): RegistryOwner | undefined {
+  const providers = getRegistryOwnerProviders();
   for (let i = providers.length - 1; i >= 0; i--) {
     const owner = providers[i]!.resolve();
     if (owner) return owner;
@@ -110,6 +128,7 @@ function resolveOwner(): RegistryOwner | undefined {
   return undefined;
 }
 /** Map-shaped compatibility adapter. Capture register cleanup, never resolve an owner at teardown. */
+/** @public */
 export function createScopedRegistry<T>(
   namespace: string,
   options: { fallback?: () => ReferenceRegistry<T> } = {},

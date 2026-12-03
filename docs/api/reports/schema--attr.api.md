@@ -6,7 +6,7 @@
 
 import { ZenithError } from '@zenith/errors';
 
-// @public
+// @public (undocumented)
 export function parseConfigAttr<T>(el: Element, attr: string, schema: Schema<T>): T;
 
 // @public
@@ -29,7 +29,7 @@ export function parseJsonValue<T = unknown>(raw: string | null, options?: {
     onError?: (error: ZenithError) => void;
 }): T | string | null;
 
-// @public
+// @public (undocumented)
 export interface Schema<T = unknown> {
     // (undocumented)
     readonly [key: string]: unknown;

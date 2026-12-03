@@ -19,6 +19,7 @@ it('preserves actual Core graph identity through the built Devtools ESM facade',
     import * as core from '@zenith/devtools-core';
     import * as legacy from '@zenith/devtools';
     import { setEffectContextStore } from '@zenith/state/internal';
+    import { clearDevtoolsRegistryInternal } from '@zenith/devtools-core/internal';
     globalThis.__ZENITH_DEVTOOLS__ = true;
     assert.equal(legacy.RuntimeGraph, core.RuntimeGraph);
     assert.equal(legacy.DependencyGraph, core.RuntimeGraph);
@@ -41,7 +42,7 @@ it('preserves actual Core graph identity through the built Devtools ESM facade',
       assert.equal(core.getRuntimeGraph().nodes[0].value, actual);
       assert.equal(legacy.devtoolsAPI.enabled, true);
       assert.equal(legacy.devtoolsAPI.getSignals()[0].value, actual);
-    } finally { legacy.devtoolsAPI.disable(); core.clearDevtoolsRegistryInternal(); }
+    } finally { legacy.devtoolsAPI.disable(); clearDevtoolsRegistryInternal(); }
   `,
     ],
     { encoding: 'utf8', timeout: 15_000 },

@@ -17,6 +17,8 @@ let signalAdapter: SignalAdapter<unknown, string> | undefined;
  * ثبت یک کش برای devtools (`listCaches`). نام تکراری = خطای برنامه‌نویس ⇒
  * invariant (ZEN-1090)؛ ZEN-1201 مخصوص ttl است (کاتالوگ #171).
  * @returns `Cleanup` حذف‌کننده (idempotent).
+ 
+ * @public
  */
 export function registerCache(name: string, cache: Cache<unknown, string>): Cleanup {
   invariant(!registry.has(name), `[cache] registerCache: نام «${name}» ثبت شده است`, {
@@ -33,6 +35,7 @@ export function registerCache(name: string, cache: Cache<unknown, string>): Clea
 }
 
 /** حذف رکورد رجیستری (خروجی auto-register در dispose). */
+/** @public */
 export function unregisterCache(name: string): boolean {
   return registry.delete(name);
 }
@@ -55,6 +58,7 @@ export function hasCache(name: string): boolean {
 }
 
 /** فهرست کش‌های ثبت‌شده با آمار لحظه‌ای (SPEC §۲.۴ listCaches). */
+/** @public */
 export function listCaches(): Array<{ name: string; stats: ReturnType<Cache['stats']> }> {
   return [...registry.entries()].map(([name, cache]) => ({ name, stats: cache.stats() }));
 }
@@ -62,6 +66,8 @@ export function listCaches(): Array<{ name: string; stats: ReturnType<Cache['sta
 /**
  * آداپتور ساخت `Readable` را تزریق می‌کند (معمولاً از state).
  * @returns `Cleanup` بازگرداندن به حالت قبل (idempotent).
+ 
+ * @public
  */
 export function setSignalAdapter(adapter: SignalAdapter<unknown, string>): Cleanup {
   const prev = signalAdapter;

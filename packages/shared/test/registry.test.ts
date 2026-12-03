@@ -1,9 +1,7 @@
 import { expect, it, vi } from 'vitest';
-import {
-  createReferenceRegistry,
-  createScopedRegistry,
-  registerRegistryOwnerProvider,
-} from '../src';
+import { createReferenceRegistry, createScopedRegistry } from '../src';
+// #56: the registry-owner provider bridge moved to `@zenith/shared/internal`.
+import { registerRegistryOwnerProvider } from '../src/internal';
 it('binds cleanup to an exact registration, even with the same value', () => {
   const registry = createReferenceRegistry<object>();
   const object = {};

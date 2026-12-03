@@ -6,8 +6,10 @@ import type { Disposable } from '@zenith/shared';
 import type { ReadonlySignal, Signal } from '@zenith/state';
 import type { JwtClaims } from './jwt';
 
+/** @public */
 export type OAuthStatus = 'idle' | 'awaiting-redirect' | 'authenticated' | 'error';
 
+/** @public */
 export interface OAuthUser {
   sub: string;
   name?: string;
@@ -15,6 +17,7 @@ export interface OAuthUser {
   [claim: string]: unknown;
 }
 
+/** @public */
 export interface OAuthTokens {
   accessToken: string;
   refreshToken?: string;
@@ -24,6 +27,7 @@ export interface OAuthTokens {
   scope?: string;
 }
 
+/** @public */
 export interface OAuthClientOptions {
   issuer?: string;
   authorizationEndpoint?: string;
@@ -44,6 +48,7 @@ export interface OAuthClientOptions {
   fetchImpl?: typeof fetch;
 }
 
+/** @public */
 export interface OAuthClient extends Disposable {
   readonly user: ReadonlySignal<OAuthUser | null>;
   readonly status: Signal<OAuthStatus>;
@@ -65,6 +70,8 @@ export interface OAuthClient extends Disposable {
  * #53 / #162: پیش‌فرض‌های منجمد OAuth client.
  * @default { scopes: ['openid','profile','email'], pkce: true, responseType: 'code', silentRenew: true, renewBefore: 60_000, stateTtl: 600_000, clockSkew: 60 }
  * @since 1.4.0
+ 
+ * @public
  */
 export const DEFAULTS = /* @__PURE__ */ Object.freeze({
   scopes: Object.freeze(['openid', 'profile', 'email']),
@@ -87,6 +94,7 @@ export interface PendingStore {
   pending: Map<string, PendingState>;
 }
 
+/** @public */
 export interface DiscoveryDoc {
   authorization_endpoint: string;
   token_endpoint: string;

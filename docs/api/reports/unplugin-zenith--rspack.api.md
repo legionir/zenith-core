@@ -9,7 +9,7 @@ import * as unplugin from 'unplugin';
 // @public @deprecated (undocumented)
 export type CompileOptions = VitePluginCompileOptions;
 
-// @public
+// @public (undocumented)
 export interface VitePluginCompileOptions {
     enabled?: boolean;
     exclude?: string[];

@@ -24,6 +24,7 @@ import {
   type PendingStore,
 } from './types';
 
+/** @public */
 export async function discover(issuer: string, fetchImpl?: typeof fetch): Promise<DiscoveryDoc> {
   const f = fetchImpl ?? globalThis.fetch;
   if (!f) throw createReservedError('ZEN-2103', { details: { reason: 'no-fetch' } });
@@ -47,6 +48,7 @@ export async function discover(issuer: string, fetchImpl?: typeof fetch): Promis
   }
 }
 
+/** @public */
 export function createOAuthClient(options: OAuthClientOptions): OAuthClient {
   const opts = { ...DEFAULTS, ...options };
   const userSig: Signal<OAuthUser | null> = signal(null);
@@ -309,6 +311,8 @@ export function createOAuthClient(options: OAuthClientOptions): OAuthClient {
  * #162: adapter برای تزریق OAuth به @zenith/auth.
  * توکن‌ها در حافظهٔ کلاینت OAuth می‌مانند — فقط user به auth منتقل می‌شود
  * تا permission/route guardها بدون تغییر کار کنند.
+ 
+ * @public
  */
 export function oauthAuthAdapter(client: OAuthClient) {
   return {

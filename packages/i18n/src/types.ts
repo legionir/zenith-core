@@ -10,6 +10,7 @@ import type { Disposable, Cleanup } from '@zenith/shared';
  * شکل عمومی سیگنال i18n — ساختاری با @zenith/state سازگار (get/peek/set)
  * و با `subscribe(fn)` برای نمایش پایدار تغییر locale/dir بدون وابستگی اجباری
  * به effect-tracking (معیار spec: «تغییر locale واکنشی بدون rerender کامل»).
+ * @public
  */
 export interface I18nReadonlySignal<T> {
   get(): T;
@@ -17,34 +18,41 @@ export interface I18nReadonlySignal<T> {
   subscribe(fn: (value: T) => void): Cleanup;
 }
 
-/** نسخهٔ writable (locale). */
+/** نسخهٔ writable (locale). @public */
 export interface I18nSignal<T> extends I18nReadonlySignal<T> {
   set(value: T): void;
 }
 
 /** درختی از پیام‌ها: هر برگ رشتهٔ قالب (ICU-subset) است. */
+/** @public */
 export type Messages = {
   readonly [key: string]: string | Messages;
 };
 
 /** پارامترهای قالب: رشته/عدد/تاریخ برای جایگذاری در placeholderها. */
+/** @public */
 export type I18nParams = {
   readonly [key: string]: string | number | boolean | Date | null | undefined;
 };
 
 /** سیاست مدیریت کلید ناموجود. */
+/** @public */
 export type MissingStrategy = 'key' | 'empty' | 'throw';
 
 /** منبع تشخیص locale. */
+/** @public */
 export type DetectSource = 'query' | 'cookie' | 'storage' | 'navigator' | 'path';
 
 /** نام تقویم. fa ⇒ 'persian' به‌صورت خودکار مگر خلافش گفته شود. */
+/** @public */
 export type CalendarName = 'gregory' | 'persian';
 
 /** سیستم ارقام: latn (لاتین)، arab (۱۲۳ عربی-هندی)، arabext (۱۲۳ فارسی). */
+/** @public */
 export type NumberingSystem = 'latn' | 'arab' | 'arabext';
 
 /** گزینه‌های ایجاد i18n (SPEC §۳.۱، جدول گزینه‌ها). */
+/** @public */
 export interface I18nOptions {
   /** locale آغازین. پیش‌فرض 'en'. */
   locale?: string;
@@ -94,6 +102,7 @@ export interface I18nOptions {
 }
 
 /** payload سریال‌شدهٔ SSR در `window.__ZENITH_I18N__` (#174). */
+/** @public */
 export interface SsrI18nData {
   locale?: string;
   dir?: 'rtl' | 'ltr';
@@ -101,6 +110,7 @@ export interface SsrI18nData {
 }
 
 /** کانتکست درخواست SSR برای detectLocale (اختیاری). */
+/** @public */
 export interface DetectContext {
   query?: Record<string, string | undefined>;
   cookies?: Record<string, string | undefined>;
@@ -109,6 +119,7 @@ export interface DetectContext {
 }
 
 /** گزینه‌های per-call برای t(). */
+/** @public */
 export interface TCallOptions {
   /** locale مستقیم برای این فراخوان (بدون setLocale سراسری). */
   locale?: string;
@@ -119,6 +130,7 @@ export interface TCallOptions {
 }
 
 /** API عمومی i18n (SPEC §۳.۱). */
+/** @public */
 export interface I18n extends Disposable {
   /** locale جاری (Signal: خواندنی/نوشتنی + subscribe). */
   readonly locale: I18nSignal<string>;

@@ -6,7 +6,6 @@
 import { parseBinding } from './modifier-parse';
 import { parseActionCall, type ParsedActionCall } from './action-parse';
 
-
 /**
  * نتیجه‌ی جستجوی binding روی یک عنصر.
  */
@@ -92,6 +91,7 @@ export let _bindingCache = new WeakMap<HTMLElement, CachedBinding>();
  *
  * مفید برای HMR و تست‌ها. در production معمولاً نیاز نیست.
  */
+/** @public */
 export function clearBindingCache(): void {
   _bindingCache = new WeakMap<HTMLElement, CachedBinding>();
 }

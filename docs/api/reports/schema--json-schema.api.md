@@ -7,10 +7,10 @@
 // @public
 export function fromJsonSchema(doc: JsonSchema): Schema<unknown>;
 
-// @public
+// @public (undocumented)
 export type JsonSchema = Record<string, unknown>;
 
-// @public
+// @public (undocumented)
 export interface Schema<T = unknown> {
     // (undocumented)
     readonly [key: string]: unknown;

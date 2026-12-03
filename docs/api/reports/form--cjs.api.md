@@ -76,27 +76,27 @@ export interface AsyncFormValidationOptions {
 export function clearCustomRules(): void;
 
 // @public (undocumented)
-export function createAdvancedForm<T extends Record<string, unknown>>(options: AdvancedFormOptions$1<T>): AdvancedFormApi<T>;
+export function createAdvancedForm<T extends Record<string, unknown>>(options: AdvancedFormOptions<T>): AdvancedFormApi<T>;
 
 // @public (undocumented)
-export function createForm<T extends Record<string, unknown>>(options: FormOptions$1<T> & {
+export function createForm<T extends Record<string, unknown>>(options: FormOptions<T> & {
     initialValues: T;
     steps: WizardStep[];
 }): WizardFormApi<T>;
 
 // @public
-export function createForm(options: FormOptions$1<Record<string, unknown>> & {
+export function createForm(options: FormOptions<Record<string, unknown>> & {
     initialValues?: undefined;
     steps: WizardStep[];
 }): WizardFormApi<Record<string, unknown>>;
 
 // @public (undocumented)
-export function createForm<T extends Record<string, unknown>>(options: FormOptions$1<T> & {
+export function createForm<T extends Record<string, unknown>>(options: FormOptions<T> & {
     initialValues: T;
 }): AdvancedFormApi<T>;
 
 // @public
-export function createForm(options: FormOptions$1<Record<string, unknown>> & {
+export function createForm(options: FormOptions<Record<string, unknown>> & {
     initialValues: undefined;
 }): AdvancedFormApi<Record<string, unknown>>;
 
@@ -110,15 +110,15 @@ export function createForm(fields: FormFieldDefinitions): FormStore | AdvancedFo
 export function createFormFromSchema(schema: FormSchema): FormStore;
 
 // @public
-export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions$1<T> & {
+export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions<T> & {
     initialValues: T;
 }): ReactiveFormApi<T>;
 
 // @public
-export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions$1<T>): ReactiveFormApi<T | Record<string, unknown>>;
+export function createReactiveForm<T extends Record<string, unknown>>(options: FormOptions<T>): ReactiveFormApi<T | Record<string, unknown>>;
 
 // @public (undocumented)
-export function createWizardForm<T extends Record<string, unknown>>(options: AdvancedFormOptions$1<T> & {
+export function createWizardForm<T extends Record<string, unknown>>(options: AdvancedFormOptions<T> & {
     steps: WizardStep[];
 }): WizardFormApi<T>;
 

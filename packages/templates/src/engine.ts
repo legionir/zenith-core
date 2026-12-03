@@ -19,7 +19,13 @@ import { validateProjectName } from './validate-project-name';
 export type ZenithTemplateKind = 'spa' | 'ssr' | 'pwa' | 'dashboard' | 'minimal';
 
 /** @public All template kinds in manifest order. */
-export const TEMPLATE_KINDS: readonly ZenithTemplateKind[] = ['spa', 'ssr', 'pwa', 'dashboard', 'minimal'];
+export const TEMPLATE_KINDS: readonly ZenithTemplateKind[] = [
+  'spa',
+  'ssr',
+  'pwa',
+  'dashboard',
+  'minimal',
+];
 
 /** @public Frozen default scaffold options. */
 export const DEFAULTS: Readonly<{ kind: ZenithTemplateKind; force: boolean; dryRun: boolean }> =
@@ -63,8 +69,13 @@ const nodeHost: ScaffoldHost = {
   mkdirSync: (path) => {
     mkdirSync(path, { recursive: true });
   },
-  writeFileSync: (path, contentOrOptions: string | { content: string; flag: 'w' | 'wx' }, flag?: 'w' | 'wx') => {
-    const content = typeof contentOrOptions === 'string' ? contentOrOptions : contentOrOptions.content;
+  writeFileSync: (
+    path,
+    contentOrOptions: string | { content: string; flag: 'w' | 'wx' },
+    flag?: 'w' | 'wx',
+  ) => {
+    const content =
+      typeof contentOrOptions === 'string' ? contentOrOptions : contentOrOptions.content;
     const resolvedFlag = typeof contentOrOptions === 'string' ? flag! : contentOrOptions.flag;
     writeFileSync(path, content, { encoding: 'utf8', flag: resolvedFlag });
   },
@@ -81,19 +92,25 @@ export class ScaffoldError extends Error {
   /** @public CLI exit code: 1 = usage/validation, 2 = operational failure. */
   readonly exitCode: 1 | 2;
   /** @public */
-  constructor(options: { code: ScaffoldError['code']; message: string; exitCode: ScaffoldError['exitCode'] });
+  constructor(options: {
+    code: ScaffoldError['code'];
+    message: string;
+    exitCode: ScaffoldError['exitCode'];
+  });
   /** @public @deprecated Use `new ScaffoldError({ code, message, exitCode })`. */
+  constructor(code: ScaffoldError['code'], message: string, exitCode: ScaffoldError['exitCode']);
   constructor(
-    code: ScaffoldError['code'],
-    message: string,
-    exitCode: ScaffoldError['exitCode'],
-  );
-  constructor(
-    codeOrOptions: ScaffoldError['code'] | { code: ScaffoldError['code']; message: string; exitCode: ScaffoldError['exitCode'] },
+    codeOrOptions:
+      | ScaffoldError['code']
+      | { code: ScaffoldError['code']; message: string; exitCode: ScaffoldError['exitCode'] },
     message?: string,
     exitCode?: ScaffoldError['exitCode'],
   ) {
-    const { code, message: resolvedMessage, exitCode: resolvedExitCode } = typeof codeOrOptions === 'object'
+    const {
+      code,
+      message: resolvedMessage,
+      exitCode: resolvedExitCode,
+    } = typeof codeOrOptions === 'object'
       ? codeOrOptions
       : { code: codeOrOptions, message: message!, exitCode: exitCode! };
     super(resolvedMessage);
@@ -106,7 +123,8 @@ export class ScaffoldError extends Error {
 function escapeHtml(value: string): string {
   return value.replace(
     /[&<>"']/g,
-    (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] as string,
+    (char) =>
+      ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[char] as string,
   );
 }
 
@@ -138,7 +156,8 @@ function listDiskFiles(root: string): string[] {
   return out;
 }
 
-interface TemplateVars {
+/** Variables substituted into template files (`__PROJECT_NAME_*__` tokens). @public */
+export interface TemplateVars {
   readonly projectName: string;
 }
 
@@ -146,16 +165,21 @@ interface TemplateVars {
 function renderContent(content: string, vars: TemplateVars): string {
   const shortName =
     vars.projectName.length > 12 ? vars.projectName.substring(0, 12) : vars.projectName;
-  return content
-    .replaceAll('__PROJECT_NAME_ESCAPED__', escapeHtml(vars.projectName))
-    .replaceAll('__PROJECT_NAME_LOWER__', vars.projectName.toLowerCase())
-    .replaceAll('__PROJECT_NAME__', vars.projectName)
-    .replaceAll('__SHORT_NAME__', shortName)
-    .replaceAll('__ZENITH_STATE__', dependencyVersion('@zenith/state'))
-    .replaceAll('__ZENITH_RUNTIME__', dependencyVersion('@zenith/runtime'))
-    .replaceAll('__ZENITH_LOGGER__', dependencyVersion('@zenith/logger'))
-    .replaceAll('__ZENITH_VITE_PLUGIN__', dependencyVersion('@zenith/vite-plugin'))
-    .replaceAll('__ZENITH_ESLINT_PLUGIN__', dependencyVersion('@zenith/eslint-plugin'));
+  return (
+    content
+      .replaceAll('__PROJECT_NAME_ESCAPED__', escapeHtml(vars.projectName))
+      .replaceAll('__PROJECT_NAME_LOWER__', vars.projectName.toLowerCase())
+      .replaceAll('__PROJECT_NAME__', vars.projectName)
+      .replaceAll('__SHORT_NAME__', shortName)
+      // Version tokens are suffixed `_VERSION__` so they cannot collide
+      // with the `__ZENITH_STATE__` window global used by the SSR shell
+      // for state transfer (templates/ssr/src/main.ts).
+      .replaceAll('__ZENITH_STATE_VERSION__', dependencyVersion('@zenith/state'))
+      .replaceAll('__ZENITH_RUNTIME_VERSION__', dependencyVersion('@zenith/runtime'))
+      .replaceAll('__ZENITH_LOGGER_VERSION__', dependencyVersion('@zenith/logger'))
+      .replaceAll('__ZENITH_VITE_PLUGIN_VERSION__', dependencyVersion('@zenith/vite-plugin'))
+      .replaceAll('__ZENITH_ESLINT_PLUGIN_VERSION__', dependencyVersion('@zenith/eslint-plugin'))
+  );
 }
 
 /**
@@ -183,7 +207,7 @@ export function renderTemplateFile(
   kind: ZenithTemplateKind,
   options: { relative: string; vars: TemplateVars },
 ): string;
-/** @deprecated Use `renderTemplateFile(kind, { relative, vars })`. */
+/** @deprecated Use `renderTemplateFile(kind, { relative, vars })`.  @public */
 export function renderTemplateFile(
   kind: ZenithTemplateKind,
   relative: string,
@@ -194,11 +218,18 @@ export function renderTemplateFile(
   relativeOrOptions: string | { relative: string; vars: TemplateVars },
   vars?: TemplateVars,
 ): string {
-  const { relative, vars: resolvedVars } = typeof relativeOrOptions === 'object' ? relativeOrOptions : { relative: relativeOrOptions, vars: vars! };
+  const { relative, vars: resolvedVars } =
+    typeof relativeOrOptions === 'object'
+      ? relativeOrOptions
+      : { relative: relativeOrOptions, vars: vars! };
   vars = resolvedVars;
   assertKind(kind);
   if (relative.includes('..') || relative.startsWith('/')) {
-    throw new ScaffoldError('PATH_ESCAPE', `Template path escapes the template root: ${relative}`, 2);
+    throw new ScaffoldError(
+      'PATH_ESCAPE',
+      `Template path escapes the template root: ${relative}`,
+      2,
+    );
   }
   const root = templatesRoot();
   const overlay = readDiskFile(join(root, kind), relative);
@@ -384,7 +415,11 @@ export function scaffoldProject(
   const destination = resolve(cwd, name);
   const root = resolve(cwd);
   if (destination !== root && !destination.startsWith(root + sep)) {
-    throw new ScaffoldError('PATH_ESCAPE', 'Resolved project path escapes the current directory.', 1);
+    throw new ScaffoldError(
+      'PATH_ESCAPE',
+      'Resolved project path escapes the current directory.',
+      1,
+    );
   }
   const force = options.force ?? DEFAULTS.force;
   const dryRun = options.dryRun ?? DEFAULTS.dryRun;

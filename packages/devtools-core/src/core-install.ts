@@ -6,7 +6,8 @@
 import type { Cleanup, Disposable } from '@zenith/shared';
 import { setSignalObserver, untrack } from '@zenith/state';
 import { deprecate } from '@zenith/errors';
-import { devtoolsCoreOptions, type DevtoolsCoreOptions } from './core-options';
+import type { DevtoolsCoreOptions } from './core-options';
+import { devtoolsCoreOptions } from '@zenith/devtools-core/internal';
 import {
   assertHookVersion,
   hook,

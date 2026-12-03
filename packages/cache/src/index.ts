@@ -12,6 +12,7 @@
 export type {
   Cache,
   CacheOptions,
+  CacheLoadOptions,
   CacheStats,
   CachePolicy,
   CachePredicate,
@@ -34,8 +35,6 @@ export {
   hasCache,
   setSignalAdapter,
 } from './registry';
-/** Test/host reset hook; canonical use is onGlobalReset/resetForTesting. @internal */
-export { resetCachesInternal } from './registry';
 
 /**
  * #53: پیش‌فرض‌های منجمد برای `@zenith/cache`.

@@ -33,6 +33,7 @@ function collectDefaults(node: SchemaNode): unknown | typeof MISSING {
 }
 const MISSING = Symbol('missing');
 
+/** @public */
 export interface DefinedOptions<T> {
   readonly DEFAULTS: Readonly<T>;
   resolve(user?: unknown): T;
@@ -43,6 +44,7 @@ export interface DefinedOptions<T> {
  * قرارداد SPEC §۰.۲: هر پکیج `DEFAULTS` فریزشده + resolveٔ اعتبارسنجی‌شده دارد.
  * `defaults` صریح بر مقادیر `s.default` در schema اولویت دارد.
  */
+/** @public */
 export function defineOptions<T>(
   name: string,
   schema: Schema<T>,

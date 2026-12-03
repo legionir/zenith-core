@@ -34,6 +34,7 @@ import { createCache, type Cache } from '@zenith/cache';
 /**
  * Cache entry for a loaded component.
  */
+/** @public */
 export interface CacheEntry {
   /** The fetched HTML source. */
   html: string;
@@ -46,6 +47,7 @@ export interface CacheEntry {
 /**
  * Cache configuration. Override via `configureComponentCache`.
  */
+/** @public */
 export interface ComponentCacheConfig {
   /** Time-to-live in ms. Entries older than this are evicted on read. */
   ttl: number;
@@ -102,6 +104,8 @@ export const errorCache = createCache<ErrorCacheEntry>({ ttl: ERROR_CACHE_TTL_MS
  *
  * @example
  *   configureComponentCache({ ttl: 60_000, maxSize: 128 });
+ 
+ * @public
  */
 export function configureComponentCache(opts: Partial<ComponentCacheConfig>): void {
   const prev = { ...cacheConfig, ...opts };
@@ -124,6 +128,7 @@ export function configureComponentCache(opts: Partial<ComponentCacheConfig>): vo
 /**
  * Clear the entire component cache. Useful in tests and HMR.
  */
+/** @public */
 export function clearComponentCache(): void {
   templateCache.clear();
   inflightCache.clear();
@@ -131,6 +136,7 @@ export function clearComponentCache(): void {
   errorCache.clear();
 }
 
+/** Options for `loadComponent(src, signalOrOptions?)`. @public */
 export interface LoadComponentOptions {
   signal?: AbortSignal;
   timeout?: number;
@@ -140,6 +146,7 @@ export interface LoadComponentOptions {
  * Escape HTML special characters for safe insertion into textContent /
  * innerHTML. Used when surfacing error messages inside elements.
  */
+/** @public */
 export function escapeHTML(s: string): string {
   return s
     .replace(/&/g, '&amp;')
@@ -162,6 +169,8 @@ export function escapeHTML(s: string): string {
  * @param src    URL pointing to an HTML file containing a <template>.
  * @param signal Optional AbortSignal to cancel the fetch.
  * @returns The parsed <template> element.
+ 
+ * @public
  */
 export async function loadComponent(
   src: string,

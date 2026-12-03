@@ -131,6 +131,7 @@ function cleanupCurrentContent(el: HTMLElement, disposes: (() => void)[]): void 
 // ── Prefetch Engine ──
 const prefetchedUrls = new Set<string>();
 
+/** @public */
 export function prefetchRoute(src: string): void {
   ensureOutletCleanupRegistered();
   if (prefetchedUrls.has(src)) return;
@@ -173,6 +174,7 @@ const routeSrcRegistry = new Map<string, string>();
  * #116 cleanup protocol: خروجی یک `Cleanup` idempotent است؛ آرایهٔ
  * `parentDisposes` هم برای سازگاری با گذشته پر می‌شود.
  */
+/** @public */
 export function processRouter(
   el: HTMLElement,
   processChildren: (node: HTMLElement, disposes: (() => void)[]) => void,
@@ -303,6 +305,7 @@ export function processRouter(
 }
 
 /** Clear route cache (for HMR or manual refresh). */
+/** @public */
 export function clearRouteCache(): void {
   routeCache.clear();
   _routeTimestamps.clear();

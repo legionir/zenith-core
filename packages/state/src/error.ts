@@ -43,7 +43,6 @@ export {
   getErrorHistory,
   clearErrorHistory,
   setErrorLogger,
-  resetErrorHubForTesting,
 } from '@zenith/errors';
 export {
   setDevMode,

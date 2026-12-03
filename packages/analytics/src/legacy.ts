@@ -6,6 +6,7 @@ export type {
   AnalyticsProvider,
   AnalyticsOptions,
   AnalyticsInstance,
+  Analytics,
 } from './types';
 /** Preserve immediate legacy dispatch; the standalone engine defaults to bounded batching. @deprecated Import from @zenith/analytics. @public */
 export function createAnalytics(options: AnalyticsOptions = {}): Analytics {

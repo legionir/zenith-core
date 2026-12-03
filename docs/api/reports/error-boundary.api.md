@@ -12,10 +12,10 @@ import { ZenithError } from '@zenith/errors';
 // @public
 export function addReporter(reporter: ExternalErrorReporter, options?: ErrorReporterOptions): () => void;
 
-// @public
+// @public (undocumented)
 export function clearError(): void;
 
-// @public
+// @public (undocumented)
 export function clearErrorBoundary(): void;
 
 // @public
@@ -31,7 +31,7 @@ export interface ErrorBoundaryOptions {
     retry?: ErrorBoundaryRetryOptions;
 }
 
-// @public
+// @public (undocumented)
 export interface ErrorBoundaryRetryOptions {
     // (undocumented)
     attempts?: number;
@@ -48,7 +48,7 @@ export interface ErrorReporterOptions {
     redactPII?: boolean;
 }
 
-// @public
+// @public (undocumented)
 export const errorSignal: Signal<ZenithErrorInfo | null>;
 
 // @public (undocumented)
@@ -88,20 +88,20 @@ export function processErrorBoundary(el: HTMLElement, options: {
 // @public @deprecated (undocumented)
 export function processErrorBoundary(el: HTMLElement, processChildren: (node: HTMLElement, disposes: (() => void)[]) => void, disposes: (() => void)[], options?: ErrorBoundaryOptions): () => void;
 
-// @public
+// @public (undocumented)
 export function recoverFromError(el: HTMLElement): void;
 
 // @public (undocumented)
 export function redactPIIValue(value: unknown, extraKeys?: ReadonlySet<string>, seen?: WeakSet<object>): unknown;
 
-// @public
+// @public (undocumented)
 function reportError_2(error: unknown, source: string, context?: {
     expression?: string;
     element?: HTMLElement;
 }): void;
 export { reportError_2 as reportError }
 
-// @public
+// @public (undocumented)
 export function resetErrorBoundary(el: HTMLElement): void;
 
 // @public
@@ -109,7 +109,7 @@ export function showFallback(el: HTMLElement, fallback: string): void;
 
 export { ZenithError }
 
-// @public
+// @public (undocumented)
 export type ZenithErrorInfo = ZenithError;
 
 // (No @packageDocumentation comment for this package)

@@ -12,7 +12,7 @@ export type CompileOptions = VitePluginCompileOptions;
 // @public
 export const PLUGIN_VERSION = "1.5.0";
 
-// @public
+// @public (undocumented)
 export interface VitePluginCompileOptions {
     enabled?: boolean;
     exclude?: string[];

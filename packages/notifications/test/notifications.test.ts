@@ -24,8 +24,8 @@ import {
   renderAccessibleToast,
   renderAccessibleDialog,
   createDialogFocusTrap,
-  resetNotificationsInternal,
 } from '../src/index';
+import { resetNotificationsInternal } from '../src/internal';
 
 let warnSpy: ReturnType<typeof vi.spyOn>;
 

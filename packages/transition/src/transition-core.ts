@@ -26,6 +26,7 @@ import type {
  * برنامه قابل پیش‌بینی باشند. `zenAnimate` برای animationهای WAAPI در دسترس
  * است و مسئولیت متفاوتی دارد.
  */
+/** @public */
 export function createTransition(
   name: string,
   options: TransitionOptions = {},

@@ -116,6 +116,12 @@ export const TEMPLATE_KINDS: readonly ZenithTemplateKind[];
 // @public (undocumented)
 export const TEMPLATE_PACKAGE_VERSIONS: Readonly<Record<string, string>>;
 
+// @public
+export interface TemplateVars {
+    // (undocumented)
+    readonly projectName: string;
+}
+
 // @public (undocumented)
 export function tsConfigTemplate(): string;
 

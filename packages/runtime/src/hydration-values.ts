@@ -3,7 +3,7 @@ import { compileExpression } from '@zenith/expressions';
 import { sanitizeHTML, sanitizeHTMLTrusted } from '@zenith/security';
 import type { CompiledExpr, DisposeFn } from './hydration-types';
 
-/** Attach the existing hydrateText binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateText binding without rebuilding the subtree. @internal */
 export function hydrateText(
   el: HTMLElement,
   expr: string,
@@ -12,7 +12,7 @@ export function hydrateText(
   return hydrateTextExpr(el, compileExpression(expr), context);
 }
 
-/** Attach the existing hydrateTextExpr binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateTextExpr binding without rebuilding the subtree. @internal */
 export function hydrateTextExpr(
   el: HTMLElement,
   evalFn: CompiledExpr,
@@ -32,7 +32,7 @@ export function hydrateTextExpr(
   });
 }
 
-/** Attach the existing hydrateHtml binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateHtml binding without rebuilding the subtree. @internal */
 export function hydrateHtml(
   el: HTMLElement,
   expr: string,
@@ -41,7 +41,7 @@ export function hydrateHtml(
   return hydrateHtmlExpr(el, compileExpression(expr), context);
 }
 
-/** Attach the existing hydrateHtmlExpr binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateHtmlExpr binding without rebuilding the subtree. @internal */
 export function hydrateHtmlExpr(
   el: HTMLElement,
   evalFn: CompiledExpr,
@@ -62,7 +62,7 @@ export function hydrateHtmlExpr(
   });
 }
 
-/** Attach the existing hydrateHtmlTrusted binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateHtmlTrusted binding without rebuilding the subtree. @internal */
 export function hydrateHtmlTrusted(
   el: HTMLElement,
   expr: string,
@@ -84,7 +84,7 @@ export function hydrateHtmlTrusted(
   });
 }
 
-/** Attach the existing hydrateShow binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateShow binding without rebuilding the subtree. @internal */
 export function hydrateShow(
   el: HTMLElement,
   expr: string,
@@ -93,7 +93,7 @@ export function hydrateShow(
   return hydrateShowExpr(el, compileExpression(expr), context);
 }
 
-/** Attach the existing hydrateShowExpr binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateShowExpr binding without rebuilding the subtree. @internal */
 export function hydrateShowExpr(
   el: HTMLElement,
   evalFn: CompiledExpr,
@@ -110,7 +110,7 @@ export function hydrateShowExpr(
   });
 }
 
-/** Attach the existing hydrateIf binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateIf binding without rebuilding the subtree. @internal */
 export function hydrateIf(
   el: HTMLElement,
   expr: string,
@@ -128,7 +128,7 @@ export function hydrateIf(
   });
 }
 
-/** Attach the existing hydrateBind binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateBind binding without rebuilding the subtree. @internal */
 export function hydrateBind(
   el: HTMLElement,
   attrName: string,
@@ -138,7 +138,7 @@ export function hydrateBind(
   return hydrateBindExpr(el, attrName, compileExpression(expr), context);
 }
 
-/** Attach the existing hydrateBindExpr binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateBindExpr binding without rebuilding the subtree. @internal */
 export function hydrateBindExpr(
   el: HTMLElement,
   attrName: string,
@@ -161,7 +161,7 @@ export function hydrateBindExpr(
   });
 }
 
-/** Attach the existing hydrateModel binding without rebuilding the subtree. @public */
+/** Attach the existing hydrateModel binding without rebuilding the subtree. @internal */
 export function hydrateModel(
   el: HTMLElement,
   expr: string,

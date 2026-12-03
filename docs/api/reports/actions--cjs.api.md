@@ -6,7 +6,7 @@
 
 import { Disposable as Disposable_2 } from '@zenith/shared';
 
-// @public
+// @public (undocumented)
 export const action: {
     register: typeof registerAction;
     unregister: typeof unregisterAction;
@@ -29,10 +29,10 @@ export interface ActionContext {
     state: Record<string, unknown>;
 }
 
-// @public
+// @public (undocumented)
 export type ActionFn = (ctx: ActionContext) => void | Promise<void>;
 
-// @public
+// @public (undocumented)
 export interface ActionMetadata {
     [key: string]: unknown;
     category?: string;
@@ -50,6 +50,14 @@ export interface ActionMiddleware {
     }): void | Promise<void>;
     // @deprecated (undocumented)
     (name: string, ctx: ActionContext, next: () => void | Promise<void>): void | Promise<void>;
+}
+
+// @public
+export interface ActionRegisterOptions {
+    // (undocumented)
+    fn: ActionFn;
+    // (undocumented)
+    metadata?: ActionMetadata;
 }
 
 // @public (undocumented)
@@ -74,7 +82,7 @@ export class ActionRegistry implements Disposable_2 {
     use(mw: ActionMiddleware): this;
 }
 
-// @public
+// @public (undocumented)
 export function clearActions(): void;
 
 // @public
@@ -83,16 +91,16 @@ export const DEFAULTS: Readonly<{}>;
 // @public
 export function getAction(name: string): ActionFn | undefined;
 
-// @public
+// @public (undocumented)
 export function getActionMeta(name: string): ActionMetadata | undefined;
 
-// @public
+// @public (undocumented)
 export function getDefaultRegistry(): ActionRegistry;
 
-// @public
+// @public (undocumented)
 export function hasAction(name: string): boolean;
 
-// @public
+// @public (undocumented)
 export function listActions(): Array<{
     name: string;
     metadata?: ActionMetadata;
@@ -104,7 +112,7 @@ export function registerAction(name: string, fn: ActionFn, metadata?: ActionMeta
 // @public (undocumented)
 export function setActionRegistryStore(provider: (() => ActionRegistry | null) | null): void;
 
-// @public
+// @public (undocumented)
 export function unregisterAction(name: string): boolean;
 
 // (No @packageDocumentation comment for this package)

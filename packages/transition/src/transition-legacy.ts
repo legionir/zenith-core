@@ -15,8 +15,9 @@ import {
 import { createTransition } from './transition-core';
 import type { TransitionDirection, LegacyDirectionOptions } from './transition-types';
 
+/** @public */
 export function enterTransition(el: HTMLElement, options: LegacyDirectionOptions): () => void;
-/** @deprecated #55 — امضای positional؛ از `enterTransition(el, { name, duration })` استفاده کنید. */
+/** @deprecated #55 — امضای positional؛ از `enterTransition(el, { name, duration })` استفاده کنید.  @public */
 export function enterTransition(
   el: HTMLElement,
   name: string,
@@ -46,9 +47,11 @@ export function enterTransition(
  * @deprecated از createTransition استفاده کنید (ZEN-DEPR-003، #47).
  *
  * خروج یک عنصر با transition (leave) — wrapper روی موتور مبنا.
+ 
+ * @public
  */
 export function leaveTransition(el: HTMLElement, options: LegacyDirectionOptions): () => void;
-/** @deprecated #55 — امضای positional؛ از `leaveTransition(el, { name, duration })` استفاده کنید. */
+/** @deprecated #55 — امضای positional؛ از `leaveTransition(el, { name, duration })` استفاده کنید.  @public */
 export function leaveTransition(
   el: HTMLElement,
   name: string,
@@ -103,6 +106,7 @@ function runLegacyDirection(
 /**
  * بررسی اینکه آیا عنصر در حال حاضر در حال transition است.
  */
+/** @public */
 export function isTransitioning(el: HTMLElement): boolean {
   return el.classList.contains(ENTER_ACTIVE) || el.classList.contains(LEAVE_ACTIVE);
 }
@@ -110,6 +114,7 @@ export function isTransitioning(el: HTMLElement): boolean {
 /**
  * لغو هر transition فعال روی عنصر و پاکسازی کلاس‌ها.
  */
+/** @public */
 export function cancelTransition(el: HTMLElement): void {
   el.classList.remove(ENTER_FROM, ENTER_TO, ENTER_ACTIVE);
   el.classList.remove(LEAVE_FROM, LEAVE_TO, LEAVE_ACTIVE);

@@ -63,6 +63,16 @@ export interface RunCodemodsOptions {
 }
 
 // @public
+export interface TextEdit {
+    // (undocumented)
+    readonly end: number;
+    // (undocumented)
+    readonly start: number;
+    // (undocumented)
+    readonly text: string;
+}
+
+// @public
 export interface TextResult {
     readonly applied: readonly TransformId[];
     readonly manual: readonly ManualItem[];
@@ -70,10 +80,35 @@ export interface TextResult {
 }
 
 // @public
+export interface Transform {
+    // (undocumented)
+    readonly description: string;
+    // (undocumented)
+    readonly id: TransformId;
+    // (undocumented)
+    run(ctx: TransformContext): TransformOutput;
+}
+
+// @public
 export function transformById(id: TransformId): Transform | undefined;
 
 // @public
+export interface TransformContext {
+    readonly checker: ts.TypeChecker;
+    readonly file: string;
+    readonly source: ts.SourceFile;
+    readonly text: string;
+}
+
+// @public
 export type TransformId = 'destroy-to-dispose' | 'process-to-bind' | 'clear-to-reset' | 'form-unify' | 'error-class' | 'console-to-logger' | 'cache-unify' | 'i18n-jalali' | 'runtime-imports';
+
+// @public
+export interface TransformOutput {
+    readonly changes: readonly string[];
+    readonly edits: readonly TextEdit[];
+    readonly manual: readonly ManualItem[];
+}
 
 // @public
 export const TRANSFORMS: readonly Transform[];

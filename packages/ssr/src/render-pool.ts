@@ -28,6 +28,7 @@ export function recordTemplateParse(html: string): void {
 /**
  * #91: پاک‌سازی کش قالب‌های SSR و استخر JSDOM.
  */
+/** @public */
 export function clearSSRTemplateCache(): void {
   templateCacheEpoch++;
   _templateParseCounts.clear();
@@ -44,6 +45,7 @@ export function clearSSRTemplateCache(): void {
 /**
  * #91: آمار کش قالب‌های SSR برای تست و مانیتورینگ عملکرد.
  */
+/** @public */
 export function getSSRTemplateCacheStats(): {
   cachedTemplates: number;
   pooledDOMInstances: number;

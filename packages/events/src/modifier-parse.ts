@@ -9,6 +9,8 @@
  * @example
  * parseAttributeName('zen-action:keydown.enter')
  *   → { event: 'keydown', modifiers: ['enter'] }
+ 
+ * @public
  */
 export interface ParsedEventBinding {
   /** نام رویداد بدون پسوند. مثلا: `click`, `keydown` */
@@ -29,6 +31,8 @@ export interface ParsedEventBinding {
  * نکته: نام رویداد همیشه اولین قسمت است (قبل از اولین `.`).
  *
  * @param rawBinding بخش بعد از `zen-action:` در نام attribute.
+ 
+ * @public
  */
 export function parseBinding(rawBinding: string): ParsedEventBinding {
   const parts = rawBinding.split('.');
@@ -55,6 +59,8 @@ export function parseBinding(rawBinding: string): ParsedEventBinding {
  * @param event     رویداد کیبورد.
  * @param modifiers لیست modifier ها.
  * @returns `true` اگر رویداد مجاز به اجرای اکشن است.
+ 
+ * @public
  */
 export function checkKeyboardModifiers(event: KeyboardEvent, modifiers: string[]): boolean {
   // ── ۱. کلیدهای اصلاحی (Shift/Ctrl/Alt/Meta) ──

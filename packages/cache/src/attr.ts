@@ -8,6 +8,7 @@
 import { parseDuration } from '@zenith/shared';
 import type { CachePolicy } from './types';
 
+/** @public */
 export function parseCacheAttr(value: string): CachePolicy {
   let ttl: number | 'never' = 'never';
   let swr: number | undefined;

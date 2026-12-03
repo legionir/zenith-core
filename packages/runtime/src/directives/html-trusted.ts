@@ -32,6 +32,8 @@ import { reportError } from '@zenith/error-boundary';
  * @param expr    رشته‌ی Expression.
  * @param context آبجکت Context (برای Expression Engine).
  * @returns تابع Dispose برای پاکسازی Effect.
+ 
+ * @public
  */
 export function processHtmlTrusted(
   el: HTMLElement,

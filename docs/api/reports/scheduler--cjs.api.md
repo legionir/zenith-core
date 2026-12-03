@@ -4,34 +4,34 @@
 
 ```ts
 
-// @public
+// @public (undocumented)
 export function afterFlush(cb: () => void): () => void;
 
-// @public
+// @public (undocumented)
 export function clearScheduler(): void;
 
 // @public (undocumented)
 export function configureScheduler(adapter: SchedulerAdapter | null): void;
 
-// @public
+// @public (undocumented)
 export function flushSync(): void;
 
 // @public (undocumented)
 export function getSchedulerHooks(): SchedulerHooks | null;
 
-// @public
+// @public (undocumented)
 export function hasPendingEffects(): boolean;
 
-// @public
+// @public (undocumented)
 export function nextTick(fn: () => void): void;
 
-// @public
+// @public (undocumented)
 export function pendingEffectCount(): boolean extends never ? never : number;
 
-// @public
+// @public (undocumented)
 export function pendingEffectsByPriority(priority: PriorityInput): number;
 
-// @public
+// @public (undocumented)
 export enum Priority {
     // (undocumented)
     high = 1,
@@ -45,14 +45,11 @@ export enum Priority {
     urgent = 0
 }
 
-// @public
+// @public (undocumented)
 export type PriorityInput = Priority | 'urgent' | 'high' | 'normal' | 'low' | 'idle';
 
 // @public
 export function registerSchedulerInstance(token?: object): number;
-
-// @public (undocumented)
-export function resetSchedulerInstanceTrackingForTesting(): void;
 
 // @public @deprecated (undocumented)
 export function schedule(effectFn: () => void, priority?: PriorityInput, disposed?: () => boolean): void;

@@ -9,7 +9,7 @@ import * as esbuild from 'esbuild';
 // @public @deprecated (undocumented)
 export type CompileOptions = VitePluginCompileOptions;
 
-// @public
+// @public (undocumented)
 export interface VitePluginCompileOptions {
     enabled?: boolean;
     exclude?: string[];

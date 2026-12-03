@@ -10,6 +10,7 @@ export {
   persistStore,
   useStorePlugin,
   type Store,
+  type StoreBase,
   type StoreDefinition,
   type StoreContext,
   type StorePersistOptions,

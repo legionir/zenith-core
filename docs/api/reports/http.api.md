@@ -11,16 +11,16 @@ import { RealtimeClient } from '@zenith/realtime/legacy';
 import { RealtimeOptions } from '@zenith/realtime/legacy';
 import { RealtimeStatus } from '@zenith/realtime/legacy';
 import { Schema } from '@zenith/schema';
+import { Signal } from '@zenith/state';
 import * as _zenith_schema from '@zenith/schema';
-import * as _zenith_state from '@zenith/state';
 
-// @public
+// @public (undocumented)
 export function addErrorInterceptor(interceptor: ErrorInterceptor): () => void;
 
-// @public
+// @public (undocumented)
 export function addRequestInterceptor(interceptor: RequestInterceptor): () => void;
 
-// @public
+// @public (undocumented)
 export function addResponseInterceptor(interceptor: ResponseInterceptor): () => void;
 
 // @public (undocumented)
@@ -39,16 +39,16 @@ export const cacheConfigOptions: _zenith_schema.DefinedOptions<CacheConfig>;
 // @public (undocumented)
 export const cacheConfigSchema: Schema<CacheConfig>;
 
-// @public
+// @public (undocumented)
 export function cancelAllRequests(): void;
 
-// @public
+// @public (undocumented)
 export function cancelRequest(key: string): void;
 
 // @public @deprecated (undocumented)
 export function clearCache(tags?: string[]): void;
 
-// @public
+// @public (undocumented)
 export function clearHttpCache(tags?: string[]): void;
 
 export { createRealtime }
@@ -57,26 +57,49 @@ export { createSSE }
 
 export { createWebSocket }
 
-// @public
+// @public (undocumented)
+export type ErrorInterceptor = (error: HttpError) => void | Promise<void>;
+
+// @public (undocumented)
 export function getHttpConfig(): HttpRequestOptions;
 
 // @public (undocumented)
-export const http: {
-    get: <T = unknown>(url: string, options?: HttpRequestOptions) => Promise<HttpResponse<T>>;
-    post: typeof httpPost;
-    put: typeof httpPut;
-    patch: typeof httpPatch;
-    delete: <T = unknown>(url: string, options?: HttpRequestOptions) => Promise<HttpResponse<T>>;
-    resource: <T = unknown>(url: string, options?: HttpRequestOptions) => {
-        data: _zenith_state.Signal<T | null>;
-        loading: _zenith_state.Signal<boolean>;
-        error: _zenith_state.Signal<HttpError | null>;
-        refetch: () => Promise<void>;
-    };
-};
+export const http: HttpClient;
 
 // @public (undocumented)
 export const HTTP_REQUEST_OPTIONS_DEFAULTS: Readonly<HttpRequestOptions>;
+
+// @public
+export interface HttpClient {
+    // (undocumented)
+    delete<T = unknown>(url: string, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+    // (undocumented)
+    get<T = unknown>(url: string, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+    // (undocumented)
+    patch<T = unknown>(url: string, options?: HttpRequestOptions & {
+        data?: unknown;
+    }): Promise<HttpResponse<T>>;
+    // @deprecated (undocumented)
+    patch<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+    // (undocumented)
+    post<T = unknown>(url: string, options?: HttpRequestOptions & {
+        data?: unknown;
+    }): Promise<HttpResponse<T>>;
+    // @deprecated (undocumented)
+    post<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+    // (undocumented)
+    put<T = unknown>(url: string, options?: HttpRequestOptions & {
+        data?: unknown;
+    }): Promise<HttpResponse<T>>;
+    // @deprecated (undocumented)
+    put<T = unknown>(url: string, data?: unknown, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
+    resource<T = unknown>(url: string, options?: HttpRequestOptions): {
+        data: Signal<T | null>;
+        loading: Signal<boolean>;
+        error: Signal<HttpError | null>;
+        refetch: () => Promise<void>;
+    };
+}
 
 // @public (undocumented)
 export interface HttpError extends Error {
@@ -90,7 +113,7 @@ export interface HttpError extends Error {
     statusText?: string;
 }
 
-// @public
+// @public (undocumented)
 export interface HttpProgressEvent {
     // (undocumented)
     loaded: number;
@@ -152,10 +175,13 @@ export { RealtimeOptions }
 
 export { RealtimeStatus }
 
-// @public
+// @public (undocumented)
 function request<T = unknown>(url: string, options?: HttpRequestOptions): Promise<HttpResponse<T>>;
 export { request as httpRequest }
 export { request }
+
+// @public (undocumented)
+export type RequestInterceptor = (config: HttpRequestOptions) => HttpRequestOptions | Promise<HttpRequestOptions>;
 
 // @public (undocumented)
 export const resolveCacheConfig: (cfg?: unknown) => CacheConfig;
@@ -165,6 +191,9 @@ export const resolveHttpRequestOptions: (opts?: unknown) => HttpRequestOptions;
 
 // @public (undocumented)
 export const resolveRetryConfig: (cfg?: unknown) => Required<RetryConfig>;
+
+// @public (undocumented)
+export type ResponseInterceptor = (response: HttpResponse) => HttpResponse | Promise<HttpResponse>;
 
 // @public (undocumented)
 export const RETRY_CONFIG_DEFAULTS: Readonly<Required<RetryConfig>>;
@@ -183,7 +212,7 @@ export const retryConfigOptions: _zenith_schema.DefinedOptions<Required<RetryCon
 // @public (undocumented)
 export const retryConfigSchema: Schema<Required<RetryConfig>>;
 
-// @public
+// @public (undocumented)
 export function setHttpConfig(config: Partial<HttpRequestOptions>): () => void;
 
 // @public (undocumented)

@@ -12,7 +12,7 @@ import * as unplugin_2 from 'unplugin';
 import * as webpack from 'webpack';
 import * as _zenith_schema from '@zenith/schema';
 
-// @public
+// @public (undocumented)
 export function analyzeHtml(html: string, htmlPath?: string): {
     directiveCount: number;
     warnings: string[];
@@ -31,7 +31,7 @@ export const COMPILE_OPTIONS_DEFAULTS: Readonly<Required<VitePluginCompileOption
 // @public @deprecated (undocumented)
 export type CompileOptions = VitePluginCompileOptions;
 
-// @public
+// @public (undocumented)
 export const compileOptions: _zenith_schema.DefinedOptions<Required<VitePluginCompileOptions>>;
 
 // @public (undocumented)
@@ -72,13 +72,13 @@ export function getCompileCacheStats(): {
     misses: number;
 };
 
-// @public
+// @public (undocumented)
 export function getModuleName(htmlPath: string): string;
 
 // @public (undocumented)
 export function globToRegex(pattern: string): RegExp;
 
-// @public
+// @public (undocumented)
 export function hasZenithDirectives(html: string): boolean;
 
 // @public
@@ -113,6 +113,14 @@ export function transformHtml(html: string, htmlPath: string, options?: CompileO
 }): Promise<TransformResult>;
 
 // @public
+export interface TransformHtmlOptions extends CompileOptions {
+    // (undocumented)
+    htmlPath: string;
+    // (undocumented)
+    stateTypes?: TemplateStateTypes;
+}
+
+// @public (undocumented)
 export interface TransformResult {
     directiveCount: number;
     html: string;
@@ -131,7 +139,7 @@ export const unpluginOptions: _zenith_schema.DefinedOptions<Required<ZenithUnplu
 // @public (undocumented)
 export const unpluginOptionsSchema: _zenith_schema.Schema<Required<ZenithUnpluginOptions>>;
 
-// @public
+// @public (undocumented)
 export interface VitePluginCompileOptions {
     enabled?: boolean;
     exclude?: string[];

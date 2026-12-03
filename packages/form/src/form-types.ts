@@ -7,38 +7,13 @@ export interface ValidationRule<T = unknown> {
 }
 
 /**
- * Unified reactive form options (#50 / #128: یکسان‌سازی `FormOptions` و `AdvancedFormOptions`).
+ * Re-exported from the facade `form.ts`, where the single canonical
+ * definition lives (#50 / #128; GH#56: a second copy here produced
+ * `FormOptions$1` / `AdvancedFormOptions$1` duplicates). Implementation
+ * modules keep importing them from here to avoid a facade cycle (#79).
+ * @public
  */
-/** @public */
-export interface FormOptions<T extends Record<string, unknown> = Record<string, unknown>> {
-  initialValues?: T;
-  /** #128: قواعد رشته‌ای اعتبارسنجی به ازای هر فیلد (مثلاً `'required|email'`) */
-  rules?: Partial<Record<keyof T, string>>;
-  validation?: { [K in keyof T]?: ValidationRule<T[K]> | ValidationRule<T[K]>[] };
-  validate?: { [K in keyof T]?: Validator<T[K], T> | Validator<T[K], T>[] };
-  validateForm?: (values: T) => ValidationResult;
-  schema?: {
-    parse: (values: unknown) => unknown;
-    safeParse: (values: unknown) => {
-      success?: boolean;
-      ok?: boolean;
-      error?: unknown;
-      issues?: Array<{ path?: string; message?: string }>;
-      data?: unknown;
-      value?: unknown;
-    };
-  };
-  /** #128: گام‌های چندمرحله‌ای (Wizard) در همان ورودی یکپارچهٔ `createForm` */
-  steps?: WizardStep[];
-  onSubmit?: (values: T) => void | Promise<void>;
-  autoSave?: {
-    enabled: boolean;
-    interval?: number;
-    handler: (values: T) => void | Promise<void>;
-  };
-  validateOnChange?: boolean;
-  validateOnBlur?: boolean;
-}
+export type { FormOptions, AdvancedFormOptions } from './form';
 
 /** @public */
 export interface FormFieldState {
@@ -90,14 +65,6 @@ export interface FormState<T> {
   touched: ReadonlySignal<boolean>;
   dirty: ReadonlySignal<boolean>;
   valid: ReadonlySignal<boolean>;
-}
-
-/**
- * @deprecated از `FormOptions<T>` یکپارچه استفاده کنید (#50).
- */
-/** @public */
-export interface AdvancedFormOptions<T extends Record<string, unknown>> extends FormOptions<T> {
-  initialValues: T;
 }
 
 /** @public */

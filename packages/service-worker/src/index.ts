@@ -21,7 +21,13 @@ export {
   type SWConfig,
   type SWController,
   type RegisterSWOptions,
+  type RouteMatcher,
+  type SWRuntimeConfig,
+  type ZenithPluginStructural,
+  type ZenLikeForSW,
 } from './sw-types';
+/** @public */
+export type { CacheStrategyName } from './strategy-types';
 export * from './sw-options';
 export * from './sw-register';
 export * from './sw-lifecycle';

@@ -4,8 +4,9 @@
 // بدون تغییر رفتار (#40).
 
 import { ZenithError, deprecate } from '@zenith/errors';
-import { domAls, bindSSRCallback } from './dom-context';
-import { registerRegistryOwnerProvider } from '@zenith/shared';
+import { bindSSRCallback } from './dom-context';
+import { domAls } from '@zenith/ssr/internal';
+import { registerRegistryOwnerProvider } from '@zenith/shared/internal';
 import { setEffectContextStore, type EffectContext } from '@zenith/state/internal';
 import { setComponentRegistryStore, setActionRegistryStore, ActionRegistry } from '@zenith/runtime';
 

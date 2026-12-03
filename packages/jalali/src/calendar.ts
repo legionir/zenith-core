@@ -75,6 +75,7 @@ function toDate(input: Date | string): Date {
 }
 
 /** آیا سال جلالی کبیسه است؟ (Borkowski: کد چرخه ۰ ⇒ کبیسه) */
+/** @public */
 export function isLeap(jy: number): boolean {
   assertAlgo(jy);
   return jalCal(jy).leap === 0;
@@ -88,6 +89,7 @@ function assertAlgo(jy: number): void {
 }
 
 /** تعداد روزهای ماه جلالی `jm` در سال `jy`. */
+/** @public */
 export function monthDays(jy: number, jm: number): number {
   if (!Number.isInteger(jm) || jm < 1 || jm > 12) {
     throw createReservedError('ZEN-1303', { details: { jy, jm } });
@@ -98,6 +100,7 @@ export function monthDays(jy: number, jm: number): number {
 }
 
 /** آیا `(y, m, d)` یک تاریخ واقعی جلالی است (بدون throw)؟ */
+/** @public */
 export function isValidJalali(y: number, m: number, d: number): boolean {
   if (!Number.isInteger(y) || !Number.isInteger(m) || !Number.isInteger(d)) return false;
   if (m < 1 || m > 12 || d < 1) return false;
@@ -111,6 +114,8 @@ export function isValidJalali(y: number, m: number, d: number): boolean {
  * @param input ورودی Date یا رشتهٔ تاریخ (ساخت Date می‌شود)
  * @param options گزینه‌های منطقهٔ زمانی/بازه (پیش‌فرض UTC، ۱۰۰۰..۳۰۰۰)
  * @throws ZEN-1303 ورودی نامعتبر؛ ZEN-1301 خارج از بازه
+ 
+ * @public
  */
 export function toJalaliParts(input: Date | string, options?: JalaliOptions): JalaliParts {
   const opts = mergeOptions(DEFAULTS as JalaliOptions, options);
@@ -148,6 +153,8 @@ export function toJalaliParts(input: Date | string, options?: JalaliOptions): Ja
 /**
  * تبدیل اجزای جلالی به Date (نیمه‌شب UTC — سازگار با legacy `fromJalali`).
  * @throws ZEN-1303 تاریخ ناموجود؛ ZEN-1301 خارج از بازه
+ 
+ * @public
  */
 export function fromJalaliParts(y: number, m: number, d: number, options?: JalaliOptions): Date {
   const opts = mergeOptions(DEFAULTS as JalaliOptions, options);
@@ -157,6 +164,7 @@ export function fromJalaliParts(y: number, m: number, d: number, options?: Jalal
 }
 
 /** میلادیِ اجزای جلالی (بخش‌های خالص؛ بدون ساخت Date). */
+/** @public */
 export function jalaliToGregorian(
   y: number,
   m: number,
@@ -167,11 +175,13 @@ export function jalaliToGregorian(
 }
 
 /** اجزای میلادی → اجزای جلالی. */
+/** @public */
 export function gregorianToJalali(gy: number, gm: number, gd: number): JalaliParts {
   return d2j(g2d(gy, gm, gd));
 }
 
 /** مقایسهٔ دو تاریخ جلالی: <0، 0، >0. */
+/** @public */
 export function compareJalali(a: JalaliParts, b: JalaliParts): number {
   if (a.y !== b.y) return a.y - b.y;
   if (a.m !== b.m) return a.m - b.m;
@@ -179,6 +189,7 @@ export function compareJalali(a: JalaliParts, b: JalaliParts): number {
 }
 
 /** تعداد روزهای کامل بین دو تاریخ (b − a؛ Date یا JalaliParts). */
+/** @public */
 export function diffDays(a: Date | JalaliParts, b: Date | JalaliParts): number {
   const jdn = (x: Date | JalaliParts): number =>
     x instanceof Date
@@ -188,6 +199,7 @@ export function diffDays(a: Date | JalaliParts, b: Date | JalaliParts): number {
 }
 
 /** جمع روز روی Date (کپی؛ ورودی mutate نمی‌شود — BUG-04 legacy حفظ شد). */
+/** @public */
 export function addDays(date: Date, days: number): Date {
   if (!Number.isInteger(days)) {
     throw createReservedError('ZEN-1303', { details: { days } });
@@ -200,6 +212,7 @@ export function addDays(date: Date, days: number): Date {
 }
 
 /** جمع ماه جلالی با clamp به پایان ماه مقصد. */
+/** @public */
 export function addMonths(from: JalaliParts, months: number): JalaliParts {
   if (!Number.isInteger(months)) throw createReservedError('ZEN-1303', { details: { months } });
   assertParts(from);
@@ -212,6 +225,7 @@ export function addMonths(from: JalaliParts, months: number): JalaliParts {
 }
 
 /** جمع سال جلالی با clamp اسفند ۳۰ در سال مقصد غیرکبیسه. */
+/** @public */
 export function addYears(from: JalaliParts, years: number): JalaliParts {
   return addMonths(from, years * 12);
 }
@@ -221,6 +235,7 @@ function mod12(n: number): number {
 }
 
 /** تاریخ جلالی «اکنون» با clock قابل‌تزریق (پیش‌فرض `() => new Date()`). */
+/** @public */
 export function jalaliNow(options?: JalaliOptions): JalaliParts {
   // clock تابع است و در DEFAULTS نیست؛ mergeOptions آن را حذف می‌کند، پس
   // مستقیم از options خوانده می‌شود (تست deterministic، دستورالعمل §۷).

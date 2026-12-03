@@ -4,16 +4,16 @@
 
 ```ts
 
-// @public
+// @public (undocumented)
 export function addDays(date: Date, days: number): Date;
 
-// @public
+// @public (undocumented)
 export function addMonths(from: JalaliParts, months: number): JalaliParts;
 
-// @public
+// @public (undocumented)
 export function addYears(from: JalaliParts, years: number): JalaliParts;
 
-// @public
+// @public (undocumented)
 export function compareJalali(a: JalaliParts, b: JalaliParts): number;
 
 // @public (undocumented)
@@ -28,7 +28,7 @@ export const DEFAULTS: Readonly<{
     timeZone: JalaliTimeZone;
 }>;
 
-// @public
+// @public (undocumented)
 export function diffDays(a: Date | JalaliParts, b: Date | JalaliParts): number;
 
 // @public
@@ -37,22 +37,22 @@ export function formatJalali(date: Date | string | JalaliParts, fmt?: string, op
 // @public
 export function fromJalaliParts(y: number, m: number, d: number, options?: JalaliOptions): Date;
 
-// @public
+// @public (undocumented)
 export function gregorianToJalali(gy: number, gm: number, gd: number): JalaliParts;
 
-// @public
+// @public (undocumented)
 export function isLeap(jy: number): boolean;
 
-// @public
+// @public (undocumented)
 export function isValidJalali(y: number, m: number, d: number): boolean;
 
-// @public
+// @public (undocumented)
 export type JalaliNameStyle = 'long' | 'short';
 
-// @public
+// @public (undocumented)
 export function jalaliNow(options?: JalaliOptions): JalaliParts;
 
-// @public
+// @public (undocumented)
 export interface JalaliOptions {
     clock?: () => Date;
     digits?: 'latin' | 'persian' | 'arabic';
@@ -65,57 +65,57 @@ export interface JalaliOptions {
     useIntl?: boolean;
 }
 
-// @public
+// @public (undocumented)
 export interface JalaliParts {
     d: number;
     m: number;
     y: number;
 }
 
-// @public
+// @public (undocumented)
 export type JalaliTimeZone = 'utc' | 'local' | (string & {});
 
-// @public
+// @public (undocumented)
 export function jalaliToGregorian(y: number, m: number, d: number): {
     gy: number;
     gm: number;
     gd: number;
 };
 
-// @public
+// @public (undocumented)
 export const MONTH_NAMES_EN: readonly ["Farvardin", "Ordibehesht", "Khordad", "Tir", "Mordad", "Shahrivar", "Mehr", "Aban", "Azar", "Dey", "Bahman", "Esfand"];
 
-// @public
+// @public (undocumented)
 export const MONTH_NAMES_FA: readonly ["فروردین", "اردیبهشت", "خرداد", "تیر", "مرداد", "شهریور", "مهر", "آبان", "آذر", "دی", "بهمن", "اسفند"];
 
-// @public
+// @public (undocumented)
 export function monthDays(jy: number, jm: number): number;
 
-// @public
+// @public (undocumented)
 export function monthName(jm: number, options?: {
     locale?: 'fa' | 'en';
     style?: 'long' | 'short';
 }): string;
 
-// @public
+// @public (undocumented)
 export function parseJalali(str: string, fmt?: string, options?: JalaliOptions): JalaliParts;
 
-// @public
+// @public (undocumented)
 export function toArabicDigits(v: number | string): string;
 
 // @public
 export function toJalaliParts(input: Date | string, options?: JalaliOptions): JalaliParts;
 
-// @public
+// @public (undocumented)
 export function toLatinDigits(v: number | string): string;
 
-// @public
+// @public (undocumented)
 export function toPersianDigits(v: number | string): string;
 
 // @public (undocumented)
 export const WEEKDAY_NAMES_EN: readonly ["Saturday", "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday"];
 
-// @public
+// @public (undocumented)
 export const WEEKDAY_NAMES_FA: readonly ["شنبه", "یکشنبه", "دوشنبه", "سه‌شنبه", "چهارشنبه", "پنجشنبه", "جمعه"];
 
 // @public (undocumented)
@@ -124,10 +124,10 @@ export const WEEKDAY_SHORT_EN: readonly ["Sat", "Sun", "Mon", "Tue", "Wed", "Thu
 // @public (undocumented)
 export const WEEKDAY_SHORT_FA: readonly ["ش", "ی", "د", "س", "چ", "پ", "ج"];
 
-// @public
+// @public (undocumented)
 export function weekdayIndexFromJdn(jdn: number): number;
 
-// @public
+// @public (undocumented)
 export function weekdayName(i: number, options?: {
     locale?: 'fa' | 'en';
     style?: 'long' | 'short';

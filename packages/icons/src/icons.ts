@@ -5,6 +5,7 @@
 import { sanitizeHTML } from '@zenith/security';
 import type { Cleanup } from '@zenith/shared';
 
+/** @public */
 export interface IconDefinition {
   /** بدنهٔ SVG داخلی (path/circle/...) — با sanitize امن رندر می‌شود */
   body: string;
@@ -13,6 +14,7 @@ export interface IconDefinition {
   height?: number;
 }
 
+/** @public */
 export interface IconSet {
   [name: string]: IconDefinition | string;
 }
@@ -42,6 +44,7 @@ function normalize(set: IconSet, prefix?: string): Map<string, IconDefinition> {
 /**
  * #170: ثبت مجموعهٔ آیکن با prefix؛ Cleanup همهٔ آیکن‌های این set را حذف می‌کند.
  */
+/** @public */
 export function registerIcons(
   set: IconSet,
   options?: { prefix?: string; registry?: string },
@@ -57,6 +60,7 @@ export function registerIcons(
   };
 }
 
+/** @public */
 export function getIcon(name: string, registry?: string): IconDefinition | null {
   const direct = registries.get(registry ?? defaultRegistry)?.get(name);
   if (direct) return direct;
@@ -66,18 +70,22 @@ export function getIcon(name: string, registry?: string): IconDefinition | null 
   return null;
 }
 
+/** @public */
 export function hasIcon(name: string, registry?: string): boolean {
   return getIcon(name, registry) !== null;
 }
 
+/** @public */
 export function listIcons(registry?: string): string[] {
   return Array.from(registries.get(registry ?? defaultRegistry)?.keys() ?? []);
 }
 
+/** @public */
 export function unregisterIcon(name: string, registry?: string): boolean {
   return registries.get(registry ?? defaultRegistry)?.delete(name) ?? false;
 }
 
+/** @public */
 export function defineIconSet(name: string, set: IconSet, options?: { prefix?: string }): Cleanup {
   defaultRegistry = name;
   return registerIcons(set, { ...options, registry: name });
@@ -90,6 +98,8 @@ const EVENT_ATTR_RE = /\s+on[a-zA-Z]+\s*=\s*("[^"]*"|'[^']*'|[^\s>]+)/g;
 /**
  * #170: پاک‌سازی بدنهٔ آیکن — حذف تگ script، attributeهای on-… و foreignObject.
  * ترکیب @zenith/security.sanitizeHTML + حذف اضافی تگ‌های meta SVG.
+ 
+ * @public
  */
 export function sanitizeIconBody(body: string): string {
   const securitySafe = sanitizeHTML(body);
@@ -99,6 +109,7 @@ export function sanitizeIconBody(body: string): string {
 /**
  * #170: رندر markdown کامل آیکن برای استفاده در html/string.
  */
+/** @public */
 export function renderIcon(
   name: string,
   options?: {
@@ -144,6 +155,7 @@ function escapeHtml(value: string): string {
 /**
  * #170: مجموعهٔ پایه (5 آیکن رایج) — import جداگانه تا tree-shakable بماند.
  */
+/** @public */
 export const BASIC_ICONS: IconSet = {
   menu: {
     body: '<path d="M3 6h18M3 12h18M3 18h18" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',

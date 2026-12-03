@@ -13,6 +13,7 @@ import { createReservedError, type ZenithError } from '@zenith/errors';
 import type { I18nParams } from './types';
 
 /** API کوچک فرمت‌کننده که core در اختیار icu می‌گذارد (جداکردن Intl از parse). */
+/** @public */
 export interface FormatHooks {
   /** فرمت عدد با fmt نام‌دار یا undefined (پیش‌فرض). */
   n(value: number, fmt?: string): string;
@@ -31,6 +32,7 @@ export interface FormatHooks {
   onInvalid(message: string, err?: unknown): string;
 }
 
+/** @public */
 export function icuInvalid(formatProblem: string, details?: Record<string, unknown>): ZenithError {
   return createReservedError('ZEN-1312', { details: { problem: formatProblem, ...details } });
 }
@@ -93,6 +95,7 @@ function parseCases(style: string): Array<{ key: string; body: string }> | null 
 }
 
 /** رندر یک قالب ICU-subset. */
+/** @public */
 export function formatTemplate(template: string, params: I18nParams, hooks: FormatHooks): string {
   let out = '';
   let i = 0;

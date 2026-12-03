@@ -80,6 +80,8 @@ const _processingStack = new Set<string>();
  *                        می‌شود.
  * @returns Cleanup تابعی idempotent که disposeهای ثبت‌شدهٔ همین کامپوننت را
  *           اجرا می‌کند (#116: همهٔ `process*` → `Cleanup`).
+ 
+ * @public
  */
 export function processComponent(
   el: HTMLElement,

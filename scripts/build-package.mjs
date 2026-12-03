@@ -16,7 +16,12 @@ import { join, resolve } from 'path';
 import { spawnSync } from 'child_process';
 import { conditionTarget, distName, isDualEntry } from './lib/exports-shape.mjs';
 import { buildPlatform, needsBrowserGlobal } from './lib/build-target.mjs';
-import { collectTypeOnlyReexports, restoreTypeOnlyReexports } from './lib/dts-bundle.mjs';
+import {
+  collectTypeOnlyReexports,
+  restoreTypeOnlyReexports,
+  collectReexportReleaseTags,
+  restoreReexportReleaseTags,
+} from './lib/dts-bundle.mjs';
 
 // #57 — published artifacts are production builds: dev-only warnings
 // (`__ZENITH_DEV__`) are stripped unless the caller explicitly opts into a
@@ -283,6 +288,8 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
     }
     if (!entries.has('index')) entries.set('index', declaresCjs);
     const typeOnly = collectTypeOnlyReexports(scratch);
+    // #56: release tags on namespace / third-party re-exports (rollup-plugin-dts drops them).
+    const reexportTags = collectReexportReleaseTags(scratch);
     for (const [name, dual] of entries) {
       const input = join(scratch, `${name}.d.ts`);
       if (!existsSync(input)) {
@@ -303,7 +310,13 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
       const target = join(outDir, `${name}.d.ts`);
       const { output } = await bundle.generate({ format: 'es' });
       await bundle.close();
-      writeFileSync(target, restoreTypeOnlyReexports(output[0].code, typeOnly));
+      writeFileSync(
+        target,
+        restoreReexportReleaseTags(
+          restoreTypeOnlyReexports(output[0].code, typeOnly),
+          reexportTags,
+        ),
+      );
       if (dual) copyFileSync(target, join(outDir, `${name}.d.cts`));
     }
     rmSync(scratch, { recursive: true, force: true });

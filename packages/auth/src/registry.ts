@@ -1,4 +1,4 @@
-import { signal } from '@zenith/state';
+import { signal, type Signal } from '@zenith/state';
 import { deprecate, onGlobalReset } from '@zenith/errors';
 import { invariant } from '@zenith/shared';
 import { resolveFunctionalAuthConfig } from './options';
@@ -9,6 +9,7 @@ import type { AuthRegistryStore } from './registry-contract';
 /**
  * ساخت یک Auth instance.
  */
+/** @public */
 export function createAuth(config: AuthConfig): Auth {
   return new Auth(config);
 }
@@ -47,10 +48,31 @@ const fallbackRegistry: AuthRegistryStore = {
 };
 const registrations = new Set<AuthRegistration>();
 const registrationsByStore = new WeakMap<AuthRegistryStore, Map<string, AuthRegistration>>();
+// #56: index.js و internal.js هر دو این ماژول را bundle می‌کنند؛ سه state
+// مرزی (provider/selected/default) روی globalThis زندگی می‌کنند تا
+// setAuthRegistryOwner (internal) و توابع public یک registry واحد ببینند.
+// بقیه (registrations/observed/...) فقط توسط توابع public لمس می‌شوند.
+interface AuthRegistryState {
+  registryOwnerProvider: { resolve: () => AuthRegistryOwner } | null;
+  selectedRegistry: AuthRegistryStore | null;
+  defaultAuthRef: Signal<Auth | null>;
+}
+const AUTH_REGISTRY_KEY = Symbol.for('zenith.auth.registry.v1');
+function getAuthRegistryState(): AuthRegistryState {
+  const g = globalThis as unknown as Record<symbol, AuthRegistryState | undefined>;
+  let state = g[AUTH_REGISTRY_KEY];
+  if (!state) {
+    state = {
+      registryOwnerProvider: null,
+      selectedRegistry: null,
+      defaultAuthRef: signal<Auth | null>(null),
+    };
+    g[AUTH_REGISTRY_KEY] = state;
+  }
+  return state;
+}
 /** Shared with functional compatibility views, not a public root export. @internal */
-export const defaultAuthRef = signal<Auth | null>(null);
-let registryOwnerProvider: { resolve: () => AuthRegistryOwner } | null = null;
-let selectedRegistry: AuthRegistryStore | null = null;
+export const defaultAuthRef = getAuthRegistryState().defaultAuthRef;
 const observedRegistries = new WeakSet<AuthRegistryStore>();
 const registryObservations = new Set<() => void>();
 
@@ -61,14 +83,15 @@ const registryObservations = new Set<() => void>();
  */
 export function setAuthRegistryOwner(resolve: () => AuthRegistryOwner): () => void {
   const token = { resolve };
-  registryOwnerProvider = token;
-  selectedRegistry = null;
-  defaultAuthRef.set(null);
+  const state = getAuthRegistryState();
+  state.registryOwnerProvider = token;
+  state.selectedRegistry = null;
+  state.defaultAuthRef.set(null);
   return () => {
-    if (registryOwnerProvider !== token) return;
-    registryOwnerProvider = null;
-    selectedRegistry = null;
-    defaultAuthRef.set(null);
+    if (state.registryOwnerProvider !== token) return;
+    state.registryOwnerProvider = null;
+    state.selectedRegistry = null;
+    state.defaultAuthRef.set(null);
   };
 }
 
@@ -78,6 +101,7 @@ function registerInOwner(
   value: Auth,
   owned: boolean,
 ): AuthRegistration {
+  const state = getAuthRegistryState();
   const registry = owner?.registry ?? fallbackRegistry;
   const entries = registrationsByStore.get(registry) ?? new Map<string, AuthRegistration>();
   registrationsByStore.set(registry, entries);
@@ -112,9 +136,9 @@ function registerInOwner(
         try {
           detachOwner();
         } finally {
-          if (name === 'default' && selectedRegistry === registry) {
+          if (name === 'default' && state.selectedRegistry === registry) {
             const current = registry.get('default');
-            defaultAuthRef.set(current instanceof Auth ? current : null);
+            state.defaultAuthRef.set(current instanceof Auth ? current : null);
           }
           if (ownsValue && !preserveValue) value.dispose();
         }
@@ -133,17 +157,19 @@ function registerInOwner(
     }
     throw error;
   }
-  if (active && name === 'default' && selectedRegistry === registry) defaultAuthRef.set(value);
+  if (active && name === 'default' && state.selectedRegistry === registry)
+    state.defaultAuthRef.set(value);
   return entry;
 }
 
 function activeAuthOwner(): AuthRegistryOwner | null {
-  const owner = registryOwnerProvider?.resolve() ?? null;
+  const state = getAuthRegistryState();
+  const owner = state.registryOwnerProvider?.resolve() ?? null;
   if (!owner) {
-    selectedRegistry = fallbackRegistry;
+    state.selectedRegistry = fallbackRegistry;
     return null;
   }
-  selectedRegistry = owner.registry;
+  state.selectedRegistry = owner.registry;
   const registry = owner.registry;
   if (registry.subscribe && !observedRegistries.has(registry)) {
     const unsubscribe = registry.subscribe((name) => {
@@ -153,9 +179,9 @@ function activeAuthOwner(): AuthRegistryOwner | null {
         // old reference/owned factory client, never the replacing App value.
         if (entry && registry.get(name) !== entry.value) entry.release();
       }
-      if (selectedRegistry !== registry || (name !== null && name !== 'default')) return;
+      if (state.selectedRegistry !== registry || (name !== null && name !== 'default')) return;
       const current = registry.get('default');
-      defaultAuthRef.set(current instanceof Auth ? current : null);
+      state.defaultAuthRef.set(current instanceof Auth ? current : null);
     });
     observedRegistries.add(registry);
     let active = true;
@@ -171,9 +197,9 @@ function activeAuthOwner(): AuthRegistryOwner | null {
         try {
           detachOwner();
         } finally {
-          if (selectedRegistry === registry) {
-            selectedRegistry = null;
-            defaultAuthRef.set(null);
+          if (state.selectedRegistry === registry) {
+            state.selectedRegistry = null;
+            state.defaultAuthRef.set(null);
           }
         }
       }
@@ -212,6 +238,7 @@ function activeAuthOwner(): AuthRegistryOwner | null {
 }
 
 /** Borrowed reference registration; lifecycle belongs to the creator. */
+/** @public */
 export function registerAuth(name: string, auth: Auth): () => void {
   invariant(
     typeof name === 'string' && name.trim().length > 0,
@@ -220,19 +247,23 @@ export function registerAuth(name: string, auth: Auth): () => void {
   const entry = registerInOwner(activeAuthOwner(), name, auth, false);
   return () => entry.release();
 }
+/** @public */
 export function getAuth(name = 'default'): Auth | undefined {
   const registry = activeAuthOwner()?.registry ?? fallbackRegistry;
   const value = registry.get(name);
   return value instanceof Auth ? value : undefined;
 }
+/** @public */
 export function hasAuth(name = 'default'): boolean {
   return getAuth(name) !== undefined;
 }
+/** @public */
 export function listAuths(): string[] {
   const registry = activeAuthOwner()?.registry ?? fallbackRegistry;
   return registry.list().filter((name) => registry.get(name) instanceof Auth);
 }
 /** Unregister references; only automatically created defaults are implicitly owned. */
+/** @public */
 export function unregisterAuth(name: string): boolean {
   const registry = activeAuthOwner()?.registry ?? fallbackRegistry;
   const existing = registry.get(name);
@@ -248,7 +279,7 @@ export function unregisterAuth(name: string): boolean {
   }
   if (name === 'default') {
     const current = registry.get('default');
-    defaultAuthRef.set(current instanceof Auth ? current : null);
+    getAuthRegistryState().defaultAuthRef.set(current instanceof Auth ? current : null);
   }
   return removed;
 }
@@ -279,7 +310,7 @@ export function clearAuthInternal(): void {
       errors.push(error);
     }
   }
-  defaultAuthRef.set(null);
+  getAuthRegistryState().defaultAuthRef.set(null);
   if (errors.length) throw new AggregateError(errors, 'Authentication reset failed.');
 }
 
@@ -293,10 +324,12 @@ onGlobalReset(clearAuthInternal);
 // Deprecated functional surface: compatibility views on the canonical default engine.
 
 /** All legacy helpers resolve this registry's default canonical engine. */
+/** @public */
 export function getDefaultAuth(): Auth {
   const existing = getAuth();
   if (existing) {
-    if (defaultAuthRef.peek() !== existing) defaultAuthRef.set(existing);
+    const defaultRef = getAuthRegistryState().defaultAuthRef;
+    if (defaultRef.peek() !== existing) defaultRef.set(existing);
     return existing;
   }
   const owner = activeAuthOwner();

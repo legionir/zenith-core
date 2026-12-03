@@ -2,13 +2,14 @@ import type { SSRDOMWindow } from './dom-types';
 import type { EffectContext } from '@zenith/state/internal';
 import type { ActionRegistry, App } from '@zenith/runtime';
 import type { ServerComponent } from './server-component';
-import type { RegistryOwner } from '@zenith/shared';
+import type { RegistryOwner } from '@zenith/shared/internal';
 import type { HeadManager } from '@zenith/head';
 // This is the Node entry. Workers use ./edge and never import this module.
 // A process.getBuiltinModule probe silently fell back to a shared stack on Node
 // 18, which is not async-context isolation. Use the native API on every Node floor.
 import { AsyncLocalStorage } from 'node:async_hooks';
 
+/** @internal */
 export interface AsyncContextStore<T> {
   getStore(): T | undefined;
   run<R>(store: T, callback: () => R): R;

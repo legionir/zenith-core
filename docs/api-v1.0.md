@@ -278,7 +278,7 @@ v1.0.0 از `AsyncLocalStorage` برای isolation per-request در SSR استف
 ### مثال
 
 ```typescript
-import { domAls, getDOMGlobals, type DOMGlobals } from '@zenith/ssr';
+import { domAls, getDOMGlobals, type DOMGlobals } from '@zenith/ssr/internal';
 
 // شبیه‌سازی یک درخواست SSR.
 async function handleSSRRequest(html: string, state: Record<string, any>) {

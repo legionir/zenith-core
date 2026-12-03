@@ -2,7 +2,6 @@
  * @zenith/notifications - Standard notification system
  */
 
-export * from './notifications';
 /** @public */
 export {
   DEFAULTS,
@@ -33,8 +32,6 @@ export {
   renderAccessibleDialog,
 } from './notifications';
 
-/** Test/host reset hook; canonical use is onGlobalReset/resetForTesting. @internal */
-export { resetNotificationsInternal } from './notifications';
 /** @public */
 export { createDialogFocusTrap } from './focus-trap';
 /** @public */

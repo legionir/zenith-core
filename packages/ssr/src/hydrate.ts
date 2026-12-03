@@ -43,6 +43,7 @@ export interface HydrationResult {
 /**
  * Deserialize state from a JSON string.
  */
+/** @public */
 export function deserializeStateFromString(serialized: string): Record<string, unknown> {
   try {
     const value: unknown = JSON.parse(serialized);
@@ -57,6 +58,7 @@ export function deserializeStateFromString(serialized: string): Record<string, u
 /**
  * Load preloaded state on client from the injected script tag.
  */
+/** @public */
 export function loadPreloadedState(): Record<string, unknown> | null {
   if (typeof document === 'undefined') return null;
   const el = document.getElementById('zenith-state');
@@ -64,6 +66,7 @@ export function loadPreloadedState(): Record<string, unknown> | null {
   return deserializeStateFromString(el.textContent || '{}');
 }
 
+/** @public */
 export function deserializeState(serializedState: unknown): Record<string, unknown> {
   const state: Record<string, unknown> = {};
 
@@ -214,10 +217,12 @@ export async function startFromSSR(
   return hydrate(root, initFn);
 }
 
+/** @public */
 export function isHydrationMode(): boolean {
   return typeof window !== 'undefined' && !!Reflect.get(window, '__ZENITH_STATE__');
 }
 
+/** @public */
 export function clearHydrationData(): void {
   if (typeof window !== 'undefined') {
     Reflect.deleteProperty(window, '__ZENITH_STATE__');

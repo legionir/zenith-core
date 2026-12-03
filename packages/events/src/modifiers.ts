@@ -23,6 +23,7 @@ import { _customModifiers, BUILTIN_MODIFIERS } from './modifier-registry';
  * #136: استخراج گزینه‌های استاندارد `AddEventListenerOptions` (`once`, `passive`, `capture`)
  * از لیست modifierهای رویداد.
  */
+/** @public */
 export function extractListenerOptions(modifiers: string[]): AddEventListenerOptions {
   return {
     once: modifiers.includes('once'),
@@ -43,6 +44,7 @@ function warnPassivePreventOnce(eventType: string): void {
 }
 
 /** For tests/HMR: forget which passive+prevent warnings were already printed. */
+/** @public */
 export function resetPassiveWarnings(): void {
   _passivePreventWarned.clear();
 }
@@ -191,6 +193,7 @@ export function applyBehaviorModifiers(
  *
  * این رویدادها همگی bubble می‌کنند و برای delegation مناسب هستند.
  */
+/** @public */
 export const DELEGATED_EVENTS = [
   'click',
   'dblclick',
@@ -217,6 +220,7 @@ export const DELEGATED_EVENTS = [
  * for document-level wheel/touch listeners, and what keeps scrolling smooth). `preventDefault()`
  * is a no-op there, so `.prevent` on these events is ignored with a one-time warning.
  */
+/** @public */
 export const PASSIVE_BY_DEFAULT_EVENTS: ReadonlySet<string> = new Set([
   'wheel',
   'touchstart',
@@ -225,6 +229,8 @@ export const PASSIVE_BY_DEFAULT_EVENTS: ReadonlySet<string> = new Set([
 ]);
 
 /** #136: events that do not bubble — observed through a capture-phase root listener only. */
+/** @public */
 export const NON_BUBBLING_EVENTS: ReadonlySet<string> = new Set(['scroll']);
 
+/** @public */
 export type DelegatedEventName = (typeof DELEGATED_EVENTS)[number];

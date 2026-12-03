@@ -10,9 +10,11 @@
 import type { Cleanup, Disposable, Readable } from '@zenith/shared';
 
 /** نام درایورهای内置 (SPEC §۲.۵). */
+/** @public */
 export type DriverName = 'local' | 'session' | 'memory' | 'indexeddb' | 'cookie';
 
 /** اینترفیس سطح پایین یک درایور (کی‌بنووردی رشته‌ای، هم‌شکل WebStorage). */
+/** @public */
 export interface StorageDriver {
   /** نام برای پیام‌ها/عیبیابی. */
   readonly name: DriverName | string;
@@ -29,6 +31,7 @@ export interface StorageDriver {
 }
 
 /** گزینه‌های کوکی (SPEC §۲.۵). HttpOnly از کلاینت ممکن نیست — docs/security هشدار می‌دهد. */
+/** @public */
 export interface CookieOptions {
   path?: string;
   domain?: string;
@@ -39,6 +42,7 @@ export interface CookieOptions {
 }
 
 /** گزینه‌های درایور IndexedDB. */
+/** @public */
 export interface IDBOptions {
   /** نام دیتابیس. @default 'zenith-storage' */
   db?: string;
@@ -46,25 +50,28 @@ export interface IDBOptions {
   store?: string;
 }
 
-/** سریال‌ساز قابل‌تزریق. @default JSON */
+/** سریال‌ساز قابل‌تزریق. @default JSON  @public */
 export interface Serializer {
   stringify(value: unknown): string;
   parse(text: string): unknown;
 }
 
-/** سیاست مدیریت quota (SPEC §۲.۵). @default 'evict-oldest' */
+/** سیاست مدیریت quota (SPEC §۲.۵). @default 'evict-oldest'  @public */
 export type QuotaPolicy = 'throw' | 'evict-oldest' | 'ignore';
 
 /** اعتبارسنج دادهٔ decoded (SPEC §۲.۵ امنیت: داده دست‌کاری‌شده پذیرفته نشود). */
+/** @public */
 export type DataValidator = ((value: unknown) => unknown) | { validate(value: unknown): unknown };
 
 /** گزینه‌های `set` per-key. */
+/** @public */
 export interface SetOptions {
   /** ttl بر حسب ms؛ 0 یا `'never'` ⇒ بدون انقضا. */
   ttl?: number | 'never';
 }
 
 /** رویداد subscribe. */
+/** @public */
 export interface StorageEventPayload<T = unknown> {
   key: string;
   value: T | undefined;
@@ -73,6 +80,7 @@ export interface StorageEventPayload<T = unknown> {
 }
 
 /** باس تزریق‌پذیر همگام‌سازی بین‌تب (پیش‌فرض: رویداد storage مرورگر؛ fake در تست). */
+/** @public */
 export interface SyncBus {
   subscribe(onMessage: (key: string, removed: boolean, localWrite: boolean) => void): Cleanup;
   publish(key: string, removed: boolean): void;
@@ -80,6 +88,7 @@ export interface SyncBus {
 }
 
 /** گزینه‌های `createStorage` (SPEC §۲.۵). */
+/** @public */
 export interface StorageOptions {
   /** @default 'local' در مرورگر، 'memory' در سرور */
   driver?: DriverName | StorageDriver;
@@ -116,6 +125,7 @@ export interface StorageOptions {
  * هویت هر record درون درایور رشته‌ای:
  * `v` نسخه، `t` زمان نوشتن (ms؛ مبنای evict-oldest)، `e` زمان انقضا (null ⇒ never)، `d` داده.
  */
+/** @public */
 export interface StorageRecord {
   v: number;
   t: number;
@@ -124,12 +134,14 @@ export interface StorageRecord {
 }
 
 /** سیگنال ذخیره‌سازی (زیرمسیر /signal و متد `storage.signal`) — ساختاری Readable. */
+/** @public */
 export interface StorageSignal<T = unknown> extends Readable<T>, Disposable {
   set(value: T): void;
   subscribe(cb: (value: T) => void): Cleanup;
 }
 
 /** قرارداد SPEC §۲.۵ — `ZenithStorage` یک `Disposable` است. */
+/** @public */
 export interface ZenithStorage extends Disposable {
   get<T = unknown>(key: string, def?: T): T | undefined;
   set<T = unknown>(key: string, options: { value: T; opts?: SetOptions }): void;
@@ -149,6 +161,7 @@ export interface ZenithStorage extends Disposable {
 }
 
 /** شکل خروجی `parsePersistAttr` (attribute zen-persist، گرامر §۰.۳). */
+/** @public */
 export interface PersistConfig {
   key: string;
   driver?: DriverName;
@@ -160,6 +173,7 @@ export interface PersistConfig {
 }
 
 /** حداقل شکل ساختاری یک store برای `persistStore` (بدون یال به L1). */
+/** @public */
 export interface PersistTarget<S = unknown> {
   readonly state: S;
   /** اشتراک تغییرات state (در @zenith/store: `store.$subscribe`). */
@@ -169,6 +183,7 @@ export interface PersistTarget<S = unknown> {
 }
 
 /** گزینه‌های `persistStore`. */
+/** @public */
 export interface PersistOptions<S = unknown> {
   /** instance هدف (پیش‌فرض: singleton `getDefaultStorage()`). */
   storage?: ZenithStorage;

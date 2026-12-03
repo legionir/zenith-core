@@ -10,6 +10,9 @@ import * as _zenith_schema from '@zenith/schema';
 // @public (undocumented)
 export const CACHE_STRATEGIES: readonly ["cacheFirst", "networkFirst", "staleWhileRevalidate", "networkOnly", "cacheOnly", "cacheThenNetwork"];
 
+// @public (undocumented)
+export type CacheStrategyName = 'cacheFirst' | 'networkFirst' | 'staleWhileRevalidate' | 'networkOnly' | 'cacheOnly' | 'cacheThenNetwork';
+
 // @public
 export function createKillSwitchScript(): string;
 
@@ -63,6 +66,15 @@ export const routeConfigOptions: _zenith_schema.DefinedOptions<RouteConfig>;
 // @public (undocumented)
 export const routeConfigSchema: Schema<RouteConfig>;
 
+// @public (undocumented)
+export interface RouteMatcher {
+    cacheName?: string;
+    method?: string;
+    strategy: CacheStrategyName;
+    timeout?: number;
+    urlPattern: RegExp | string;
+}
+
 // @public
 export const routeMatcherOptions: _zenith_schema.DefinedOptions<RouteMatcher>;
 
@@ -108,6 +120,19 @@ export interface SWController {
 }
 
 // @public (undocumented)
+export interface SWRuntimeConfig {
+    backgroundSyncQueueName?: string;
+    cachePrefix?: string;
+    cacheVersion?: number;
+    clientsClaim?: boolean;
+    defaultCacheName?: string;
+    defaultStrategy?: CacheStrategyName;
+    precache: string[];
+    routes: RouteMatcher[];
+    skipWaiting?: boolean;
+}
+
+// @public (undocumented)
 export const swRuntimeConfigOptions: _zenith_schema.DefinedOptions<SWRuntimeConfig>;
 
 // @public (undocumented)
@@ -125,7 +150,23 @@ export interface UnregisterSWOptions {
 export function updateSW(): Promise<boolean>;
 
 // @public
+export interface ZenithPluginStructural {
+    // (undocumented)
+    install: (zen: ZenLikeForSW, options?: unknown) => void;
+    // (undocumented)
+    name: string;
+}
+
+// @public
 export const zenithSWPlugin: ZenithPluginStructural;
+
+// @public
+export interface ZenLikeForSW {
+    // (undocumented)
+    action?: (name: string, handler: () => void | Promise<void>) => void;
+    // (undocumented)
+    sw?: SWController;
+}
 
 // (No @packageDocumentation comment for this package)
 

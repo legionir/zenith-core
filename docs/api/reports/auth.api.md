@@ -151,13 +151,6 @@ export interface AuthRegistry extends Disposable_2 {
     unregister(name: string): boolean;
 }
 
-// @internal
-export interface AuthRegistryOwner {
-    onDispose(cleanup: () => void): () => void;
-    // (undocumented)
-    registry: AuthRegistryStore;
-}
-
 // @public
 export interface AuthRegistryStore {
     // (undocumented)
@@ -194,7 +187,7 @@ export interface AuthTokens {
     refreshToken?: string;
 }
 
-// @public
+// @public (undocumented)
 export interface AuthUser {
     // (undocumented)
     [key: string]: unknown;
@@ -222,7 +215,7 @@ export function clearAuth(): void;
 // @public (undocumented)
 export function configureAuth(cfg: Partial<FunctionalAuthConfig>): void;
 
-// @public
+// @public (undocumented)
 export function createAuth(config: AuthConfig): Auth;
 
 // @public
@@ -256,7 +249,7 @@ export interface FunctionalAuthConfig {
     storageKey?: string;
 }
 
-// @public
+// @public (undocumented)
 export const functionalAuthConfigOptions: _zenith_schema.DefinedOptions<Required<FunctionalAuthConfig>>;
 
 // @public (undocumented)
@@ -289,7 +282,7 @@ export function getAuth(name?: string): Auth | undefined;
 // @public (undocumented)
 export function getAuthConfig(): Required<FunctionalAuthConfig>;
 
-// @public
+// @public (undocumented)
 export function getDefaultAuth(): Auth;
 
 // @public (undocumented)
@@ -338,7 +331,7 @@ export function refreshToken(): Promise<AuthTokens | null>;
 // @public (undocumented)
 export function register(data: RegisterData): Promise<User | null>;
 
-// @public
+// @public (undocumented)
 export function registerAuth(name: string, auth: Auth): () => void;
 
 // @public (undocumented)
@@ -373,10 +366,7 @@ export interface RouteGuard {
     roles?: string[];
 }
 
-// @internal
-export function setAuthRegistryOwner(resolve: () => AuthRegistryOwner): () => void;
-
-// @public
+// @public (undocumented)
 export function unregisterAuth(name: string): boolean;
 
 // @public (undocumented)

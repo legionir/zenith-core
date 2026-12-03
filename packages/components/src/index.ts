@@ -45,7 +45,7 @@ export { processComponent } from './processor';
  *
  * @public
  */
-export { loadComponent, escapeHTML } from './async-loader';
+export { loadComponent, escapeHTML, type LoadComponentOptions } from './async-loader';
 export { processAsyncComponent, type AsyncProcessChildren } from './async-component';
 /** @public */
 export {

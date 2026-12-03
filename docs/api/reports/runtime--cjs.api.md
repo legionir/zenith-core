@@ -133,12 +133,15 @@ export { ActionMetadata }
 
 export { ActionRegistry }
 
-// @public
+// @public (undocumented)
 export type AllZenithAttributes = ZenithAttributes & {
     [key: ZenBindAttribute]: string | undefined;
 };
 
 export { AnalyticsEvent }
+
+// @public
+export type AnalyticsHandler = (eventName: string, el: HTMLElement) => void | Promise<void>;
 
 export { AnalyticsInstance }
 
@@ -246,6 +249,9 @@ export { definePlugin }
 
 export { DirectiveDefinition }
 
+// @public
+export type DisposeFn = () => void;
+
 export { effect }
 
 // @public
@@ -313,39 +319,6 @@ export const hasRole: (role: string) => boolean;
 
 export { hydrate }
 
-// @public
-export function hydrateBind(el: HTMLElement, attrName: string, expr: string, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateBindExpr(el: HTMLElement, attrName: string, evalFn: CompiledExpr, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateHtml(el: HTMLElement, expr: string, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateHtmlExpr(el: HTMLElement, evalFn: CompiledExpr, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateHtmlTrusted(el: HTMLElement, expr: string, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateIf(el: HTMLElement, expr: string, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateModel(el: HTMLElement, expr: string, _context: Record<string, unknown>, state: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateShow(el: HTMLElement, expr: string, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateShowExpr(el: HTMLElement, evalFn: CompiledExpr, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateText(el: HTMLElement, expr: string, context: Record<string, unknown>): DisposeFn;
-
-// @public
-export function hydrateTextExpr(el: HTMLElement, evalFn: CompiledExpr, context: Record<string, unknown>): DisposeFn;
-
 export { HydrationMismatch }
 
 export { HydrationResult }
@@ -373,6 +346,9 @@ export { InjectionKey }
 export { isComponent }
 
 export { isDevtoolsHookInstalled }
+
+// @public
+export type IslandProcessChildren = (el: HTMLElement, context: Record<string, unknown>, itemDisposes: (() => void)[]) => void;
 
 // @public
 export function isLazyBound(el: HTMLElement, name: string): boolean;
@@ -445,6 +421,9 @@ export { LoginCredentials }
 export const logout: (notifyServer?: boolean | undefined) => Promise<void>;
 
 export { matchRoute }
+
+// @public
+export type MemoProcessChildren = (el: HTMLElement, context: Record<string, unknown>, itemDisposes: (() => void)[]) => void;
 
 export { navigate }
 
@@ -593,6 +572,12 @@ export { routeSignal }
 
 export { RouteState }
 
+// @public
+export type RouteStateProvider = () => {
+    path: string;
+    params: Record<string, string>;
+} | undefined;
+
 export { RuntimeCorePlugin }
 
 export { sanitizeHTML }
@@ -645,6 +630,15 @@ export { useId }
 export { User }
 
 // @public
+export interface VirtualProcessChildren {
+    // (undocumented)
+    (itemEl: HTMLElement, options: {
+        localContext: Record<string, unknown>;
+        itemDisposes: (() => void)[];
+    }): void;
+}
+
+// @public
 export function walkAndBind(root: HTMLElement, state: Record<string, unknown>): () => void;
 
 // @public
@@ -654,6 +648,57 @@ export const Zen: ZenApi;
 export const ZEN_START_OPTIONS_DEFAULTS: ZenStartOptions;
 
 // @public
+export interface ZenApi {
+    // @internal (undocumented)
+    __injectCloakStyle(): boolean;
+    // @internal (undocumented)
+    __removeCloakStyle(): void;
+    // (undocumented)
+    action: ReturnType<typeof Object.assign<typeof registerAction, {
+        register: typeof registerAction;
+        unregister: typeof unregisterAction;
+        has: typeof hasAction;
+        clear: typeof clearActions;
+        list: typeof listActions;
+        getMeta: typeof getActionMeta;
+    }>>;
+    // (undocumented)
+    alert: typeof notificationsAPI.alert;
+    // (undocumented)
+    auth: typeof auth;
+    // (undocumented)
+    cloakCSS(): string;
+    // (undocumented)
+    confirm: typeof notificationsAPI.confirm;
+    // (undocumented)
+    flushSync: () => void;
+    // (undocumented)
+    getErrors: typeof getErrorHistory;
+    // (undocumented)
+    navigate: typeof navigate;
+    // (undocumented)
+    notify: typeof notificationsAPI.notify;
+    // (undocumented)
+    onError: typeof onError_2;
+    // (undocumented)
+    perf: ZenPerf;
+    // (undocumented)
+    plugins(): string[];
+    // (undocumented)
+    reportError: (message: string, options?: Partial<ZenithError_2>) => void;
+    // (undocumented)
+    route: typeof routeSignal;
+    // (undocumented)
+    start(root: HTMLElement, state?: Record<string, unknown>, options?: ZenStartOptions): void;
+    // (undocumented)
+    stop(root: HTMLElement): void;
+    // (undocumented)
+    toasts: typeof notificationsAPI.toasts;
+    // (undocumented)
+    use(plugin: ZenithPlugin, options?: unknown): ZenApi;
+}
+
+// @public (undocumented)
 export type ZenBindAttribute = `zen-bind:${string}`;
 
 // @public

@@ -5,16 +5,15 @@ import {
   signal,
   computed,
   effect,
-  registerStateInstance,
-  resetStateInstanceTrackingForTesting,
   getErrorHistory,
   clearErrorHistory,
 } from '../../packages/state/src/index.ts';
 import {
-  flushSync,
-  registerSchedulerInstance,
-  resetSchedulerInstanceTrackingForTesting,
-} from '../../packages/scheduler/src/index.ts';
+  registerStateInstance,
+  resetStateInstanceTrackingForTesting,
+} from '../../packages/state/src/internal.ts';
+import { flushSync, registerSchedulerInstance } from '../../packages/scheduler/src/index.ts';
+import { resetSchedulerInstanceTrackingForTesting } from '../../packages/scheduler/src/internal.ts';
 import { createForm } from '../../packages/form/src/index.ts';
 import { defineStore } from '../../packages/store/src/index.ts';
 import { createSuspense } from '../../packages/suspense/src/index.ts';

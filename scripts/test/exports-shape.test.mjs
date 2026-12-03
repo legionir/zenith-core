@@ -91,6 +91,15 @@ describe('exports-shape: the subpath table is the single source', () => {
     expect(subpathExports('@zenith/state')).toEqual({
       './internal': entryFor('internal', { dual: true }),
     });
+    // #56: زیرمسیرهای internal تازه (auth/cache/…) روی ریشهٔ dual هم
+    // تخت‌اند (ESM-only) — مثل ssr/expressions که از پیش تخت بودند؛ فقط
+    // errors/state به‌خاطر سازگاری CJS قدیمی dual مانده‌اند.
+    expect(subpathExports('@zenith/auth')).toEqual({
+      './internal': entryFor('internal', { dual: false }),
+    });
+    expect(subpathExports('@zenith/cache')).toEqual({
+      './internal': entryFor('internal', { dual: false }),
+    });
     // #57: ./program هم dual است (ورودی اصلی cli هم dual است) —
     // مصرف‌کننده بدون side-effectِ runCli به createProgram می‌رسد.
     expect(subpathExports('@zenith/cli')).toEqual({
@@ -195,8 +204,9 @@ describe('standardize-packages: subpaths are regenerated, never inherited', () =
       // NOTE: the fixture must use a package with genuinely no tabled subpaths.
       // @zenith/errors used to be here, but PUBLIC_SUBPATHS (the single source
       // of truth, asserted above) tables './internal' for it, so standardizing
-      // errors must add './internal' — @zenith/cache has no tabled subpaths.
-      const dir = fixturePackage('@zenith/cache', {
+      // errors must add './internal' — @zenith/cache used to be the example,
+      // but #56 tables './internal' for it too, so @zenith/a11y is used now.
+      const dir = fixturePackage('@zenith/a11y', {
         '.': { types: './dist/index.d.ts', import: './dist/index.js', default: './dist/index.js' },
       });
       standardizePackages(join(tmp, 'packages'), '1.4.0');

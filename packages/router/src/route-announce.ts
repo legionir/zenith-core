@@ -120,6 +120,7 @@ export function announceRouteChange(
 /**
  * #98 (WCAG 2.2 AA): همگام‌سازی خودکار `aria-current="page"` روی لینک‌های فعال.
  */
+/** @public */
 export function syncActiveRouteLinks(
   currentPath: string,
   root: ParentNode | undefined = typeof document !== 'undefined' ? document : undefined,

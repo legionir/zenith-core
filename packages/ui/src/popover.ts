@@ -5,6 +5,8 @@ import { signal, untrack } from '@zenith/state';
 import type { Cleanup, MaybeReactive } from '@zenith/shared';
 import { createReservedError } from '@zenith/errors';
 import { computePosition, autoUpdate, type ComputePositionOptions } from './position';
+/** @public */
+export type { ComputePositionOptions, Placement } from './position';
 import {
   ownership,
   cleanupScope,

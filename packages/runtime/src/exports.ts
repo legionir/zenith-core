@@ -140,11 +140,11 @@ export { processPersist } from './directives/persist';
  *  - processDatePicker:     Persian (Jalali) date picker web component.
  */
 /** @public */
-export { processMemo } from './directives/memo';
+export { processMemo, type MemoProcessChildren } from './directives/memo';
 /** @public */
-export { processIsland } from './directives/island';
+export { processIsland, type IslandProcessChildren } from './directives/island';
 /** @public */
-export { processVirtualRepeat } from './directives/virtual-repeat';
+export { processVirtualRepeat, type VirtualProcessChildren } from './directives/virtual-repeat';
 /** @public */
 export { processStatefulButton } from './directives/stateful-button';
 /** @public */
@@ -154,6 +154,7 @@ export {
   configureAnalytics,
   setAnalyticsConsent,
   type LegacyAnalyticsOptions,
+  type AnalyticsHandler,
 } from './directives/track';
 export { processDatePicker } from './directives/date-picker';
 
@@ -186,24 +187,17 @@ export {
  * The Hydration Engine attaches reactive effects to existing SSR-rendered
  * DOM nodes without rebuilding them, eliminating the flicker that comes
  * from innerHTML rewrites during hydration.
+ *
+ * #56: the granular hydrate* helpers live in `@zenith/runtime/internal`.
  */
 export {
   createHydrator,
-  hydrateText,
-  hydrateTextExpr,
-  hydrateHtml,
-  hydrateHtmlExpr,
-  hydrateHtmlTrusted,
-  hydrateShow,
-  hydrateShowExpr,
-  hydrateIf,
-  hydrateBind,
-  hydrateBindExpr,
-  hydrateModel,
   hasHydrationMarkers,
   countHydrationMarkers,
   type Hydrator,
 } from './hydrate';
+/** @public */
+export type { DisposeFn } from './hydration-types';
 
 /**
  * Re-export DevTools API (فاز ۱۰).
@@ -235,7 +229,7 @@ export {
  * Re-export Context API (برای dependency injection).
  * @public
  */
-export { setRouteSignalProvider } from './context';
+export { setRouteSignalProvider, type RouteStateProvider } from './context';
 
 /**
  * FEATURE (v0.6.0): Re-export Custom Directive Registry API از walker.

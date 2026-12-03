@@ -1,6 +1,7 @@
 import { s, defineOptions } from '@zenith/schema';
 import type { AuthConfig, FunctionalAuthConfig } from './types';
 
+/** @public */
 export const authConfigOptions = defineOptions<Required<AuthConfig>>(
   'AuthConfig',
   s.object({
@@ -30,8 +31,11 @@ export const authConfigOptions = defineOptions<Required<AuthConfig>>(
   }),
 );
 
+/** @public */
 export const AUTH_CONFIG_DEFAULTS = authConfigOptions.DEFAULTS;
+/** @public */
 export const authConfigSchema = authConfigOptions.schema;
+/** @public */
 export const resolveAuthConfig = (config: unknown): Required<AuthConfig> => {
   const resolved = authConfigOptions.resolve(config);
   return { ...resolved, headers: { ...resolved.headers } };
@@ -42,6 +46,7 @@ export const FUNCTIONAL_STORAGE_KEY = 'zenith_auth_tokens';
 /**
  * #52 — Schema و پیش‌فرض‌های فریزشده برای `FunctionalAuthConfig` در مرز ورودی.
  */
+/** @public */
 export const functionalAuthConfigOptions = defineOptions<Required<FunctionalAuthConfig>>(
   'FunctionalAuthConfig',
   s.object({
@@ -69,7 +74,10 @@ export const functionalAuthConfigOptions = defineOptions<Required<FunctionalAuth
   }),
 );
 
+/** @public */
 export const FUNCTIONAL_AUTH_CONFIG_DEFAULTS = functionalAuthConfigOptions.DEFAULTS;
+/** @public */
 export const functionalAuthConfigSchema = functionalAuthConfigOptions.schema;
+/** @public */
 export const resolveFunctionalAuthConfig = (cfg?: unknown): Required<FunctionalAuthConfig> =>
   functionalAuthConfigOptions.resolve(cfg);

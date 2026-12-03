@@ -7,6 +7,7 @@ import { isRTL } from './jalali-compat';
 
 // ── #100: Comprehensive RTL, Logical Direction & Bidirectional Intl Helpers ──
 
+/** @public */
 export const RTL_LOCALES: readonly string[] = /* @__PURE__ */ Object.freeze([
   'fa',
   'ar',
@@ -26,6 +27,7 @@ const LTR_STRONG_CHAR_RE = /[A-Za-z\u00C0-\u02B8\u0370-\u052F]/;
 /**
  * #100: تشخیص جهت متن بر اساس اولین کاراکتر قوی یونیکد (UAX #9 `dir="auto"`).
  */
+/** @public */
 export function detectTextDirection(text: string): 'rtl' | 'ltr' | 'auto' {
   for (const ch of text) {
     if (RTL_STRONG_CHAR_RE.test(ch)) return 'rtl';
@@ -37,6 +39,7 @@ export function detectTextDirection(text: string): 'rtl' | 'ltr' | 'auto' {
 /**
  * #100: تشخیص جهت زبان/locale یا متن (`'rtl' | 'ltr'`).
  */
+/** @public */
 export function getDirection(localeOrText?: string): 'rtl' | 'ltr' {
   if (localeOrText) {
     const trimmed = localeOrText.trim();
@@ -52,6 +55,7 @@ export function getDirection(localeOrText?: string): 'rtl' | 'ltr' {
 /**
  * #100: اعمال `lang` و `dir` روی `document.documentElement` برای همگام‌سازی کامل RTL/LTR.
  */
+/** @public */
 export function applyDocumentDirection(locale: string, doc?: Document): 'rtl' | 'ltr' {
   const dir = getDirection(locale);
   const targetDoc = doc ?? (typeof document !== 'undefined' ? document : undefined);
@@ -67,6 +71,7 @@ export function applyDocumentDirection(locale: string, doc?: Document): 'rtl' | 
  * (`U+2066 LRI`، `U+2067 RLI`، `U+2068 FSI` و `U+2069 PDI`) برای جلوگیری از
  * به‌هم‌ریختگی ترتیب اعداد، شماره تلفن، URL، قیمت و کد لاتین در متن فارسی/عربی.
  */
+/** @public */
 export function isolateBidi(text: string, dir: 'rtl' | 'ltr' | 'auto' = 'auto'): string {
   const prefix = dir === 'ltr' ? '\u2066' : dir === 'rtl' ? '\u2067' : '\u2068';
   return `${prefix}${text}\u2069`;
@@ -76,6 +81,7 @@ export function isolateBidi(text: string, dir: 'rtl' | 'ltr' | 'auto' = 'auto'):
  * #100: محاسبهٔ گام حرکت افقی کلیدهای جهت‌نما (`ArrowLeft` / `ArrowRight`)
  * مطابق WAI-ARIA APG در محیط‌های LTR و RTL.
  */
+/** @public */
 export function resolveHorizontalStep(key: string, dir: 'rtl' | 'ltr' = 'ltr'): -1 | 0 | 1 {
   if (key === 'ArrowRight') return dir === 'rtl' ? -1 : 1;
   if (key === 'ArrowLeft') return dir === 'rtl' ? 1 : -1;
@@ -85,6 +91,7 @@ export function resolveHorizontalStep(key: string, dir: 'rtl' | 'ltr' = 'ltr'): 
 /**
  * #100: نگاشت ویژگی‌های فیزیکی CSS به ویژگی‌های منطقی (CSS Logical Properties).
  */
+/** @public */
 export const LOGICAL_CSS_MAP: Readonly<Record<string, string>> = /* @__PURE__ */ Object.freeze({
   'margin-left': 'margin-inline-start',
   'margin-right': 'margin-inline-end',
@@ -104,6 +111,7 @@ export const LOGICAL_CSS_MAP: Readonly<Record<string, string>> = /* @__PURE__ */
  * #100: تبدیل خودکار استایل‌های فیزیکی افقی (`margin-left`, `padding-right`, `left`, `text-align: left/right`)
  * به معادل‌های CSS Logical Properties برای سازگاری کامل با RTL/LTR.
  */
+/** @public */
 export function toLogicalCss(cssText: string): string {
   let out = cssText;
   for (const [physical, logical] of Object.entries(LOGICAL_CSS_MAP)) {

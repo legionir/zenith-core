@@ -7,6 +7,20 @@
 import { MaybeReactive } from '@zenith/shared';
 import * as _zenith_schema from '@zenith/schema';
 
+// @public (undocumented)
+export interface ComputePositionOptions {
+    // (undocumented)
+    arrow?: HTMLElement;
+    // (undocumented)
+    flip?: boolean;
+    // (undocumented)
+    offset?: number;
+    // (undocumented)
+    placement?: Placement;
+    // (undocumented)
+    shift?: boolean;
+}
+
 // @public
 export function createPopover(el: HTMLElement, input?: PopoverOptions): {
     open: () => void;
@@ -18,6 +32,9 @@ export function createPopover(el: HTMLElement, input?: PopoverOptions): {
     };
     dispose: () => void;
 };
+
+// @public
+export type Placement = 'top' | 'bottom' | 'left' | 'right' | 'top-start' | 'top-end' | 'bottom-start' | 'bottom-end' | 'left-start' | 'left-end' | 'right-start' | 'right-end';
 
 // @public (undocumented)
 export interface PopoverConfig extends ComputePositionOptions, UITransitionConfig {

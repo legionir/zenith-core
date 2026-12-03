@@ -35,6 +35,8 @@ import { sanitizeHTML } from '@zenith/security';
  * @param el    عنصر.
  * @param expr  Expression دسترسی (مثل "users:delete" یا "any:a,b").
  * @returns تابع dispose.
+ 
+ * @public
  */
 export function processPermission(el: HTMLElement, expr: string): () => void {
   // FIX (v1.2.3): جایگزینی `display:none` با DOM removal واقعی.
@@ -110,6 +112,8 @@ export function processPermission(el: HTMLElement, expr: string): () => void {
  * @param el    عنصر.
  * @param expr  Expression role (مثل "admin" یا "any:admin,editor").
  * @returns تابع dispose.
+ 
+ * @public
  */
 export function processRole(el: HTMLElement, expr: string): () => void {
   // FIX (v1.2.3): جایگزینی `display:none` با DOM removal واقعی (همانند processPermission).

@@ -7,7 +7,7 @@
 import { ReadonlySignal } from '@zenith/state';
 import { Signal } from '@zenith/state';
 
-// @public
+// @public (undocumented)
 export function createVirtualList<T>(options: VirtualListOptions<T>): VirtualListApi<T>;
 
 // @public

@@ -11,10 +11,12 @@ import type { Flags } from './flags';
 
 let activeFlags: Flags | null = null;
 
+/** @public */
 export function setActiveFlags(flags: Flags | null): void {
   activeFlags = flags;
 }
 
+/** @public */
 export function getActiveFlags(): Flags | null {
   return activeFlags;
 }
@@ -29,6 +31,7 @@ function parseBoolAttr(el: HTMLElement, name: string, fallback: boolean): boolea
  * #168: `zen-flag="name"` — نمایش/پنهان واکنشی بر اساس flag.
  * `zen-flag-else` به‌صورت template در کنار عنصر نمایش fallback می‌دهد.
  */
+/** @public */
 export function processFlag(el: HTMLElement, expr: string): () => void {
   const flags = activeFlags;
   if (!flags) return () => {};
@@ -64,6 +67,7 @@ export function processFlag(el: HTMLElement, expr: string): () => void {
 /**
  * #168: `zen-flag-variant="name:expected"` — نمایش وقتی variant برابر expected است.
  */
+/** @public */
 export function processFlagVariant(el: HTMLElement, expr: string): () => void {
   const flags = activeFlags;
   if (!flags) return () => {};

@@ -9,6 +9,7 @@
 
 import { createReservedError } from '@zenith/errors';
 
+/** @public */
 export interface JwtClaims {
   iss?: string;
   aud?: string | string[];
@@ -20,6 +21,7 @@ export interface JwtClaims {
   [key: string]: unknown;
 }
 
+/** @public */
 export interface JwtVerifyOptions {
   issuer?: string;
   audience: string;
@@ -41,6 +43,7 @@ function decodeSegment(seg: string): Uint8Array {
   return bytes;
 }
 
+/** @public */
 export function parseJwt(token: string): { header: Record<string, unknown>; claims: JwtClaims } {
   const parts = token.split('.');
   if (parts.length !== 3) {
@@ -55,6 +58,7 @@ export function parseJwt(token: string): { header: Record<string, unknown>; clai
   }
 }
 
+/** @public */
 export function validateClaims(claims: JwtClaims, opts: JwtVerifyOptions): void {
   const now = Math.floor((opts.now ?? Date.now()) / 1000);
   const skew = opts.clockSkew ?? 60;
@@ -157,6 +161,7 @@ function jwkToCryptoKey(jwk: JsonWebKey, alg: string): Promise<CryptoKey> {
  * اعتبارسنجی کامل id_token با JWKS.
  * اگر jwksUri داده نشود (فقط در flow‌های ضعیف legacy) فقط claim validation انجام می‌شود — در prod توصیه نمی‌شود.
  */
+/** @public */
 export async function verifyIdToken(
   idToken: string,
   opts: JwtVerifyOptions & { fetchImpl?: typeof fetch },

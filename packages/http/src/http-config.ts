@@ -112,6 +112,7 @@ export function mergeAndValidateHttpOptions(
  * idempotent است که مقدار قبلی defaultConfig را بازمی‌گرداند.
  * #52: اعتبارسنجی در مرز ورودی با `httpRequestOptions`.
  */
+/** @public */
 export function setHttpConfig(config: Partial<HttpRequestOptions>): () => void {
   const next = mergeAndValidateHttpOptions(defaultConfig, config);
   const previous = defaultConfig;
@@ -127,6 +128,7 @@ export function setHttpConfig(config: Partial<HttpRequestOptions>): () => void {
 /**
  * Get current default HTTP configuration
  */
+/** @public */
 export function getHttpConfig(): HttpRequestOptions {
   return { ...defaultConfig };
 }

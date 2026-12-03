@@ -10,6 +10,7 @@
 import ts from 'typescript';
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
+import { declarationTagNames, RELEASE_LEVELS } from './release-tags.mjs';
 
 function* walk(dir) {
   for (const name of readdirSync(dir)) {
@@ -100,5 +101,145 @@ export function restoreTypeOnlyReexports(bundledText, typeOnly) {
   }
   let out = bundledText;
   for (const pos of edits.sort((a, b) => b - a)) out = `${out.slice(0, pos)}type ${out.slice(pos)}`;
+  return out;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// #56 — rollup-plugin-dts also DROPS the JSDoc on re-export statements: the
+// release tag the author wrote above `export * as ns from '…'` (or above
+// `export { expect }` re-exporting a third-party name) never reaches the
+// bundled `.d.ts`, so api-extractor reports `ae-missing-release-tag` for a
+// symbol that IS tagged in source — and the declaration-surface audit can
+// never classify it, because a namespace / third-party re-export has no
+// declaration of its own to carry the tag. `restoreReexportReleaseTags`
+// puts the tag back using the pre-bundle sources as the source of truth,
+// exactly like `restoreTypeOnlyReexports` does for the `type` modifier.
+//
+// Only names that CANNOT be classified via their declaration are collected:
+//   - namespace re-exports (`export * as ns`, or `export { ns }` where `ns`
+//     is a namespace import), and
+//   - re-exports from non-workspace (third-party) modules, whose declarations
+//     live outside the repo and cannot carry a tag.
+// Workspace named re-exports are classified by the declaration's own tag;
+// restoring the barrel tag there could contradict it (e.g. a barrel
+// `@internal` over a `@public` declaration), so they are left alone.
+// ─────────────────────────────────────────────────────────────────────────────
+
+const isWorkspaceSpecifier = (spec) =>
+  spec === 'zenith' || spec.startsWith('@zenith/') || spec.startsWith('.') || spec.startsWith('/');
+
+/** Exported name → release tag, for names classifiable only via the re-export statement. */
+export function collectReexportReleaseTags(scratchDir) {
+  const tags = new Map();
+  const setTag = (name, tag) => {
+    if (!tags.has(name)) tags.set(name, tag);
+  };
+  const files = [...walk(scratchDir)].sort();
+  for (const file of files) {
+    const sf = ts.createSourceFile(file, readFileSync(file, 'utf8'), ts.ScriptTarget.Latest, true);
+    const starImports = new Set();
+    const namedImports = new Map(); // local name → module specifier
+    for (const stmt of sf.statements) {
+      if (
+        !ts.isImportDeclaration(stmt) ||
+        !stmt.moduleSpecifier ||
+        !ts.isStringLiteral(stmt.moduleSpecifier)
+      )
+        continue;
+      const mod = stmt.moduleSpecifier.text;
+      const bindings = stmt.importClause?.namedBindings;
+      if (bindings && ts.isNamespaceImport(bindings)) starImports.add(bindings.name.text);
+      else if (bindings && ts.isNamedImports(bindings))
+        for (const el of bindings.elements) namedImports.set(el.name.text, mod);
+      if (stmt.importClause?.name) namedImports.set(stmt.importClause.name.text, mod);
+    }
+    for (const stmt of sf.statements) {
+      if (!ts.isExportDeclaration(stmt)) continue;
+      const found = declarationTagNames(stmt, sf).filter((tag) => RELEASE_LEVELS.includes(tag));
+      if (found.length !== 1) continue; // untagged, or conflicting: not ours to restore
+      const tag = found[0];
+      const mod =
+        stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier)
+          ? stmt.moduleSpecifier.text
+          : null;
+      if (stmt.exportClause && ts.isNamespaceExport(stmt.exportClause)) {
+        setTag(stmt.exportClause.name.text, tag); // `export * as ns from 'm'`
+        continue;
+      }
+      if (!stmt.exportClause || !ts.isNamedExports(stmt.exportClause)) continue;
+      for (const el of stmt.exportClause.elements) {
+        const exported = el.name.text;
+        const local = (el.propertyName ?? el.name).text;
+        if (mod === null) {
+          // `export { ns }` — only when `ns` itself comes from an import
+          // (namespace import, or named import from a third-party module).
+          // A locally declared name is classified by its own declaration.
+          if (starImports.has(local)) setTag(exported, tag);
+          else if (namedImports.has(local) && !isWorkspaceSpecifier(namedImports.get(local)))
+            setTag(exported, tag);
+        } else if (!isWorkspaceSpecifier(mod)) {
+          setTag(exported, tag);
+        }
+      }
+    }
+  }
+  return tags;
+}
+
+/** Re-attach `/** @tag *\/` above the matching bundled re-export statements. */
+export function restoreReexportReleaseTags(bundledText, tags) {
+  if (!tags.size) return bundledText;
+  const sf = ts.createSourceFile('bundle.d.ts', bundledText, ts.ScriptTarget.Latest, true);
+  // Names the bundle imports (namespace or named): local name → true.
+  const imported = new Set();
+  for (const stmt of sf.statements) {
+    if (
+      !ts.isImportDeclaration(stmt) ||
+      !stmt.moduleSpecifier ||
+      !ts.isStringLiteral(stmt.moduleSpecifier)
+    )
+      continue;
+    const bindings = stmt.importClause?.namedBindings;
+    if (bindings && ts.isNamespaceImport(bindings)) imported.add(bindings.name.text);
+    else if (bindings && ts.isNamedImports(bindings))
+      for (const el of bindings.elements) imported.add(el.name.text);
+    if (stmt.importClause?.name) imported.add(stmt.importClause.name.text);
+  }
+  const edits = [];
+  for (const stmt of sf.statements) {
+    if (!ts.isExportDeclaration(stmt)) continue;
+    const mod =
+      stmt.moduleSpecifier && ts.isStringLiteral(stmt.moduleSpecifier)
+        ? stmt.moduleSpecifier.text
+        : null;
+    let tag = null;
+    if (stmt.exportClause && ts.isNamespaceExport(stmt.exportClause)) {
+      tag = tags.get(stmt.exportClause.name.text) ?? null;
+    } else if (stmt.exportClause && ts.isNamedExports(stmt.exportClause)) {
+      const names = stmt.exportClause.elements.map((el) => el.name.text);
+      const found = names.map((name) => tags.get(name));
+      if (found.some((t) => t === undefined)) continue;
+      if (new Set(found).size !== 1) continue; // mixed tags: leave for a human
+      if (mod === null) {
+        // `export { a, b };` — every name must come from an import, never
+        // from a local declaration (whose own tag governs it).
+        const locals = stmt.exportClause.elements.map((el) => (el.propertyName ?? el.name).text);
+        if (!locals.every((name) => imported.has(name))) continue;
+      } else if (isWorkspaceSpecifier(mod)) {
+        continue; // workspace named re-exports: declaration tag governs
+      }
+      tag = found[0];
+    } else {
+      continue;
+    }
+    if (tag === null || tag === undefined) continue;
+    // Never duplicate a doc comment the bundler did preserve.
+    const trivia = bundledText.slice(stmt.pos, stmt.getStart(sf));
+    if (/\/\*\*/.test(trivia)) continue;
+    edits.push({ pos: stmt.getStart(sf), tag });
+  }
+  let out = bundledText;
+  for (const { pos, tag } of edits.sort((a, b) => b.pos - a.pos))
+    out = `${out.slice(0, pos)}/** @${tag} */\n${out.slice(pos)}`;
   return out;
 }

@@ -39,16 +39,15 @@ import { scheduleEffect } from './scheduler-schedule';
 import { Priority, type PriorityInput } from './scheduler-priority';
 
 export { Priority, type PriorityInput } from './scheduler-priority';
-export {
-  registerSchedulerInstance,
-  resetSchedulerInstanceTrackingForTesting,
-} from './scheduler-state';
+export { registerSchedulerInstance } from './scheduler-state';
 export * from './scheduler-schedule';
 
 /**
  * @deprecated #117 — یک نام مبنا برای ثبت Effect: `scheduleEffect`.
  * `schedule` تنها یک alias سازگار است که یک‌بار ZEN-DEPR-025 هشدار می‌دهد و
  * به `scheduleEffect` delegate می‌کند (حذف در ۲.۰ — DEC-026).
+ 
+ * @public
  */
 export function schedule(
   effectFn: () => void,

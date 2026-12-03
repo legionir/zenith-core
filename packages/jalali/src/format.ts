@@ -19,16 +19,19 @@ import {
 } from './types';
 
 /** رقم‌های لاتین → فارسی. */
+/** @public */
 export function toPersianDigits(v: number | string): string {
   return String(v).replace(/[0-9]/g, (d) => '۰۱۲۳۴۵۶۷۸۹'.charAt(Number(d)));
 }
 
 /** رقم‌های لاتین → عربی. */
+/** @public */
 export function toArabicDigits(v: number | string): string {
   return String(v).replace(/[0-9]/g, (d) => '٠١٢٣٤٥٦٧٨٩'.charAt(Number(d)));
 }
 
 /** رقم‌های فارسی/عربی → لاتین (نرمال‌سازی ورودی). */
+/** @public */
 export function toLatinDigits(v: number | string): string {
   return String(v)
     .replace(/[۰-۹]/g, (d) => String('۰۱۲۳۴۵۶۷۸۹'.indexOf(d)))
@@ -42,6 +45,7 @@ function applyDigits(s: string, mode: 'latin' | 'persian' | 'arabic'): string {
 }
 
 /** نام ماه جلالی (۱..۱۲). */
+/** @public */
 export function monthName(
   jm: number,
   options?: { locale?: 'fa' | 'en'; style?: 'long' | 'short' },
@@ -57,6 +61,7 @@ export function monthName(
 }
 
 /** نام روز هفته؛ ایندکس ۰ = شنبه (قرارداد تقویم ایرانی). */
+/** @public */
 export function weekdayName(
   i: number,
   options?: { locale?: 'fa' | 'en'; style?: 'long' | 'short' },
@@ -71,6 +76,7 @@ export function weekdayName(
 }
 
 /** ایندکس روز هفته (۰=شنبه) از JDN. JDN 2451545 (=2000-01-01) شنبه بود ⇒ (jdn+2)%7. */
+/** @public */
 export function weekdayIndexFromJdn(jdn: number): number {
   return (((jdn + 2) % 7) + 7) % 7;
 }
@@ -122,6 +128,8 @@ function scanFormat(fmt: string): Array<{ token: string } | { literal: string }>
  * @param fmt قالب (پیش‌فرض `YYYY/MM/DD`)
  * @param options رقم/locale/منطقهٔ زمانی
  * @throws ZEN-1302 قالب نامعتبر؛ ZEN-1301 خارج از بازه؛ ZEN-1303 ورودی نامعتبر
+ 
+ * @public
  */
 export function formatJalali(
   date: Date | string | JalaliParts,
@@ -210,6 +218,7 @@ function timeFields(date: Date | null, opts: JalaliOptions): { h: number; mi: nu
  * می‌شوند. با `fmt`، ترتیب و جداکننده‌ها باید دقیقاً بخوان بخورند (ناسازگاری ⇒
  * ZEN-1302). توکن‌های نامی/زمانی در پارس پشتیبانی نمی‌شوند (ZEN-1302).
  */
+/** @public */
 export function parseJalali(str: string, fmt?: string, options?: JalaliOptions): JalaliParts {
   const opts = mergeOptions(DEFAULTS as JalaliOptions, options);
   const ascii = toLatinDigits(str.trim());

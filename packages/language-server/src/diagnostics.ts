@@ -18,7 +18,12 @@
  */
 import { scanZenithAttributes } from './analysis.js';
 import { analyzeTemplateTypes, type TemplateStateTypes } from '@zenith/compiler';
-import { closestDirectiveName, directiveBaseName, isKnownDirective, KNOWN_DIRECTIVES } from './directives.js';
+import {
+  closestDirectiveName,
+  directiveBaseName,
+  isKnownDirective,
+  KNOWN_DIRECTIVES,
+} from './directives.js';
 import { lspPositionAt } from './documents.js';
 import type { LspDiagnostic, LspDocumentUri } from './types.js';
 import { LSP_DIAGNOSTIC_SEVERITY, LSP_DIAGNOSTIC_TAG } from './types.js';
@@ -65,7 +70,9 @@ export interface ZenithDiagnosticData {
  *
  * @public
  */
-export const DEPRECATED_IDENTIFIER_RENAMES: Readonly<Record<string, { code: string; replacement: string }>> = {
+export const DEPRECATED_IDENTIFIER_RENAMES: Readonly<
+  Record<string, { code: string; replacement: string }>
+> = {
   processVirtualList: { code: 'ZEN-DEPR-001', replacement: 'createVirtualList' },
   clearCache: { code: 'ZEN-DEPR-005', replacement: 'clearHttpCache' },
   registerCache: { code: 'ZEN-DEPR-042', replacement: 'registerDevtoolsCache' },
@@ -89,7 +96,7 @@ export function computeDiagnostics(
   text: string,
   options?: ZenithDiagnosticsOptions & { uri?: LspDocumentUri },
 ): LspDiagnostic[];
-/** @deprecated Use computeDiagnostics(text, { ...options, uri }) (removal in 2.0). */
+/** @deprecated Use computeDiagnostics(text, { ...options, uri }) (removal in 2.0).  @public */
 export function computeDiagnostics(
   text: string,
   uri?: LspDocumentUri,
@@ -100,7 +107,8 @@ export function computeDiagnostics(
   uriOrOptions?: LspDocumentUri | (ZenithDiagnosticsOptions & { uri?: LspDocumentUri }),
   legacyOptions?: ZenithDiagnosticsOptions,
 ): LspDiagnostic[] {
-  const options = typeof uriOrOptions === 'object' && uriOrOptions !== null ? uriOrOptions : legacyOptions;
+  const options =
+    typeof uriOrOptions === 'object' && uriOrOptions !== null ? uriOrOptions : legacyOptions;
   const uri = typeof uriOrOptions === 'string' ? uriOrOptions : uriOrOptions?.uri;
   const strict = options?.strict === true;
   void uri;

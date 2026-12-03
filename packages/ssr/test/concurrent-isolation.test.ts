@@ -8,10 +8,13 @@ import {
   registerServerComponent,
   getServerComponent,
   clearServerComponents,
+} from '@zenith/ssr';
+// #56: the ALS/host-integration surface moved to `@zenith/ssr/internal`.
+import {
   createAsyncContextStore,
   isAsyncLocalStorageAvailable,
   getSSRRuntimeEnv,
-} from '@zenith/ssr';
+} from '@zenith/ssr/internal';
 
 describe('@zenith/ssr concurrent isolation & Edge runtime (#92)', () => {
   it('isolates 100 concurrent SSR requests across state, route, components, serverComponents, actions, and locale without leakage', async () => {

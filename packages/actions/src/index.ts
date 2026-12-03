@@ -26,11 +26,14 @@ export {
   action,
 } from './default-registry';
 
-/** SSR store wiring; canonical home is host integration. @internal */
+/** SSR store wiring; canonical home is host integration. @public */
 export { setActionRegistryStore } from './default-registry';
 
 /** @public */
 export { ActionRegistry, DEFAULTS } from './registry';
+
+/** @public */
+export type { ActionRegisterOptions } from './registry';
 
 /** @public */
 export type { ActionContext, ActionFn, ActionMetadata, ActionMiddleware } from './types';

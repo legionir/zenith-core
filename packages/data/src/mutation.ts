@@ -6,6 +6,7 @@
 import { signal, type Signal } from '@zenith/state';
 import { deprecate } from '@zenith/errors';
 
+/** @public */
 export interface MutationOptions<TData = unknown, TVariables = void, TError = Error> {
   fn: (variables: TVariables) => Promise<TData>;
   onSuccess?: (data: TData, variables: TVariables) => void | Promise<void>;
@@ -17,11 +18,13 @@ export interface MutationOptions<TData = unknown, TVariables = void, TError = Er
   ) => void | Promise<void>;
 }
 
+/** @public */
 export type LegacyMutationCallbacks<TData = unknown, TVariables = void, TError = Error> = Omit<
   MutationOptions<TData, TVariables, TError>,
   'fn'
 >;
 
+/** @public */
 export interface MutationController<TData = unknown, TVariables = void, TError = Error> {
   data: Signal<TData | undefined>;
   error: Signal<TError | null>;
@@ -30,10 +33,11 @@ export interface MutationController<TData = unknown, TVariables = void, TError =
   reset: () => void;
 }
 
+/** @public */
 export function createMutation<TData = unknown, TVariables = void, TError = Error>(
   options: MutationOptions<TData, TVariables, TError>,
 ): MutationController<TData, TVariables, TError>;
-/** @deprecated Use `createMutation({ fn, ...options })` instead (#55, ZEN-DEPR-035). */
+/** @deprecated Use `createMutation({ fn, ...options })` instead (#55, ZEN-DEPR-035).  @public */
 export function createMutation<TData = unknown, TVariables = void, TError = Error>(
   fn: (variables: TVariables) => Promise<TData>,
   options?: LegacyMutationCallbacks<TData, TVariables, TError>,
