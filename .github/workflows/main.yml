@@ -638,7 +638,25 @@ jobs:
   # not once per Node version in the matrix.
   release:
     name: Attach bundles to release
-    needs: [lint, format, typecheck, unit, unit-os-matrix, vite-integration, benchmark, audit, secret-scan, deps, package-lint, tools, peer-single-instance, size, e2e, build, api-contracts]
+    needs: [
+        lint,
+        format,
+        typecheck,
+        unit,
+        unit-os-matrix,
+        vite-integration,
+        benchmark,
+        audit,
+        secret-scan,
+        deps,
+        package-lint,
+        tools,
+        peer-single-instance,
+        size,
+        e2e,
+        build,
+        api-contracts,
+    ]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
