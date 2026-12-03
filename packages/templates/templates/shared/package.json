@@ -14,13 +14,13 @@
     "lint": "eslint ."
   },
   "dependencies": {
-    "@zenith/state": "__ZENITH_STATE__",
-    "@zenith/runtime": "__ZENITH_RUNTIME__",
-    "@zenith/logger": "__ZENITH_LOGGER__"
+    "@zenith/state": "__ZENITH_STATE_VERSION__",
+    "@zenith/runtime": "__ZENITH_RUNTIME_VERSION__",
+    "@zenith/logger": "__ZENITH_LOGGER_VERSION__"
   },
   "devDependencies": {
-    "@zenith/vite-plugin": "__ZENITH_VITE_PLUGIN__",
-    "@zenith/eslint-plugin": "__ZENITH_ESLINT_PLUGIN__",
+    "@zenith/vite-plugin": "__ZENITH_VITE_PLUGIN_VERSION__",
+    "@zenith/eslint-plugin": "__ZENITH_ESLINT_PLUGIN_VERSION__",
     "eslint": "^9.39.4",
     "typescript-eslint": "^8.71.1",
     "vite": "^6.4.4",

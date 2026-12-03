@@ -1,5 +1,12 @@
 import { expectTypeOf } from 'vitest';
-import { signal, isWritable, type WritableCapability, type EffectContext, type EffectSubscriber, type Signal } from '../src';
+import {
+  signal,
+  isWritable,
+  type WritableCapability,
+  type EffectContext,
+  type EffectSubscriber,
+  type Signal,
+} from '../src';
 declare const external: unknown;
 if (isWritable(external)) {
   expectTypeOf(external).toEqualTypeOf<WritableCapability>();

@@ -3,7 +3,6 @@
 // تایپ‌های transition — استخراج مکانیکی از transition.ts،
 // بدون تغییر رفتار (#40).
 
-
 export type TransitionDirection = 'enter' | 'leave';
 
 export interface TransitionClasses {

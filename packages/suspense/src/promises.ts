@@ -1,7 +1,12 @@
 import { deprecate } from '@zenith/errors';
 import { trackPromiseOptions, withTimeoutOptions } from './options';
 import { secureId } from '@zenith/security';
-import type { TrackPromiseOptions, WithTimeoutOptions, SuspenseContext, SuspenseController } from './types';
+import type {
+  TrackPromiseOptions,
+  WithTimeoutOptions,
+  SuspenseContext,
+  SuspenseController,
+} from './types';
 
 function isTrackPromiseOptions(val: unknown): val is TrackPromiseOptions {
   if (typeof val !== 'object' || val === null) return false;

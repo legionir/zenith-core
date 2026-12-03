@@ -28,7 +28,6 @@
 // .fade.zen-leave-from { opacity: 1; }
 // .fade.zen-leave-to { opacity: 0; transition: opacity 0.3s; }
 
-
 export * from './transition-types';
 export * from './transition-legacy';
 export * from './transition-group';

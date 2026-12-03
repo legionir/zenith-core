@@ -4,10 +4,16 @@
 // بدون تغییر رفتار (#40).
 
 import { deprecate } from '@zenith/errors';
-import { ENTER_FROM, ENTER_TO, ENTER_ACTIVE, LEAVE_FROM, LEAVE_TO, LEAVE_ACTIVE } from './transition-classes';
+import {
+  ENTER_FROM,
+  ENTER_TO,
+  ENTER_ACTIVE,
+  LEAVE_FROM,
+  LEAVE_TO,
+  LEAVE_ACTIVE,
+} from './transition-classes';
 import { createTransition } from './transition-core';
 import type { TransitionDirection, LegacyDirectionOptions } from './transition-types';
-
 
 export function enterTransition(el: HTMLElement, options: LegacyDirectionOptions): () => void;
 /** @deprecated #55 — امضای positional؛ از `enterTransition(el, { name, duration })` استفاده کنید. */

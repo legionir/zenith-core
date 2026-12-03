@@ -27,6 +27,7 @@ export type {
   TrackedEffect,
   MockResource,
   RenderResult,
+  TestRenderOptions,
   RenderOptions,
   A11yImpact,
   A11yViolation,

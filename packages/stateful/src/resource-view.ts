@@ -82,8 +82,10 @@ function isResourceLike(value: unknown): value is ResourceLike {
     'signal' in value &&
     typeof value.signal === 'object' &&
     value.signal !== null &&
-    'get' in value.signal && typeof value.signal.get === 'function' &&
-    'list' in value && typeof value.list === 'function'
+    'get' in value.signal &&
+    typeof value.signal.get === 'function' &&
+    'list' in value &&
+    typeof value.list === 'function'
   );
 }
 

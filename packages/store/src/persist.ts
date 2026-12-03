@@ -35,7 +35,10 @@ export function persistStore<S = unknown, G = Record<never, never>, A = Record<n
     const rawStr = storage.getItem(key);
     if (rawStr) {
       const decoded: unknown = JSON.parse(rawStr);
-      const parsed = decoded && typeof decoded === 'object' && !Array.isArray(decoded) ? decoded as Record<string, unknown> : undefined;
+      const parsed =
+        decoded && typeof decoded === 'object' && !Array.isArray(decoded)
+          ? (decoded as Record<string, unknown>)
+          : undefined;
       let restoredState: unknown =
         parsed && typeof parsed === 'object' && '__zenithVersion' in parsed ? parsed.state : parsed;
       const persistedVersion =
@@ -65,4 +68,3 @@ export function persistStore<S = unknown, G = Record<never, never>, A = Record<n
     }
   });
 }
-

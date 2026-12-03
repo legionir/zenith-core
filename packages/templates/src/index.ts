@@ -31,12 +31,7 @@ export {
 } from './engine';
 
 /** @public */
-export type {
-  ScaffoldHost,
-  ScaffoldOptions,
-  ScaffoldResult,
-  ZenithTemplateKind,
-} from './engine';
+export type { ScaffoldHost, ScaffoldOptions, ScaffoldResult, ZenithTemplateKind } from './engine';
 
 /** @public */
 export { TEMPLATE_PACKAGE_VERSIONS, dependencyVersion } from './versions';

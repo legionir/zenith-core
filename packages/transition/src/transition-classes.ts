@@ -5,7 +5,6 @@
 
 import type { TransitionClasses } from './transition-types';
 
-
 export const ENTER_FROM = 'zen-enter-from';
 export const ENTER_TO = 'zen-enter-to';
 export const LEAVE_FROM = 'zen-leave-from';

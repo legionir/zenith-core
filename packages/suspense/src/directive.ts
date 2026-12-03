@@ -6,7 +6,11 @@ import type { SuspenseContext } from './types';
 /** Bind the established nested boundary protocol with caller-owned unknown context. @public */
 export function processSuspense(
   el: HTMLElement,
-  processChildren: (node: HTMLElement, ctx: Record<string, unknown>, disposes: (() => void)[]) => void,
+  processChildren: (
+    node: HTMLElement,
+    ctx: Record<string, unknown>,
+    disposes: (() => void)[],
+  ) => void,
   context: Record<string, unknown>,
   disposes: (() => void)[],
 ): () => void {
@@ -80,16 +84,19 @@ export function processSuspense(
   // BUG-SUS-01 FIX: به‌جای effect برای tracking nested state، از onSettle
   // callback هم‌زمان استفاده می‌کنیم که parent را بدون gap میکروتسک مطلع کند.
   let innerSettled = true; // حالت اولیه settled
-  const suspenseCtx = createSuspenseContext({ timeoutMs, onSettle: (settled) => {
-    if (settled !== innerSettled) {
-      innerSettled = settled;
-      if (settled && outerCtx && innerId) {
-        outerCtx.stopLoading(innerId);
-      } else if (!settled && outerCtx && innerId) {
-        outerCtx.startLoading(innerId);
+  const suspenseCtx = createSuspenseContext({
+    timeoutMs,
+    onSettle: (settled) => {
+      if (settled !== innerSettled) {
+        innerSettled = settled;
+        if (settled && outerCtx && innerId) {
+          outerCtx.stopLoading(innerId);
+        } else if (!settled && outerCtx && innerId) {
+          outerCtx.startLoading(innerId);
+        }
       }
-    }
-  } });
+    },
+  });
 
   // افزودن $suspense به child context.
   const childContext: Record<string, unknown> = Object.create(context);

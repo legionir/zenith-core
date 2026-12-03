@@ -18,7 +18,11 @@ export interface StorePersistOptions<S = unknown> {
 }
 
 /** @public */
-export interface StoreActionContext<S = unknown, G = Record<never, never>, A = Record<never, never>> {
+export interface StoreActionContext<
+  S = unknown,
+  G = Record<never, never>,
+  A = Record<never, never>,
+> {
   name: string;
   store: Store<S, G, A>;
   args: unknown[];
@@ -27,7 +31,11 @@ export interface StoreActionContext<S = unknown, G = Record<never, never>, A = R
 }
 
 /** @public */
-export type StorePlugin<S = unknown, G = Record<never, never>, A = Record<never, never>> = (context: {
+export type StorePlugin<
+  S = unknown,
+  G = Record<never, never>,
+  A = Record<never, never>,
+> = (context: {
   name: string;
   store: Store<S, G, A>;
   options: StoreDefinition<S, G, A>;
@@ -96,5 +104,6 @@ export interface StoreBase<S, G, A> {
 }
 
 /** Typed action/getter members are installed once by the store factory. @public */
-export type Store<S, G, A> = StoreBase<S, G, A> & { [K in keyof G]: G[K] extends (...args: never[]) => infer R ? Computed<R> : never } & { [K in keyof A]: A[K] };
-
+export type Store<S, G, A> = StoreBase<S, G, A> & {
+  [K in keyof G]: G[K] extends (...args: never[]) => infer R ? Computed<R> : never;
+} & { [K in keyof A]: A[K] };

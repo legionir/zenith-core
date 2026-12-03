@@ -31,7 +31,9 @@ function shellDir(el: ZenDatePicker): string | null {
 }
 
 function key(element: HTMLElement, value: string) {
-  element.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }));
+  element.dispatchEvent(
+    new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true }),
+  );
 }
 
 const tick = () => new Promise<void>((r) => setTimeout(r, 0));
@@ -70,7 +72,9 @@ it('moves ArrowLeft forward in RTL (fa default)', () => {
   const tenth = el.shadowRoot!.querySelector<HTMLElement>('[data-day="10"]')!;
   tenth.focus();
   key(tenth, 'ArrowLeft');
-  expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(/^1403\/1\/11$/);
+  expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(
+    /^1403\/1\/11$/,
+  );
 });
 
 it('moves ArrowRight forward in LTR (explicit dir over fa locale)', () => {
@@ -78,5 +82,7 @@ it('moves ArrowRight forward in LTR (explicit dir over fa locale)', () => {
   const tenth = el.shadowRoot!.querySelector<HTMLElement>('[data-day="10"]')!;
   tenth.focus();
   key(tenth, 'ArrowRight');
-  expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(/^1403\/1\/11$/);
+  expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(
+    /^1403\/1\/11$/,
+  );
 });
