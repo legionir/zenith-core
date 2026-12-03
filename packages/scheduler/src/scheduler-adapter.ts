@@ -24,7 +24,11 @@ export function configureScheduler(adapter: SchedulerAdapter | null): void {
 
 export interface SchedulerHooks {
   onEffectScheduled?: (effect: () => void, priority: Priority) => void;
-  onEffectExecuted?: (effect: () => void, priority: Priority, durationMs: number) => void;
+  onEffectExecuted?: {
+    (effect: () => void, options: { priority: Priority; durationMs: number }): void;
+    /** @deprecated #55 — positional form; use `(effect, { priority, durationMs })`. */
+    (effect: () => void, priority: Priority, durationMs: number): void;
+  };
   onFlushStart?: () => void;
   onFlushEnd?: (effectsCount: number, durationMs: number) => void;
   onError?: (effect: () => void, error: unknown) => void;

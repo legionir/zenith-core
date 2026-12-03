@@ -63,7 +63,7 @@ export function extractRelativeLinks(text) {
 export function slugifyHeading(raw) {
   const text = raw.replace(/`/g, '').trim().toLowerCase();
   return text
-    .replace(/[^\p{L}\p{M}\p{N}_ \-]/gu, '')
+    .replace(/[^\p{L}\p{M}\p{N}_ -]/gu, '')
     .replace(/ +/g, '-');
 }
 

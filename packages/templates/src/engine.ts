@@ -53,6 +53,8 @@ export interface ScaffoldResult {
 export interface ScaffoldHost {
   existsSync(path: string): boolean;
   mkdirSync(path: string): void;
+  writeFileSync(path: string, options: { content: string; flag: 'w' | 'wx' }): void;
+  /** @deprecated Use `writeFileSync(path, { content, flag })`. */
   writeFileSync(path: string, content: string, flag: 'w' | 'wx'): void;
 }
 
@@ -61,8 +63,10 @@ const nodeHost: ScaffoldHost = {
   mkdirSync: (path) => {
     mkdirSync(path, { recursive: true });
   },
-  writeFileSync: (path, content, flag) => {
-    writeFileSync(path, content, { encoding: 'utf8', flag });
+  writeFileSync: (path, contentOrOptions: string | { content: string; flag: 'w' | 'wx' }, flag?: 'w' | 'wx') => {
+    const content = typeof contentOrOptions === 'string' ? contentOrOptions : contentOrOptions.content;
+    const resolvedFlag = typeof contentOrOptions === 'string' ? flag! : contentOrOptions.flag;
+    writeFileSync(path, content, { encoding: 'utf8', flag: resolvedFlag });
   },
 };
 
@@ -77,15 +81,25 @@ export class ScaffoldError extends Error {
   /** @public CLI exit code: 1 = usage/validation, 2 = operational failure. */
   readonly exitCode: 1 | 2;
   /** @public */
+  constructor(options: { code: ScaffoldError['code']; message: string; exitCode: ScaffoldError['exitCode'] });
+  /** @public @deprecated Use `new ScaffoldError({ code, message, exitCode })`. */
   constructor(
     code: ScaffoldError['code'],
     message: string,
     exitCode: ScaffoldError['exitCode'],
+  );
+  constructor(
+    codeOrOptions: ScaffoldError['code'] | { code: ScaffoldError['code']; message: string; exitCode: ScaffoldError['exitCode'] },
+    message?: string,
+    exitCode?: ScaffoldError['exitCode'],
   ) {
-    super(message);
+    const { code, message: resolvedMessage, exitCode: resolvedExitCode } = typeof codeOrOptions === 'object'
+      ? codeOrOptions
+      : { code: codeOrOptions, message: message!, exitCode: exitCode! };
+    super(resolvedMessage);
     this.name = 'ScaffoldError';
     this.code = code;
-    this.exitCode = exitCode;
+    this.exitCode = resolvedExitCode;
   }
 }
 
@@ -167,9 +181,21 @@ export function listTemplateFiles(kind: ZenithTemplateKind): string[] {
  */
 export function renderTemplateFile(
   kind: ZenithTemplateKind,
+  options: { relative: string; vars: TemplateVars },
+): string;
+/** @deprecated Use `renderTemplateFile(kind, { relative, vars })`. */
+export function renderTemplateFile(
+  kind: ZenithTemplateKind,
   relative: string,
   vars: TemplateVars,
+): string;
+export function renderTemplateFile(
+  kind: ZenithTemplateKind,
+  relativeOrOptions: string | { relative: string; vars: TemplateVars },
+  vars?: TemplateVars,
 ): string {
+  const { relative, vars: resolvedVars } = typeof relativeOrOptions === 'object' ? relativeOrOptions : { relative: relativeOrOptions, vars: vars! };
+  vars = resolvedVars;
   assertKind(kind);
   if (relative.includes('..') || relative.startsWith('/')) {
     throw new ScaffoldError('PATH_ESCAPE', `Template path escapes the template root: ${relative}`, 2);

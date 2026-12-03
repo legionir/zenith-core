@@ -9,28 +9,30 @@ import { ZenithError, RESERVED_ERROR_CODES } from '@zenith/errors';
 
 const CODE = 'ZEN-1090';
 
-/** امضای assertion تابع (SPEC §۲.۱: `asserts cond`). */
-export type InvariantFn = (
-  cond: unknown,
-  message: string,
-  opts?: { details?: Record<string, unknown>; cause?: unknown },
-) => asserts cond;
+/** امضای assertion تابع (SPEC §۲.۱: `asserts cond`) — نوعِ تابعِ overloadشدهٔ `invariant`. */
+export type InvariantFn = typeof invariant;
 
 /**
  * اگر `cond` falsy باشد `ZenithError` با کد ZEN-1090 پرتاب می‌کند.
  *
  * @param cond شرطی که باید برقرار باشد.
- * @param message پیام فارسی اختصاصی (حداقل یک کاراکتر غیر فاصله).
- * @param opts `details` برای diagnostics و `cause` برای زنجیرهٔ خطا.
+ * @param options پیام فارسی اختصاصی (حداقل یک کاراکتر غیر فاصله) و
+ *                `details` برای diagnostics و `cause` برای زنجیرهٔ خطا.
  * @throws {ZenithError} ZEN-1090 — آرگومان نامعتبر.
  */
-export const invariant: InvariantFn = (cond, message, opts) => {
+export function invariant(cond: unknown, options: { message: string; details?: Record<string, unknown>; cause?: unknown }): asserts cond;
+/** @deprecated #55 — positional form; use `invariant(cond, { message, details?, cause? })`. */
+export function invariant(cond: unknown, message: string, opts?: { details?: Record<string, unknown>; cause?: unknown }): asserts cond;
+export function invariant(cond: unknown, messageOrOptions: string | { message: string; details?: Record<string, unknown>; cause?: unknown }, opts?: { details?: Record<string, unknown>; cause?: unknown }): asserts cond {
   if (cond) return;
   const meta = RESERVED_ERROR_CODES[CODE];
   if (!meta) {
     // هرگز نباید رخ دهد (گیت #171 catalog را قفل کرده) — اما fail-fast.
     throw new Error(`[shared] کد ${CODE} در catalog #171 یافت نشد.`);
   }
+  const message = typeof messageOrOptions === 'string' ? messageOrOptions : messageOrOptions.message;
+  const details = typeof messageOrOptions === 'string' ? opts?.details : messageOrOptions.details;
+  const cause = typeof messageOrOptions === 'string' ? opts?.cause : messageOrOptions.cause;
   const text = typeof message === 'string' ? message.trim() : '';
   if (text === '') {
     throw new ZenithError({
@@ -47,7 +49,7 @@ export const invariant: InvariantFn = (cond, message, opts) => {
     message: `[${CODE}] ${text}`,
     suggestion: meta.suggestion,
     docsUrl: `https://zenith.dev/errors/${CODE}`,
-    details: opts?.details,
-    cause: opts?.cause,
+    details,
+    cause,
   });
-};
+}

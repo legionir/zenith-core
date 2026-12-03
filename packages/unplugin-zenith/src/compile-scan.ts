@@ -32,7 +32,12 @@ export const EXPRESSION_DIRECTIVES = new Set([
  * @param replacement رشته جایگزین
  * @returns متن با همه‌ی occurrences جایگزین شده
  */
-export function replaceAll(input: string, search: string, replacement: string): string {
+export function replaceAll(input: string, options: { search: string; replacement: string }): string;
+/** @deprecated Use `replaceAll(input, { search, replacement })`. */
+export function replaceAll(input: string, search: string, replacement: string): string;
+export function replaceAll(input: string, searchOrOptions: string | { search: string; replacement: string }, replacement?: string): string {
+  const { search, replacement: resolvedReplacement } = typeof searchOrOptions === 'string' ? { search: searchOrOptions, replacement: replacement! } : searchOrOptions;
+  replacement = resolvedReplacement;
   // escape کردن کاراکترهای ویژه regex
   const escaped = search.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
   const regex = new RegExp(escaped, 'g');
@@ -61,10 +66,26 @@ let transformCacheMisses = 0;
 
 export function setLruEntry<K, V>(
   map: Map<K, V>,
+  options: { key: K; value: V; maxSize?: number },
+): void;
+/** @deprecated Use `setLruEntry(map, { key, value, maxSize })`. */
+export function setLruEntry<K, V>(
+  map: Map<K, V>,
   key: K,
   value: V,
+  maxSize?: number,
+): void;
+export function setLruEntry<K, V>(
+  map: Map<K, V>,
+  keyOrOptions: K | { key: K; value: V; maxSize?: number },
+  value?: V,
   maxSize = MAX_COMPILE_CACHE_SIZE,
 ): void {
+  const isOptions = (v: typeof keyOrOptions): v is { key: K; value: V; maxSize?: number } =>
+    typeof v === 'object' && v !== null && 'key' in v && 'value' in v;
+  const key = isOptions(keyOrOptions) ? keyOrOptions.key : keyOrOptions;
+  value = isOptions(keyOrOptions) ? keyOrOptions.value : value!;
+  maxSize = isOptions(keyOrOptions) ? (keyOrOptions.maxSize ?? MAX_COMPILE_CACHE_SIZE) : maxSize;
   if (map.has(key)) {
     map.delete(key);
   } else if (map.size >= maxSize) {

@@ -10,7 +10,8 @@ const readonly = <T>(value: { get(): T }): Readable<T> => Object.freeze({ get: (
 const clockDefault: RealtimeClock = {
   setTimeout: (fn, delay) => globalThis.setTimeout(fn, delay),
   clearTimeout: handle => globalThis.clearTimeout(handle as ReturnType<typeof setTimeout>),
-  random: () => Math.random(), // reconnect jitter, never authentication/IDs
+  // eslint-disable-next-line no-restricted-syntax -- reconnect backoff jitter only, never authentication/IDs (#64)
+  random: () => Math.random(),
 };
 
 function transportUrl(options: { url: string | (() => string); transport: 'ws' | 'sse'; allowInsecure?: boolean }): URL {

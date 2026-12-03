@@ -11,10 +11,23 @@ import { renderToStream, type StreamOptions } from './render-stream';
  * کامل از backpressure (`pull`) و لغو خودکار رندر در `cancel()`.
  */
 export function renderToReadableStream(
+  input: { html: string; state: Record<string, unknown> },
+  options?: StreamOptions,
+): ReadableStream<Uint8Array>;
+/** @deprecated Use `renderToReadableStream({ html, state }, options)`. */
+export function renderToReadableStream(
   html: string,
   state: Record<string, unknown>,
-  options: StreamOptions = {},
+  options?: StreamOptions,
+): ReadableStream<Uint8Array>;
+export function renderToReadableStream(
+  htmlOrInput: string | { html: string; state: Record<string, unknown> },
+  stateOrOptions?: Record<string, unknown> | StreamOptions,
+  legacyOptions?: StreamOptions,
 ): ReadableStream<Uint8Array> {
+  const html = typeof htmlOrInput === 'string' ? htmlOrInput : htmlOrInput.html;
+  const state = typeof htmlOrInput === 'string' ? (stateOrOptions as Record<string, unknown>) : htmlOrInput.state;
+  const options: StreamOptions = typeof htmlOrInput === 'string' ? (legacyOptions ?? {}) : ((stateOrOptions as StreamOptions) ?? {});
   const internalAbort = new AbortController();
   const externalSignal = options.signal;
   const externalAbort = () => internalAbort.abort();

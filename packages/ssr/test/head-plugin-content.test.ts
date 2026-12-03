@@ -31,7 +31,7 @@ it('captures the projected head before releasing a streamed App and restores aut
 });
 it('#55 renderSSRHead accepts { i18n, fallbackLocale } with the same attrs and warns once on the positional form (ZEN-DEPR-107)', () => {
   const messages: string[] = [];
-  const release = setHostPrinter((_severity, title) => messages.push(title));
+  const release = setHostPrinter((_severity, { title }) => messages.push(title));
   try {
     const canonical = renderSSRHead('', { i18n: { locale: 'fa' }, fallbackLocale: 'en' });
     expect(canonical.htmlAttrs).toContain('lang="fa"');

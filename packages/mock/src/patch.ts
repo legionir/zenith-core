@@ -8,7 +8,12 @@ function write(object: Record<PropertyKey, unknown>, key: PropertyKey, value: un
   if (object[key] !== value) throw new TypeError('Mock target cannot be patched.');
 }
 /** Stack leases restore exact original descriptors even when owners close out of order. @internal */
-export function patch(target: object, key: PropertyKey, create: (original: unknown) => unknown): Cleanup {
+export function patch(target: object, options: { key: PropertyKey; create: (original: unknown) => unknown }): Cleanup;
+/** @deprecated Use patch(target, { key, create }) (removal in 2.0). @internal */
+export function patch(target: object, key: PropertyKey, create: (original: unknown) => unknown): Cleanup;
+export function patch(target: object, keyOrOptions: PropertyKey | { key: PropertyKey; create: (original: unknown) => unknown }, legacyCreate?: (original: unknown) => unknown): Cleanup {
+  const key = keyOrOptions !== null && typeof keyOrOptions === 'object' ? keyOrOptions.key : keyOrOptions as PropertyKey;
+  const create = keyOrOptions !== null && typeof keyOrOptions === 'object' ? keyOrOptions.create : legacyCreate!;
   const object = target as Record<PropertyKey, unknown>; let scopes = targets.get(target); if (!scopes) { scopes = new Map(); targets.set(target, scopes); }
   let scope = scopes.get(key);
   if (!scope || object[key] !== scope.current) { scope = { original: object[key], descriptor: Object.getOwnPropertyDescriptor(object, key), current: object[key], frames: [] }; scopes.set(key, scope); }

@@ -34,11 +34,21 @@ export interface VirtualListOptions<T> {
    * فراخوانی می‌شود تا مصرف‌کننده (مثل wrapper دایرکتیو) بتواند disposeهای
    * per-item و انیمیشن unmount را وصل کند.
    */
-  onNodeRemoved?: (node: HTMLElement, item: T, index: number) => void;
+  onNodeRemoved?: {
+    (node: HTMLElement, options: { item: T; index: number }): void;
+    /** @deprecated #55 — positional form; use `(node, { item, index })`. */
+    (node: HTMLElement, item: T, index: number): void;
+  };
   /**
    * #47: وقتی یک نود کش‌شده برای همان آیتم در index جدید باقی می‌ماند
    * (مثلاً حذف آیتم قبلی)، درست پس از به‌روزرسانی index فراخوانی می‌شود تا
    * wrapper بتواند signal `$index` آن آیتم را همگام نگه دارد.
+   *
+   * @deprecated #55 — positional `(node, item, index)` form. A
+   * `(node, { item, index })` overload cannot be added here yet: the in-repo
+   * implementation in virtual-list.ts passes three positional arguments, and
+   * a 3-parameter implementation is not assignable to an overloaded
+   * signature. Migrate that implementation first, then add the overload.
    */
   onItemUpdated?: (node: HTMLElement, item: T, index: number) => void;
 }

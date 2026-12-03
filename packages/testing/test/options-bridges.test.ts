@@ -6,7 +6,7 @@ import { render, testDirective, type TestDirectiveDefinition } from '../src';
 const cleanups: Array<() => void> = [];
 afterEach(() => { for (const stop of cleanups.splice(0).reverse()) stop(); resetDeprecationWarnings(); document.body.innerHTML = ''; });
 it('validates canonical render options and preserves state identity without decoding its contents', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const state = { payload: { nested: true } }; let seen: unknown;
   const descriptor = Object.getOwnPropertyDescriptor(window, 'Zen');
   cleanups.push(() => { if (descriptor) Object.defineProperty(window, 'Zen', descriptor); else Reflect.deleteProperty(window, 'Zen'); });
@@ -22,7 +22,7 @@ it('validates canonical render options and preserves state identity without deco
   expect(() => render({ template: '', state: [] })).toThrow();
 });
 it('keeps legacy render state/options/default arity and emits its warning once', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const state = {}; let seen: unknown;
   const descriptor = Object.getOwnPropertyDescriptor(window, 'Zen');
   cleanups.push(() => { if (descriptor) Object.defineProperty(window, 'Zen', descriptor); else Reflect.deleteProperty(window, 'Zen'); });
@@ -34,16 +34,16 @@ it('keeps legacy render state/options/default arity and emits its warning once',
   expect(messages.filter(message => message.includes('ZEN-DEPR-093'))).toHaveLength(1);
 });
 it('preserves canonical directive generic state, signal objects and bind receivers', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const state = { signal: { get: () => 42 } };
-  let receiver: unknown, seen: unknown;
-  const directive: TestDirectiveDefinition<typeof state> = { name: 'typed', bind(_el, ctx) { receiver = this; seen = ctx.state; expect(ctx.eval()).toBe(42); } };
+  let seen: unknown;
+  const directive: TestDirectiveDefinition<typeof state> = { name: 'typed', bind(_el, ctx) { expect(this).toBe(directive); seen = ctx.state; expect(ctx.eval()).toBe(42); } };
   const result = testDirective(directive, { html: '<div zen-typed="$signal"></div>', state }); cleanups.push(result.dispose);
-  expect(receiver).toBe(directive); expect(seen).toBe(state); expect(result.state.signal).toBe(state.signal);
+  expect(seen).toBe(state); expect(result.state.signal).toBe(state.signal);
   expect(messages.some(message => message.includes('ZEN-DEPR-094'))).toBe(false);
 });
 it('keeps legacy directive defaults/cleanup and warns once independently of canonical validation', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   let cleanupsCalled = 0; const directive: TestDirectiveDefinition = { name: 'old', bind() { return () => cleanupsCalled++; } };
   const first = testDirective(directive, '<div zen-old></div>'); cleanups.push(first.dispose);
   const second = testDirective(directive, '<div zen-old></div>', undefined); cleanups.push(second.dispose);

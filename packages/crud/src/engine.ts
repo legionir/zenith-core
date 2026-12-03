@@ -267,9 +267,8 @@ export class CrudEngine implements Disposable {
   private wirePermissions(): void { wirePermissions.call(this.helperScope); }
   private cleanupRender(): void { cleanupRender.call(this.helperScope); }
   private _helperScope?: CrudScope;
-  private get helperScope(): CrudScope {
-    const engine = this;
-    return this._helperScope ??= {
+  private static buildHelperScope(engine: CrudEngine): CrudScope {
+    return {
       get config() { return engine.config; },
       get host() { return engine.host; },
       get resource() { return engine.resource; },
@@ -293,5 +292,8 @@ export class CrudEngine implements Disposable {
       buildToolbar: () => engine.buildToolbar(), buildTable: () => engine.buildTable(), buildPagination: () => engine.buildPagination(),
       escapeHtml: s => engine.escapeHtml(s), escapeAttr: s => engine.escapeAttr(s),
     };
+  }
+  private get helperScope(): CrudScope {
+    return this._helperScope ??= CrudEngine.buildHelperScope(this);
   }
 }

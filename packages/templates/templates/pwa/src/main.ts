@@ -23,7 +23,7 @@ if ('serviceWorker' in navigator) {
         });
       })
       .catch((err) => {
-        logger.error('[Zenith PWA] SW registration failed.');
+        logger.error('[Zenith PWA] SW registration failed.', { error: err });
       });
   });
 }

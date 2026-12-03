@@ -7,9 +7,22 @@ import { flattenValues, getNestedValue } from './validation-values';
 /** Private evaluator; legacy operands bypass canonical validation. @internal */
 export function evaluateField(
   value: unknown,
+  options: { rules: string; allValues?: Record<string, unknown> },
+): FieldValidation;
+/** @deprecated Use `evaluateField(value, { rules, allValues })`. */
+export function evaluateField(
+  value: unknown,
   rulesStr: string,
+  allValues?: Record<string, unknown>,
+): FieldValidation;
+export function evaluateField(
+  value: unknown,
+  rulesOrOptions: string | { rules: string; allValues?: Record<string, unknown> },
   allValues: Record<string, unknown> = {},
 ): FieldValidation {
+  const isOptions = typeof rulesOrOptions === 'object' && rulesOrOptions !== null;
+  const rulesStr = isOptions ? rulesOrOptions.rules : (rulesOrOptions as unknown as string);
+  allValues = isOptions ? (rulesOrOptions.allValues ?? {}) : allValues;
   if (!rulesStr) return { valid: true, error: null };
   const rules = parseRules(rulesStr);
   for (const { name, param } of rules) {
@@ -32,10 +45,25 @@ export function evaluateField(
 /** @internal */
 export async function evaluateFieldAsync(
   value: unknown,
+  options: { rules: string; allValues?: Record<string, unknown>; signal?: AbortSignal },
+): Promise<FieldValidation>;
+/** @deprecated Use `evaluateFieldAsync(value, { rules, allValues, signal })`. */
+export async function evaluateFieldAsync(
+  value: unknown,
   rulesStr: string,
+  allValues?: Record<string, unknown>,
+  signal?: AbortSignal,
+): Promise<FieldValidation>;
+export async function evaluateFieldAsync(
+  value: unknown,
+  rulesOrOptions: string | { rules: string; allValues?: Record<string, unknown>; signal?: AbortSignal },
   allValues: Record<string, unknown> = {},
   signal?: AbortSignal,
 ): Promise<FieldValidation> {
+  const isOptions = typeof rulesOrOptions === 'object' && rulesOrOptions !== null;
+  const rulesStr = isOptions ? rulesOrOptions.rules : (rulesOrOptions as unknown as string);
+  allValues = isOptions ? (rulesOrOptions.allValues ?? {}) : allValues;
+  signal = isOptions ? (rulesOrOptions.signal ?? signal) : signal;
   if (!rulesStr) return { valid: true, error: null };
   const rules = parseRules(rulesStr);
 
@@ -90,9 +118,24 @@ export function evaluateForm(
 /** @internal */
 export async function evaluateFormAsync(
   values: Record<string, unknown>,
+  options: { rules: Record<string, string>; signal?: AbortSignal },
+): Promise<FormValidation>;
+/** @deprecated Use `evaluateFormAsync(values, { rules, signal })`. */
+export async function evaluateFormAsync(
+  values: Record<string, unknown>,
   rules: Record<string, string>,
   signal?: AbortSignal,
+): Promise<FormValidation>;
+export async function evaluateFormAsync(
+  values: Record<string, unknown>,
+  rulesOrOptions: Record<string, string> | { rules: Record<string, string>; signal?: AbortSignal },
+  signal?: AbortSignal,
 ): Promise<FormValidation> {
+  // A rules map is Record<string, string>; the options form carries `rules` as an object value.
+  const isOptions = (v: typeof rulesOrOptions): v is { rules: Record<string, string>; signal?: AbortSignal } =>
+    typeof v === 'object' && v !== null && 'rules' in v && typeof (v as { rules?: unknown }).rules === 'object' && (v as { rules?: unknown }).rules !== null && Object.keys(v).every((k) => k === 'rules' || k === 'signal');
+  const rules = isOptions(rulesOrOptions) ? rulesOrOptions.rules : rulesOrOptions;
+  signal = isOptions(rulesOrOptions) ? (rulesOrOptions.signal ?? signal) : signal;
   const fields: Record<string, FieldValidation> = {};
   const flatValues = flattenValues(values);
 
@@ -114,10 +157,26 @@ export async function evaluateFormAsync(
 /** @internal */
 export async function evaluateWithLifecycle(
   values: Record<string, unknown>,
+  options: { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean },
+): Promise<FormValidation>;
+/** @deprecated Use `evaluateWithLifecycle(values, { rules, lifecycle, async })`. */
+export async function evaluateWithLifecycle(
+  values: Record<string, unknown>,
   rules: Record<string, string>,
   lifecycle: FormValidationLifecycle,
+  async?: boolean,
+): Promise<FormValidation>;
+export async function evaluateWithLifecycle(
+  values: Record<string, unknown>,
+  rulesOrOptions: Record<string, string> | { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean },
+  lifecycle?: FormValidationLifecycle,
   async: boolean = false,
 ): Promise<FormValidation> {
+  const isOptions = (v: typeof rulesOrOptions): v is { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean } =>
+    typeof v === 'object' && v !== null && 'rules' in v && 'lifecycle' in v;
+  const rules = isOptions(rulesOrOptions) ? rulesOrOptions.rules : rulesOrOptions;
+  lifecycle = isOptions(rulesOrOptions) ? rulesOrOptions.lifecycle : lifecycle!;
+  async = isOptions(rulesOrOptions) ? (rulesOrOptions.async ?? false) : async;
   // onBeforeValidate
   if (lifecycle.onBeforeValidate) {
     const shouldContinue = await lifecycle.onBeforeValidate(values);

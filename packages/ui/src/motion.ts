@@ -5,7 +5,12 @@ import { refreshFloating, type ownership } from './internal';
 export interface UITransitionConfig { transition?: string | false; transitionDuration?: number; }
 export const UI_MOTION_SHAPE = { transition: s.optional(s.union([s.enum([false]), s.string({ min: 1, max: 256 })])), transitionDuration: s.default(s.duration({ min: 0, max: 2147483647 }), 300) };
 /** Visibility and motion have separate lifetimes from focus/modal/geometry leases. */
-export function createUIMotion(el: HTMLElement, owner: ReturnType<typeof ownership>, options: () => UITransitionConfig) {
+export function createUIMotion(el: HTMLElement, options: { owner: ReturnType<typeof ownership>; config: () => UITransitionConfig }): { show(): void; enter(): void; hide(animateLeave?: boolean): void; finish(): void };
+/** @deprecated Use `createUIMotion(el, { owner, config })`. */
+export function createUIMotion(el: HTMLElement, owner: ReturnType<typeof ownership>, options: () => UITransitionConfig): { show(): void; enter(): void; hide(animateLeave?: boolean): void; finish(): void };
+export function createUIMotion(el: HTMLElement, ownerOrOptions: ReturnType<typeof ownership> | { owner: ReturnType<typeof ownership>; config: () => UITransitionConfig }, options?: () => UITransitionConfig) {
+  const owner = 'owner' in ownerOrOptions ? ownerOrOptions.owner : ownerOrOptions;
+  const getConfig = 'owner' in ownerOrOptions ? ownerOrOptions.config : options!;
   const doc = el.ownerDocument, ssr = Boolean((doc as Document & { __zenithSSR__?: boolean }).__zenithSSR__);
   let epoch = 0, controller: TransitionController | undefined, desiredOpen = false, media: MediaQueryList | undefined;
   const cancel = () => { epoch++; const old = controller; controller = undefined; old?.dispose(); };
@@ -19,7 +24,7 @@ export function createUIMotion(el: HTMLElement, owner: ReturnType<typeof ownersh
     else if (media?.addListener) { media.addListener(changed); owner.add(() => media?.removeListener(changed)); }
   }
   const animate = (direction: 'enter' | 'leave') => {
-    const config = options(), name = config.transition === false ? '' : config.transition ?? el.getAttribute('zen-transition') ?? '';
+    const config = getConfig(), name = config.transition === false ? '' : config.transition ?? el.getAttribute('zen-transition') ?? '';
     if (ssr || !doc.defaultView || media?.matches || !name || config.transitionDuration === 0) { if (direction === 'leave') hideNow(); return; }
     const version = epoch, motion = createTransition(name, { duration: config.transitionDuration ?? 300 }); controller = motion;
     try {

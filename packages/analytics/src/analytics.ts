@@ -75,6 +75,7 @@ export function createAnalytics(options: AnalyticsOptions = {}): Analytics {
   const maxQueue = options.maxQueueSize ?? DEFAULTS.maxQueueSize;
   const maxInFlight = options.maxInFlight ?? DEFAULTS.maxInFlight;
   const now = options.now ?? Date.now;
+  // eslint-disable-next-line no-restricted-syntax -- sampling-gate randomness only, never an id/token/nonce (#64)
   const random = options.random ?? Math.random;
   const redacted = new Set((options.redact ?? DEFAULTS.redact).map(k => k.toLowerCase()));
   let granted = options.consent?.default ?? DEFAULTS.consent.default;
@@ -93,8 +94,7 @@ export function createAnalytics(options: AnalyticsOptions = {}): Analytics {
       try {
         const result = provider.send(event);
         if (result && typeof result.then === 'function') {
-          let tracked: Promise<void>;
-          tracked = Promise.resolve(result).catch(reportFailure).then(() => { pending.delete(tracked); });
+          const tracked: Promise<void> = Promise.resolve(result).catch(reportFailure).then(() => { pending.delete(tracked); });
           pending.add(tracked);
         }
       } catch { reportFailure(); }

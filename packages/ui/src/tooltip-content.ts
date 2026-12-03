@@ -7,7 +7,42 @@ import { ownership } from './internal';
  * connected lets a reactive arrow selector keep finding inactive authored arrows.
  * The surface must dispose before this projection restores display properties.
  */
-export function bindTooltipContent(el: HTMLElement, read: () => unknown, readArrow: () => HTMLElement | undefined, readTrigger: () => HTMLElement | string | undefined, closed: () => boolean) {
+export function bindTooltipContent(
+  el: HTMLElement,
+  options: {
+    read: () => unknown;
+    readArrow: () => HTMLElement | undefined;
+    readTrigger: () => HTMLElement | string | undefined;
+    closed: () => boolean;
+  },
+): { dispose: () => void };
+/** @deprecated #55 — positional form; use `bindTooltipContent(el, { read, readArrow, readTrigger, closed })`. */
+export function bindTooltipContent(
+  el: HTMLElement,
+  read: () => unknown,
+  readArrow: () => HTMLElement | undefined,
+  readTrigger: () => HTMLElement | string | undefined,
+  closed: () => boolean,
+): { dispose: () => void };
+export function bindTooltipContent(
+  el: HTMLElement,
+  readOrOptions:
+    | (() => unknown)
+    | {
+        read: () => unknown;
+        readArrow: () => HTMLElement | undefined;
+        readTrigger: () => HTMLElement | string | undefined;
+        closed: () => boolean;
+      },
+  readArrow?: () => HTMLElement | undefined,
+  readTrigger?: () => HTMLElement | string | undefined,
+  closed?: () => boolean,
+): { dispose: () => void } {
+  const isLegacy = readArrow !== undefined;
+  const read = isLegacy ? (readOrOptions as () => unknown) : (readOrOptions as { read: () => unknown }).read;
+  const resolvedReadArrow = isLegacy ? readArrow! : (readOrOptions as { readArrow: () => HTMLElement | undefined }).readArrow;
+  const resolvedReadTrigger = isLegacy ? readTrigger! : (readOrOptions as { readTrigger: () => HTMLElement | string | undefined }).readTrigger;
+  const resolvedClosed = isLegacy ? closed! : (readOrOptions as { closed: () => boolean }).closed;
   const owner = ownership(el), doc = el.ownerDocument, text = doc.createTextNode('');
   const elements = Array.from(el.querySelectorAll<HTMLElement>('*')).map(node => ({
     node, hidden: node.getAttribute('hidden'),
@@ -38,12 +73,12 @@ export function bindTooltipContent(el: HTMLElement, read: () => unknown, readArr
       // expression must not leave an inaccessible reactive owner behind.
       owner.add(dispose);
       owner.add(effect(() => {
-        const value = read(), arrow = readArrow(), configuredTrigger = readTrigger(), content = value == null ? '' : String(value);
+        const value = read(), arrow = resolvedReadArrow(), configuredTrigger = resolvedReadTrigger(), content = value == null ? '' : String(value);
         let target: HTMLElement | null | undefined;
         try { target = typeof configuredTrigger === 'string' ? doc.querySelector<HTMLElement>(configuredTrigger) : configuredTrigger; } catch { throw createReservedError('ZEN-1601'); }
         if (!target || target === el || el.contains(target) || target.ownerDocument !== doc) throw createReservedError('ZEN-1601');
         if (arrow && (arrow === el || !el.contains(arrow) || arrow.ownerDocument !== doc)) throw createReservedError('ZEN-1601');
-        const version = ++revision, current = () => !owner.disposed && !closed() && revision === version;
+        const version = ++revision, current = () => !owner.disposed && !resolvedClosed() && revision === version;
         if (!current()) return;
         if (target !== trigger) { releaseTrigger(); trigger = target; releaseTrigger = owner.watch(target); }
         for (const entry of elements) {

@@ -1,5 +1,5 @@
 // packages/codemod/src/transform.ts — قرارداد یک transform (#167)
-import ts from 'typescript';
+import type ts from 'typescript';
 import type { ManualItem, TransformId } from './types';
 import type { TextEdit } from './edits';
 

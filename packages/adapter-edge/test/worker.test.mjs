@@ -1,4 +1,5 @@
 // @vitest-environment node
+import { Buffer } from 'node:buffer';
 import { expect, it } from 'vitest';
 import { Miniflare } from 'miniflare';
 import { bundleWorker } from './bundle.mjs';

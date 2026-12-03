@@ -43,9 +43,15 @@ function read<T>(value: HeadValue<T>): T { return isReadable(value) ? value.get(
 function input(value: HeadInput | (() => HeadInput)): HeadInput { return typeof value === 'function' ? value() : value; }
 const escape = (value: unknown) => String(value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;').replace(/'/g, '&#39;');
 const allowed = /^(?:name|property|content|charset|http-equiv|rel|href|hreflang|type|media|sizes|as|crossorigin|lang|dir|class|id|nonce|target|data-[\w-]+|aria-[\w-]+)$/i;
+// Strip ASCII control chars (U+0000–U+0020) before the scheme check: browsers
+// ignore them when parsing a URL scheme, so `java\tscript:` must not slip
+// through. Written as a char-code filter (not a regex) because
+// `no-control-regex` forbids control-character escapes in patterns here.
+const stripControlChars = (value: string): string =>
+  Array.from(value, (ch) => (ch.charCodeAt(0) <= 0x20 ? '' : ch)).join('');
 function attributes(values: Record<string, string> = {}): string {
   return Object.entries(values).filter(([key]) => key.toLowerCase() !== 'key' && key.toLowerCase() !== 'data-zen-head' && allowed.test(key)).map(([key, value]) => {
-    if ((key.toLowerCase() === 'href') && /^(?:javascript|data|vbscript):/i.test(value.replace(/[\u0000-\u0020]/g, ''))) throw createReservedError('ZEN-1501');
+    if ((key.toLowerCase() === 'href') && /^(?:javascript|data|vbscript):/i.test(stripControlChars(value))) throw createReservedError('ZEN-1501');
     return ` ${key}="${escape(value)}"`;
   }).join('');
 }

@@ -31,7 +31,28 @@ export const output = {
   isJson(): boolean { return sessions.getStore()?.json ?? false; },
 };
 /** Each invocation has isolated capture; library callers do not mutate process.exitCode. */
-export async function withOutputSession(command: string, json: boolean, action: () => Promise<void>): Promise<0 | 1 | 2> {
+/** Options for `withOutputSession(command, options)`. @public */
+export interface OutputSessionOptions {
+  json?: boolean;
+  action: () => Promise<void>;
+}
+export async function withOutputSession(
+  command: string,
+  options: OutputSessionOptions,
+): Promise<0 | 1 | 2>;
+/** @deprecated Use `withOutputSession(command, { json, action })` instead. */
+export async function withOutputSession(
+  command: string,
+  json: boolean,
+  action: () => Promise<void>,
+): Promise<0 | 1 | 2>;
+export async function withOutputSession(
+  command: string,
+  jsonOrOptions: boolean | OutputSessionOptions,
+  legacyAction?: () => Promise<void>,
+): Promise<0 | 1 | 2> {
+  const json = typeof jsonOrOptions === 'boolean' ? jsonOrOptions : (jsonOrOptions.json ?? false);
+  const action = typeof jsonOrOptions === 'boolean' ? legacyAction! : jsonOrOptions.action;
   const session: Session = { command, json, messages: [], errors: [], data: null, code: 0, retained: 0, truncated: false };
   return sessions.run(session, async () => {
     try { await action(); }

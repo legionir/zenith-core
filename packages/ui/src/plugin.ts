@@ -41,7 +41,7 @@ export function uiPlugin() {
       register('dialog', (el, context) => {
         const scope = cleanupScope(), binding = uiValueBinding(context);
         try {
-          const input = { ...uiMotion(el, 'dialog', context), modal: uiConfiguredBoolean(el, 'zen-dialog-modal', true, context), role: uiConfigured(el, 'zen-dialog-role', s.enum(['dialog', 'alertdialog']), 'dialog', context),
+          const input = { ...uiMotion(el, { name: 'dialog', context }), modal: uiConfiguredBoolean(el, 'zen-dialog-modal', true, context), role: uiConfigured(el, 'zen-dialog-role', s.enum(['dialog', 'alertdialog']), 'dialog', context),
             closeOnEsc: uiConfiguredBoolean(el, 'zen-dialog-close-on-esc', true, context), closeOnBackdrop: uiConfiguredBoolean(el, 'zen-dialog-close-on-backdrop', true, context), initialFocus: uiConfigured(el, 'zen-dialog-initial-focus', s.optional(UI_TARGET), undefined, context), portal: uiPortal(el, context),
             returnFocus: uiConfiguredBoolean(el, 'zen-dialog-return-focus', true, context), scrollLock: uiConfiguredBoolean(el, 'zen-dialog-scroll-lock', true, context), initialOpen: binding ? Boolean(untrack(binding.read)) : false };
           const controller = createDialog(el, input);
@@ -49,12 +49,12 @@ export function uiPlugin() {
         } catch (error) { try { scope.dispose(); } catch {} throw error; }
       });
       register('popover', (el, context) => {
-        const binding = uiValueBinding(context), controller = createPopover(el, uiFloating(el, 'popover', 'bottom', context));
+        const binding = uiValueBinding(context), controller = createPopover(el, uiFloating(el, { name: 'popover', fallback: 'bottom', context }));
         return bindUIValue(el, binding, controller, value => { if (value) controller.open(); else controller.close(); }, { 'zen-popover-open': () => true, 'zen-popover-close': () => false });
       });
       register('tooltip', (el, context) => {
         if (context.expr.trim() && !context.skipChildren) throw createReservedError('ZEN-1603', { details: { expected: 'a host supporting BindContext.skipChildren for tooltip text ownership' } });
-        const scope = cleanupScope(), config = { ...uiFloating(el, 'tooltip', 'top', context), delay: uiConfiguredDuration(el, 'zen-tooltip-delay', 500, context), hideDelay: uiConfiguredDuration(el, 'zen-tooltip-hide-delay', 0, context), disabled: uiConfiguredBoolean(el, 'zen-tooltip-disabled', false, context) };
+        const scope = cleanupScope(), config = { ...uiFloating(el, { name: 'tooltip', fallback: 'top', context }), delay: uiConfiguredDuration(el, 'zen-tooltip-delay', 500, context), hideDelay: uiConfiguredDuration(el, 'zen-tooltip-hide-delay', 0, context), disabled: uiConfiguredBoolean(el, 'zen-tooltip-disabled', false, context) };
         // Validate/create the surface before any content projection mutates DOM.
         const surface = createTooltip(el, config);
         try {
@@ -70,7 +70,7 @@ export function uiPlugin() {
       });
       register('tabs', (el, context) => {
         const binding = uiValueBinding(context);
-        const config = { ...uiMotion(el, 'tabs', context), orientation: uiConfigured(el, 'zen-tabs-orientation', s.enum(['horizontal', 'vertical']), 'horizontal', context), activation: uiConfigured(el, 'zen-tabs-activation', s.enum(['auto', 'manual']), 'auto', context), lazy: uiConfiguredBoolean(el, 'zen-tabs-lazy', false, context) }; let initial = true;
+        const config = { ...uiMotion(el, { name: 'tabs', context }), orientation: uiConfigured(el, 'zen-tabs-orientation', s.enum(['horizontal', 'vertical']), 'horizontal', context), activation: uiConfigured(el, 'zen-tabs-activation', s.enum(['auto', 'manual']), 'auto', context), lazy: uiConfiguredBoolean(el, 'zen-tabs-lazy', false, context) }; let initial = true;
         const controller = createTabs(el, { ...config, value: binding ? { get: () => tabsOptions.resolve({ value: binding.read() }).value } : undefined, mountPanel: (panel: HTMLElement) => {
           if (initial) { initial = false; return; }
           const children = cleanupScope();
@@ -80,7 +80,7 @@ export function uiPlugin() {
         return bindUIValue(el, binding, controller, value => { if (typeof value !== 'number') throw createReservedError('ZEN-1603'); controller.setValue(value); }, { 'zen-tabs-change': event => uiEventField(event, 'index') });
       });
       register('menu', (el, context) => {
-        const input: MenuOptions = { ...uiFloating(el, 'menu', 'bottom', context), loop: uiConfiguredBoolean(el, 'zen-menu-loop', true, context), typeahead: uiConfiguredBoolean(el, 'zen-menu-typeahead', true, context), closeOnSelect: uiConfiguredBoolean(el, 'zen-menu-close-on-select', true, context) };
+        const input: MenuOptions = { ...uiFloating(el, { name: 'menu', fallback: 'bottom', context }), loop: uiConfiguredBoolean(el, 'zen-menu-loop', true, context), typeahead: uiConfiguredBoolean(el, 'zen-menu-typeahead', true, context), closeOnSelect: uiConfiguredBoolean(el, 'zen-menu-close-on-select', true, context) };
         // Missing attributes are omissions, not competing configuration sources:
         // an authored submenu can borrow its parent's already-created controller.
         for (const key of Object.keys(input)) {
@@ -91,7 +91,7 @@ export function uiPlugin() {
       });
       register('accordion', (el, context) => {
         const binding = uiValueBinding(context);
-        const controller = createAccordion(el, { ...uiMotion(el, 'accordion', context), multiple: uiConfiguredBoolean(el, 'zen-accordion-multiple', false, context), collapsible: uiConfiguredBoolean(el, 'zen-accordion-collapsible', true, context), value: binding ? { get: () => accordionOptions.resolve({ value: binding.read() }).value } : undefined });
+        const controller = createAccordion(el, { ...uiMotion(el, { name: 'accordion', context }), multiple: uiConfiguredBoolean(el, 'zen-accordion-multiple', false, context), collapsible: uiConfiguredBoolean(el, 'zen-accordion-collapsible', true, context), value: binding ? { get: () => accordionOptions.resolve({ value: binding.read() }).value } : undefined });
         return bindUIValue(el, binding, controller, next => { const value = accordionOptions.resolve({ value: next }).value; controller.setValue(value ?? []); }, { 'zen-accordion-change': event => uiEventField(event, 'value') });
       });
       register('combobox', (el, context) => {
@@ -127,7 +127,7 @@ export function uiPlugin() {
           }
           return project(value, labelName, valueName);
         } };
-        const controller = createCombobox(el, { ...uiMotion(el, 'combobox', context), options, value: binding ? { get: () => selection(binding.read()) } : undefined, debounce: uiConfiguredDuration(el, 'zen-combobox-debounce', 250, context), minChars: uiConfigured(el, 'zen-combobox-min-chars', s.number({ int: true, min: 0 }), 0, context), multiple, allowCustom: uiConfiguredBoolean(el, 'zen-combobox-allow-custom', false, context),
+        const controller = createCombobox(el, { ...uiMotion(el, { name: 'combobox', context }), options, value: binding ? { get: () => selection(binding.read()) } : undefined, debounce: uiConfiguredDuration(el, 'zen-combobox-debounce', 250, context), minChars: uiConfigured(el, 'zen-combobox-min-chars', s.number({ int: true, min: 0 }), 0, context), multiple, allowCustom: uiConfiguredBoolean(el, 'zen-combobox-allow-custom', false, context),
           filter: { get: () => filters[toValue<'contains' | 'startsWith' | 'none'>(filter)] } });
         return bindUIValue(el, binding, controller, value => controller.setValue(selection(value)), { 'zen-combobox-change': event => { const values = uiEventField(event, 'value'); return Array.isArray(values) ? toValue<boolean>(multiple) ? values : values[0] ?? '' : undefined; } });
       });

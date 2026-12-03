@@ -4,7 +4,7 @@ import { setHostPrinter } from '@zenith/errors/internal';
 import { validateField, validateFieldAsync, validateFormAsync, validateWithLifecycle, defineRule, defineAsyncRule, clearCustomRules, FormStore, createForm, type FormValidationLifecycle } from '../src';
 const cleanups: Array<() => void> = [];
 afterEach(() => { for (const stop of cleanups.splice(0).reverse()) stop(); clearCustomRules(); resetDeprecationWarnings(); });
-function diagnostics(): string[] { const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title))); return messages; }
+function diagnostics(): string[] { const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title))); return messages; }
 it('keeps cross-field values, callback arguments and abort-signal identity in canonical field validation', async () => {
   const messages = diagnostics(), values = { password: 'same' }, controller = new AbortController(); const seen: unknown[] = [];
   defineRule('inspect-sync', (value, all, param) => { seen.push(value, all, param); return { valid: true, error: null }; });

@@ -63,7 +63,7 @@ it('passes native opaque policy output to the sink without stringifying or claim
   expect(valueAtSink).toBe(opaque); expect(policyInput).toBe('<p>ok</p>');
 });
 it('validates canonical sink configuration and retains once-only legacy warnings/defaults', () => {
-  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, title) => messages.push(title)));
+  const messages: string[] = []; cleanups.push(setHostPrinter((_severity, { title }) => messages.push(title)));
   const element = document.createElement('div');
   api.setSafeInnerHTML(element, { html: '<p onclick="x()">ok</p>' }); expect(element.innerHTML).toBe('<p>ok</p>');
   expect(messages.some(message => message.includes('ZEN-DEPR-092'))).toBe(false);

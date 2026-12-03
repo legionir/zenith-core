@@ -5,7 +5,7 @@ import { resetDeprecationWarnings } from '@zenith/errors';
 import { setHostPrinter } from '@zenith/errors/internal';
 const printerReleases: Array<() => void> = [];
 afterEach(() => { clearFetchCache(); vi.useRealTimers(); for (const release of printerReleases.splice(0).reverse()) release(); resetDeprecationWarnings(); });
-function diagnostics(): string[] { const messages: string[] = []; printerReleases.push(setHostPrinter((_severity, title) => messages.push(title))); return messages; }
+function diagnostics(): string[] { const messages: string[] = []; printerReleases.push(setHostPrinter((_severity, { title }) => messages.push(title))); return messages; }
 it('preserves data identity, age boundary, and caller-defined tags in the options form', () => {
   vi.useFakeTimers(); vi.setSystemTime(1000);
   const data = { id: 1 }; setCachedData('/users/1', data, { tags: ['users'] });

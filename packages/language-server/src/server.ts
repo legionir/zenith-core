@@ -83,13 +83,19 @@ export interface ZenithTextDocumentChange {
 /** The language server handle. @public */
 export interface ZenithLanguageServer {
   openDocument(document: { uri: LspDocumentUri; text: string; version: number; languageId?: string }): void;
+  changeDocument(uri: LspDocumentUri, options: { changes: readonly ZenithTextDocumentChange[]; version: number }): boolean;
+  /** @deprecated Use `changeDocument(uri, { changes, version })` instead. */
   changeDocument(uri: LspDocumentUri, changes: readonly ZenithTextDocumentChange[], version: number): boolean;
   closeDocument(uri: LspDocumentUri): void;
   diagnosticsFor(uri: LspDocumentUri): LspDiagnostic[];
   completionFor(uri: LspDocumentUri, position: LspPosition): LspCompletionItem[];
   hoverFor(uri: LspDocumentUri, position: LspPosition): LspHover | null;
   definitionFor(uri: LspDocumentUri, position: LspPosition): LspLocation | null;
+  referencesFor(uri: LspDocumentUri, options: { position: LspPosition; includeDeclaration?: boolean }): LspLocation[];
+  /** @deprecated Use `referencesFor(uri, { position, includeDeclaration })` instead. */
   referencesFor(uri: LspDocumentUri, position: LspPosition, includeDeclaration?: boolean): LspLocation[];
+  renameFor(uri: LspDocumentUri, options: { position: LspPosition; newName: string }): { changes: Record<string, { range: LspRange; newText: string }[]> } | { error: string };
+  /** @deprecated Use `renameFor(uri, { position, newName })` instead. */
   renameFor(uri: LspDocumentUri, position: LspPosition, newName: string): { changes: Record<string, { range: LspRange; newText: string }[]> } | { error: string };
   formatFor(uri: LspDocumentUri, options?: LspFormattingOptions): { range: LspRange; newText: string }[];
   symbolsFor(uri: LspDocumentUri): LspDocumentSymbol[];
@@ -184,7 +190,16 @@ export function createZenithLanguageServer(
       store.open(document);
       pushDiagnostics(document.uri, document.version);
     },
-    changeDocument(uri, changes, version) {
+    changeDocument(
+      uri,
+      changesOrOptions:
+        | readonly ZenithTextDocumentChange[]
+        | { changes: readonly ZenithTextDocumentChange[]; version: number },
+      version?: number,
+    ) {
+      const changes = 'changes' in changesOrOptions ? changesOrOptions.changes : changesOrOptions;
+      const resolvedVersion =
+        'changes' in changesOrOptions ? changesOrOptions.version : version!;
       const current = store.get(uri);
       if (current === undefined) return false;
       let text = current.text;
@@ -197,8 +212,8 @@ export function createZenithLanguageServer(
           text = text.slice(0, start) + change.text + text.slice(Math.max(start, end));
         }
       }
-      const applied = store.change(uri, text, version);
-      if (applied) pushDiagnostics(uri, version);
+      const applied = store.change(uri, text, resolvedVersion);
+      if (applied) pushDiagnostics(uri, resolvedVersion);
       return applied;
     },
     closeDocument(uri) {
@@ -230,20 +245,35 @@ export function createZenithLanguageServer(
       const name = signalNameAt(text, lspOffsetAt(text, position));
       return name === null ? null : findSignalDefinition(text, uri, name);
     },
-    referencesFor(uri, position, includeDeclaration = true) {
+    referencesFor(
+      uri,
+      positionOrOptions: LspPosition | { position: LspPosition; includeDeclaration?: boolean },
+      includeDeclaration = true,
+    ) {
+      const position = 'line' in positionOrOptions ? positionOrOptions : positionOrOptions.position;
+      const resolvedInclude =
+        'line' in positionOrOptions
+          ? includeDeclaration
+          : (positionOrOptions.includeDeclaration ?? true);
       const text = readableText(uri);
       if (text === null) return [];
       const name = signalNameAt(text, lspOffsetAt(text, position));
       if (name === null) return [];
       const references = findSignalReferences(text, uri, name);
-      return includeDeclaration ? references : references.slice(1);
+      return resolvedInclude ? references : references.slice(1);
     },
-    renameFor(uri, position, newName) {
+    renameFor(
+      uri,
+      positionOrOptions: LspPosition | { position: LspPosition; newName: string },
+      newName?: string,
+    ) {
+      const position = 'line' in positionOrOptions ? positionOrOptions : positionOrOptions.position;
+      const resolvedName = 'line' in positionOrOptions ? newName! : positionOrOptions.newName;
       const text = readableText(uri);
       if (text === null) return { error: `Unknown text document "${uri}".` };
       const name = signalNameAt(text, lspOffsetAt(text, position));
       if (name === null) return { error: 'No signal reference at this position.' };
-      const outcome = renameSignal(text, name, newName);
+      const outcome = renameSignal(text, name, resolvedName);
       if (!outcome.ok) return { error: outcome.error };
       return { changes: { [uri]: outcome.edits } };
     },
@@ -367,11 +397,10 @@ export function createZenithLanguageServer(
               }
               changes.push(range == null ? { text: raw.text } : { text: raw.text, range });
             }
-            server.changeDocument(
-              document.uri,
+            server.changeDocument(document.uri, {
               changes,
-              typeof document.version === 'number' ? document.version : 0,
-            );
+              version: typeof document.version === 'number' ? document.version : 0,
+            });
             return null;
           }
           case LSP_METHODS.DidCloseTextDocumentNotification: {
@@ -406,7 +435,7 @@ export function createZenithLanguageServer(
               isRecord(request.params) && isRecord(request.params.context)
                 ? (request.params.context as Record<string, unknown>).includeDeclaration !== false
                 : true;
-            return okResponse(id, server.referencesFor(position.uri, position.position, includeDeclaration));
+            return okResponse(id, server.referencesFor(position.uri, { position: position.position, includeDeclaration }));
           }
           case LSP_METHODS.RenameRequest: {
             const position = readPositionParams(request.params);
@@ -415,7 +444,7 @@ export function createZenithLanguageServer(
                 ? request.params.newName
                 : null;
             if (position === null || newName === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'rename needs textDocument { uri }, position and newName.');
-            const outcome = server.renameFor(position.uri, position.position, newName);
+            const outcome = server.renameFor(position.uri, { position: position.position, newName });
             if ('error' in outcome) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, outcome.error);
             return okResponse(id, outcome);
           }

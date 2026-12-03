@@ -84,13 +84,13 @@ describe('tooltip IDREF and timer leases', () => {
 describe('lazy panels and combobox cancellation', () => {
   function tabsRoot() { return root('<div zen-tablist><button zen-tab>A</button><button zen-tab>B</button></div><section zen-tabpanel>A</section><section zen-tabpanel>B</section>'); }
   it('immediately releases a lazy child returned after its parent disposed reentrantly', () => {
-    const el = tabsRoot(), late = vi.fn(); let tabs!: ReturnType<typeof createTabs>;
-    tabs = createTabs(el, { lazy: true, mountPanel: (_panel, index) => { if (index === 1) { tabs.dispose(); return late; } } });
+    const el = tabsRoot(), late = vi.fn();
+    const tabs = createTabs(el, { lazy: true, mountPanel: (_panel, index) => { if (index === 1) { tabs.dispose(); return late; } } });
     tabs.select(1); expect(late).toHaveBeenCalledTimes(1); expect(el.querySelector('[role="tablist"]')).toBeNull(); tabs.dispose();
   });
   it('mounts a reentrant lazy panel once and lets the most recent selection win', () => {
-    const el = tabsRoot(), mounted: number[] = []; let tabs!: ReturnType<typeof createTabs>;
-    tabs = createTabs(el, { lazy: true, mountPanel: (_panel, index) => { mounted.push(index); if (index === 1) tabs.select(0); } });
+    const el = tabsRoot(), mounted: number[] = [];
+    const tabs = createTabs(el, { lazy: true, mountPanel: (_panel, index) => { mounted.push(index); if (index === 1) tabs.select(0); } });
     try { tabs.select(1); expect(tabs.state.peek()).toBe(0); expect(mounted).toEqual([0, 1]); tabs.select(1); expect(mounted).toEqual([0, 1]); }
     finally { tabs.dispose(); }
   });

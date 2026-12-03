@@ -59,9 +59,13 @@ export function eventTarget(event: Event): Element | null {
   const node = event.target as Node | null;
   return node?.nodeType === 1 ? node as Element : node?.parentElement ?? null;
 }
-export function event(el: HTMLElement, name: string, detail?: unknown): void {
+export function event(el: HTMLElement, options: { name: string; detail?: unknown }): void;
+/** @deprecated Use `event(el, { name, detail })`. */
+export function event(el: HTMLElement, name: string, detail?: unknown): void;
+export function event(el: HTMLElement, nameOrOptions: string | { name: string; detail?: unknown }, detail?: unknown): void {
+  const { name, detail: resolvedDetail } = typeof nameOrOptions === 'string' ? { name: nameOrOptions, detail } : nameOrOptions;
   const Ctor = el.ownerDocument.defaultView?.CustomEvent;
-  if (Ctor) el.dispatchEvent(new Ctor(name, { detail, bubbles: true }));
+  if (Ctor) el.dispatchEvent(new Ctor(name, { detail: resolvedDetail, bubbles: true }));
 }
 
 const scopes = new WeakMap<object, import('@zenith/a11y').IdScope>();
@@ -142,7 +146,12 @@ export function containsFloatingTarget(root: HTMLElement, target: Node): boolean
 
 const attributeTokens = new WeakMap<HTMLElement, Map<string, { original: string | null; tokens: Map<symbol, string> }>>();
 /** Independent IDREF leases, e.g. two tooltips describing the same trigger. */
-export function attributeToken(el: HTMLElement, name: string, value: string): Cleanup {
+export function attributeToken(el: HTMLElement, options: { name: string; value: string }): Cleanup;
+/** @deprecated Use `attributeToken(el, { name, value })`. */
+export function attributeToken(el: HTMLElement, name: string, value: string): Cleanup;
+export function attributeToken(el: HTMLElement, nameOrOptions: string | { name: string; value: string }, value?: string): Cleanup {
+  const { name, value: resolvedValue } = typeof nameOrOptions === 'string' ? { name: nameOrOptions, value: value! } : nameOrOptions;
+  value = resolvedValue;
   let attrs = attributeTokens.get(el); if (!attrs) { attrs = new Map(); attributeTokens.set(el, attrs); }
   let entry = attrs.get(name); if (!entry) { entry = { original: el.getAttribute(name), tokens: new Map() }; attrs.set(name, entry); }
   const token = Symbol(name); entry.tokens.set(token, value);

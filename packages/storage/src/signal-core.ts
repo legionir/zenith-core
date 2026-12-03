@@ -13,12 +13,33 @@ import type { SetOptions, StorageSignal, ZenithStorage } from './types';
 /** گزینه‌های signal (SPEC §۲.۵: `signal(key, initial, o?)`) = SetOptions. */
 export type StoredSignalOptions = SetOptions;
 
+/** Options for `createStorageSignal(storage, options)`. @public */
+export interface CreateStorageSignalOptions<T = unknown> extends StoredSignalOptions {
+  key: string;
+  initial: T;
+}
+
+export function createStorageSignal<T>(
+  storage: Pick<ZenithStorage, 'get' | 'set' | 'subscribe'>,
+  options: CreateStorageSignalOptions<T>,
+): StorageSignal<T>;
+/** @deprecated Use `createStorageSignal(storage, { key, initial, ...options })` instead. */
 export function createStorageSignal<T>(
   storage: Pick<ZenithStorage, 'get' | 'set' | 'subscribe'>,
   key: string,
   initial: T,
-  options: StoredSignalOptions = {},
+  options?: StoredSignalOptions,
+): StorageSignal<T>;
+export function createStorageSignal<T>(
+  storage: Pick<ZenithStorage, 'get' | 'set' | 'subscribe'>,
+  keyOrOptions: string | CreateStorageSignalOptions<T>,
+  initialArg?: T,
+  legacyOptions: StoredSignalOptions = {},
 ): StorageSignal<T> {
+  const key = typeof keyOrOptions === 'string' ? keyOrOptions : keyOrOptions.key;
+  const initial = (typeof keyOrOptions === 'string' ? initialArg : keyOrOptions.initial) as T;
+  const options: StoredSignalOptions =
+    typeof keyOrOptions === 'string' ? legacyOptions : keyOrOptions;
   const stored = storage.get<T>(key);
   let value = stored === undefined ? initial : stored;
   const subs = new Set<(v: T) => void>();

@@ -31,11 +31,16 @@ export const CACHE_VERSION = 1;
  * نام نهایی: {cachePrefix}v{CACHE_VERSION}-{baseName}
  * مثال: 'zenith-v1-precache', 'zenith-v1-api-cache'
  */
+/** Options for `versionedCacheName(cachePrefix, options)`. */
+export interface VersionedCacheNameOptions {
+  baseName: string;
+  version?: number;
+}
 export function versionedCacheName(
   cachePrefix: string,
-  baseName: string,
-  version: number = _config?.cacheVersion ?? CACHE_VERSION,
+  options: VersionedCacheNameOptions,
 ): string {
+  const { baseName, version = _config?.cacheVersion ?? CACHE_VERSION } = options;
   return `${cachePrefix}v${version}-${baseName}`;
 }
 

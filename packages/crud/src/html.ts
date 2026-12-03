@@ -39,13 +39,7 @@ export function buildToolbar(this: CrudScope): string {
       )
       .join('');
     parts.push(
-      `<label class="zen-crud-filter">` +
-        `<span>${this.escapeHtml(label)}</span>` +
-        `<select zen-model="$activeFilters.${this.escapeAttr(filter.field)}">` +
-        `<option value="">همه</option>` +
-        options +
-        `</select>` +
-        `</label>`,
+      `<label class="zen-crud-filter"><span>${this.escapeHtml(label)}</span><select zen-model="$activeFilters.${this.escapeAttr(filter.field)}"><option value="">همه</option>${options}</select></label>`,
     );
   }
 

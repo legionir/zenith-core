@@ -103,12 +103,28 @@ export interface LspStdioTransport {
  */
 export function attachStdioTransport(
   server: ZenithLanguageServer,
+  options: ZenithStdioTransportOptions & { stdin: Readable; stdout: Writable },
+): LspStdioTransport;
+/** @deprecated Use `attachStdioTransport(server, { stdin, stdout, ...options })` instead. */
+export function attachStdioTransport(
+  server: ZenithLanguageServer,
   stdin: Readable,
   stdout: Writable,
   options?: ZenithStdioTransportOptions,
+): LspStdioTransport;
+export function attachStdioTransport(
+  server: ZenithLanguageServer,
+  stdinOrOptions: Readable | (ZenithStdioTransportOptions & { stdin: Readable; stdout: Writable }),
+  stdout?: Writable,
+  options?: ZenithStdioTransportOptions,
 ): LspStdioTransport {
+  const isStream = (value: unknown): value is Readable =>
+    typeof value === 'object' && value !== null && typeof (value as Readable).on === 'function';
+  const stdin = isStream(stdinOrOptions) ? stdinOrOptions : stdinOrOptions.stdin;
+  const out = isStream(stdinOrOptions) ? stdout! : stdinOrOptions.stdout;
+  const resolvedOptions = isStream(stdinOrOptions) ? options : stdinOrOptions;
   const buffer = createLspMessageBuffer();
-  const onProtocolError = options?.onProtocolError;
+  const onProtocolError = resolvedOptions?.onProtocolError;
   const report = (message: string): void => {
     try {
       onProtocolError?.(message);
@@ -142,7 +158,7 @@ export function attachStdioTransport(
       }
       if (response === null) continue;
       try {
-        stdout.write(encodeLspMessage(response));
+        out.write(encodeLspMessage(response));
       } catch (error) {
         report(`write failed: ${error instanceof Error ? error.message : String(error)}`);
       }

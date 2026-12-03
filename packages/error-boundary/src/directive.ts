@@ -50,26 +50,49 @@ export interface ErrorBoundaryOptions {
  * پردازش دایرکتیو zen-error.
  *
  * @param el              عنصری که zen-error روی آن است.
- * @param processChildren callback برای walk فرزندان.
- * @param disposes        آرایه‌ی dispose functions (سازگاری با گذشته — #116).
- * @param options         گزینه‌های اختیاری تلاش مجدد و fallback (#134).
+ * @param options         `processChildren` برای walk فرزندان، آرایه‌ی dispose
+ *                        functions (سازگاری با گذشته — #116)، و گزینه‌های
+ *                        اختیاری تلاش مجدد و fallback (#134).
  * @returns Cleanup تابعی idempotent که unsubscribe و dispose فرزندان را انجام
  *           می‌دهد (#116: همهٔ `process*` باید `Cleanup` برگردانند).
  */
 export function processErrorBoundary(
   el: HTMLElement,
+  options: {
+    processChildren: (node: HTMLElement, disposes: (() => void)[]) => void;
+    disposes: (() => void)[];
+  } & ErrorBoundaryOptions,
+): () => void;
+/** @deprecated #55 — positional form; use `processErrorBoundary(el, { processChildren, disposes, ...options })`. */
+export function processErrorBoundary(
+  el: HTMLElement,
   processChildren: (node: HTMLElement, disposes: (() => void)[]) => void,
   disposes: (() => void)[],
+  options?: ErrorBoundaryOptions,
+): () => void;
+export function processErrorBoundary(
+  el: HTMLElement,
+  processChildrenOrOptions:
+    | ((node: HTMLElement, disposes: (() => void)[]) => void)
+    | ({
+        processChildren: (node: HTMLElement, disposes: (() => void)[]) => void;
+        disposes: (() => void)[];
+      } & ErrorBoundaryOptions),
+  disposes?: (() => void)[],
   options: ErrorBoundaryOptions = {},
 ): () => void {
+  const isLegacy = typeof processChildrenOrOptions === 'function';
+  const processChildren = isLegacy ? processChildrenOrOptions : processChildrenOrOptions.processChildren;
+  const resolvedDisposes = isLegacy ? disposes! : processChildrenOrOptions.disposes;
+  const resolvedOptions: ErrorBoundaryOptions = isLegacy ? options : processChildrenOrOptions;
   // ── ۱. پیدا کردن fallback template یا attribute ──
   const fallbackTemplate = el.querySelector(
     ':scope > template[zen-fallback]',
   ) as HTMLTemplateElement | null;
 
   let fallbackContent =
-    typeof options.fallback === 'string'
-      ? options.fallback
+    typeof resolvedOptions.fallback === 'string'
+      ? resolvedOptions.fallback
       : el.getAttribute('zen-error-fallback') ||
         '<div style="color: red; padding: 8px;">⚠️ خطایی رخ داد</div>';
   if (fallbackTemplate) {
@@ -78,13 +101,13 @@ export function processErrorBoundary(
   }
   (el as BoundaryElement).__zenithFallback__ = fallbackContent;
   (el as BoundaryElement).__zenithFallbackFn__ =
-    typeof options.fallback === 'function' ? options.fallback : null;
+    typeof resolvedOptions.fallback === 'function' ? resolvedOptions.fallback : null;
 
   const retryAttr = el.getAttribute('zen-error-retry');
   let retryConfig: Required<ErrorBoundaryRetryOptions> = {
-    attempts: options.retry?.attempts ?? 0,
-    delay: options.retry?.delay ?? 200,
-    factor: options.retry?.factor ?? 2,
+    attempts: resolvedOptions.retry?.attempts ?? 0,
+    delay: resolvedOptions.retry?.delay ?? 200,
+    factor: resolvedOptions.retry?.factor ?? 2,
   };
   if (retryAttr) {
     const parsedNum = Number(retryAttr);
@@ -173,7 +196,7 @@ export function processErrorBoundary(
     cleaned = true;
     cleanup();
   };
-  disposes.push(idempotentCleanup);
+  resolvedDisposes.push(idempotentCleanup);
   return idempotentCleanup;
 }
 

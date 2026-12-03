@@ -5,7 +5,16 @@ export type Placement = 'top' | 'bottom' | 'left' | 'right' | 'top-start' | 'top
 /** @public */
 export interface ComputePositionOptions { placement?: Placement; offset?: number; flip?: boolean; shift?: boolean; arrow?: HTMLElement; }
 /** Geometry comes from the reference's realm, with logical alignment and safe bounds. @public */
-export function computePosition(reference: HTMLElement, floating: HTMLElement, options: ComputePositionOptions = {}): { x: number; y: number; placement: Placement } {
+export function computePosition(reference: HTMLElement, options: ComputePositionOptions & { floating: HTMLElement }): { x: number; y: number; placement: Placement };
+/** @deprecated Use `computePosition(reference, { floating, ...options })` instead. */
+export function computePosition(reference: HTMLElement, floating: HTMLElement, options?: ComputePositionOptions): { x: number; y: number; placement: Placement };
+export function computePosition(reference: HTMLElement, floatingOrOptions: HTMLElement | (ComputePositionOptions & { floating: HTMLElement }), legacyOptions: ComputePositionOptions = {}): { x: number; y: number; placement: Placement } {
+  // An element carries getBoundingClientRect; the options bag does not, so
+  // the two call shapes are unambiguous across realms.
+  const isElement = (value: unknown): value is HTMLElement =>
+    typeof value === 'object' && value !== null && typeof (value as HTMLElement).getBoundingClientRect === 'function';
+  const floating = isElement(floatingOrOptions) ? floatingOrOptions : floatingOrOptions.floating;
+  const options = isElement(floatingOrOptions) ? legacyOptions : floatingOrOptions;
   if (reference.ownerDocument !== floating.ownerDocument || (options.arrow && (options.arrow.ownerDocument !== floating.ownerDocument || !floating.contains(options.arrow)))) throw createReservedError('ZEN-1601');
   const requested = options.placement ?? 'bottom', offset = options.offset ?? 8;
   if (!/^(?:top|bottom|left|right)(?:-(?:start|end))?$/.test(requested) || !Number.isFinite(offset)) throw createReservedError('ZEN-1001');
@@ -26,7 +35,14 @@ export function computePosition(reference: HTMLElement, floating: HTMLElement, o
   return { x, y, placement: `${side}${alignment ? `-${alignment}` : ''}` as Placement };
 }
 /** Queued observer callbacks become inert after idempotent cleanup. @public */
-export function autoUpdate(reference: HTMLElement, floating: HTMLElement, update: () => void): Cleanup {
+export function autoUpdate(reference: HTMLElement, options: { floating: HTMLElement; update: () => void }): Cleanup;
+/** @deprecated Use `autoUpdate(reference, { floating, update })` instead. */
+export function autoUpdate(reference: HTMLElement, floating: HTMLElement, update: () => void): Cleanup;
+export function autoUpdate(reference: HTMLElement, floatingOrOptions: HTMLElement | { floating: HTMLElement; update: () => void }, legacyUpdate?: () => void): Cleanup {
+  const isElement = (value: unknown): value is HTMLElement =>
+    typeof value === 'object' && value !== null && typeof (value as HTMLElement).getBoundingClientRect === 'function';
+  const floating = isElement(floatingOrOptions) ? floatingOrOptions : floatingOrOptions.floating;
+  const update = isElement(floatingOrOptions) ? legacyUpdate! : floatingOrOptions.update;
   const view = reference.ownerDocument.defaultView; let active = true, observer: ResizeObserver | undefined;
   const run = () => { if (active) update(); };
   const cleanup = () => { if (!active) return; active = false; view?.removeEventListener('resize', run); view?.removeEventListener('scroll', run, true); observer?.disconnect(); };

@@ -87,9 +87,21 @@ function stripQuotedSpans(value: string): string {
  */
 export function computeDiagnostics(
   text: string,
+  options?: ZenithDiagnosticsOptions & { uri?: LspDocumentUri },
+): LspDiagnostic[];
+/** @deprecated Use computeDiagnostics(text, { ...options, uri }) (removal in 2.0). */
+export function computeDiagnostics(
+  text: string,
   uri?: LspDocumentUri,
   options?: ZenithDiagnosticsOptions,
+): LspDiagnostic[];
+export function computeDiagnostics(
+  text: string,
+  uriOrOptions?: LspDocumentUri | (ZenithDiagnosticsOptions & { uri?: LspDocumentUri }),
+  legacyOptions?: ZenithDiagnosticsOptions,
 ): LspDiagnostic[] {
+  const options = typeof uriOrOptions === 'object' && uriOrOptions !== null ? uriOrOptions : legacyOptions;
+  const uri = typeof uriOrOptions === 'string' ? uriOrOptions : uriOrOptions?.uri;
   const strict = options?.strict === true;
   void uri;
   if (KNOWN_DIRECTIVES.size === 0) {

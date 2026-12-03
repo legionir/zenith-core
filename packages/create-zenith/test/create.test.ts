@@ -29,8 +29,10 @@ function silent() {
 
 function okSpawn(calls: { cmd: string; args: readonly string[]; cwd: string }[]): SpawnHost {
   return {
-    run: (cmd, args, cwd) => {
-      calls.push({ cmd, args, cwd });
+    run: (cmd, argsOrOptions: readonly string[] | { args: readonly string[]; cwd: string }, cwd?: string) => {
+      const args = 'args' in argsOrOptions ? argsOrOptions.args : argsOrOptions;
+      const resolvedCwd = 'args' in argsOrOptions ? argsOrOptions.cwd : cwd!;
+      calls.push({ cmd, args, cwd: resolvedCwd });
       return { status: 0 };
     },
   };

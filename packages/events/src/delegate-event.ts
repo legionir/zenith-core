@@ -68,19 +68,21 @@ export type TimedHandlerCache = Map<HTMLElement, Map<string, TimedHandler & { ca
  * `evaluateExpression` ارزیابی و در `ctx.args` قرار می‌گیرند.
  *
  * @param event رویداد DOM.
- * @param state آبجکت State کاربر.
- * @param eventName نام رویداد.
- * @param timedHandlerCache کش per-element از timed handlers.
- * @param root ریشه‌ی delegation برای مرزبندی walk.
+ * @param options.state آبجکت State کاربر.
+ * @param options.eventName نام رویداد.
+ * @param options.timedHandlerCache کش per-element از timed handlers.
+ * @param options.root ریشه‌ی delegation برای مرزبندی walk.
  */
-export function delegateEvent(
-  event: Event,
-  state: Record<string, unknown>,
-  eventName: DelegatedEventName,
-  timedHandlerCache: TimedHandlerCache,
-  root: Document | ShadowRoot | HTMLElement,
-  phase: DelegationPhase = 'any',
-): void {
+/** Options for `delegateEvent(event, options)`. */
+export interface DelegateEventOptions {
+  state: Record<string, unknown>;
+  eventName: DelegatedEventName;
+  timedHandlerCache: TimedHandlerCache;
+  root: Document | ShadowRoot | HTMLElement;
+  phase?: DelegationPhase;
+}
+export function delegateEvent(event: Event, options: DelegateEventOptions): void {
+  const { state, eventName, timedHandlerCache, root, phase = 'any' } = options;
   const target = event.target;
   if (!(target instanceof Element)) return;
 
@@ -102,10 +104,10 @@ export function delegateEvent(
     }
   }
 
-  const matched = findClosestActionElement(target, eventName, root, phase);
+  const matched = findClosestActionElement(target, { eventName, root, phase });
   if (!matched) return;
 
-  const binding = findBinding(matched, eventName, phase);
+  const binding = findBinding(matched, { eventName, phase });
   if (!binding) return;
 
   const { parsed, modifiers, element } = binding;

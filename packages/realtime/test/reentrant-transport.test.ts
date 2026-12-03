@@ -1,6 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { logger } from '@zenith/logger';
-import { createRealtime, createSSE, type Realtime } from '../src';
+import { createRealtime, createSSE } from '../src';
 import { FakeEventSource, FakeSocket } from './fake-socket';
 const owners: Array<{ dispose(): void }> = [];
 afterEach(() => { owners.splice(0).reverse().forEach(owner => owner.dispose()); vi.restoreAllMocks(); vi.useRealTimers(); vi.unstubAllGlobals(); });
@@ -10,18 +10,16 @@ function fixture(options: Parameters<typeof createRealtime>[0] = { url: 'wss://e
 }
 function deferred<T>() { let resolve!: (value: T) => void; const promise = new Promise<T>(done => { resolve = done; }); return { promise, resolve }; }
 it('closes a socket acquired after its own factory disposes the client', () => {
-  const socket = new FakeSocket(); let client!: Realtime;
-  client = createRealtime({ url: 'wss://example.invalid', autoConnect: false, webSocketFactory: () => { client.dispose(); return socket; } }); owners.push(client); client.open(); expect(socket.closes).toBe(1); expect(socket.onopen).toBeNull(); expect(client.status.get()).toBe('closed');
+  const socket = new FakeSocket(); const client = createRealtime({ url: 'wss://example.invalid', autoConnect: false, webSocketFactory: () => { client.dispose(); return socket; } }); owners.push(client); client.open(); expect(socket.closes).toBe(1); expect(socket.onopen).toBeNull(); expect(client.status.get()).toBe('closed');
 });
 it('closes an EventSource acquired after its own factory releases the client', () => {
-  const source = new FakeEventSource(); let client!: Realtime;
-  client = createSSE('https://example.invalid', { autoConnect: false, eventSourceFactory: () => { client.dispose(); return source; } }); owners.push(client); client.open(); expect(source.closes).toBe(1); expect(source.onmessage).toBeNull();
+  const source = new FakeEventSource(); const client = createSSE('https://example.invalid', { autoConnect: false, eventSourceFactory: () => { client.dispose(); return source; } }); owners.push(client); client.open(); expect(source.closes).toBe(1); expect(source.onmessage).toBeNull();
 });
 it('does not deliver a parsed old-generation frame into a reopened connection', () => {
-  let client!: Realtime; const received = vi.fn(); const f = fixture({ url: 'wss://example.invalid', parse: text => { client.close(); client.open(); return JSON.parse(text) as unknown; } }); client = f.client; client.on('message', received); client.open(); f.sockets[0]!.open(); f.sockets[0]!.message('42'); expect(received).not.toHaveBeenCalled(); expect(client.lastMessage.get()).toBeNull(); expect(f.sockets).toHaveLength(2);
+  const received = vi.fn(); const f = fixture({ url: 'wss://example.invalid', parse: text => { f.client.close(); f.client.open(); return JSON.parse(text) as unknown; } }); const client = f.client; client.on('message', received); client.open(); f.sockets[0]!.open(); f.sockets[0]!.message('42'); expect(received).not.toHaveBeenCalled(); expect(client.lastMessage.get()).toBeNull(); expect(f.sockets).toHaveLength(2);
 });
 it('does not retain or send a serialized frame after its serializer disposes the owner', () => {
-  let client!: Realtime; const f = fixture({ url: 'wss://example.invalid', serialize: () => { client.dispose(); return 'stale'; } }); client = f.client; client.send('input'); client.open(); expect(f.sockets).toHaveLength(0); expect(client.status.get()).toBe('closed');
+  const f = fixture({ url: 'wss://example.invalid', serialize: () => { f.client.dispose(); return 'stale'; } }); const client = f.client; client.send('input'); client.open(); expect(f.sockets).toHaveLength(0); expect(client.status.get()).toBe('closed');
 });
 it('does not mark a transport open after a reentrant send disposes it', () => {
   const f = fixture(), opened = vi.fn(); f.client.on('open', opened); f.client.send(1); f.client.send(2); f.client.open(); const socket = f.sockets[0]!; socket.send = () => f.client.dispose(); socket.open(); expect(opened).not.toHaveBeenCalled(); expect(f.client.status.get()).toBe('closed');

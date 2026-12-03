@@ -198,7 +198,7 @@ describe('#150 core engine — fallback & availability', () => {
 
   it('#55 te/tm accept { locale } with the same result and warn once on the positional form (ZEN-DEPR-069)', () => {
     const messages: string[] = [];
-    const release = setHostPrinter((_severity, title) => messages.push(title));
+    const release = setHostPrinter((_severity, { title }) => messages.push(title));
     try {
       const i18n = createI18n({ locale: 'en', messages: { en, fa } });
       expect(i18n.te('save', { locale: 'fa' })).toBe(true);

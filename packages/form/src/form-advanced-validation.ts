@@ -69,8 +69,29 @@ async function evaluateField<T extends Record<string, unknown>, K extends keyof 
   return null;
 }
 
+/** Validation state signals owned by the form. @internal */
+export interface AdvancedValidationState<T extends Record<string, unknown>> {
+  values: Signal<T>;
+  errors: Signal<Record<string, string | null>>;
+  formError: Signal<string | null>;
+  validating: Signal<boolean>;
+}
+
+/** Validation controller returned by createAdvancedValidation. @internal */
+export interface AdvancedValidation {
+  checkField(name: string): Promise<string | null>;
+  checkInBackground(name: string): void;
+  validateAll(): Promise<boolean>;
+  invalidate(): void;
+  supersedeField(name: string): void;
+}
+
 /** Snapshot/field-generation leases gate writes, never decode validator results. @internal */
-export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T>, state: { values: Signal<T>; errors: Signal<Record<string, string | null>>; formError: Signal<string | null>; validating: Signal<boolean> }) {
+export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T> & { state: AdvancedValidationState<T> }): AdvancedValidation;
+/** @deprecated Use createAdvancedValidation(scope, { ...options, state }) (removal in 2.0). @internal */
+export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T>, state: AdvancedValidationState<T>): AdvancedValidation;
+export function createAdvancedValidation<T extends Record<string, unknown>>(scope: FormScope, options: AdvancedFormOptions<T> & { state?: AdvancedValidationState<T> }, legacyState?: AdvancedValidationState<T>): AdvancedValidation {
+  const state = legacyState ?? options.state!;
   const { values, errors, formError, validating } = state;
   const generations = new Map<string, number>();
   let validationRun = 0;

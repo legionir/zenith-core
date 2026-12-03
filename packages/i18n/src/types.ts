@@ -127,6 +127,8 @@ export interface I18n extends Disposable {
   /** فهرست localeهای موجود (پیام‌شان بارگذاری شده یا در messages اولیه است). */
   readonly availableLocales: I18nReadonlySignal<readonly string[]>;
   /** ترجمهٔ کلید با پارامتر؛ مسیر کامل fallback + ICU-subset اعمال می‌شود. */
+  t(key: string, options?: TCallOptions & { params?: I18nParams }): string;
+  /** @deprecated #55 — امضای positional؛ از `t(key, { params, ...o })` استفاده کنید (حذف در ۲.۰). */
   t(key: string, params?: I18nParams, o?: TCallOptions): string;
   /** آیا کلید در locale جاری (یا fallbackها) وجود دارد؟ */
   te(key: string, options?: { locale?: string }): boolean;
@@ -146,7 +148,9 @@ export interface I18n extends Disposable {
   list(items: readonly string[], o?: Intl.ListFormatOptions): string;
   /** تعویض locale واکنشی؛ با loadMessages در صورت نیاز lazy است (Promise). */
   setLocale(locale: string): Promise<void>;
-  /** افزودن پیام‌ها (ادغام پیش‌فرض؛ با o.merge=false جایگزینی کامل locale). */
+  /** افزودن پیام‌ها (ادغام پیش‌فرض؛ با merge=false جایگزینی کامل locale). */
+  addMessages(locale: string, options: Messages & { merge?: boolean }): Cleanup;
+  /** @deprecated #55 — امضای positional؛ از `addMessages(locale, { ...messages, merge })` استفاده کنید (حذف در ۲.۰). */
   addMessages(locale: string, messages: Messages, o?: { merge?: boolean }): Cleanup;
   /** تغییر تهاجمی locale بدون await کردن بارگذاری (وقتی پیام‌ها از قبل هست). */
   detectLocale(ctx?: DetectContext): string | undefined;

@@ -2,7 +2,7 @@
 /** @internal Host-only transport; canonical entry is `@zenith/errors/internal`. */
 export type HostSeverity = 'devgroup' | 'info' | 'warning' | 'error';
 /** @internal Host-only transport; canonical entry is `@zenith/errors/internal`. */
-export type HostPrinter = (severity: HostSeverity, title: string, payload?: unknown) => void;
+export type HostPrinter = (severity: HostSeverity, options: { title: string; payload?: unknown }) => void;
 interface Lease { printer: HostPrinter; active: boolean; previous?: Lease }
 const slot = Symbol.for('@zenith/errors/diagnostic-printer');
 // Subpath/root bundles and ESM/CJS copies share the transport, not error history.
@@ -23,5 +23,5 @@ export function setHostPrinter(printer: HostPrinter): () => void {
 /** Without a configured transport error history/throws still work, silently. */
 /** @public */
 export function printToHost(severity: HostSeverity, title: string, payload?: unknown): void {
-  try { host[slot]?.printer(severity, title, payload); } catch { /* Do not interrupt error delivery. */ }
+  try { host[slot]?.printer(severity, { title, payload }); } catch { /* Do not interrupt error delivery. */ }
 }

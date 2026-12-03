@@ -107,7 +107,7 @@ export function initEventDelegation(
     const handler = (event: Event) => {
       const oldPriority = setCurrentPriority('urgent');
       try {
-        delegateEvent(event, state, eventName, timedHandlerCache, root, phase);
+        delegateEvent(event, { state, eventName, timedHandlerCache, root, phase });
       } finally {
         setCurrentPriority(oldPriority);
       }

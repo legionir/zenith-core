@@ -79,7 +79,7 @@ it('copies nested static state instead of allowing one request factory to mutate
     return createApp({ state: context.state });
   } });
   const [first, second] = await Promise.all([handler(request('/first')), handler(request('/second'))]);
-  expect(await first.text()).toContain('>\/first</h1>'); expect(await second.text()).toContain('>\/second</h1>'); expect(original.nested.request).toBe('original'); expect(original.name).toBe('original');
+  expect(await first.text()).toContain('>/first</h1>'); expect(await second.text()).toContain('>/second</h1>'); expect(original.nested.request).toBe('original'); expect(original.name).toBe('original');
 });
 it('creates owned signal snapshots without disposing or mutating borrowed input signals', async () => {
   const { signal } = await import('@zenith/state'); const count = signal(1);

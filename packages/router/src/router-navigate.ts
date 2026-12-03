@@ -38,11 +38,11 @@ export interface ScrollPosition {
 }
 
 /** #126: تابع رفتار اسکرول هنگام تغییر مسیر. */
-export type ScrollBehaviorFn = (
-  to: string,
-  from: string,
-  savedPosition: ScrollPosition | null,
-) => ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
+export interface ScrollBehaviorFn {
+  (to: string, options: { from: string; savedPosition: ScrollPosition | null }): ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
+  /** @deprecated #55 — positional form; use `scrollBehavior(to, { from, savedPosition })`. */
+  (to: string, from: string, savedPosition: ScrollPosition | null): ScrollPosition | { el: string; behavior?: ScrollBehavior } | false | null | undefined;
+}
 
 const _guards: NavigationGuard[] = [];
 const _afterHooks: NavigationAfterHook[] = [];

@@ -58,6 +58,11 @@ export interface EntryOptions {
   tags?: string[];
 }
 
+/** Options for `Cache.getOrLoad(key, options)` — the loader moves into the options bag. @public */
+export interface CacheLoadOptions<V = unknown> extends EntryOptions {
+  loader: () => V | Promise<V>;
+}
+
 /** آمار سازگار با `expressions.getCacheStats` (+ فیلدهای اختیاری جدید). */
 export interface CacheStats {
   size: number;
@@ -103,6 +108,8 @@ export interface Cache<V = unknown, K = string> extends Disposable {
   isStale(key: K): boolean;
 
   invalidate(tagsOrPredicate: string | string[] | CachePredicate<V, K>): K[];
+  getOrLoad(key: K, options: CacheLoadOptions<V>): Promise<V>;
+  /** @deprecated Use `getOrLoad(key, { loader, ...options })` instead. */
   getOrLoad(key: K, loader: () => V | Promise<V>, opts?: EntryOptions): Promise<V>;
 
   keys(): K[];

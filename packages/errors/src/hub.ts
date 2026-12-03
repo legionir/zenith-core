@@ -31,11 +31,18 @@ import { printToHost } from './print';
 /** @public */
 export type ErrorHandler = (error: ZenithError) => void;
 
-/** sink لاگ تزریق‌پذیر (#115: جلوگیری از چاپ مستقیم در error-path). */
+/** sink لاگ تزریق‌پذیر (#115: جلوگیری از چاپ مستقیم در error-path).
+ * Positional by design, not configuration: the hub is the sole caller and
+ * invokes sinks as `sink(severity, title, payload)`; a callback type cannot
+ * be migrated to `(main, options?)` by overloading — a dual-signature
+ * interface is unimplementable (neither form alone satisfies both call
+ * signatures), so this signature is allowlisted for #55 instead. */
 /** @public */
-export interface ErrorLogSink {
-  (severity: ErrorSeverity | 'devgroup', title: string, payload?: Record<string, unknown>): void;
-}
+export type ErrorLogSink = (
+  severity: ErrorSeverity | 'devgroup',
+  title: string,
+  payload?: Record<string, unknown>,
+) => void;
 
 const handlers = new Set<ErrorHandler>();
 let history: ZenithError[] = [];

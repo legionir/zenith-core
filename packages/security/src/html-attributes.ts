@@ -1,6 +1,24 @@
 import { EVENT_ATTR_REGEX, DANGEROUS_PROTOCOLS, FORBIDDEN_ATTR_NAMES } from './html-policy';
+
+/**
+ * Leading/all C0-control-or-whitespace strip (browsers skip these before
+ * `javascript:` etc.). `\x00` is deliberate here: the pattern must match
+ * NUL (the `\c@` spelling does NOT — it parses as identity `c`/`@` and
+ * breaks the range). `no-control-regex` forbids the spelling even for this
+ * security match; DEC-003 exempts the same pattern in sanitizer.ts/bind.ts.
+ */
+// eslint-disable-next-line no-control-regex -- deliberate security match for NUL (DEC-003 pattern; see above)
+const LEADING_CONTROL_OR_SPACE = /^[\s\x00-\x20]+/;
+// eslint-disable-next-line no-control-regex -- deliberate security match for NUL (DEC-003 pattern; see above)
+const CONTROL_OR_SPACE = /[\s\x00-\x20]+/g;
+
 /** @internal */
-export function isAttributeDangerous(attrName: string, attrValue: string, el?: Element): boolean {
+export function isAttributeDangerous(attrName: string, options: { value: string; el?: Element }): boolean;
+/** @deprecated #55 — positional form; use `isAttributeDangerous(attrName, { value, el })`. @internal */
+export function isAttributeDangerous(attrName: string, attrValue: string, el?: Element): boolean;
+export function isAttributeDangerous(attrName: string, valueOrOptions: string | { value: string; el?: Element }, el?: Element): boolean {
+  const attrValue = typeof valueOrOptions === 'string' ? valueOrOptions : valueOrOptions.value;
+  el = typeof valueOrOptions === 'string' ? el : valueOrOptions.el;
   const lowerName = attrName.toLowerCase();
 
   // ── ۱. Event handler ها (onclick, onerror, …) ──
@@ -94,7 +112,7 @@ export function isAttributeDangerous(attrName: string, attrValue: string, el?: E
 
 function isDataImage(value: string): boolean {
   if (!value) return false;
-  const trimmed = value.replace(/^[\s\x00-\x20]+/, '').toLowerCase();
+  const trimmed = value.replace(LEADING_CONTROL_OR_SPACE, '').toLowerCase();
   return trimmed.startsWith('data:image/');
 }
 
@@ -103,10 +121,10 @@ function hasDangerousProtocol(value: string): boolean {
 
   // حذف فضای خالی و کاراکترهای کنترلی از ابتدا.
   // نکته: فقط ابتدا را trim می‌کنیم چون هکر می‌نویسد `  javascript:alert(1)`.
-  const trimmed = value.replace(/^[\s\x00-\x20]+/, '').toLowerCase();
+  const trimmed = value.replace(LEADING_CONTROL_OR_SPACE, '').toLowerCase();
 
   // حذف فضای خالی داخلی هم (چون هکر می‌نویسد `java script:` یا `java\tscript:`).
-  const noWhitespace = trimmed.replace(/[\s\x00-\x20]+/g, '');
+  const noWhitespace = trimmed.replace(CONTROL_OR_SPACE, '');
 
   // بررسی پروتکل‌های خطرناک.
   return DANGEROUS_PROTOCOLS.some((protocol) => noWhitespace.startsWith(protocol));

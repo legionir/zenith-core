@@ -99,7 +99,6 @@ import {
   hasRule,
   listRules,
   unregisterRule,
-  getAsyncRule,
   hasAsyncRule,
   listAsyncRules,
   unregisterAsyncRule,

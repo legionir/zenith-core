@@ -79,7 +79,7 @@
           "name": "processPersist"
         },
         {
-          "pkg": "runtime",
+          "pkg": "ui",
           "name": "processPortal"
         },
         {
@@ -438,6 +438,42 @@
         {
           "pkg": "runtime",
           "name": "hydrateModel"
+        },
+        {
+          "pkg": "adapter-node",
+          "name": "ExpressMiddleware",
+          "params": [
+            "req: unknown",
+            "res: unknown",
+            "next: (error?: unknown) => void"
+          ]
+        },
+        {
+          "pkg": "adapter-node",
+          "name": "StaticHandler",
+          "params": [
+            "req: IncomingMessage",
+            "res: ServerResponse",
+            "next?: () => void"
+          ]
+        },
+        {
+          "pkg": "ui",
+          "name": "DatePickerElement.attributeChangedCallback",
+          "params": [
+            "name: string",
+            "oldValue: string | null",
+            "newValue: string | null"
+          ]
+        },
+        {
+          "pkg": "errors",
+          "name": "ErrorLogSink",
+          "params": [
+            "severity: ErrorSeverity | 'devgroup'",
+            "title: string",
+            "payload?: Record<string, unknown>"
+          ]
         }
       ]
     },
@@ -554,6 +590,52 @@
             "sig: UntypedSignal<T>",
             "oldValue: unknown",
             "newValue: unknown"
+          ]
+        },
+        {
+          "pkg": "cache",
+          "name": "Cache.set",
+          "params": [
+            "key: K",
+            "value: V",
+            "opts?: EntryOptions"
+          ]
+        },
+        {
+          "pkg": "cache",
+          "name": "CacheOptions.onEvict",
+          "params": [
+            "key: K",
+            "value: V | undefined",
+            "reason: EvictReason"
+          ]
+        },
+        {
+          "pkg": "components",
+          "name": "AsyncProcessChildren",
+          "params": [
+            "el: HTMLElement",
+            "context: Record<string, unknown>",
+            "disposes: (() => void)[]"
+          ]
+        },
+        {
+          "pkg": "data",
+          "name": "MutationOptions.onSettled",
+          "params": [
+            "data: TData | undefined",
+            "error: TError | null",
+            "variables: TVariables"
+          ]
+        },
+        {
+          "pkg": "runtime",
+          "name": "CustomDirectiveHandler",
+          "params": [
+            "el: HTMLElement",
+            "configAttr: string | null",
+            "context: Record<string, unknown>",
+            "state: Record<string, unknown>"
           ]
         }
       ]

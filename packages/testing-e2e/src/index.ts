@@ -77,13 +77,18 @@ export async function getSignal<T = unknown>(page: Page, name: string): Promise<
   return result.value as T;
 }
 /** @public */
-export async function setSignal(page: Page, name: string, value: unknown): Promise<void> {
+export async function setSignal(page: Page, options: { name: string; value: unknown }): Promise<void>;
+/** @deprecated #55 — positional form; use `setSignal(page, { name, value })`. */
+export async function setSignal(page: Page, name: string, value: unknown): Promise<void>;
+export async function setSignal(page: Page, nameOrOptions: string | { name: string; value: unknown }, value?: unknown): Promise<void> {
+  const name = typeof nameOrOptions === 'string' ? nameOrOptions : nameOrOptions.name;
+  const resolvedValue = typeof nameOrOptions === 'string' ? value : nameOrOptions.value;
   const found = await page.evaluate(({ key, name, value }) => {
     const bridge = (globalThis as unknown as Record<string, TestBridge>)[key];
     if (!bridge) return false;
     bridge.setSignal(name, value);
     return true;
-  }, { key: TEST_BRIDGE_KEY, name, value });
+  }, { key: TEST_BRIDGE_KEY, name, value: resolvedValue });
   if (!found) throw failure('test bridge installed');
 }
 /** @public */

@@ -85,7 +85,7 @@ export function snapshotDiff(actualFiles, manifestFiles) {
   return failures;
 }
 
-function listFilesRecursive(dir, base = dir) {
+function listFilesRecursive(dir) {
   const out = {};
   const walk = (current, prefix) => {
     for (const entry of readdirSync(current).sort()) {

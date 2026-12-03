@@ -23,6 +23,7 @@ it('keeps checkbox and numeric input coercion on the runtime side of the unknown
 });
 it('passes decoded server data to the original setter receiver during hydration', async () => {
   const writes: unknown[] = []; let receiver: unknown;
+  // eslint-disable-next-line @typescript-eslint/no-this-alias -- test intentionally captures the setter receiver to assert it is preserved.
   const value = { get: () => 'client', set(next: unknown) { writes.push(next); receiver = this; } };
   const state = document.createElement('script'); state.id = 'zenith-state'; state.type = 'application/json'; state.textContent = '{"value":{"server":true}}'; const root = document.createElement('main'); document.body.append(state, root);
   const result = await hydrate(root, { state: { value } }); apps.push(result.app);

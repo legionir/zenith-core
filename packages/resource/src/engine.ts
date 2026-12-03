@@ -368,8 +368,16 @@ export class Resource<T = unknown> implements Disposable {
   }
   private _helperScope?: ResourceScope<T>;
   private get helperScope(): ResourceScope<T> {
-    const engine = this;
-    return this._helperScope ??= {
+    return this._helperScope ??= this._createHelperScope(this);
+  }
+
+  /**
+   * Build the helper scope for an engine instance. Takes the engine as a
+   * parameter (instead of aliasing `this`) so the proxied getters/setters
+   * below close over it without tripping `no-this-alias`.
+   */
+  private _createHelperScope(engine: Resource<T>): ResourceScope<T> {
+    return {
       owner: engine,
       get _signal() { return engine._signal; }, set _signal(value) { engine._signal = value; },
       get _config() { return engine._config; }, set _config(value) { engine._config = value; },

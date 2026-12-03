@@ -88,7 +88,7 @@ describe('#90 — the three gate files cannot drift apart', () => {
     ]) {
       expect(config, symbol).toContain(symbol);
     }
-    for (const url of VITAL_URLS) expect(config).toContain('VITAL_URLS');
+    expect(config).toContain('VITAL_URLS');
     expect(config).toContain('node scripts/e2e-server.mjs');
     expect(config).toContain(`target: 'filesystem'`);
     expect(config).toContain('lhci-artifacts');

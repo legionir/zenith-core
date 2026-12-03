@@ -36,19 +36,69 @@ import type { SSRDOMInstance } from './dom-types';
  */
 export function renderToString(
   html: string,
+  options?: RenderOptions & { state?: Record<string, unknown> },
+): Promise<SSRResult>;
+/** @deprecated #55 — positional form; use `renderToString(html, { state, ...options })`. */
+export function renderToString(
+  html: string,
   state: Record<string, unknown>,
-  options: RenderOptions = {},
+  options?: RenderOptions,
+): Promise<SSRResult>;
+export function renderToString(
+  html: string,
+  stateOrOptions: Record<string, unknown> | (RenderOptions & { state?: Record<string, unknown> }) = {},
+  options?: RenderOptions,
 ): Promise<SSRResult> {
-  return renderWithRoot(html, state, options, (root, finalize) => finalize(root.outerHTML));
+  // NOTE: a legacy 2-argument call whose state record itself has a top-level
+  // `state` property is indistinguishable from the new form; use the
+  // 3-argument legacy form for such states.
+  const isLegacy = options !== undefined || !('state' in stateOrOptions);
+  const state = isLegacy
+    ? (stateOrOptions as Record<string, unknown>)
+    : ((stateOrOptions as { state?: Record<string, unknown> }).state ?? {});
+  const resolvedOptions = isLegacy ? (options ?? {}) : (stateOrOptions as RenderOptions);
+  return renderWithRoot(html, state, resolvedOptions, (root, finalize) => finalize(root.outerHTML));
 }
 
 /** One owned render lifetime shared by string output and demand-driven streams. */
 export async function renderWithRoot<T>(
   html: string,
+  options: RenderOptions & {
+    state: Record<string, unknown>;
+    consume: (root: HTMLElement, finalize: (html: string) => SSRResult) => T | Promise<T>;
+  },
+): Promise<T>;
+/** @deprecated #55 — positional form; use `renderWithRoot(html, { state, ...options, consume })`. */
+export async function renderWithRoot<T>(
+  html: string,
   state: Record<string, unknown>,
   options: RenderOptions,
   consume: (root: HTMLElement, finalize: (html: string) => SSRResult) => T | Promise<T>,
+): Promise<T>;
+export async function renderWithRoot<T>(
+  html: string,
+  stateOrOptions:
+    | Record<string, unknown>
+    | (RenderOptions & {
+        state: Record<string, unknown>;
+        consume: (root: HTMLElement, finalize: (html: string) => SSRResult) => T | Promise<T>;
+      }),
+  options: RenderOptions = {},
+  consume?: (root: HTMLElement, finalize: (html: string) => SSRResult) => T | Promise<T>,
 ): Promise<T> {
+  // Normalize both forms to the legacy (state, options, consume) locals.
+  let state: Record<string, unknown>;
+  if (consume === undefined) {
+    const opts = stateOrOptions as RenderOptions & {
+      state: Record<string, unknown>;
+      consume: (root: HTMLElement, finalize: (html: string) => SSRResult) => T | Promise<T>;
+    };
+    state = opts.state;
+    options = opts;
+    consume = opts.consume;
+  } else {
+    state = stateOrOptions as Record<string, unknown>;
+  }
   if (options.signal?.aborted) throw createAbortError();
   setEffectContextStoreOnce();
 
@@ -232,10 +282,10 @@ export async function renderWithRoot<T>(
       flushSync();
       const appHead = appInstance.inject<HeadManager>('zenith:head');
       if (appHead) requestHead.push(() => appHead.resolve());
-      return await consume(root, finalizeResult);
+      return await consume!(root, finalizeResult);
     }
     // Legacy runtime roots are also stopped when binding or serialization throws.
-    try { Zen.start(root, renderState); flushSync(); return await consume(root, finalizeResult); }
+    try { Zen.start(root, renderState); flushSync(); return await consume!(root, finalizeResult); }
     finally { Zen.stop(root); }
 
   };
@@ -313,6 +363,10 @@ export async function renderWithRoot<T>(
   };
 
   let primaryFailure = false;
+  // A throw inside `finally` would replace the render's own failure (or its
+  // result), so teardown errors are captured here and rethrown after.
+  let teardownError: unknown;
+  let result!: T;
   externalSignal?.addEventListener('abort', abort, { once: true });
   if (externalSignal?.aborted) abort();
   try {
@@ -331,7 +385,7 @@ export async function renderWithRoot<T>(
         return executeIsolatedRender();
       }));
     };
-    return await raceWithTimeout(raceWithAbort(runTask(), options.signal), { timeoutMs: effectiveTimeout });
+    result = await raceWithTimeout(raceWithAbort(runTask(), options.signal), { timeoutMs: effectiveTimeout });
   } catch (error) {
     primaryFailure = true; throw error;
   } finally {
@@ -368,9 +422,11 @@ export async function renderWithRoot<T>(
     // continuations cannot attach fresh default-owned reactive work.
     cleanup.add(() => { if (requestOwner) disposeOwner(requestOwner); });
     try { domAls.run(initialGlobals, () => cleanup.dispose()); } catch (error) {
-      if (!primaryFailure) throw error;
-      try { logger.error('[Zenith SSR] Teardown failed after a render error.'); } catch {}
+      if (primaryFailure) { try { logger.error('[Zenith SSR] Teardown failed after a render error.'); } catch {} }
+      else teardownError = error;
     }
 
   }
+  if (teardownError !== undefined) throw teardownError;
+  return result;
 }

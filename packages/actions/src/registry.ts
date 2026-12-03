@@ -20,6 +20,12 @@ import type { ActionContext, ActionFn, ActionMiddleware, ActionMetadata } from '
  * کار می‌کند (از طریق نمونه‌ی پیش‌فرض در `./default-registry`)، اما حالا
  * برنامه‌های متعدد در یک صفحه می‌توانند Registry های مستقل داشته باشند.
  */
+/** Options for `ActionRegistry.register(name, options)`. @public */
+export interface ActionRegisterOptions {
+  fn: ActionFn;
+  metadata?: ActionMetadata;
+}
+
 export class ActionRegistry implements Disposable {
   // #116: فلگ dispose برای idempotency (alias destroy همان را می‌خواند).
   private _disposed = false;
@@ -106,17 +112,28 @@ export class ActionRegistry implements Disposable {
    *
    * @param name     نام اکشن. از v1.3.0 به بعد، نام می‌تواند شامل `.` برای
    *                 namespacing باشد (مثلاً `cart.save`, `admin.delete-user`).
+   * @param options  تابع اکشن و متادیتای اختیاری برای DevTools.
+   * @returns `this` برای method chaining.
+   */
+  register(name: string, options: ActionRegisterOptions): this;
+  /**
+   * @deprecated Use `register(name, { fn, metadata })` instead.
+   * @param name     نام اکشن.
    * @param fn       تابعی که هنگام رخ دادن رویداد اجرا می‌شود.
    * @param metadata FEATURE (v1.3.0): متادیتای اختیاری برای DevTools.
    * @returns `this` برای method chaining.
    */
-  register(name: string, fn: ActionFn, metadata?: ActionMetadata): this {
+  register(name: string, fn: ActionFn, metadata?: ActionMetadata): this;
+  register(name: string, fnOrOptions: ActionFn | ActionRegisterOptions, metadata?: ActionMetadata): this {
+    const fn = typeof fnOrOptions === 'function' ? fnOrOptions : fnOrOptions.fn;
+    const resolvedMetadata =
+      typeof fnOrOptions === 'function' ? metadata : fnOrOptions.metadata;
     this._validateName(name);
     this._validateFn(fn);
     if (this._actions.has(name)) {
       logger.warn(`[Zenith] Action "${name}" is being overridden.`);
     }
-    this._actions.set(name, { fn, metadata });
+    this._actions.set(name, { fn, metadata: resolvedMetadata });
     return this;
   }
 

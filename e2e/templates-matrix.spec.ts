@@ -20,13 +20,6 @@ test.describe.configure({ mode: 'serial', timeout: 120_000 });
 
 const APPS = resolve(process.cwd(), process.env.ZENITH_TEMPLATE_APPS ?? join('e2e', 'template-apps'));
 const PORTS: Record<string, number> = { spa: 8091, ssr: 8092, pwa: 8093, dashboard: 8094, minimal: 8095 };
-const FIXTURE_NAMES: Record<string, string> = {
-  spa: 'zenith-spa-fixture',
-  ssr: 'zenith-ssr-fixture',
-  pwa: 'zenith-pwa-fixture',
-  dashboard: 'zenith-dashboard-fixture',
-  minimal: 'zenith-minimal-fixture',
-};
 
 function fixtureDir(kind: string): string {
   const dir = join(APPS, kind);

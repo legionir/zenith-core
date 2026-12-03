@@ -9,7 +9,7 @@ it('uses the element realm RAF/style APIs and keeps authored class tokens', asyn
   const controller = createTransition('fade'); releases.push(controller.dispose); const run = controller.enter(el); expect(frame).toHaveBeenCalledTimes(1); run.cancel(); await run.finished; expect(cancel).toHaveBeenCalledWith(1); expect(el.className).toBe('fade authored');
 });
 it('does not start a run after disposal inside a before hook', async () => {
-  const el = document.createElement('div'); let controller!: ReturnType<typeof createTransition>; controller = createTransition('fade', { onBeforeEnter: () => controller.dispose() }); releases.push(controller.dispose); await controller.enter(el).finished; expect(el.className).toBe('');
+  const el = document.createElement('div'); const controller = createTransition('fade', { onBeforeEnter: () => controller.dispose() }); releases.push(controller.dispose); await controller.enter(el).finished; expect(el.className).toBe('');
 });
 it('keeps a reentrant newer run authoritative on the same element', async () => {
   vi.useFakeTimers(); let first = true; const el = document.createElement('div'); document.body.append(el);

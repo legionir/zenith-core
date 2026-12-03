@@ -10,7 +10,19 @@ export interface SocketHandler { readonly kind: 'ws'; readonly url: string | Reg
 /** @public */
 export const ws = { link(url: string | RegExp): SocketHandler { const listeners = new Set<(context: { client: MockSocketClient; url: URL }) => void>(); return { kind: 'ws', url, listeners, on(type, listener) { if (type !== 'connection') throw new TypeError('Invalid mock socket event.'); const owned: typeof listener = context => listener(context); listeners.add(owned); return () => { listeners.delete(owned); }; } }; } };
 /** @internal */
-export function socketPatch(handlers: () => readonly SocketHandler[], sockets: Set<() => void>, onUnhandled: () => 'error' | 'warn' | 'bypass', target: typeof globalThis = globalThis, onWarning: () => void = () => logger.warn('Unhandled mock WebSocket.')): Cleanup {
+export function socketPatch(handlers: () => readonly SocketHandler[], options: { sockets: Set<() => void>; onUnhandled: () => 'error' | 'warn' | 'bypass'; target?: typeof globalThis; onWarning?: () => void }): Cleanup;
+/** @deprecated Use `socketPatch(handlers, { sockets, onUnhandled, target, onWarning })`. */
+export function socketPatch(handlers: () => readonly SocketHandler[], sockets: Set<() => void>, onUnhandled: () => 'error' | 'warn' | 'bypass', target?: typeof globalThis, onWarning?: () => void): Cleanup;
+export function socketPatch(handlers: () => readonly SocketHandler[], socketsOrOptions: Set<() => void> | { sockets: Set<() => void>; onUnhandled: () => 'error' | 'warn' | 'bypass'; target?: typeof globalThis; onWarning?: () => void }, onUnhandled?: () => 'error' | 'warn' | 'bypass', target: typeof globalThis = globalThis, onWarning: () => void = () => logger.warn('Unhandled mock WebSocket.')): Cleanup {
+  const sockets = socketsOrOptions instanceof Set ? socketsOrOptions : socketsOrOptions.sockets;
+  const resolvedOnUnhandled = socketsOrOptions instanceof Set ? onUnhandled! : socketsOrOptions.onUnhandled;
+  const resolvedTarget = socketsOrOptions instanceof Set ? target : (socketsOrOptions.target ?? globalThis);
+  const resolvedOnWarning = socketsOrOptions instanceof Set ? onWarning : (socketsOrOptions.onWarning ?? (() => logger.warn('Unhandled mock WebSocket.')));
+  // Const alias: narrowing of the reassigned parameter is lost inside the
+  // MockWebSocket constructor closure below.
+  const onUnhandledFn = resolvedOnUnhandled;
+  target = resolvedTarget;
+  onWarning = resolvedOnWarning;
   return patch(target, 'WebSocket', original => {
     const Native = original as typeof WebSocket | undefined;
     return class MockWebSocket extends EventTarget {
@@ -23,7 +35,7 @@ export function socketPatch(handlers: () => readonly SocketHandler[], sockets: S
         super(); const url = new URL(String(value), target.location?.href ?? 'http://localhost'); if (url.protocol === 'http:') url.protocol = 'ws:'; if (url.protocol === 'https:') url.protocol = 'wss:'; if (!['ws:', 'wss:'].includes(url.protocol) || url.hash || url.username || url.password) throw new DOMException('Invalid WebSocket URL.', 'SyntaxError'); this.url = url.href;
         const offered = typeof protocols === 'string' ? [protocols] : protocols ?? []; if (offered.some(protocol => !/^[!#$%&'*+.^_`|~0-9a-z-]+$/i.test(protocol)) || new Set(offered).size !== offered.length) throw new DOMException('Invalid WebSocket protocols.', 'SyntaxError');
         const handler = handlers().find(candidate => matchURL(candidate.url, url) !== undefined);
-        if (!handler) { const mode = onUnhandled(); if (mode === 'warn') { try { onWarning(); } catch {} } if (mode !== 'error' && Native) return new Native(value, protocols) as unknown as MockWebSocket; throw createReservedError('ZEN-2530'); }
+        if (!handler) { const mode = onUnhandledFn(); if (mode === 'warn') { try { onWarning(); } catch {} } if (mode !== 'error' && Native) return new Native(value, protocols) as unknown as MockWebSocket; throw createReservedError('ZEN-2530'); }
         this.release = () => this.close(1000, 'Mock server closed'); sockets.add(this.release);
         queueMicrotask(() => {
           if (this.readyState !== 0) return; this.readyState = 1;

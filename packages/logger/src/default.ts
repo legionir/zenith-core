@@ -19,7 +19,7 @@ export const logger: FullLogger = createLogger();
  * Standalone errors can use this or setErrorLogger for an explicit host policy.
  */
 export function installDiagnosticLogger(next: Logger = logger): Cleanup {
-  return setHostPrinter((severity, title, payload) => {
+  return setHostPrinter((severity, { title, payload }) => {
     const details = payload && typeof payload === 'object' ? payload as Record<string, unknown> : undefined;
     if (severity === 'warning') next.warn(title, details);
     else if (severity === 'error') next.error(title, details);

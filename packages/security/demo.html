@@ -135,6 +135,7 @@
       هیچ <code>&lt;script&gt;</code>، <code>onerror</code>، یا <code>javascript:</code> نباید در خروجی باشد.
     </p>
 
+    <label for="input">HTML آلوده</label>
     <textarea id="input" zen-model="$input"></textarea>
 
     <div class="presets">
@@ -204,14 +205,14 @@
     // ─────────────────────────────────────────────
     const presets = {
       preset1: `<h3>نظر</h3><script>alert('XSS از script')</script>`,
-      preset2: `<img src="x" onerror="alert('XSS از onerror')">`,
+      preset2: `<img src="x" alt="" onerror="alert('XSS از onerror')">`,
       preset3: `<a href="javascript:alert('XSS از href')">روی من کلیک نکن</a>`,
       preset4: `<svg onload="alert('XSS از SVG onload')"><circle r="10"/></svg>`,
       preset5: `<h3>HTML امن</h3><p>این <strong>کاملاً امن</strong> است.</p><ul><li>مورد ۱</li><li>مورد ۲</li></ul>`,
       preset6: `
         <div>
           <p>Click: <a href="javascript:alert(1)">link1</a></p>
-          <img src="x" onerror="alert(2)">
+          <img src="x" alt="" onerror="alert(2)">
           <svg onload="alert(3)"><script>alert(4)</script></svg>
           <iframe src="javascript:alert(5)"></iframe>
           <div style="background:url(javascript:alert(6))">styled</div>

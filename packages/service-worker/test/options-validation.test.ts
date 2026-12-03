@@ -99,7 +99,7 @@ describe('@zenith/service-worker options validation (#52)', () => {
 
   it('#55 retryWithBackoff accepts { maxRetries } with the same result and warns once on the positional form (ZEN-DEPR-067)', async () => {
     const messages: string[] = [];
-    const release = setHostPrinter((_severity, title) => messages.push(title));
+    const release = setHostPrinter((_severity, { title }) => messages.push(title));
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true } as Response);
     try {
       const mutation = { url: 'https://example.test/queue', method: 'POST', timestamp: Date.now(), retryCount: 0 };
