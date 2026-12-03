@@ -638,7 +638,8 @@ jobs:
   # not once per Node version in the matrix.
   release:
     name: Attach bundles to release
-    needs: [
+    needs:
+      [
         lint,
         format,
         typecheck,
@@ -656,7 +657,7 @@ jobs:
         e2e,
         build,
         api-contracts,
-    ]
+      ]
     if: startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     permissions:
