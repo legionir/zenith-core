@@ -21,6 +21,30 @@ import type { Snapshot, SnapshotSignalEntry } from './core-types';
 
 // ── Time-Travel: snapshot / restore / replay ──
 
+/**
+ * Write one inspected value through the signal's writer, with the
+ * generation guard `restore` and `replay` share. Returns 'stale' when the
+ * registry moved on (caller stops), 'skip' when the signal is gone or not
+ * writable, and 'ok' otherwise.
+ */
+function applySignalValue(id: string, value: unknown, generation: number): 'ok' | 'stale' | 'skip' {
+  const info = idToInfo.get(id);
+  const sig = untrack(() => info?.signalRef.deref());
+  if (!sig || !info) return 'skip';
+  try {
+    const write = untrack(() => resolveInspectedWriter(sig));
+    if (generation !== registryGeneration || idToInfo.get(id) !== info || !isTrackingEnabled())
+      return 'stale';
+    untrack(() => write(value));
+    const captured = untrack(() => formatCapturedValue(value));
+    if (generation === registryGeneration && idToInfo.get(id) === info) info.value = captured;
+    return 'ok';
+  } catch {
+    /* readonly setter / unsupported clone — skip without fabricating writability */
+    return 'skip';
+  }
+}
+
 /** Capture actual readable values without attaching reactive dependencies. @public */
 export function snapshot(): Snapshot {
   const generation = registryGeneration;
@@ -57,15 +81,14 @@ function decodeSnapshot(input: unknown): Snapshot {
   const invalid = (reason: string): never => {
     throw createReservedError('ZEN-2402', { details: { reason } });
   };
-  if (!isPlainObject(input)) return invalid('snapshot must be an object');
+  if (!isPlainObject(input)) return invalid('not an object');
   const timestamp = input.timestamp,
     version = input.version,
     signals = input.signals;
-  if (typeof timestamp !== 'number' || !Number.isFinite(timestamp))
-    return invalid('invalid timestamp');
-  if (typeof version !== 'string') return invalid('missing version');
+  if (typeof timestamp !== 'number' || !Number.isFinite(timestamp)) return invalid('bad timestamp');
+  if (typeof version !== 'string') return invalid('no version');
   assertHookVersion(version);
-  if (!isPlainObject(signals)) return invalid('signals must be an object');
+  if (!isPlainObject(signals)) return invalid('signals not an object');
   const rawLength = input.timelineLength;
   // Historical restore accepted snapshots without timeline metadata. Normalize
   // that legacy omission explicitly, rather than pretending it was validated.
@@ -75,13 +98,13 @@ function decodeSnapshot(input: unknown): Snapshot {
     !Number.isSafeInteger(timelineLength) ||
     timelineLength < 0
   )
-    return invalid('invalid timeline length');
+    return invalid('bad timeline length');
   const entries: Array<[string, SnapshotSignalEntry]> = [];
   for (const [id, entry] of Object.entries(signals)) {
-    if (!isPlainObject(entry) || !('value' in entry)) return invalid('invalid signal entry');
+    if (!isPlainObject(entry) || !('value' in entry)) return invalid('bad signal entry');
     const name = entry.name,
       value = entry.value;
-    if (name !== undefined && typeof name !== 'string') return invalid('invalid signal name');
+    if (name !== undefined && typeof name !== 'string') return invalid('bad signal name');
     entries.push([id, name === undefined ? { value } : { name, value }]);
   }
   return { timestamp, version, timelineLength, signals: Object.fromEntries(entries) };
@@ -98,17 +121,9 @@ export function restore(input: unknown): void {
   try {
     for (const [id, entry] of Object.entries(decoded.signals)) {
       if (generation !== registryGeneration || !isTrackingEnabled()) break;
-      const info = idToInfo.get(id),
-        sig = untrack(() => info?.signalRef.deref());
-      if (!sig || !info) continue;
       try {
         const value = untrack(() => structuredClone(entry.value));
-        const write = untrack(() => resolveInspectedWriter(sig));
-        if (generation !== registryGeneration || idToInfo.get(id) !== info || !isTrackingEnabled())
-          break;
-        untrack(() => write(value));
-        const captured = untrack(() => formatCapturedValue(value));
-        if (generation === registryGeneration && idToInfo.get(id) === info) info.value = captured;
+        if (applySignalValue(id, value, generation) === 'stale') break;
       } catch {
         /* reject unsupported clone/setter without fabricating writability */
       }
@@ -150,25 +165,8 @@ export async function replay(from: number, to: number, opts?: { speed?: number }
       if (generation !== registryGeneration || !isTrackingEnabled()) break;
       const entry = steps[index];
       if (!entry) continue;
-      const info = idToInfo.get(entry.signalId),
-        sig = untrack(() => info?.signalRef.deref());
-      if (sig && info)
-        try {
-          const target = untrack(() => (step > 0 ? entry.newValue : entry.oldValue));
-          const write = untrack(() => resolveInspectedWriter(sig));
-          if (
-            generation !== registryGeneration ||
-            idToInfo.get(entry.signalId) !== info ||
-            !isTrackingEnabled()
-          )
-            break;
-          untrack(() => write(target));
-          const captured = untrack(() => formatCapturedValue(target));
-          if (generation === registryGeneration && idToInfo.get(entry.signalId) === info)
-            info.value = captured;
-        } catch {
-          /* readonly setter */
-        }
+      const target = untrack(() => (step > 0 ? entry.newValue : entry.oldValue));
+      if (applySignalValue(entry.signalId, target, generation) === 'stale') break;
       if (index !== end && speed < 100) {
         const delayMs = Math.min(20, Math.max(0, Math.round(5 / speed)));
         if (delayMs > 0) await new Promise<void>((resolve) => setTimeout(resolve, delayMs));

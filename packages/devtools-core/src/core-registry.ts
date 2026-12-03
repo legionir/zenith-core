@@ -267,11 +267,7 @@ export function onStateChange(cb: (change: StateChange) => void): Cleanup {
 /** @public @deprecated Use resetForTesting() for an explicit process reset (ZEN-DEPR-064). */
 export function clearRegistry(): void {
   if (isSSRContext()) return;
-  deprecate(
-    'ZEN-DEPR-064',
-    'clearRegistry (@zenith/devtools-core)',
-    'resetForTesting() (@zenith/testing)',
-  );
+  deprecate('ZEN-DEPR-064', 'clearRegistry()', 'resetForTesting()');
   clearDevtoolsRegistryInternal();
 }
 

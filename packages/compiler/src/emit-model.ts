@@ -41,7 +41,7 @@ export function emitModelDirective(dir: DirectiveInfo, input: DirectiveInput): b
     codeLines.push(`      state.${fieldName} = e.target.value;`);
     codeLines.push(`    } else {`);
     codeLines.push(
-      `      diagnostics.warn(${JSON.stringify('[Zenith Compiler] zen-model: state not provided to render(). Two-way binding disabled.')});`,
+      `      diagnostics.warn(${JSON.stringify('[Zenith Compiler] zen-model: state not provided; two-way binding disabled.')});`,
     );
     codeLines.push(`    }`);
     codeLines.push(`  };`);

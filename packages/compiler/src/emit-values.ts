@@ -88,11 +88,8 @@ export function emitValueDirective(dir: DirectiveInfo, input: DirectiveInput): b
     codeLines.push(`    if (v === null || v === undefined) {`);
     codeLines.push(`      ${varName}.innerHTML = '';`);
     codeLines.push(`    } else if (typeof sanitizeHTMLTrusted === 'function') {`);
-    codeLines.push(`      // FEATURE (v0.4.0): sanitizeHTMLTrusted (Identity + dev warn).`);
     codeLines.push(`      ${varName}.innerHTML = sanitizeHTMLTrusted(String(v));`);
     codeLines.push(`    } else {`);
-    codeLines.push(`      // Defensive fallback: اگر sanitizeHTMLTrusted تزریق نشده بود،`);
-    codeLines.push(`      // به‌جای خاموش رها کردن، از sanitizeHTML استفاده کن تا ایمن بماند.`);
     codeLines.push(`      ${varName}.innerHTML = sanitizeHTML(String(v));`);
     codeLines.push(`    }`);
     codeLines.push(`  });`);

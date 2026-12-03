@@ -39,7 +39,8 @@ import {
   type ASTNode,
   type ExpressionType,
 } from '@zenith/expressions';
-import { lex, TokenType } from '@zenith/expressions/internal';
+import { levenshteinDistance } from '@zenith/errors/internal';
+import { lex, TokenType, type Token } from '@zenith/expressions/internal';
 
 /**
  * قرارداد اختیاری نوع state برای typecheck قالب (#111).
@@ -88,21 +89,6 @@ export interface TemplateTypeDiagnostic {
 
 // ── نزدیک‌ترین نام (همان سیاست closestDirectiveName در language-server) ──
 
-function levenshtein(a: string, b: string): number {
-  const previous: number[] = [];
-  for (let j = 0; j <= b.length; j++) previous[j] = j!;
-  for (let i = 1; i <= a.length; i++) {
-    let diagonal = previous[0]!;
-    previous[0] = i;
-    for (let j = 1; j <= b.length; j++) {
-      const substitution = diagonal + (a[i - 1] === b[j - 1] ? 0 : 1);
-      diagonal = previous[j]!;
-      previous[j] = Math.min(previous[j]! + 1, previous[j - 1]! + 1, substitution);
-    }
-  }
-  return previous[b.length]!;
-}
-
 function closestName(
   input: string,
   candidates: ReadonlySet<string>,
@@ -111,7 +97,7 @@ function closestName(
   let best: string | null = null;
   let bestDistance = maxDistance + 1;
   for (const name of candidates) {
-    const distance = levenshtein(input, name);
+    const distance = levenshteinDistance(input, name);
     if (distance < bestDistance || (distance === bestDistance && (best === null || name < best))) {
       best = name;
       bestDistance = distance;
@@ -129,8 +115,7 @@ function normalizeStateKey(name: string): string {
 /** هر سه شکل یک نام محلی تا aliasing جهت‌دار خطا ندهد. */
 function scopeVariants(name: string): string[] {
   const normalized = normalizeStateKey(name);
-  const out = [name, normalized, `$${normalized}`];
-  return [...new Set(out)];
+  return name.startsWith('$') ? [name, normalized] : [name, `$${name}`];
 }
 
 // ── موقعیت خط/ستون از offset ──
@@ -167,39 +152,20 @@ interface ScannedAttribute {
   valueStart: number | null;
 }
 
-const VOID_ELEMENTS = new Set([
-  'area',
-  'base',
-  'br',
-  'col',
-  'embed',
-  'hr',
-  'img',
-  'input',
-  'link',
-  'meta',
-  'param',
-  'source',
-  'track',
-  'wbr',
-]);
+const VOID_ELEMENTS = new Set(
+  'area base br col embed hr img input link meta param source track wbr'.split(' '),
+);
 
 const FOR_DECL_RE =
   /^\s*\(?\s*([a-zA-Z_$][\w$]*)\s*(?:,\s*([a-zA-Z_$][\w$]*)\s*)?\)?\s+in\s+([\s\S]+)$/;
 const BARE_NAME_RE = /^[a-zA-Z_$][\w$]*$/;
 
 /** directiveهایی که value آن‌ها expression عمومی است. */
-const GENERAL_EXPRESSION_DIRECTIVES = new Set([
-  'zen-text',
-  'zen-html',
-  'zen-html-trusted',
-  'zen-show',
-  'zen-if',
-  'zen-else-if',
-  'zen-bind',
-  'zen-memo',
-  'zen-key',
-]);
+const GENERAL_EXPRESSION_DIRECTIVES = new Set(
+  'zen-text zen-html zen-html-trusted zen-show zen-if zen-else-if zen-bind zen-memo zen-key'.split(
+    ' ',
+  ),
+);
 
 function scanOpenTag(
   text: string,
@@ -287,8 +253,10 @@ function collectUses(node: ASTNode, arrowParams: string[], out: IdentifierUse[])
     case 'MemberExpression': {
       let root: ASTNode = node;
       let hasNonOptionalLink = false;
+      const computedProps: ASTNode[] = [];
       while (root.type === 'MemberExpression') {
         if (!root.optional) hasNonOptionalLink = true;
+        if (root.computed) computedProps.push(root.property);
         root = root.object;
       }
       if (root.type === 'Identifier') {
@@ -301,11 +269,7 @@ function collectUses(node: ASTNode, arrowParams: string[], out: IdentifierUse[])
       } else {
         collectUses(root, arrowParams, out);
       }
-      let cursor: ASTNode = node;
-      while (cursor.type === 'MemberExpression') {
-        if (cursor.computed) collectUses(cursor.property, arrowParams, out);
-        cursor = cursor.object;
-      }
+      for (const prop of computedProps) collectUses(prop, arrowParams, out);
       break;
     }
     case 'CallExpression':
@@ -349,16 +313,10 @@ function collectUses(node: ASTNode, arrowParams: string[], out: IdentifierUse[])
   }
 }
 
-const EXPRESSION_KEYWORDS = new Set(['true', 'false', 'null', 'undefined']);
+const EXPRESSION_KEYWORDS = new Set('true false null undefined'.split(' '));
 
 /** ایندکس توکن‌های پارامتر arrow تا با useها قاطی نشوند (هر دو شکل parser). */
-function arrowParamTokenIndices(source: string): Set<number> {
-  let tokens;
-  try {
-    tokens = lex(source);
-  } catch {
-    return new Set();
-  }
+function arrowParamTokenIndices(tokens: readonly Token[]): Set<number> {
   const excluded = new Set<number>();
   for (let j = 0; j < tokens.length; j++) {
     const token = tokens[j]!;
@@ -399,7 +357,7 @@ function tokenSpansForUses(
   } catch {
     return uses.map(() => null);
   }
-  const excluded = arrowParamTokenIndices(source);
+  const excluded = arrowParamTokenIndices(tokens);
   const candidates = tokens
     .map((token, index) => ({ token, index }))
     .filter(
@@ -504,11 +462,11 @@ function analyzeGeneralExpression(
           kind: 'unknown-identifier',
           name: use.name,
           expression: value,
-          ...(suggestion === null ? {} : { suggestion }),
+          ...(suggestion === undefined ? {} : { suggestion }),
           message:
-            `Unknown identifier '${use.name}' is not declared in stateTypes (ZEN-502). ` +
-            `This is a compile-time unknown, distinct from a runtime undefined value.` +
-            (suggestion === null ? '' : ` Did you mean '${suggestion}'?`),
+            `Unknown identifier '${use.name}' is not in stateTypes (ZEN-502) — ` +
+            `compile-time unknown, distinct from a runtime undefined.` +
+            (suggestion === undefined ? '' : ` Did you mean '${suggestion}'?`),
         });
         return;
       }
@@ -520,7 +478,7 @@ function analyzeGeneralExpression(
           expression: value,
           expected: 'function',
           actual: declared,
-          message: `Identifier '${use.name}' is declared as '${declared}' but is called as a function (ZEN-502).`,
+          message: `Identifier '${use.name}' is '${declared}', not a function (ZEN-502).`,
         });
       } else if (use.dereferenced && (declared === 'null' || declared === 'undefined')) {
         pushDiagnostic(ctx, value, valueOffset, spans[idx] ?? null, {
@@ -531,8 +489,7 @@ function analyzeGeneralExpression(
           expected: 'object',
           actual: declared,
           message:
-            `Property access on '${use.name}' declared as '${declared}' (ZEN-502); ` +
-            `this yields undefined at runtime. Use optional chaining ('?.') if that is intended.`,
+            `Property access on '${use.name}' declared as '${declared}' (ZEN-502); ` + `use '?.'.`,
         });
       }
     });
@@ -549,6 +506,7 @@ function analyzeStatePath(ctx: AnalysisContext, value: string, valueOffset: numb
   const normalized = normalizeStateKey(rawRoot);
   if (isLocal(ctx, rawRoot) || isLocal(ctx, normalized) || ctx.declared.has(normalized)) return;
   const display = trimmed.startsWith('$') ? `$${normalized}` : normalized;
+  const messageSuggestion = closestName(display, ctx.knownNames);
   pushDiagnostic(
     ctx,
     value,
@@ -561,11 +519,9 @@ function analyzeStatePath(ctx: AnalysisContext, value: string, valueOffset: numb
       expression: value,
       ...suggestionFor(ctx, display),
       message:
-        `Unknown identifier '${display}' is not declared in stateTypes (ZEN-502). ` +
-        `This is a compile-time unknown, distinct from a runtime undefined value.` +
-        (closestName(display, ctx.knownNames) === null
-          ? ''
-          : ` Did you mean '${closestName(display, ctx.knownNames)}'?`),
+        `Unknown identifier '${display}' is not in stateTypes (ZEN-502) — ` +
+        `compile-time unknown, distinct from a runtime undefined.` +
+        (messageSuggestion === null ? '' : ` Did you mean '${messageSuggestion}'?`),
     },
   );
 }
@@ -581,6 +537,7 @@ function analyzeActionValue(ctx: AnalysisContext, value: string, valueOffset: nu
     const declared = ctx.declared.get(normalized);
     const at = value.indexOf(trimmed);
     const span = { start: at, end: at + trimmed.length };
+    const messageSuggestion = closestName(trimmed, ctx.knownNames);
     if (declared === undefined) {
       pushDiagnostic(ctx, value, valueOffset, span, {
         code: 'ZEN-502',
@@ -589,11 +546,9 @@ function analyzeActionValue(ctx: AnalysisContext, value: string, valueOffset: nu
         expression: value,
         ...suggestionFor(ctx, trimmed),
         message:
-          `Unknown action '${trimmed}' is not declared in stateTypes (ZEN-502). ` +
-          `This is a compile-time unknown, distinct from a runtime undefined value.` +
-          (closestName(trimmed, ctx.knownNames) === null
-            ? ''
-            : ` Did you mean '${closestName(trimmed, ctx.knownNames)}'?`),
+          `Unknown action '${trimmed}' is not in stateTypes (ZEN-502) — ` +
+          `compile-time unknown, distinct from a runtime undefined.` +
+          (messageSuggestion === null ? '' : ` Did you mean '${messageSuggestion}'?`),
       });
     } else if (declared !== 'function' && declared !== 'unknown') {
       pushDiagnostic(ctx, value, valueOffset, span, {
@@ -603,7 +558,7 @@ function analyzeActionValue(ctx: AnalysisContext, value: string, valueOffset: nu
         expression: value,
         expected: 'function',
         actual: declared,
-        message: `Action '${trimmed}' is declared as '${declared}', not a function (ZEN-502).`,
+        message: `Action '${trimmed}' is '${declared}', not a function (ZEN-502).`,
       });
     }
     return;
@@ -683,13 +638,10 @@ export function analyzeTemplateTypes(
         const m = /^<\/\s*([a-zA-Z][a-zA-Z0-9-]*)/.exec(html.slice(i));
         if (m) {
           const name = m[1]!.toLowerCase();
-          while (openStack.length > 0 && openStack[openStack.length - 1]!.tagName !== name) {
+          while (openStack.length > 0) {
             const popped = openStack.pop()!;
             ctx.scopeStack.length = popped.scopeDepth;
-          }
-          if (openStack.length > 0) {
-            const popped = openStack.pop()!;
-            ctx.scopeStack.length = popped.scopeDepth;
+            if (popped.tagName === name) break;
           }
           const gt = html.indexOf('>', i);
           i = gt === -1 ? html.length : gt + 1;

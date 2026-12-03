@@ -164,6 +164,22 @@ const parityRunnerOptions = /* @__PURE__ */ defineOptions<ParityRunnerOptions>(
   'ParityRunnerOptions',
   s.object({ runtimeRunner: parityRunner, compilerRunner: parityRunner }),
 );
+/** Resolve the options-object vs legacy positional runner overloads (shared). */
+function resolveRunners(
+  optionsOrRunner: ParityRunnerOptions | ParityRunner,
+  legacyCompiler: ParityRunner | undefined,
+  legacyProvided: boolean,
+  deprecationCode: string,
+  oldSignature: string,
+  newSignature: string,
+): { runtimeRunner: ParityRunner; compilerRunner: ParityRunner } {
+  if (typeof optionsOrRunner === 'function' || legacyProvided) {
+    deprecate(deprecationCode, oldSignature, newSignature);
+    return { runtimeRunner: optionsOrRunner as ParityRunner, compilerRunner: legacyCompiler! };
+  }
+  return parityRunnerOptions.resolve(optionsOrRunner);
+}
+
 /** @public */
 export function runParityTest(suite: ParityTestSuite, options: ParityRunnerOptions): ParityResult[];
 /** @public @deprecated Use runParityTest(suite, { runtimeRunner, compilerRunner }) (ZEN-DEPR-090; removal in 2.0). */
@@ -177,15 +193,14 @@ export function runParityTest(
   optionsOrRunner: ParityRunnerOptions | ParityRunner,
   legacyCompiler?: ParityRunner,
 ): ParityResult[] {
-  if (typeof optionsOrRunner === 'function' || arguments.length > 2) {
-    deprecate(
-      'ZEN-DEPR-090',
-      'runParityTest(suite, runtimeRunner, compilerRunner)',
-      'runParityTest(suite, { runtimeRunner, compilerRunner })',
-    );
-    return executeParity(suite, optionsOrRunner as ParityRunner, legacyCompiler!);
-  }
-  const { runtimeRunner, compilerRunner } = parityRunnerOptions.resolve(optionsOrRunner);
+  const { runtimeRunner, compilerRunner } = resolveRunners(
+    optionsOrRunner,
+    legacyCompiler,
+    arguments.length > 2,
+    'ZEN-DEPR-090',
+    'runParityTest(suite, runtimeRunner, compilerRunner)',
+    'runParityTest(suite, { runtimeRunner, compilerRunner })',
+  );
   return executeParity(suite, runtimeRunner, compilerRunner);
 }
 
@@ -232,18 +247,14 @@ export function runAllParityTests(
   optionsOrRunner: ParityRunnerOptions | ParityRunner,
   legacyCompiler?: ParityRunner,
 ): ParityReport {
-  let runtimeRunner: ParityRunner, compilerRunner: ParityRunner;
-  if (typeof optionsOrRunner === 'function' || arguments.length > 1) {
-    deprecate(
-      'ZEN-DEPR-091',
-      'runAllParityTests(runtimeRunner, compilerRunner)',
-      'runAllParityTests({ runtimeRunner, compilerRunner })',
-    );
-    runtimeRunner = optionsOrRunner as ParityRunner;
-    compilerRunner = legacyCompiler!;
-  } else {
-    ({ runtimeRunner, compilerRunner } = parityRunnerOptions.resolve(optionsOrRunner));
-  }
+  const { runtimeRunner, compilerRunner } = resolveRunners(
+    optionsOrRunner,
+    legacyCompiler,
+    arguments.length > 1,
+    'ZEN-DEPR-091',
+    'runAllParityTests(runtimeRunner, compilerRunner)',
+    'runAllParityTests({ runtimeRunner, compilerRunner })',
+  );
   const allResults: ParityResult[] = [];
 
   for (const suite of STANDARD_TEST_SUITES) {
@@ -267,15 +278,17 @@ export function runAllParityTests(
  */
 /** @public */
 export function generateParityReport(report: ParityReport): string {
+  const rule = '═'.repeat(60);
+  const thinRule = '─'.repeat(60);
   const lines = [
-    '═'.repeat(60),
-    '  ZENITH RUNTIME ↔ COMPILER PARITY REPORT',
-    '═'.repeat(60),
+    rule,
+    '  ZENITH PARITY REPORT',
+    rule,
     `Total tests : ${report.total}`,
     `Passed      : ${report.passed}`,
     `Failed      : ${report.failed}`,
     `Status      : ${report.failed === 0 ? '✅ ALL PARITY CHECKS PASSED' : '⚠️  PARITY MISMATCHES DETECTED'}`,
-    '─'.repeat(60),
+    thinRule,
   ];
 
   for (const result of report.results) {
@@ -286,6 +299,6 @@ export function generateParityReport(report: ParityReport): string {
     }
   }
 
-  lines.push('═'.repeat(60));
+  lines.push(rule);
   return lines.join('\n');
 }
