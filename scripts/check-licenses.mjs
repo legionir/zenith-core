@@ -70,6 +70,13 @@ export const BUILD_ONLY_EXCEPTIONS = new Map([['rollup-plugin-dts', 'LGPL-3.0-on
 // devDependencies در adapter-edge؛ vsce-sign ← vsce ← devDependencies ریشه).
 export const DEV_ONLY_TOOL_EXCEPTIONS = new Map([
   ['@img/sharp-libvips-', 'LGPL-3.0-or-later'],
+  // Windows-only: the @img/sharp-win32-* prebuilt binaries statically link
+  // libvips, so they carry the combined 'Apache-2.0 AND LGPL-3.0-or-later'
+  // licence; the linux/darwin prebuilts are Apache-2.0-only and link the
+  // separate @img/sharp-libvips-* package instead. Same dev-only tool
+  // binary family (sharp ← miniflare ← adapter-edge devDependencies),
+  // never shipped in a published package.
+  ['@img/sharp-win32-', 'Apache-2.0 AND LGPL-3.0-or-later'],
   ['@img/sharp-wasm32', 'Apache-2.0 AND LGPL-3.0-or-later AND MIT'],
   ['@vscode/vsce-sign', 'SEE LICENSE IN LICENSE.txt'],
 ]);

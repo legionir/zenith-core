@@ -2,7 +2,7 @@
 
 > این فایل **خودکار** از گراف واقعی importها تولید می‌شود (dependency-cruiser).
 > ویرایش دستی بی‌فایده است: گیت CI آن را کهنه تشخیص می‌دهد.
-> مقیاس فعلی: **63 پکیج** و **278 یال** یکتا (fold‌شده در سطح پکیج).
+> مقیاس فعلی: **63 پکیج** و **279 یال** یکتا (fold‌شده در سطح پکیج).
 
 ## نمودار (Mermaid)
 
@@ -232,6 +232,7 @@ graph LR
   resource --> state
   router --> a11y
   router --> cache
+  router --> errors
   router --> head
   router --> logger
   router --> state

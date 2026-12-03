@@ -15,7 +15,7 @@
 // produce false failures for modules edge never executes.
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
-import { join, dirname, resolve } from 'node:path';
+import { join, dirname, resolve, sep } from 'node:path';
 
 const ROOT = process.cwd();
 
@@ -94,7 +94,10 @@ describe('#157 — ssr/edge import closure is edge-safe', () => {
 
   it('never touches the Node SSR barrel (only edge.ts + request-state.ts from ssr/)', () => {
     const ssrFiles = workspaceClosure(EDGE_ENTRY).filter((f) =>
-      f.startsWith(join(ROOT, 'packages', 'ssr', 'src') + '/'),
+      // NOTE: `join` yields backslashes on Windows, so the directory prefix
+      // must end with `sep`, not a literal '/'; a '/' here matches nothing
+      // on Windows and the filter silently returns [].
+      f.startsWith(join(ROOT, 'packages', 'ssr', 'src') + sep),
     );
     expect(ssrFiles).toEqual(
       [EDGE_ENTRY, join(ROOT, 'packages', 'ssr', 'src', 'request-state.ts')].sort(),

@@ -137,7 +137,11 @@ describe('explicit tools build/package (#51/#97)', () => {
       'tmp-scaffold-verify',
     ]);
     const HISTORY_PREFIXES = ['docs/progress/'];
-    const SELF = join('scripts', 'test', 'tools-build.test.mjs');
+    // All relative paths in this test are forward-slash: `join` yields
+    // backslashes on Windows, which would defeat the HISTORY_PREFIXES
+    // `startsWith` check above and flag the dated history snapshots as
+    // live references. `readFileSync` accepts forward slashes on Windows.
+    const SELF = 'scripts/test/tools-build.test.mjs';
     const TEXT_EXT = /\.(mjs|cjs|js|jsx|ts|tsx|mts|cts|json|md|mdx|yml|yaml|html|css|txt)$/;
     const TEXT_BASENAMES = new Set(['CODEOWNERS', '.vscodeignore']);
     const offenders = [];
@@ -159,7 +163,7 @@ describe('explicit tools build/package (#51/#97)', () => {
     function walk(dir) {
       for (const entry of readdirSync(dir, { withFileTypes: true })) {
         if (SKIP_DIRS.has(entry.name)) continue;
-        const rel = join(dir, entry.name);
+        const rel = join(dir, entry.name).replaceAll('\\', '/');
         if (entry.isDirectory()) walk(rel);
         else scanFile(rel);
       }

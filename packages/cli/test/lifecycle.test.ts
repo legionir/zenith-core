@@ -174,6 +174,19 @@ describe('binding-aware migration and safe writes', () => {
     expect(migrated).toContain('n.showAlert(');
     expect(migrated).toContain("notify('x')");
   });
+  it('migrates sources reached through Windows-style backslash paths', () => {
+    // Regression: the TypeScript program host compared the requested path
+    // with strict equality, but TS normalizes backslashes to '/', so on
+    // Windows the program held no source file, no symbols resolved, and
+    // the migration silently returned the input unchanged (upgrade
+    // reported applied: false).
+    expect(
+      migrateSource(
+        "import { Resource } from '@zenith/resource'; const x = new Resource({}); x.destroy();",
+        'D:\\project\\main.ts',
+      ).source,
+    ).toContain('x.dispose()');
+  });
   it('plans without mutation, writes backups, and is idempotent', () => {
     const root = project();
     const file = join(root, 'main.ts');
