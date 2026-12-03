@@ -9,7 +9,6 @@ import { generateId, openDialogs } from './notification-state';
 import { renderAccessibleDialog } from './notification-render';
 import type { AlertOptions, ConfirmOptions } from './notification-types';
 
-
 /** دستهٔ نتیجهٔ `openDialog` — دیالوگ + focus trap + بستن. */
 /** @public */
 export interface DialogHandle {

@@ -7,11 +7,18 @@ export function createWizardForm<T extends Record<string, unknown>>(
   options: AdvancedFormOptions<T> & { steps: WizardStep[] },
 ): WizardFormApi<T> {
   const scope = createFormScope();
-  try { return scope.run(() => buildWizard(options, scope)); }
-  catch (error) { scope.dispose(); throw error; }
+  try {
+    return scope.run(() => buildWizard(options, scope));
+  } catch (error) {
+    scope.dispose();
+    throw error;
+  }
 }
 
-function buildWizard<T extends Record<string, unknown>>(options: AdvancedFormOptions<T> & { steps: WizardStep[] }, scope: FormScope): WizardFormApi<T> {
+function buildWizard<T extends Record<string, unknown>>(
+  options: AdvancedFormOptions<T> & { steps: WizardStep[] },
+  scope: FormScope,
+): WizardFormApi<T> {
   const form = createAdvancedForm(options);
   const currentStep = createFormSignal(scope, 0);
   const steps = createFormSignal(scope, options.steps);
@@ -22,19 +29,31 @@ function buildWizard<T extends Record<string, unknown>>(options: AdvancedFormOpt
   effect(() => {
     const step = steps.get()[currentStep.get()];
     const errors = form.errors.get();
-    canGoNext.set(!!step && step.fields.every(field => !errors[field]));
+    canGoNext.set(!!step && step.fields.every((field) => !errors[field]));
   });
-  scope.onDispose(() => { navigationRun++; });
+  scope.onDispose(() => {
+    navigationRun++;
+  });
 
   async function next() {
     if (scope.disposed) return;
-    const run = ++navigationRun, version = scope.version;
-    const stepIndex = currentStep.peek(), allSteps = steps.peek();
-    const step = allSteps[stepIndex], snapshot = form.values.peek();
+    const run = ++navigationRun,
+      version = scope.version;
+    const stepIndex = currentStep.peek(),
+      allSteps = steps.peek();
+    const step = allSteps[stepIndex],
+      snapshot = form.values.peek();
     if (!step) return;
-    const current = () => !scope.disposed && scope.version === version && run === navigationRun && currentStep.peek() === stepIndex && steps.peek() === allSteps && allSteps[stepIndex] === step && form.values.peek() === snapshot;
-    const results = await Promise.all(step.fields.map(field => form.validateField(field)));
-    if (!current() || !results.every(result => result === null)) return;
+    const current = () =>
+      !scope.disposed &&
+      scope.version === version &&
+      run === navigationRun &&
+      currentStep.peek() === stepIndex &&
+      steps.peek() === allSteps &&
+      allSteps[stepIndex] === step &&
+      form.values.peek() === snapshot;
+    const results = await Promise.all(step.fields.map((field) => form.validateField(field)));
+    if (!current() || !results.every((result) => result === null)) return;
     if (step.validate) {
       const valid = await step.validate();
       if (!current() || !valid) return;
@@ -56,15 +75,22 @@ function buildWizard<T extends Record<string, unknown>>(options: AdvancedFormOpt
   }
   function reset(values?: T) {
     if (scope.disposed) return;
-    navigationRun++; scope.invalidate();
+    navigationRun++;
+    scope.invalidate();
     form.reset(values);
-    currentStep.set(0); completedSteps.set(new Set());
+    currentStep.set(0);
+    completedSteps.set(new Set());
   }
   return {
     ...form,
-    currentStep, steps, canGoNext, canGoBack,
-    next, previous, goToStep,
-    isStepComplete: index => completedSteps.peek().has(index),
+    currentStep,
+    steps,
+    canGoNext,
+    canGoBack,
+    next,
+    previous,
+    goToStep,
+    isStepComplete: (index) => completedSteps.peek().has(index),
     reset,
     dispose: () => scope.dispose(),
   };

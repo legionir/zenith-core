@@ -34,7 +34,12 @@ export function semanticTokensFor(text: string): LspSemanticTokens {
   const flat: ZenithDecodedSemanticToken[] = [];
   for (const attr of scanZenithAttributes(text)) {
     const pos = lspPositionAt(text, attr.nameStart);
-    flat.push({ line: pos.line, character: pos.character, length: attr.nameEnd - attr.nameStart, tokenType: 0 });
+    flat.push({
+      line: pos.line,
+      character: pos.character,
+      length: attr.nameEnd - attr.nameStart,
+      tokenType: 0,
+    });
   }
   for (const occurrence of scanSignalOccurrences(text)) {
     flat.push({
@@ -50,7 +55,13 @@ export function semanticTokensFor(text: string): LspSemanticTokens {
   let previousCharacter = 0;
   for (const token of flat) {
     const deltaLine = token.line - previousLine;
-    data.push(deltaLine, deltaLine === 0 ? token.character - previousCharacter : token.character, token.length, token.tokenType, 0);
+    data.push(
+      deltaLine,
+      deltaLine === 0 ? token.character - previousCharacter : token.character,
+      token.length,
+      token.tokenType,
+      0,
+    );
     previousLine = token.line;
     previousCharacter = token.character;
   }

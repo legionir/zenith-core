@@ -7,7 +7,6 @@
 import { ZenithError } from './error-class';
 import { ErrorCode, errorDocsUrl, type ErrorCategory } from './error-kinds';
 
-
 /**
  * FEATURE (v1.0.0): خطای syntax برای expression.
  */

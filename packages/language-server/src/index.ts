@@ -86,14 +86,14 @@ export { documentLinks } from './links.js';
 export type { ZenithDecodedSemanticToken } from './tokens.js';
 export { decodeSemanticTokens, LSP_SEMANTIC_TOKENS_LEGEND, semanticTokensFor } from './tokens.js';
 export type { ZenithFormatOptions } from './format.js';
-export { formatDocument } from './format.js';
+export { formatDocument, FORMAT_DEFAULTS } from './format.js';
 export { codeActionsFor } from './actions.js';
 export type {
   ZenithLanguageServer,
   ZenithLanguageServerOptions,
   ZenithTextDocumentChange,
 } from './server.js';
-export { createZenithLanguageServer } from './server.js';
+export { createZenithLanguageServer, DEFAULTS } from './server.js';
 export type { LspMessageBuffer, LspStdioTransport, ZenithStdioTransportOptions } from './stdio.js';
 export {
   attachStdioTransport,

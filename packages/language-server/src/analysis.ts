@@ -111,7 +111,11 @@ export function scanZenithAttributes(text: string): ZenithAttributeScan[] {
       const quote = text[cursor];
       if (quote === '"' || quote === "'") {
         const close = text.indexOf(quote, cursor + 1);
-        if (close !== -1) {
+        // A quote past the next `<` cannot close this value — that `<`
+        // starts a new tag, so the quote is unterminated (boolean reading)
+        // instead of swallowing the rest of the document.
+        const nextTag = text.indexOf('<', cursor + 1);
+        if (close !== -1 && (nextTag === -1 || close < nextTag)) {
           valueStart = cursor + 1;
           valueEnd = close;
           value = text.slice(valueStart, valueEnd);

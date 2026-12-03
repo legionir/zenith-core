@@ -5,6 +5,9 @@ export type DialogFocusTrap = FocusTrap;
 /** @public */
 export type DialogFocusTrapOptions = FocusTrapOptions;
 /** @public */
-export function createDialogFocusTrap(container: HTMLElement, options: DialogFocusTrapOptions = {}): DialogFocusTrap {
+export function createDialogFocusTrap(
+  container: HTMLElement,
+  options: DialogFocusTrapOptions = {},
+): DialogFocusTrap {
   return createFocusTrap(container, { ...options, escapeDeactivates: false });
 }

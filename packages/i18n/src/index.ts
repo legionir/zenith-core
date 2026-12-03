@@ -8,7 +8,6 @@
 //     (jalali) واگذار می‌شود — دقیق‌تر و Intl-_verified؛
 //   • هر alias یک‌بار ZEN-DEPR-006..015 هشدار می‌دهد (DEC-019/#58؛ حذف در 2.0).
 
-
 import { detectFromSources } from './core';
 import { resolveI18nOptions as resolveI18nOptionsForDetect } from './options';
 import type { I18nOptions as I18nOptionsDetect } from './types';
@@ -46,7 +45,13 @@ export {
 /** @public */
 export { DEFAULTS } from './defaults';
 /** @public */
-export { formatLocaleNumber, formatCurrency, formatRelativeTime, formatDateTime, formatList } from './formatters';
+export {
+  formatLocaleNumber,
+  formatCurrency,
+  formatRelativeTime,
+  formatDateTime,
+  formatList,
+} from './formatters';
 /** @public */
 export type { LocaleFormatOptions, CurrencyFormatOptions } from './formatters';
 // ═══════════════════════════════════════════════════════════════════════════

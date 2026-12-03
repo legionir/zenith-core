@@ -5,26 +5,43 @@
  * No `any` escapes through the evaluator's public unknown result.
  * @internal
  */
-export function binaryOperation(operator: string, operands: { left: unknown; right: unknown }): unknown {
+export function binaryOperation(
+  operator: string,
+  operands: { left: unknown; right: unknown },
+): unknown {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- native operator boundary; see above
   const left: any = operands.left;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any -- native operator boundary; see above
   const right: any = operands.right;
   switch (operator) {
-    case '+': return left + right;
-    case '-': return left - right;
-    case '*': return left * right;
-    case '/': return left / right;
-    case '%': return left % right;
-    case '==': return left == right;
-    case '===': return left === right;
-    case '!=': return left != right;
-    case '!==': return left !== right;
-    case '<': return left < right;
-    case '>': return left > right;
-    case '<=': return left <= right;
-    case '>=': return left >= right;
-    default: throw new Error(`Unknown binary operator: '${operator}'`);
+    case '+':
+      return left + right;
+    case '-':
+      return left - right;
+    case '*':
+      return left * right;
+    case '/':
+      return left / right;
+    case '%':
+      return left % right;
+    case '==':
+      return left == right;
+    case '===':
+      return left === right;
+    case '!=':
+      return left != right;
+    case '!==':
+      return left !== right;
+    case '<':
+      return left < right;
+    case '>':
+      return left > right;
+    case '<=':
+      return left <= right;
+    case '>=':
+      return left >= right;
+    default:
+      throw new Error(`Unknown binary operator: '${operator}'`);
   }
 }
 /** Same native-coercion boundary as binaryOperation. @internal */

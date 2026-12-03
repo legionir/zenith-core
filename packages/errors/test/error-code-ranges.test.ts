@@ -9,7 +9,7 @@
 //  - هیچ مصرف‌کننده‌ای (devtools/cli/vscode) regex سه‌رقمی-محور ندارد که
 //    با کد ۴رقمی بشکند.
 import { describe, it, expect } from 'vitest';
-import { readdirSync, readFileSync } from 'node:fs';
+import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -182,7 +182,7 @@ describe('reserved 4-digit catalog (#171)', () => {
 });
 
 describe('ZEN-DEPR registry (#171 formalizes DEC-019)', () => {
-  it('contains exactly the issued codes with api/replacement (62 after #118 reset + #132 alert names)', () => {
+  it('contains exactly the issued codes with api/replacement (106 issued; 047/048 never issued)', () => {
     expect(Object.keys(DEPRECATION_CODES).sort()).toEqual([
       'ZEN-DEPR-001',
       'ZEN-DEPR-002',
@@ -257,6 +257,49 @@ describe('ZEN-DEPR registry (#171 formalizes DEC-019)', () => {
       'ZEN-DEPR-064',
       'ZEN-DEPR-065',
       'ZEN-DEPR-066',
+      // #55 — پیکربندی positional → options-object (موج تکمیلی)
+      'ZEN-DEPR-067',
+      'ZEN-DEPR-068',
+      'ZEN-DEPR-069',
+      'ZEN-DEPR-070',
+      'ZEN-DEPR-071',
+      'ZEN-DEPR-072',
+      'ZEN-DEPR-073',
+      'ZEN-DEPR-074',
+      'ZEN-DEPR-075',
+      'ZEN-DEPR-076',
+      'ZEN-DEPR-077',
+      'ZEN-DEPR-078',
+      'ZEN-DEPR-079',
+      'ZEN-DEPR-080',
+      'ZEN-DEPR-081',
+      'ZEN-DEPR-082',
+      'ZEN-DEPR-083',
+      'ZEN-DEPR-084',
+      'ZEN-DEPR-085',
+      'ZEN-DEPR-086',
+      'ZEN-DEPR-087',
+      'ZEN-DEPR-088',
+      'ZEN-DEPR-089',
+      'ZEN-DEPR-090',
+      'ZEN-DEPR-091',
+      'ZEN-DEPR-092',
+      'ZEN-DEPR-093',
+      'ZEN-DEPR-094',
+      'ZEN-DEPR-095',
+      'ZEN-DEPR-096',
+      'ZEN-DEPR-097',
+      'ZEN-DEPR-098',
+      'ZEN-DEPR-099',
+      'ZEN-DEPR-100',
+      'ZEN-DEPR-101',
+      'ZEN-DEPR-102',
+      'ZEN-DEPR-103',
+      'ZEN-DEPR-104',
+      'ZEN-DEPR-105',
+      'ZEN-DEPR-106',
+      'ZEN-DEPR-107',
+      'ZEN-DEPR-108',
     ]);
     expect(DEPRECATION_CODES['ZEN-DEPR-001'].api).toBe('processVirtualList');
     expect(DEPRECATION_CODES['ZEN-DEPR-002'].api).toBe('enterTransition');
@@ -280,6 +323,9 @@ describe('consumer regex safety (#171 acceptance)', () => {
   it('no consumer source pins a 3-digit-only ZEN regex', () => {
     for (const rel of consumers) {
       const dir = join(ROOT, 'packages', rel);
+      // vscode-extension در v1.5 وجود ندارد (پکیج ساخته نشده)؛ اگر بعداً
+      // آمد، همین گیت آن را هم می‌پوشاند — نبودنش نباید کل تست را بیندازد.
+      if (!existsSync(dir)) continue;
       const files = [];
       const walk = (d: string) => {
         for (const e of readdirSync(d, { withFileTypes: true })) {

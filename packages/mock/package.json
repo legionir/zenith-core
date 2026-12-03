@@ -62,7 +62,6 @@
     }
   },
   "devDependencies": {
-    "@zenith/http": "1.4.0",
     "@zenith/resource": "1.4.0"
   }
 }

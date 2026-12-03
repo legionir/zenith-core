@@ -14,20 +14,43 @@ export function createFormScope(): FormScope {
   const owner = createOwner(getOwner());
   let version = 0;
   return {
-    get disposed() { return owner.disposed; },
-    get version() { return version; },
-    invalidate() { version++; },
+    get disposed() {
+      return owner.disposed;
+    },
+    get version() {
+      return version;
+    },
+    invalidate() {
+      version++;
+    },
     run<T>(fn: () => T): T {
       if (owner.disposed) throw developerError('Cannot enter a disposed form scope');
-      const previous = getOwner(); setOwner(owner);
-      try { return fn(); } finally { setOwner(previous); }
+      const previous = getOwner();
+      setOwner(owner);
+      try {
+        return fn();
+      } finally {
+        setOwner(previous);
+      }
     },
     onDispose(fn) {
-      if (owner.disposed) { fn(); return () => {}; }
-      owner.cleanup.add(fn); let removed = false;
-      return () => { if (removed) return; removed = true; owner.cleanup.delete(fn); };
+      if (owner.disposed) {
+        fn();
+        return () => {};
+      }
+      owner.cleanup.add(fn);
+      let removed = false;
+      return () => {
+        if (removed) return;
+        removed = true;
+        owner.cleanup.delete(fn);
+      };
     },
-    dispose() { if (owner.disposed) return; version++; disposeOwner(owner); },
+    dispose() {
+      if (owner.disposed) return;
+      version++;
+      disposeOwner(owner);
+    },
   };
 }
 

@@ -25,7 +25,6 @@ export type AsyncFieldValidationRule = (
   signal?: AbortSignal,
 ) => Promise<FieldValidation>;
 
-
 /** @public */
 export interface FormValidationLifecycle {
   /** قبل از validation صدا زده می‌شود. اگر false برگرداند، validation skip می‌شود. */
@@ -43,14 +42,34 @@ export interface FormValidationLifecycle {
 }
 
 /** Rules plus caller-owned cross-field values; payload fields remain unknown. @public */
-export interface FieldValidationOptions { rules: string; allValues?: Record<string, unknown>; }
+export interface FieldValidationOptions {
+  rules: string;
+  allValues?: Record<string, unknown>;
+}
 /** @public */
-export interface AsyncFieldValidationOptions extends FieldValidationOptions { signal?: AbortSignal; }
+export interface AsyncFieldValidationOptions extends FieldValidationOptions {
+  signal?: AbortSignal;
+}
 /** Single canonical bag avoids confusing field names with option names. @public */
-export interface AsyncFormValidationOptions { values: Record<string, unknown>; rules: Record<string, string>; signal?: AbortSignal; }
+export interface AsyncFormValidationOptions {
+  values: Record<string, unknown>;
+  rules: Record<string, string>;
+  signal?: AbortSignal;
+}
 /** @public */
-export interface LifecycleValidationOptions { rules: Record<string, string>; lifecycle: FormValidationLifecycle; async?: boolean; }
+export interface LifecycleValidationOptions {
+  rules: Record<string, string>;
+  lifecycle: FormValidationLifecycle;
+  async?: boolean;
+}
 /** @public */
-export interface MoveFormItemOptions { from: number; to: number; }
+export interface MoveFormItemOptions {
+  from: number;
+  to: number;
+}
 /** The initial value is not decoded by the configuration schema. @public */
-export interface AddFormFieldOptions { name: string; initial: unknown; rules?: string; }
+export interface AddFormFieldOptions {
+  name: string;
+  initial: unknown;
+  rules?: string;
+}

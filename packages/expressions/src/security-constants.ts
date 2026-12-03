@@ -24,8 +24,8 @@
  * MemberExpression (neither dot nor bracket notation) — neither at
  * compile-time (Validator) nor at runtime (Evaluator).
  *
- * These are the well-known "prototype pollution" and "accessor escape"
- * vectors on Object.prototype:
+ * This list is deliberately narrow: only the well-known "prototype
+ * pollution" and "accessor escape" vectors on Object.prototype / functions:
  *   - constructor       → grants access to Function and Object constructors
  *   - __proto__         → mutates [[Prototype]] link (prototype pollution)
  *   - prototype         → reaches function/class prototype objects
@@ -33,6 +33,18 @@
  *   - __defineSetter__  → installs arbitrary setters (sandbox escape)
  *   - __lookupGetter__  → leaks getter function references
  *   - __lookupSetter__  → leaks setter function references
+ *   - caller/callee/arguments → function internals
+ *
+ * Ordinary data property names (`name`, `toString`, `valueOf`,
+ * `hasOwnProperty`, `keys`, `Object`, `window`, …) are NOT forbidden here:
+ * they are everyday state/template fields (`$user.name`, `name`) and the
+ * evaluator already guards them — bare identifiers resolve through the
+ * binding context first (a user-owned `name` wins over any global), and
+ * Object.prototype built-ins are blocked as bare identifiers unless the
+ * user overrode them as own properties. Blocking them statically broke
+ * legitimate templates (`zen-text="name"`, `zen-model="$item.name"`) while
+ * adding no security: the dangerous globals (`window`, `eval`, `Function`,
+ * …) remain blocked as standalone identifiers via FORBIDDEN_IDENTIFIERS.
  *
  * Frozen to prevent accidental or malicious tampering at runtime.
  */
@@ -47,45 +59,6 @@ export const FORBIDDEN_PROPERTIES: readonly string[] = Object.freeze([
   'caller',
   'callee',
   'arguments',
-  'arity',
-  'name',
-  'toString',
-  'valueOf',
-  'toLocaleString',
-  'hasOwnProperty',
-  'isPrototypeOf',
-  'propertyIsEnumerable',
-  'getOwnPropertyDescriptor',
-  'getOwnPropertyNames',
-  'getOwnPropertySymbols',
-  'keys',
-  'values',
-  'entries',
-  'assign',
-  'create',
-  'defineProperty',
-  'defineProperties',
-  'freeze',
-  'seal',
-  'preventExtensions',
-  'isFrozen',
-  'isSealed',
-  'isExtensible',
-  'setPrototypeOf',
-  'Reflect',
-  'Proxy',
-  'Object',
-  'Function',
-  'eval',
-  'setTimeout',
-  'setInterval',
-  'Function.prototype',
-  'global',
-  'globalThis',
-  'window',
-  'document',
-  'location',
-  'history',
 ]);
 
 /**

@@ -3,8 +3,6 @@
 // کلاس پایهٔ ZenithError — استخراج مکانیکی از core.ts بدون تغییر رفتار
 // (#40، code-first: نوشته‌شده، اجرا نشده).
 
-
-
 // ─────────────────────────────────────────────────────────────
 // ZenithError Class
 // ─────────────────────────────────────────────────────────────
@@ -77,8 +75,13 @@ export class ZenithError extends Error {
     // #112: پیش‌فرض، خودِ کد است — سازندهٔ بدون docsUrl هم لینک می‌گیرد.
     this.docsUrl = opts.docsUrl ?? errorDocsUrl(opts.code);
     this.timestamp = Date.now();
-    this.isDevMode =
-      typeof globalThis !== 'undefined' && Reflect.get(globalThis, '__ZENITH_DEV__') !== false;
+    // #57: read the flag as `globalThis.__ZENITH_DEV__` (not via
+    // `Reflect.get` with a string key) so the production build's esbuild
+    // `define` replaces it with `false` and strips the dev branch. The
+    // cast is needed here: @zenith/errors is the bottom layer and cannot
+    // see @zenith/shared's global declaration; it compiles away, so the
+    // emitted JS is still exactly `globalThis.__ZENITH_DEV__`.
+    this.isDevMode = (globalThis as { __ZENITH_DEV__?: boolean }).__ZENITH_DEV__ !== false;
 
     // Maintain proper stack trace (V8 only).
     if (typeof Error.captureStackTrace === 'function') {

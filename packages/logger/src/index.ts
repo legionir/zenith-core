@@ -6,7 +6,7 @@
 //   • وابستگی فقط errors + shared (L0). هیچ import از error-boundary (L2):
 //     اتصال به مسیر گزارش خطا از طریق globalThis.reportError در زمان اجرا.
 //   • import در سطح ماژول به window/document دسترسی ندارد (env-import).
-//   • بودجه ≤ ۲KB gzip (size-budget + .size-limit.json).
+//   • بودجه ≤ ۲٫۵KB gzip (size-budget + .size-limit.json).
 //   • تنها مصرف‌کنندهٔ console در کل ورک‌اسپیس: sinks.ts (consoleSink).
 import { logger, installDiagnosticLogger } from './default';
 import type { LogLevel, LogSink } from './types';
@@ -41,7 +41,10 @@ export { logger, installDiagnosticLogger };
 let globalBridgeInstalled = false;
 /** @public */
 export function setLogLevel(level: LogLevel): void {
-  if (!globalBridgeInstalled) { globalBridgeInstalled = true; installDiagnosticLogger(); }
+  if (!globalBridgeInstalled) {
+    globalBridgeInstalled = true;
+    installDiagnosticLogger();
+  }
   logger.setLevel(level);
 }
 

@@ -48,7 +48,10 @@ function position(line: number, character: number): LspPosition {
   return { line, character };
 }
 
-function applyEdits(text: string, edits: Array<{ range: { start: LspPosition; end: LspPosition }; newText: string }>): string {
+function applyEdits(
+  text: string,
+  edits: Array<{ range: { start: LspPosition; end: LspPosition }; newText: string }>,
+): string {
   const withOffsets = edits.map((edit) => ({
     start: lspOffsetAt(text, edit.range.start),
     end: lspOffsetAt(text, edit.range.end),
@@ -56,7 +59,8 @@ function applyEdits(text: string, edits: Array<{ range: { start: LspPosition; en
   }));
   withOffsets.sort((a, b) => b.start - a.start);
   let next = text;
-  for (const edit of withOffsets) next = next.slice(0, edit.start) + edit.newText + next.slice(edit.end);
+  for (const edit of withOffsets)
+    next = next.slice(0, edit.start) + edit.newText + next.slice(edit.end);
   return next;
 }
 
@@ -73,7 +77,8 @@ function mulberry32(seed: number): () => number {
 
 describe('@zenith/language-server analysis (#160)', () => {
   it('keeps analyzeZenithDocument byte-compatible (wave5 contract)', () => {
-    const text = '<div zen-text="$msg">\n  <input zen-model="$name">\n  <span zen-if="$ok">Yes</span>\n</div>';
+    const text =
+      '<div zen-text="$msg">\n  <input zen-model="$name">\n  <span zen-if="$ok">Yes</span>\n</div>';
     const { directives, signals } = analyzeZenithDocument(text);
     expect(directives.map((d) => d.name)).toEqual(['zen-text', 'zen-model', 'zen-if']);
     expect(signals.map((s) => s.name)).toEqual(['msg', 'name', 'ok']);
@@ -100,13 +105,19 @@ describe('@zenith/language-server analysis (#160)', () => {
   });
 
   it('knows every compiler directive base (freshness)', () => {
-    for (const name of [...COMPILABLE_DIRECTIVES, ...RUNTIME_DIRECTIVES, ...(CORE_DIRECTIVES as readonly string[])]) {
+    for (const name of [
+      ...COMPILABLE_DIRECTIVES,
+      ...RUNTIME_DIRECTIVES,
+      ...(CORE_DIRECTIVES as readonly string[]),
+    ]) {
       expect(KNOWN_DIRECTIVES.has(name), name).toBe(true);
     }
   });
 
   it('knows every seed-registry directive (single source of truth)', () => {
-    const seed = JSON.parse(readFileSync(seedPath, 'utf8')) as { directives: Array<{ name: string }> };
+    const seed = JSON.parse(readFileSync(seedPath, 'utf8')) as {
+      directives: Array<{ name: string }>;
+    };
     expect(seed.directives.length).toBeGreaterThan(40);
     for (const entry of seed.directives) {
       expect(isKnownDirective(entry.name), entry.name).toBe(true);
@@ -135,7 +146,12 @@ describe('@zenith/language-server diagnostics (#160)', () => {
     expect(diagnostics[0]!.severity).toBe(2);
     expect(diagnostics[0]!.message).toContain('zen-tex');
     expect(diagnostics[0]!.message).toContain('zen-text');
-    expect(text.slice(lspOffsetAt(text, diagnostics[0]!.range.start), lspOffsetAt(text, diagnostics[0]!.range.end))).toBe('zen-tex');
+    expect(
+      text.slice(
+        lspOffsetAt(text, diagnostics[0]!.range.start),
+        lspOffsetAt(text, diagnostics[0]!.range.end),
+      ),
+    ).toBe('zen-tex');
   });
 
   it('escalates to errors in strict mode', () => {
@@ -145,12 +161,14 @@ describe('@zenith/language-server diagnostics (#160)', () => {
   });
 
   it('accepts known parametric forms without diagnostics', () => {
-    const text = '<a zen-bind:href="u">x</a><button zen-on:click="go()">y</button><button zen-action:click.prevent="save">z</button>';
+    const text =
+      '<a zen-bind:href="u">x</a><button zen-on:click="go()">y</button><button zen-action:click.prevent="save">z</button>';
     expect(computeDiagnostics(text)).toEqual([]);
   });
 
   it('flags deprecated identifiers with their catalog code and skips quoted text', () => {
-    const text = '<div zen-text="clearCache()"><span zen-text="\'clearCache\'">$registerStore</span></div>';
+    const text =
+      '<div zen-text="clearCache()"><span zen-text="\'clearCache\'">$registerStore</span></div>';
     const diagnostics = computeDiagnostics(text);
     const codes = diagnostics.map((d) => d.code);
     expect(codes).toContain('ZEN-DEPR-005');
@@ -184,24 +202,38 @@ describe('@zenith/language-server template typecheck opt-in (#111)', () => {
     ).toBe('$titel');
     expect(finding!.message).toContain('compile-time unknown');
     expect(finding!.message).toContain(`Did you mean '$title'?`);
-    expect(finding!.data).toMatchObject({ kind: 'unknown-identifier', from: '$titel', code: 'ZEN-502' });
+    expect(finding!.data).toMatchObject({
+      kind: 'unknown-identifier',
+      from: '$titel',
+      code: 'ZEN-502',
+    });
   });
 
   it('shares findings with the compiler and keeps for-scope locals quiet', () => {
     const text = '<ul><li zen-for="item in $items"><b zen-text="item"></b></li></ul>';
     expect(computeDiagnostics(text, undefined, { stateTypes: schema })).toEqual([]);
-    const bad = computeDiagnostics('<div zen-text="$nope"></div>', undefined, { stateTypes: schema });
+    const bad = computeDiagnostics('<div zen-text="$nope"></div>', undefined, {
+      stateTypes: schema,
+    });
     expect(bad.map((d) => d.code)).toEqual(['ZEN-502']);
   });
 
   it('threads stateTypes through the server', () => {
     const server = createZenithLanguageServer({ stateTypes: schema });
-    server.openDocument({ uri: 'file:///a.html', text: '<div zen-text="$bogus"></div>', version: 1 });
+    server.openDocument({
+      uri: 'file:///a.html',
+      text: '<div zen-text="$bogus"></div>',
+      version: 1,
+    });
     const diagnostics = server.diagnosticsFor('file:///a.html');
     expect(diagnostics.map((d) => d.code)).toEqual(['ZEN-502']);
     server.dispose();
     const legacy = createZenithLanguageServer();
-    legacy.openDocument({ uri: 'file:///a.html', text: '<div zen-text="$bogus"></div>', version: 1 });
+    legacy.openDocument({
+      uri: 'file:///a.html',
+      text: '<div zen-text="$bogus"></div>',
+      version: 1,
+    });
     expect(legacy.diagnosticsFor('file:///a.html')).toEqual([]);
     legacy.dispose();
   });
@@ -257,10 +289,7 @@ describe('@zenith/language-server references and rename (#160)', () => {
   const text = '<div zen-text="$user">hi $user, meet $other</div>';
 
   it('defines a signal at its first occurrence and lists every reference', () => {
-    const definition = findSignalReferencesInDocuments(
-      [{ uri: 'file:///a.html', text }],
-      'user',
-    );
+    const definition = findSignalReferencesInDocuments([{ uri: 'file:///a.html', text }], 'user');
     expect(definition).toHaveLength(2);
     expect(definition[0]).toMatchObject({ uri: 'file:///a.html' });
   });
@@ -269,15 +298,21 @@ describe('@zenith/language-server references and rename (#160)', () => {
     const outcome = renameSignal(text, 'user', 'account');
     expect(outcome.ok).toBe(true);
     if (outcome.ok) {
-      expect(applyEdits(text, outcome.edits)).toBe('<div zen-text="$account">hi $account, meet $other</div>');
+      expect(applyEdits(text, outcome.edits)).toBe(
+        '<div zen-text="$account">hi $account, meet $other</div>',
+      );
     }
-    expect(renameSignal(text, 'user', 'not a name')).toEqual({ ok: false, error: "'not a name' is not a valid signal name." });
+    expect(renameSignal(text, 'user', 'not a name')).toEqual({
+      ok: false,
+      error: "'not a name' is not a valid signal name.",
+    });
     expect(renameSignal(text, 'user', 'user')).toEqual({ ok: true, edits: [] });
   });
 });
 
 describe('@zenith/language-server structure features (#160)', () => {
-  const doc = '<ul zen-for="item in items" zen-key="item.id">\n  <li zen-text="item.name">$label</li>\n  <input zen-model="form.q">\n</ul>\n<a zen-link="/users">Users</a>';
+  const doc =
+    '<ul zen-for="item in items" zen-key="item.id">\n  <li zen-text="item.name">$label</li>\n  <input zen-model="form.q">\n</ul>\n<a zen-link="/users">Users</a>';
 
   it('builds nested symbols including void elements', () => {
     const symbols = documentSymbols(doc);
@@ -295,7 +330,9 @@ describe('@zenith/language-server structure features (#160)', () => {
     const links = documentLinks(doc + '\n<a zen-link="$path">x</a>');
     expect(links.map((l) => l.target)).toEqual(['/users']);
     const link = links[0]!;
-    expect(doc.slice(lspOffsetAt(doc, link.range.start), lspOffsetAt(doc, link.range.end))).toBe('/users');
+    expect(doc.slice(lspOffsetAt(doc, link.range.start), lspOffsetAt(doc, link.range.end))).toBe(
+      '/users',
+    );
   });
 
   it('round-trips semantic tokens', () => {
@@ -323,7 +360,10 @@ describe('@zenith/language-server formatting and actions (#160)', () => {
     const text = '<div zen-tex="a">x</div>';
     const diagnostics = computeDiagnostics(text, uri);
     const actions = codeActionsFor(text, uri, diagnostics);
-    expect(actions.map((a) => a.title)).toEqual(["Replace with 'zen-text'", "Remove 'zen-tex' attribute"]);
+    expect(actions.map((a) => a.title)).toEqual([
+      "Replace with 'zen-text'",
+      "Remove 'zen-tex' attribute",
+    ]);
     const fixed = applyEdits(text, actions[0]!.edit.changes[uri]!);
     expect(computeDiagnostics(fixed, uri)).toEqual([]);
     const removed = applyEdits(text, actions[1]!.edit.changes[uri]!);
@@ -337,7 +377,9 @@ describe('@zenith/language-server formatting and actions (#160)', () => {
     const actions = codeActionsFor(text, uri, diagnostics);
     expect(actions).toHaveLength(1);
     expect(actions[0]!.title).toBe("Replace 'clearCache' with 'clearHttpCache'");
-    expect(applyEdits(text, actions[0]!.edit.changes[uri]!)).toBe('<div zen-text="clearHttpCache()">x</div>');
+    expect(applyEdits(text, actions[0]!.edit.changes[uri]!)).toBe(
+      '<div zen-text="clearHttpCache()">x</div>',
+    );
   });
 });
 
@@ -383,8 +425,14 @@ describe('@zenith/language-server dispatch (#160)', () => {
 
   it('advertises capabilities on initialize and pushes diagnostics on open', () => {
     const { server, seen } = opened();
-    const response = server.handleMessage({ jsonrpc: '2.0', id: 1, method: 'initialize', params: {} }) as JsonRpcResponse;
-    const capabilities = (response.result as { capabilities: { hoverProvider: boolean } }).capabilities;
+    const response = server.handleMessage({
+      jsonrpc: '2.0',
+      id: 1,
+      method: 'initialize',
+      params: {},
+    }) as JsonRpcResponse;
+    const capabilities = (response.result as { capabilities: { hoverProvider: boolean } })
+      .capabilities;
     expect(capabilities.hoverProvider).toBe(true);
     expect(seen).toHaveLength(1);
     expect(seen[0]!.diagnostics.map((d) => d.code)).toEqual(['ZEN-501']);
@@ -428,7 +476,12 @@ describe('@zenith/language-server dispatch (#160)', () => {
       params: { textDocument: { uri }, position: position(0, 16), newName: 'nope!' },
     }) as JsonRpcResponse;
     expect(badRename.error!.code).toBe(-32602);
-    const unknown = server.handleMessage({ jsonrpc: '2.0', id: 7, method: 'nope/nothing', params: {} }) as JsonRpcResponse;
+    const unknown = server.handleMessage({
+      jsonrpc: '2.0',
+      id: 7,
+      method: 'nope/nothing',
+      params: {},
+    }) as JsonRpcResponse;
     expect(unknown.error!.code).toBe(-32601);
     expect(server.handleMessage(42)).toMatchObject({ error: { code: -32600 } });
     expect(server.handleMessage(null)).toMatchObject({ error: { code: -32600 } });
@@ -442,12 +495,18 @@ describe('@zenith/language-server dispatch (#160)', () => {
       method: 'textDocument/didChange',
       params: {
         textDocument: { uri, version: 2 },
-        contentChanges: [{ text: 'zen-text', range: { start: position(0, 5), end: position(0, 12) } }],
+        contentChanges: [
+          { text: 'zen-text', range: { start: position(0, 5), end: position(0, 12) } },
+        ],
       },
     });
     expect(seen).toHaveLength(2);
     expect(seen[1]!.diagnostics).toEqual([]);
-    const shutdown = server.handleMessage({ jsonrpc: '2.0', id: 8, method: 'shutdown' }) as JsonRpcResponse;
+    const shutdown = server.handleMessage({
+      jsonrpc: '2.0',
+      id: 8,
+      method: 'shutdown',
+    }) as JsonRpcResponse;
     expect(shutdown.error).toBeUndefined();
     const gated = server.handleMessage({
       jsonrpc: '2.0',
@@ -501,9 +560,20 @@ describe('@zenith/language-server stdio framing (#160)', () => {
     stdout.on('data', (chunk: unknown) => {
       chunks.push(String(chunk));
     });
-    stdin.write(encodeLspMessage({ jsonrpc: '2.0', method: 'textDocument/didOpen', params: { textDocument: { uri: 'file:///m.html', text: '<div zen-if="x">', version: 1 } } }));
     stdin.write(
-      encodeLspMessage({ jsonrpc: '2.0', id: 1, method: 'textDocument/hover', params: { textDocument: { uri: 'file:///m.html' }, position: { line: 0, character: 6 } } }),
+      encodeLspMessage({
+        jsonrpc: '2.0',
+        method: 'textDocument/didOpen',
+        params: { textDocument: { uri: 'file:///m.html', text: '<div zen-if="x">', version: 1 } },
+      }),
+    );
+    stdin.write(
+      encodeLspMessage({
+        jsonrpc: '2.0',
+        id: 1,
+        method: 'textDocument/hover',
+        params: { textDocument: { uri: 'file:///m.html' }, position: { line: 0, character: 6 } },
+      }),
     );
     for (let i = 0; i < 20 && chunks.join('').length === 0; i++) {
       await new Promise((resolve) => setTimeout(resolve, 10));
@@ -522,7 +592,17 @@ describe('@zenith/language-server fuzz (#160)', () => {
   it('never throws and keeps ranges in bounds on adversarial inputs', () => {
     const random = mulberry32(160);
     const tags = ['div', 'span', 'input', 'a', 'button', 'ul'];
-    const attrs = ['zen-if', 'zen-tex', 'zen-foo', 'zen-bind:href', 'zen-on:click', 'zen-text', 'zen-model', 'class', 'zen-zzz'];
+    const attrs = [
+      'zen-if',
+      'zen-tex',
+      'zen-foo',
+      'zen-bind:href',
+      'zen-on:click',
+      'zen-text',
+      'zen-model',
+      'class',
+      'zen-zzz',
+    ];
     const values = ['$a', 'clearCache()', "'quoted'", '', 'a"b', '$registerStore'];
     const pick = <T>(items: T[]): T => items[Math.floor(random() * items.length)]!;
     for (let i = 0; i < 300; i++) {
@@ -541,7 +621,9 @@ describe('@zenith/language-server fuzz (#160)', () => {
       const diagnostics = computeDiagnostics(text);
       for (const diagnostic of diagnostics) {
         expect(diagnostic.range.start.line).toBeGreaterThanOrEqual(0);
-        expect(diagnostic.range.end.character).toBeGreaterThanOrEqual(diagnostic.range.start.character);
+        expect(diagnostic.range.end.character).toBeGreaterThanOrEqual(
+          diagnostic.range.start.character,
+        );
         const start = lspOffsetAt(text, diagnostic.range.start);
         const end = lspOffsetAt(text, diagnostic.range.end);
         expect(start).toBeLessThanOrEqual(end);

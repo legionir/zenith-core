@@ -3,7 +3,6 @@
 // توکن‌های lexer (TokenType/Token + جدول punctuator) — استخراج مکانیکی از
 // lexer.ts بدون تغییر رفتار (#40، code-first: نوشته‌شده، اجرا نشده).
 
-
 /**
  * نوع هر Token در خروجی Lexer.
  *

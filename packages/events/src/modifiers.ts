@@ -15,7 +15,6 @@
 //   Plugin ها می‌توانند با `registerEventModifier(name, handler)` modifierهای
 //   سفارشی (مثل `.longpress`, `.swipe`, `.doubletap`) اضافه کنند.
 
-
 import { deprecate } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import { _customModifiers, BUILTIN_MODIFIERS } from './modifier-registry';
@@ -99,13 +98,13 @@ export function applyBehaviorModifiers(
   // (شکل قدیمِ `(…, undefined, flag)` با arguments.length شناسایی می‌شود تا
   // flag گم نشود.)
   const isNewShape =
-    ((elementOrOptions === undefined && arguments.length <= 3) ||
-      (typeof elementOrOptions === 'object' &&
-        elementOrOptions !== null &&
-        !(elementOrOptions instanceof EventTarget) &&
-        (Object.keys(elementOrOptions).length === 0 ||
-          'element' in elementOrOptions ||
-          'listenerIsPassive' in elementOrOptions)));
+    (elementOrOptions === undefined && arguments.length <= 3) ||
+    (typeof elementOrOptions === 'object' &&
+      elementOrOptions !== null &&
+      !(elementOrOptions instanceof EventTarget) &&
+      (Object.keys(elementOrOptions).length === 0 ||
+        'element' in elementOrOptions ||
+        'listenerIsPassive' in elementOrOptions));
   if (!isNewShape) {
     deprecate(
       'ZEN-DEPR-071',
@@ -229,4 +228,3 @@ export const PASSIVE_BY_DEFAULT_EVENTS: ReadonlySet<string> = new Set([
 export const NON_BUBBLING_EVENTS: ReadonlySet<string> = new Set(['scroll']);
 
 export type DelegatedEventName = (typeof DELEGATED_EVENTS)[number];
-

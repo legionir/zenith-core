@@ -27,6 +27,18 @@ export interface ZenithFormatOptions {
 }
 
 /**
+ * #53: پیش‌فرض‌های منجمد برای `@zenith/language-server`
+ * (`ZenithFormatOptions`).
+ * @default { trimTrailingWhitespace: true, insertFinalNewline: true }
+ * @since 1.5.0
+ * @public
+ */
+export const FORMAT_DEFAULTS = /* @__PURE__ */ Object.freeze({
+  trimTrailingWhitespace: true,
+  insertFinalNewline: true,
+});
+
+/**
  * Compute the formatting edits for a document (empty when already clean).
  *
  * @public
