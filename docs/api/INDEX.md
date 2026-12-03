@@ -87,7 +87,7 @@
 | `@zenith/errors/internal` | `universal` | 7 | [errors--internal.md](./errors--internal.md) |
 | `@zenith/expressions/internal` | `universal` | 5 | [expressions--internal.md](./expressions--internal.md) |
 | `@zenith/i18n/internal` | `universal` | 8 | [i18n--internal.md](./i18n--internal.md) |
-| `@zenith/mock/worker` | `universal` | 0 | [mock--worker.md](./mock--worker.md) |
+| `@zenith/mock/worker` | `universal` | 1 | [mock--worker.md](./mock--worker.md) |
 | `@zenith/notifications/internal` | `browser` | 1 | [notifications--internal.md](./notifications--internal.md) |
 | `@zenith/realtime/testing` | `universal` | 4 | [realtime--testing.md](./realtime--testing.md) |
 | `@zenith/realtime/legacy` | `universal` | 12 | [realtime--legacy.md](./realtime--legacy.md) |

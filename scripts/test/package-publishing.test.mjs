@@ -284,6 +284,7 @@ describe('#74/#78 license exceptions are build-only / dev-only tools, never ship
     const { DEV_ONLY_TOOL_EXCEPTIONS } = await import('../check-licenses.mjs');
     expect([...DEV_ONLY_TOOL_EXCEPTIONS]).toEqual([
       ['@img/sharp-libvips-', 'LGPL-3.0-or-later'],
+      ['@img/sharp-win32-', 'Apache-2.0 AND LGPL-3.0-or-later'],
       ['@img/sharp-wasm32', 'Apache-2.0 AND LGPL-3.0-or-later AND MIT'],
       ['@vscode/vsce-sign', 'SEE LICENSE IN LICENSE.txt'],
     ]);

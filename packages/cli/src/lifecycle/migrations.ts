@@ -39,7 +39,14 @@ export function migrateSource(text: string, filename: string): Migration {
     allowJs: true,
     target: ts.ScriptTarget.Latest,
   });
-  host.getSourceFile = (name) => (name === filename ? source : undefined);
+  host.getSourceFile = (name) =>
+    // TypeScript normalizes the requested path (backslashes → forward
+    // slashes) before calling the host, so a strict `name === filename`
+    // comparison never matches a Windows-style `D:\…` filename: the
+    // program then contains no source file, the checker resolves no
+    // symbols, and the migration silently returns the input unchanged.
+    // Compare slash-normalized paths on both sides instead.
+    name.replaceAll('\\', '/') === filename.replaceAll('\\', '/') ? source : undefined;
   const program = ts.createProgram(
     [filename],
     { noLib: true, noResolve: true, allowJs: true, target: ts.ScriptTarget.Latest },

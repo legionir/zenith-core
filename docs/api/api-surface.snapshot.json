@@ -6296,7 +6296,14 @@
     "subpath": "worker",
     "target": "universal",
     "entry": "src/worker.ts",
-    "exports": []
+    "exports": [
+      {
+        "name": "MOCK_WORKER_PROTOCOL_VERSION",
+        "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      }
+    ]
   },
   "@zenith/notifications": {
     "slug": "notifications",
