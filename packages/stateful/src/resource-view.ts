@@ -358,7 +358,7 @@ export function processResourceView(
         }
 
         // Signalهای محلی برای این آیتم.
-        const itemSignal = signal<any>(item);
+        const itemSignal = signal<unknown>(item);
         const indexSignal = signal<number>(i);
 
         // FEATURE (v0.6.0): ساخت local state برای walkAndBind.

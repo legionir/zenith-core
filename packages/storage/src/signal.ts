@@ -6,6 +6,9 @@ import { createStorageSignal, type StoredSignalOptions } from './signal-core';
 
 /** @public */
 export { createStorageSignal, type StoredSignalOptions } from './signal-core';
+export { type CreateStorageSignalOptions } from './signal-core';
+export type { SetOptions, StorageSignal, ZenithStorage } from './types';
+export type { StorageEventPayload } from './types';
 
 /** @public */
 export function signal<T>(key: string, initial: T, options?: StoredSignalOptions) {

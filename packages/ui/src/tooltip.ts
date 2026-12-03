@@ -1,6 +1,9 @@
 import { tooltipOptions, FLOATING_OPTION_KEYS } from './surface-options';
 export { tooltipOptions } from './surface-options';
 import { createPopover, type PopoverConfig } from './popover';
+export type { PopoverConfig } from './popover';
+export type { UITransitionConfig } from './motion';
+export type { ComputePositionOptions, Placement } from './position';
 import { ownership, cleanupScope, idScopeFor, attributeToken } from './internal';
 import { useId } from '@zenith/a11y';
 import { untrack } from '@zenith/state';

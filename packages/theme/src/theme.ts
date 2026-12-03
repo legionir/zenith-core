@@ -235,7 +235,8 @@ export function createTheme(options: ThemeOptions = {}): Theme {
     },
   };
   if (typeof Symbol !== 'undefined' && Symbol.dispose) {
-    (instance as any)[Symbol.dispose] = () => instance.dispose();
+    // #38: همان الگوی state/async.ts و auth-oauth/client.ts — بدون `any`.
+    (instance as unknown as Record<symbol, () => void>)[Symbol.dispose] = () => instance.dispose();
   }
   return instance;
 }

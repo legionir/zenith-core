@@ -8590,6 +8590,12 @@
         "deprecated": false
       },
       {
+        "name": "NumberOpts",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "parseConfigAttr",
         "kind": "function",
         "tag": "public",
@@ -8647,6 +8653,12 @@
         "name": "ShapeOf",
         "kind": "type",
         "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "StringOpts",
+        "kind": "interface",
+        "tag": "unclassified",
         "deprecated": false
       },
       {
@@ -8712,6 +8724,12 @@
         "deprecated": false
       },
       {
+        "name": "Schema",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "validateWithZod",
         "kind": "function",
         "tag": "public",
@@ -8735,6 +8753,18 @@
         "name": "fromJsonSchema",
         "kind": "function",
         "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "JsonSchema",
+        "kind": "type",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
+        "name": "Schema",
+        "kind": "interface",
+        "tag": "unclassified",
         "deprecated": false
       },
       {
@@ -8773,6 +8803,12 @@
         "name": "parseJsonValue",
         "kind": "function",
         "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Schema",
+        "kind": "interface",
+        "tag": "unclassified",
         "deprecated": false
       }
     ]
@@ -10714,15 +10750,45 @@
         "deprecated": false
       },
       {
+        "name": "CreateStorageSignalOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SetOptions",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "signal",
         "kind": "function",
         "tag": "public",
         "deprecated": false
       },
       {
+        "name": "StorageEventPayload",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
+        "name": "StorageSignal",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "StoredSignalOptions",
         "kind": "type",
         "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenithStorage",
+        "kind": "interface",
+        "tag": "unclassified",
         "deprecated": false
       }
     ]
@@ -12164,6 +12230,12 @@
         "kind": "type",
         "tag": "public",
         "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
       }
     ]
   },
@@ -12196,6 +12268,12 @@
         "kind": "type",
         "tag": "public",
         "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
       }
     ]
   },
@@ -12206,8 +12284,26 @@
     "entry": "src/tooltip.ts",
     "exports": [
       {
+        "name": "ComputePositionOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "createTooltip",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Placement",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "PopoverConfig",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -12226,6 +12322,12 @@
       {
         "name": "TooltipOptions",
         "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -12260,6 +12362,12 @@
         "kind": "type",
         "tag": "public",
         "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
       }
     ]
   },
@@ -12270,7 +12378,19 @@
     "entry": "src/menu.ts",
     "exports": [
       {
+        "name": "ComputePositionOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "createMenu",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "createPopover",
         "kind": "function",
         "tag": "public",
         "deprecated": false
@@ -12296,6 +12416,30 @@
       {
         "name": "MenuOptions",
         "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "Placement",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "PopoverConfig",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "PopoverOptions",
+        "kind": "type",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -12328,6 +12472,12 @@
       {
         "name": "createAccordion",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -12372,6 +12522,12 @@
       {
         "name": "createCombobox",
         "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "UITransitionConfig",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -12724,8 +12880,26 @@
     "entry": "src/vite.ts",
     "exports": [
       {
+        "name": "CompileOptions",
+        "kind": "type",
+        "tag": "unclassified",
+        "deprecated": true
+      },
+      {
         "name": "PLUGIN_VERSION",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "VitePluginCompileOptions",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
+        "name": "ZenithUnpluginOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       },
@@ -12744,8 +12918,26 @@
     "entry": "src/rollup.ts",
     "exports": [
       {
+        "name": "CompileOptions",
+        "kind": "type",
+        "tag": "unclassified",
+        "deprecated": true
+      },
+      {
+        "name": "VitePluginCompileOptions",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "zenithRollup",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenithUnpluginOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -12757,6 +12949,24 @@
     "target": "node",
     "entry": "src/webpack.ts",
     "exports": [
+      {
+        "name": "CompileOptions",
+        "kind": "type",
+        "tag": "unclassified",
+        "deprecated": true
+      },
+      {
+        "name": "VitePluginCompileOptions",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
+        "name": "ZenithUnpluginOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
       {
         "name": "zenithWebpack",
         "kind": "const",
@@ -12772,8 +12982,26 @@
     "entry": "src/esbuild.ts",
     "exports": [
       {
+        "name": "CompileOptions",
+        "kind": "type",
+        "tag": "unclassified",
+        "deprecated": true
+      },
+      {
+        "name": "VitePluginCompileOptions",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "zenithEsbuild",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenithUnpluginOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }
@@ -12786,8 +13014,26 @@
     "entry": "src/rspack.ts",
     "exports": [
       {
+        "name": "CompileOptions",
+        "kind": "type",
+        "tag": "unclassified",
+        "deprecated": true
+      },
+      {
+        "name": "VitePluginCompileOptions",
+        "kind": "interface",
+        "tag": "unclassified",
+        "deprecated": false
+      },
+      {
         "name": "zenithRspack",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ZenithUnpluginOptions",
+        "kind": "interface",
         "tag": "public",
         "deprecated": false
       }

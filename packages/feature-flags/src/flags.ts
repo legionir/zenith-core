@@ -141,7 +141,7 @@ export function createFlags(options: FlagsOptions): Flags {
         sig = computed(() => {
           tick.get();
           const exists = name in data || name in overrides.get();
-          if (!exists && (globalThis as any).__ZENITH_DEV__ !== false && !def) {
+          if (!exists && globalThis.__ZENITH_DEV__ !== false && !def) {
             throw createReservedError('ZEN-2201', { details: { flag: name } });
           }
           return computeEnabled(name, def);
@@ -219,7 +219,8 @@ export function createFlags(options: FlagsOptions): Flags {
   }
 
   if (typeof Symbol !== 'undefined' && Symbol.dispose) {
-    (client as any)[Symbol.dispose] = () => client.dispose();
+    // #38: همان الگوی state/async.ts و auth-oauth/client.ts — بدون `any`.
+    (client as unknown as Record<symbol, () => void>)[Symbol.dispose] = () => client.dispose();
   }
   return client;
 }

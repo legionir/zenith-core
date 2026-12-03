@@ -1,9 +1,11 @@
 // ESLint flat config (#36).
 // - packages/**/src + test: typed linting via tsconfig.eslint.json.
 // - scripts/*.mjs and extension/plain JS: untyped, node or browser globals.
-// - no-explicit-any is a *warning* until #38 zeroes out the ~240 remaining
-//   `any`s in public APIs (documented in DEC-003). All other errors are
-//   enforced (lint fails the build on them).
+// - no-explicit-any is an *error* for src since #38 (GH#38): the ~45 remaining
+//   `any`s in public APIs were replaced with precise/`unknown` types, and the
+//   4 justified internal ones carry eslint-disable comments with reasons
+//   (see docs/INTERNAL-ANY-INVENTORY.md). Test files keep `warn` — the
+//   test `any`s are out of #38's scope (issue counts internal anys in src).
 // - no-console is enforced for package/tool source; only the actual logger sink
 //   owns the host console. CLI/IDE data uses explicit output writers.
 import { createJiti } from 'jiti';
@@ -122,7 +124,7 @@ export default tseslint.config(
     rules: {
       // #36 requested rules
       '@typescript-eslint/no-floating-promises': 'error',
-      '@typescript-eslint/no-explicit-any': 'warn', // error after #38
+      '@typescript-eslint/no-explicit-any': 'error', // #38: error for src; tests keep warn (block below)
 
       // #55: options-object — پیکربندی positional در سطح عمومی پکیج‌ها.
       'zenith/options-object': 'error',
@@ -169,6 +171,15 @@ export default tseslint.config(
         },
       ],
     },
+  },
+
+  // ── #38: test files keep no-explicit-any as `warn`. The issue counts
+  // internal `any`s in src (≤100, justified); the ~157 test `any`s are
+  // mocks/fixtures, not public API, and flipping them now would fail lint
+  // with no benefit to consumers. A follow-up may zero them out.
+  {
+    files: ['packages/**/test/**/*.ts', 'tools/**/test/**/*.ts'],
+    rules: { '@typescript-eslint/no-explicit-any': 'warn' },
   },
 
   // ── no-console (#143, SPEC §۲.۳): قانون کلی برای src همهٔ پکیج‌ها error

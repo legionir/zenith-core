@@ -11,9 +11,8 @@ import { swRuntimeConfigOptions } from './sw-options';
 import { loadQueue, removeFromQueue } from './sw-db';
 import { retryWithBackoff } from './sw-retry';
 import { handleMutation } from './sw-mutations';
-import { addSWListener } from './sw-listeners';
+import { addSWListener, type ServiceWorkerEvent } from './sw-listeners';
 import type { SWRuntimeConfig, QueuedMutation } from './sw-types';
-
 
 export function setupSW(config: SWRuntimeConfig): void {
   // #52 — اعتبارسنجی در مرز ورودی پیش از guard محیط
@@ -36,8 +35,8 @@ export function setupSW(config: SWRuntimeConfig): void {
     });
 
   const swSelf = self as unknown as {
-    addEventListener: (type: string, listener: (event: any) => void) => void;
-    removeEventListener: (type: string, listener: (event: any) => void) => void;
+    addEventListener: (type: string, listener: (event: ServiceWorkerEvent) => void) => void;
+    removeEventListener: (type: string, listener: (event: ServiceWorkerEvent) => void) => void;
     skipWaiting?: () => Promise<void>;
     clients?: { claim?: () => Promise<void> };
     registration?: { sync?: { register: (tag: string) => Promise<void> } };
@@ -45,17 +44,19 @@ export function setupSW(config: SWRuntimeConfig): void {
 
   // FIX (#6): همهٔ handlerها از طریق addSWListener ثبت می‌شوند تا در swHandlers
   // ذخیره شوند و cleanupSWListeners واقعاً بتواند آن‌ها را حذف کند.
-  const registerHandler = (type: string, handler: (event: any) => void): void => {
+  const registerHandler = (type: string, handler: (event: ServiceWorkerEvent) => void): void => {
     addSWListener(type, handler);
   };
 
   // FEATURE (v0.4.0): install event — pre-cache critical assets.
-  registerHandler('install', (event: any) => {
+  registerHandler('install', (event: ServiceWorkerEvent) => {
     const cfg = _config!;
     const precachePromise = (async () => {
       const cacheStore = typeof caches !== 'undefined' ? caches : null;
       if (!cacheStore || cfg.precache.length === 0) return;
-      const cache = await cacheStore.open(versionedCacheName(cfg.cachePrefix!, { baseName: 'precache' }));
+      const cache = await cacheStore.open(
+        versionedCacheName(cfg.cachePrefix!, { baseName: 'precache' }),
+      );
       await Promise.all(
         cfg.precache.map(async (url) => {
           try {
@@ -81,7 +82,7 @@ export function setupSW(config: SWRuntimeConfig): void {
   });
 
   // FEATURE (v0.4.0): activate event — پاکسازی cacheهای قدیمی.
-  registerHandler('activate', (event: any) => {
+  registerHandler('activate', (event: ServiceWorkerEvent) => {
     const cfg = _config!;
     const cleanupPromise = (async () => {
       const cacheStore = typeof caches !== 'undefined' ? caches : null;
@@ -97,7 +98,9 @@ export function setupSW(config: SWRuntimeConfig): void {
         }
       }
       keepNames.add(versionedCacheName(cfg.cachePrefix!, { baseName: cfg.defaultCacheName! }));
-      keepNames.add(versionedCacheName(cfg.cachePrefix!, { baseName: cfg.backgroundSyncQueueName! }));
+      keepNames.add(
+        versionedCacheName(cfg.cachePrefix!, { baseName: cfg.backgroundSyncQueueName! }),
+      );
 
       const existingNames = await cacheStore.keys();
       await Promise.all(
@@ -119,9 +122,9 @@ export function setupSW(config: SWRuntimeConfig): void {
   });
 
   // FEATURE (v0.4.0): fetch event — route-matching → apply strategy.
-  registerHandler('fetch', (event: any) => {
+  registerHandler('fetch', (event: ServiceWorkerEvent) => {
     const cfg = _config!;
-    const request: Request = event.request;
+    const request = event.request;
     if (!request || !request.url) return;
 
     // فقط GET و سایر methodهای cache-able را route کن.
@@ -136,17 +139,18 @@ export function setupSW(config: SWRuntimeConfig): void {
         baseName: matchedRoute.cacheName || cfg.defaultCacheName!,
       });
       event.respondWith(
-        applyStrategy(matchedRoute.strategy, request, { cacheName, timeout: matchedRoute.timeout }).catch(
-          (err) => {
-            logger.error(
-              `[Zenith SW] strategy failed: ${err instanceof Error ? err.message : String(err)}`,
-            );
-            return new Response(JSON.stringify({ error: 'SW strategy failed' }), {
-              status: 502,
-              headers: { 'Content-Type': 'application/json' },
-            });
-          },
-        ),
+        applyStrategy(matchedRoute.strategy, request, {
+          cacheName,
+          timeout: matchedRoute.timeout,
+        }).catch((err) => {
+          logger.error(
+            `[Zenith SW] strategy failed: ${err instanceof Error ? err.message : String(err)}`,
+          );
+          return new Response(JSON.stringify({ error: 'SW strategy failed' }), {
+            status: 502,
+            headers: { 'Content-Type': 'application/json' },
+          });
+        }),
       );
       return;
     }
@@ -160,13 +164,17 @@ export function setupSW(config: SWRuntimeConfig): void {
     }
 
     // defaultStrategy برای GET های unmatched.
-    const defaultCacheName = versionedCacheName(cfg.cachePrefix!, { baseName: cfg.defaultCacheName! });
-    event.respondWith(applyStrategy(cfg.defaultStrategy!, request, { cacheName: defaultCacheName }));
+    const defaultCacheName = versionedCacheName(cfg.cachePrefix!, {
+      baseName: cfg.defaultCacheName!,
+    });
+    event.respondWith(
+      applyStrategy(cfg.defaultStrategy!, request, { cacheName: defaultCacheName }),
+    );
   });
 
   // FEATURE (v0.5.0): sync event — retry queued mutations با exponential backoff.
   // صف از IndexedDB لود می‌شود تا حتی پس از restartِ SW هم mutationها حفظ شوند.
-  registerHandler('sync', (event: any) => {
+  registerHandler('sync', (event: ServiceWorkerEvent) => {
     const cfg = _config!;
     const tag = event && event.tag ? event.tag : cfg.backgroundSyncQueueName!;
     if (tag !== cfg.backgroundSyncQueueName!) return;
@@ -220,12 +228,14 @@ export function setupSW(config: SWRuntimeConfig): void {
 
   // FEATURE (v0.4.0): message event — کنترل از main thread.
   // مثلاً برای فرمان skipWaiting.
-  registerHandler('message', (event: any) => {
+  registerHandler('message', (event: ServiceWorkerEvent) => {
     const data = event && event.data ? event.data : null;
     if (!data || typeof data !== 'object') return;
-    if (data.type === 'SKIP_WAITING' && typeof swSelf.skipWaiting === 'function') {
+    // #38: `data` روی unknown باریک می‌شود؛ بدون `any`، نوع پیام خوانده می‌شود.
+    const msg = data as Record<string, unknown>;
+    if (msg.type === 'SKIP_WAITING' && typeof swSelf.skipWaiting === 'function') {
       void swSelf.skipWaiting();
-    } else if (data.type === 'GET_QUEUE_SIZE') {
+    } else if (msg.type === 'GET_QUEUE_SIZE') {
       const source = event.source;
       if (source && typeof source.postMessage === 'function') {
         // FEATURE (v0.5.0): _queue یک cache best-effort است؛ مقدار دقیق در IndexedDB است.

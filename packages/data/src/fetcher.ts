@@ -30,7 +30,7 @@
 //
 // 2) State Shape:
 //    Signal محلی شامل سه فیلد است:
-//      { loading: boolean, error: string | null, data: any | null }
+//      { loading: boolean, error: string | null, data: unknown | null }
 //
 // 3) Race Condition:
 //    اگر URL سریع تغییر کند، چند fetch همزمان ممکن است رخ دهد. ما با یک

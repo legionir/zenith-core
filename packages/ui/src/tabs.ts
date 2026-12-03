@@ -1,4 +1,5 @@
 import { createUIMotion, UI_MOTION_SHAPE, type UITransitionConfig } from './motion';
+export type { UITransitionConfig } from './motion';
 import { signal, untrack } from '@zenith/state';
 import { createRovingTabindex, useId } from '@zenith/a11y';
 import { s } from '@zenith/schema';

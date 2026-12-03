@@ -4,6 +4,8 @@
 // x-expected توضیحی serialize می‌شوند). تست با meta-schema رسمی Draft 2020-12
 // (ajv — فقط devDependency؛ zod/ajv هیچ‌کدام runtime dep نیستند — ADR).
 import { s, type Schema } from './s';
+export type { Schema } from './s';
+export type { JsonSchema } from './types';
 import type { JsonSchema, SchemaNode } from './types';
 
 const DRAFT = 'https://json-schema.org/draft/2020-12/schema';
@@ -29,7 +31,7 @@ function mapNode(node: SchemaNode): JsonSchema {
       return { enum: [...node.values] };
     case 'duration': {
       // number (ms) یا رشتهٔ واحددار؛ بازه در صورت اعلام.
-      const any: JsonSchema[] = [
+      const variants: JsonSchema[] = [
         {
           type: 'number',
           minimum: node.min ?? 0,
@@ -37,7 +39,7 @@ function mapNode(node: SchemaNode): JsonSchema {
         },
         { type: 'string', pattern: '^(never|\\d+(?:\\.\\d+)?(ms|s|m|h)?)$' },
       ];
-      return { anyOf: any };
+      return { anyOf: variants };
     }
     case 'fn':
       // JS function قابل بیان در JSON Schema نیست ⇒ «هرچیز» + x-zenith-kind.

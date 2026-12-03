@@ -6,6 +6,11 @@ export { menuOptions } from './surface-options';
 import { createRovingTabindex, useId } from '@zenith/a11y';
 import { createReservedError } from '@zenith/errors';
 import { createPopover, type PopoverConfig } from './popover';
+export type { PopoverConfig } from './popover';
+export type { PopoverOptions } from './popover';
+export type { UITransitionConfig } from './motion';
+export type { ComputePositionOptions, Placement } from './position';
+export { createPopover } from './popover';
 import {
   ownership,
   cleanupScope,

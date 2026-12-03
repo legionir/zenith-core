@@ -39,11 +39,14 @@ describe('Public API surface snapshot, TypeDoc reference, conditional exports & 
     expect(schemaAttr.slug).toBe('schema');
     expect(schemaAttr.entry).toBe('src/attr.ts');
     // نگهبان بودجهٔ ۴KB باندل اصلی schema (#142، DEC-029) باید همان نمادها را بدهد.
+    // #38: `Schema` به‌عنوان type-only re-export اضافه شد تا ae-forgotten-export
+    // زیرمسیر attr رفع شود؛ تایپ است و در باندل runtime اثری ندارد.
     expect(schemaAttr.exports.map((e) => e.name)).toEqual([
       'parseConfigAttr',
       'parseJsonAttr',
       'ParseJsonAttrOptions',
       'parseJsonValue',
+      'Schema',
     ]);
     expect(existsSync(join(process.cwd(), 'docs/api/schema--attr.md'))).toBe(true);
 

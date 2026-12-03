@@ -15,6 +15,8 @@ import type { Plugin, ViteDevServer, ResolvedConfig } from 'vite';
 import type { PreRenderedChunk } from 'rollup';
 import { logger } from '@zenith/logger';
 import { createCoreHooks, type ZenithUnpluginOptions } from './shared';
+export type { ZenithUnpluginOptions } from './shared';
+export type { CompileOptions, VitePluginCompileOptions } from './compile-types';
 import { globToRegex } from './plugin-glob';
 
 /**

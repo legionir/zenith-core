@@ -106,7 +106,9 @@ export async function performFetch(options: PerformFetchOptions): Promise<void> 
     }
 
     // تلاش برای parse کردن JSON. اگر نشد، text برمی‌گردانیم.
-    let data: any;
+    // #38: بدنهٔ پاسخ تایپِ از پیش مشخص ندارد؛ `unknown` است و
+    // مصرف‌کننده (FetchState با T=unknown) باید narrow کند.
+    let data: unknown;
     const contentType = res.headers.get('content-type') || '';
     if (contentType.includes('application/json')) {
       data = await res.json();

@@ -199,9 +199,12 @@ export function validateAst(node: ASTNode): void {
     case 'Literal':
       break;
 
-    // Type Safety
+    // Type Safety — #38: در شاخهٔ default، ‏node‏ از نظر تایپ ‏never‏ است؛
+    // فقط ‏type‏ آن برای پیام خطا خوانده می‌شود (cast به شکل دقیق، نه `any`).
     default:
-      throw new Error(`Unknown AST node type during validation: '${(node as any).type}'`);
+      throw new Error(
+        `Unknown AST node type during validation: '${(node as { type: unknown }).type}'`,
+      );
   }
 }
 

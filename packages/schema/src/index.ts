@@ -25,6 +25,7 @@ export type {
 
 /** @public */
 export { s, isSchemaNode, type Schema, type Infer, type ShapeOf } from './s';
+export { type StringOpts, type NumberOpts } from './s';
 
 /** @public */
 export {

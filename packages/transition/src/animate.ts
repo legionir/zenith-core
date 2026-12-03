@@ -288,7 +288,7 @@ export function parseAnimateAttr(value: string): ParsedAnimateAttr {
         break;
       case 'easing':
       case 'direction':
-        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- #38: کلید string پویا روی آبجکت تایپ‌شدهٔ options؛ فقط همین دو کلید مجاز است (switch بالا)
         (options as any)[key] = rawVal;
         break;
       default:

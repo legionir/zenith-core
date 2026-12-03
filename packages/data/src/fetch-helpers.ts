@@ -6,7 +6,6 @@
 
 import type { Signal } from '@zenith/state';
 
-
 /**
  * شکل وضعیت fetch.
  *
@@ -63,23 +62,26 @@ export function isValidUrl(urlStr: string): boolean {
  * نکته: getter استفاده می‌کنیم تا dependency tracking فعال شود.
  */
 export function buildFetchContext(
-  parentContext: Record<string, any>,
+  parentContext: Record<string, unknown>,
   options: { stateName: string; fetchStateSignal: Signal<FetchState> },
-): Record<string, any>;
+): Record<string, unknown>;
 /** @deprecated Use `buildFetchContext(parentContext, { stateName, fetchStateSignal })`. */
 export function buildFetchContext(
-  parentContext: Record<string, any>,
+  parentContext: Record<string, unknown>,
   stateName: string,
   fetchStateSignal: Signal<FetchState>,
-): Record<string, any>;
+): Record<string, unknown>;
 export function buildFetchContext(
-  parentContext: Record<string, any>,
+  parentContext: Record<string, unknown>,
   stateNameOrOptions: string | { stateName: string; fetchStateSignal: Signal<FetchState> },
   fetchStateSignal?: Signal<FetchState>,
-): Record<string, any> {
-  const { stateName, fetchStateSignal: resolvedSignal } = typeof stateNameOrOptions === 'string' ? { stateName: stateNameOrOptions, fetchStateSignal: fetchStateSignal! } : stateNameOrOptions;
+): Record<string, unknown> {
+  const { stateName, fetchStateSignal: resolvedSignal } =
+    typeof stateNameOrOptions === 'string'
+      ? { stateName: stateNameOrOptions, fetchStateSignal: fetchStateSignal! }
+      : stateNameOrOptions;
   fetchStateSignal = resolvedSignal;
-  const child: Record<string, any> = Object.create(parentContext);
+  const child: Record<string, unknown> = Object.create(parentContext);
 
   Object.defineProperty(child, `$${stateName}`, {
     get: () => fetchStateSignal.get(),
