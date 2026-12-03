@@ -32,6 +32,16 @@ Zen.use(ZenithStatefulPlugin);
 > (**ZEN-DEPR-026** — هشدار یک‌بار در dev؛ حذف در ۲.۰ طبق DEC-026) و یک
 > `Cleanup` idempotent برای unregister برمی‌گرداند.
 
+## گزینه‌ها
+
+این پکیج آبجکت گزینه ندارد؛ کامپوننت‌ها با ویژگی `config` پیکربندی می‌شوند:
+
+| کامپوننت | `config` | توضیح |
+|---|---|---|
+| `zen-resource-view` | `"$resourceName"` | نام Resource در context (مثلاً `"$usersResource"`)؛ slotهای loading/error/empty/success |
+| `zen-action-button` | نام اکشن | نام اکشن ثبت‌شده؛ `loading-text` متن زمان loading است (پیش‌فرض `'...'`) |
+| `zen-auth-view` | `"$authName"` | نام Auth در context (نمونهٔ Auth یا signal وضعیت)؛ slotهای `authenticated`/`guest` |
+
 ## مستندات مرتبط
 
 - [ARCHITECTURE.md §۲](../../ARCHITECTURE.md)

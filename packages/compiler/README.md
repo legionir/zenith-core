@@ -20,6 +20,13 @@ const { code } = await compileTemplate('<h1 zen-text="$user.name"></h1>', {
 
 خروجی `CompiledTemplate` است؛ فیلد `code` تعریف تابع `render` و قرارداد تزریق وابستگی‌های آن را نگه می‌دارد. بسته‌بندی ماژول و اتصال runtime در `@zenith/vite-plugin` انجام می‌شود.
 
+## گزینه‌ها (CompilerOptions — `compileTemplate(template, options?)`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `strict` | `false` | directive پشتیبانی‌نشده: `true` = خطا؛ `false` = warning + واگذاری به runtime |
+| `stateTypes` | — (غایب = legacy) | قرارداد نوع state برای type-check قالب (#111)؛ یافته‌ها (ZEN-502) در `warnings` می‌روند و در `strict` خطا می‌شوند |
+
 ## مستندات مرتبط
 
 - [ARCHITECTURE.md §۳ و §۴](../../ARCHITECTURE.md)

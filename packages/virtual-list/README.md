@@ -40,6 +40,22 @@ list.dispose(); // پاک‌سازی listener/observer/نودها
 > یک‌بار هشدار `ZEN-DEPR-001` می‌دهد و در major بعدی حذف می‌شود (#47، سیاست #58).
 > برای کد دست‌کاری، API مبنا `createVirtualList` است.
 
+## گزینه‌ها (VirtualListOptions — `createVirtualList(options)`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `items` | — (اجباری) | آرایه یا signal آیتم‌ها (از `@zenith/state`) |
+| `itemSize` | — (اجباری) | عدد ثابت یا تابع `(item, index) => number`؛ fallback قدیمی `itemHeight` = `40` |
+| `container` | — (اجباری) | عنصر یا selector |
+| `renderItem` | — (اجباری) | `(item, index) => HTMLElement` — ساخت نود هر آیتم دیده‌شده |
+| `overscan` | `5` | آیتم‌های اضافهٔ خارج از viewport که mount می‌مانند |
+| `direction` | `'vertical'` | `'vertical'` یا `'horizontal'` |
+| `getItemKey` | — | `(item, index) => string \| number` |
+| `onScroll` | — | `(info: ScrollInfo) => void` |
+| `onVisibleRangeChange` | — | `(start, end) => void` |
+| `onNodeRemoved` | — | هوک پیش از حذف نود یک آیتم از DOM |
+| `onItemUpdated` | — | هوک به‌روزرسانی index نود کش‌شده |
+
 مشخصات کامل: [docs/packages/virtual-list.md](../../docs/packages/virtual-list.md)
 
 ## مستندات مرتبط

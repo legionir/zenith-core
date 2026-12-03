@@ -19,6 +19,22 @@ const users = getResource('users');
 
 در قالب، دکمه‌ها با `zen-action="crud-create"` و جدول با `@zenith/data-table` ترکیب می‌شود. برای دید کلیدواژه‌های سطح‌بالاتر `@zenith/stateful` را ببینید.
 
+## گزینه‌ها (CrudEngineConfig — `new CrudEngine(config, host)`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `resource` | — (اجباری) | نام Resource ثبت‌شده با `createResource` |
+| `columns` | — (اجباری) | ستون‌ها: `{ field, label?, sortable? }` |
+| `searchFields` | همهٔ فیلدهای `columns` | فیلدهای قابل‌جستجو |
+| `filters` | — | فیلترها: `{ field, label?, options: [{ value, label }] }` |
+| `pageSize` | `10` | اندازهٔ صفحه |
+| `searchable` | `true` | نمایش search box |
+| `rowActions` | — | اکشن‌های هر ردیف: `{ name, label, action, permission?, confirm?, danger? }` |
+| `tableActions` | — | اکشن‌های سطح جدول: `{ name, label, action, permission? }` |
+| `permission` | — | مجوز لازم برای دیدن جدول |
+| `autoFetch` | `false` | واکشی خودکار داده در رندر اولیه (#15) |
+| `maxRetries` | `3` (سقف `10`) | سقف تلاش مجدد در خطای شبکه (#15) |
+
 ## مستندات مرتبط
 
 - [ARCHITECTURE.md §۴](../../ARCHITECTURE.md)

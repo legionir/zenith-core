@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/tsconfig",
+  // #103 — TypeDoc-only tsconfig. The root tsconfig.json is `composite` with
+  // 60 project references: TypeDoc 0.26.11 expanding that program exhausts
+  // the heap (OOM, exit 134) even for a single entry point, at 2 GB and at
+  // 4 GB. This config seeds the program from the 63 entry points only, with
+  // no composite/references and no declaration emit, so the full reference
+  // generates in ~20 s on the default heap (2,647 pages, verified 2026-12-03).
+  // Cross-package `@zenith/*` imports resolve to built `dist/*.d.ts` via the
+  // workspace symlinks, so run `npm run build:libraries` before
+  // `npm run docs:reference` (docs-pages.yml already builds first).
+  // `allowJs` mirrors packages/eslint-plugin/tsconfig.json: its index
+  // imports a `.js` rule file (`./rules/options-object.js`).
+  "compilerOptions": {
+    "allowJs": true,
+    "checkJs": false,
+    "declaration": false,
+    "declarationMap": false,
+    "noUnusedLocals": false,
+    "noUnusedParameters": false,
+    "sourceMap": false
+  },
+  "extends": "./tsconfig.base.json",
+  "include": ["packages/*/src/index.ts"]
+}

@@ -24,6 +24,22 @@ pm.checkPermission('post.publish'); // true
 pm.checkPermission('user.delete'); // false
 ```
 
+## گزینه‌ها
+
+`createPermissionManager(name?, config?)`:
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `name` | `'default'` | نام نمونه در رجیستری |
+| `superAdminRole` | `'super-admin'` | نقشی که همهٔ مجوزها را دارد |
+
+`createGuard(permissionOrRole, options?)`:
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `type` | `'permission'` | `'permission'` یا `'role'` |
+| `failOpen` | `false` (fail-closed) | `true` = رفتار legacy fail-open؛ بدون manager یا در خطا، دسترسی رد می‌شود |
+
 ## مستندات مرتبط
 
 - [ARCHITECTURE.md §۴](../../ARCHITECTURE.md)

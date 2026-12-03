@@ -24,6 +24,19 @@ await users.list(); // شروع fetch اولیه (dedup می‌شود)
 
 در قالب با directive `zen-resource` / `@zenith/data` (`zen-fetch`) و کامپوننت‌های `@zenith/stateful` (`zen-resource-view`) مصرف می‌شود.
 
+## گزینه‌ها (ResourceConfig — `createResource(name, config)`)
+
+| گزینه | پیش‌فرض | توضیح |
+|---|---|---|
+| `url` | — (اجباری) | URL پایه (مثل `'/api/users'`) |
+| `staleTime` | `60000` (ms) | مدت stale شدن داده (۱ دقیقه) |
+| `retryCount` | `3` | تعداد تلاش مجدد در صورت خطا |
+| `retryDelay` | `1000` (ms) | فاصلهٔ بین تلاش‌های مجدد |
+| `optimistic` | `true` | به‌روزرسانی optimistic فعال باشد |
+| `headers` | — | هدرهای اضافی |
+| `credentials` | `'same-origin'` | ارسال credentials |
+| `swCacheName` | — | نام cache در Service Worker (اختیاری، v0.4.0؛ فقط documentation-level — خود SW باید با همین نام پیکربندی شود) |
+
 ## مستندات مرتبط
 
 - [ARCHITECTURE.md §۴](../../ARCHITECTURE.md)

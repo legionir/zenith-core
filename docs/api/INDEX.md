@@ -3,7 +3,7 @@
 این فهرست به‌صورت خودکار از روی AST و TSDoc 63 پکیج TypeScript فریم‌ورک Zenith تولید شده است.
 
 نقش این فهرست: موجودی نماد/نوع/release-tag سطح عمومی (گیت ضد-drift در `api:strict`).
-امضای کامل، generic، گزینه‌ها، default و مثال را در [مرجع وب TypeDoc](https://legionir.github.io/zenith-v1.4.0/api/) ببینید.
+امضای کامل، generic، گزینه‌ها، default و مثال را در [مرجع وب TypeDoc](https://legionir.github.io/zenith-core/api/) ببینید.
 
 | پکیج | محیط هدف (`zenith.target`) | تعداد نمادهای عمومی | صفحهٔ مرجع API |
 |------|----------------------------|---------------------|----------------|

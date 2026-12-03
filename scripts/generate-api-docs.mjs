@@ -39,13 +39,36 @@ export function collectWorkspaceReexports(entryFile) {
 /** One source collector for docs and export audits; untagged is not public. */
 export function extractPackageExports(entryFile) {
   let workspace = dirname(entryFile);
-  while (dirname(workspace) !== workspace && !existsSync(join(workspace, 'packages'))) workspace = dirname(workspace);
+  while (dirname(workspace) !== workspace && !existsSync(join(workspace, 'packages')))
+    workspace = dirname(workspace);
   const exports = collectPublicExports(entryFile, (slug, spec) => {
-    const suffix = spec?.startsWith('@zenith/') ? spec.split('/').slice(2).join('/') : spec?.startsWith('zenith/') ? spec.slice(7) : '';
-    const candidate = join(workspace, 'packages', slug, 'src', suffix ? `${suffix}.ts` : 'index.ts');
+    const suffix = spec?.startsWith('@zenith/')
+      ? spec.split('/').slice(2).join('/')
+      : spec?.startsWith('zenith/')
+        ? spec.slice(7)
+        : '';
+    const candidate = join(
+      workspace,
+      'packages',
+      slug,
+      'src',
+      suffix ? `${suffix}.ts` : 'index.ts',
+    );
     return existsSync(candidate) ? candidate : null;
   });
-  return new Map([...exports].map(([name, info]) => [name, { name, kind: info.kind, tag: info.tag, deprecated: info.deprecated }]));
+  return new Map(
+    [...exports].map(([name, info]) => [
+      name,
+      {
+        name,
+        kind: info.kind,
+        tag: info.tag,
+        deprecated: info.deprecated,
+        origin: info.origin,
+        ...(info.from ? { from: info.from } : {}),
+      },
+    ]),
+  );
 }
 
 export function buildApiSurfaceSnapshot(rootDir = process.cwd()) {
@@ -66,8 +89,12 @@ export function buildApiSurfaceSnapshot(rootDir = process.cwd()) {
   for (const slug of slugs) {
     const pkgJson = JSON.parse(readFileSync(join(packagesDir, slug, 'package.json'), 'utf8'));
     const entry = join(packagesDir, slug, 'src', 'index.ts');
-    const symbols = [...extractPackageExports(entry).values()].sort((a, b) =>
-      a.name.localeCompare(b.name),
+    // Snapshot schema is the public inventory only (name/kind/tag/deprecated);
+    // provenance (origin/from) is audit metadata and stays out of the file.
+    const toSnapshot = (symbols) =>
+      symbols.map(({ name, kind, tag, deprecated }) => ({ name, kind, tag, deprecated }));
+    const symbols = toSnapshot(
+      [...extractPackageExports(entry).values()].sort((a, b) => a.name.localeCompare(b.name)),
     );
     surface[pkgJson.name] = {
       slug,
@@ -81,8 +108,8 @@ export function buildApiSurfaceSnapshot(rootDir = process.cwd()) {
     for (const sub of PUBLIC_SUBPATHS[pkgJson.name] ?? []) {
       const subEntry = join(packagesDir, slug, 'src', `${sub}.ts`);
       if (!existsSync(subEntry)) continue;
-      const subSymbols = [...extractPackageExports(subEntry).values()].sort((a, b) =>
-        a.name.localeCompare(b.name),
+      const subSymbols = toSnapshot(
+        [...extractPackageExports(subEntry).values()].sort((a, b) => a.name.localeCompare(b.name)),
       );
       const reexports = collectWorkspaceReexports(subEntry);
       surface[`${pkgJson.name}/${sub}`] = {
@@ -133,7 +160,7 @@ export function generateApiDocs(rootDir = process.cwd(), { checkOnly = false } =
     `این فهرست به‌صورت خودکار از روی AST و TSDoc ${packageCount} پکیج TypeScript فریم‌ورک Zenith تولید شده است.`,
     '',
     'نقش این فهرست: موجودی نماد/نوع/release-tag سطح عمومی (گیت ضد-drift در `api:strict`).',
-    'امضای کامل، generic، گزینه‌ها، default و مثال را در [مرجع وب TypeDoc](https://legionir.github.io/zenith-v1.4.0/api/) ببینید.',
+    'امضای کامل، generic، گزینه‌ها، default و مثال را در [مرجع وب TypeDoc](https://legionir.github.io/zenith-core/api/) ببینید.',
     '',
     '| پکیج | محیط هدف (`zenith.target`) | تعداد نمادهای عمومی | صفحهٔ مرجع API |',
     '|------|----------------------------|---------------------|----------------|',
@@ -160,7 +187,10 @@ export function generateApiDocs(rootDir = process.cwd(), { checkOnly = false } =
         '',
         '| نام نماد | نوع (Kind) | سطح پایداری |',
         '|----------|------------|-------------|',
-        ...info.exports.map((s) => `| \`${s.name}\` | \`${s.kind}\` | \`@${s.tag}${s.deprecated ? " + @deprecated" : ""}\` |`),
+        ...info.exports.map(
+          (s) =>
+            `| \`${s.name}\` | \`${s.kind}\` | \`@${s.tag}${s.deprecated ? ' + @deprecated' : ''}\` |`,
+        ),
         '',
       ];
       writeFileSync(docPath, pkgLines.join('\n'), 'utf8');
@@ -199,7 +229,10 @@ export function generateApiDocs(rootDir = process.cwd(), { checkOnly = false } =
           ? [
               '| نام نماد | نوع (Kind) | سطح پایداری |',
               '|----------|------------|-------------|',
-              ...info.exports.map((s) => `| \`${s.name}\` | \`${s.kind}\` | \`@${s.tag}${s.deprecated ? " + @deprecated" : ""}\` |`),
+              ...info.exports.map(
+                (s) =>
+                  `| \`${s.name}\` | \`${s.kind}\` | \`@${s.tag}${s.deprecated ? ' + @deprecated' : ''}\` |`,
+              ),
             ]
           : [
               'این زیرمسیر چیزی خودش تعریف نمی‌کند؛ همهٔ نمادها از پکیج',
