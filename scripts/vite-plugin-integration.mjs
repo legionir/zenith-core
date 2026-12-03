@@ -49,8 +49,16 @@ for (const major of majors) {
       chunks.some((chunk) => chunk.code.includes('Compiled template executed:')),
       'Virtual compiled module must be bundled',
     );
+    // Rollup's own import lists are the authority on what stayed unresolved.
+    // A text scan of chunk code false-positives on documentation: the bundled
+    // Signal.set() JSDoc in packages/state/src/signal.ts contains the usage
+    // example `import { flushSync } from '@zenith/scheduler';` inside a block
+    // comment, which the previous /from\s+['"]@zenith\// regex matched even
+    // though Rollup had bundled every runtime import (chunk.imports empty).
     assert.ok(
-      chunks.every((chunk) => !/from\s+['"]@zenith\//.test(chunk.code)),
+      chunks.every((chunk) =>
+        [...chunk.imports, ...chunk.dynamicImports].every((id) => !id.startsWith('@zenith/')),
+      ),
       'No unresolved runtime imports',
     );
 
@@ -84,3 +92,12 @@ for (const major of majors) {
     await rm(fixture, { recursive: true, force: true });
   }
 }
+
+// All majors passed. Exit explicitly: Vite watches out-of-root workspace
+// sources (ensureWatchedFile adds e.g. packages/logger/src/index.ts, which
+// the plugin resolves @zenith/* to) via chokidar, which creates the fs.watch
+// handle asynchronously. That add can land after server.close() has already
+// torn the watcher down, leaving an orphaned FSWatcher that keeps the event
+// loop alive forever. Every build and dev-server behaviour has been asserted
+// by this point, so there is nothing left to wait for.
+process.exit(0);
