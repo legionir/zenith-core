@@ -1,4 +1,4 @@
-import { createReservedError } from '@zenith/errors';
+import { createReservedError, developerError } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import { createDisposer, type Cleanup, type Disposable } from '@zenith/shared';
 import {
@@ -250,7 +250,7 @@ export function createMockServer(
         if (controller.signal.aborted || current !== epoch)
           throw new DOMException('Mock request was cancelled.', 'AbortError');
         if (response !== PASSTHROUGH) return response;
-        if (!fallback) throw new Error('Passthrough requires an original fetch.');
+        if (!fallback) throw developerError('Passthrough requires an original fetch.');
         return await raceAbort(Promise.resolve(fallback(forwarded)), controller.signal);
       } finally {
         request.signal.removeEventListener('abort', abort);

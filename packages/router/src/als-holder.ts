@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import type { Signal } from '@zenith/state';
 import type { RouteState } from './route-state';
 /** @internal */
@@ -49,7 +50,10 @@ function acquire(namespace: unknown): void {
     !('AsyncLocalStorage' in namespace) ||
     typeof namespace.AsyncLocalStorage !== 'function'
   )
-    throw new Error('Native route AsyncLocalStorage is unavailable.');
+    throw developerError(
+      'Native route AsyncLocalStorage is unavailable.',
+      ErrorCode.SSR_ASYNC_LOCAL_STORAGE_UNAVAILABLE,
+    );
   const Constructor = namespace.AsyncLocalStorage as new () => RouteContextStorage;
   context.storage ??= new Constructor();
 }

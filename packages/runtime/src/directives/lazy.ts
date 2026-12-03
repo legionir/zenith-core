@@ -1,4 +1,4 @@
-import { onGlobalReset } from '@zenith/errors';
+import { developerError, ErrorCode, onGlobalReset } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import type { Cleanup } from '@zenith/shared';
 
@@ -206,7 +206,11 @@ export function getLoadedProcessor(name: string): Record<string, unknown> | unde
 export async function preloadLazyDirectives(names?: readonly string[]): Promise<void> {
   const targets = names ?? [...registry.keys()];
   for (const name of targets) {
-    if (!registry.has(name)) throw new Error(`[Zenith] Unknown lazy directive "${name}".`);
+    if (!registry.has(name))
+      throw developerError(
+        `[Zenith] Unknown lazy directive "${name}".`,
+        ErrorCode.INTERNAL_DEVELOPER_ERROR,
+      );
   }
   await Promise.all(targets.map((name) => ensureLazyProcessor(name)));
 }

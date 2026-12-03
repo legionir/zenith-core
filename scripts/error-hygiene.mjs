@@ -84,8 +84,11 @@ for (const pkg of readdirSync(pkgRoot)) {
     });
 
     // 2) interface/class ZenithError موازی
+    // #40: پیاده‌سازی کلاس به error-class.ts منتقل شد و core.ts فقط barrel است؛
+    // هر دو فایل تعریف کانونیک‌اند، نه موازی.
     if (
       rel !== 'packages/errors/src/core.ts' &&
+      rel !== 'packages/errors/src/error-class.ts' &&
       /^(export )?(interface|class) ZenithError\b/m.test(text)
     ) {
       fail(`${rel}: declares its own ZenithError — مدل واحد در @zenith/errors است (#115)`);

@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import { extractDependencies, type Dependency } from '@zenith/dependency-graph';
 import type { CompiledTemplate, CompilerOptions } from './types';
 import type { CompileSession } from './session';
@@ -88,7 +89,7 @@ export async function compileTemplate(
       );
       for (const message of messages) warnings.push(message);
       if (options.strict) {
-        throw new Error(messages.join('\n'));
+        throw developerError(messages.join('\n'), ErrorCode.COMPILE_EXPRESSION_ERROR);
       }
     }
   }

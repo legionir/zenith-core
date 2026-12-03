@@ -5,7 +5,7 @@
 // اجرا نشده).
 
 import { ZenithError } from './error-class';
-import { errorDocsUrl } from './error-kinds';
+import { ErrorCode, errorDocsUrl } from './error-kinds';
 import { RESERVED_ERROR_CODES } from './reserved-codes';
 import { ERROR_MESSAGES_EN } from './error-messages-en';
 
@@ -115,10 +115,13 @@ export function createReservedError(
 ): ZenithError {
   const meta = RESERVED_ERROR_CODES[code];
   if (!meta) {
-    throw new Error(
-      `[errors] کد «${String(code)}» در catalog رزورشده (#171) ثبت نشده؛ ` +
+    throw new ZenithError({
+      code: ErrorCode.INTERNAL_UNKNOWN,
+      category: 'Internal',
+      message:
+        `[errors] کد «${String(code)}» در catalog رزورشده (#171) ثبت نشده؛ ` +
         `ابتدا آن را با بازهٔ درست اضافه کنید (DEC-020).`,
-    );
+    });
   }
   // #102: با setErrorLocale('en') پیام‌های کاتالوگ انگلیسی تولید می‌شوند.
   const localized = getErrorMessage(code) ?? { message: meta.message, suggestion: meta.suggestion };

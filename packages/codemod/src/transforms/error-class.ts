@@ -11,7 +11,7 @@ import type { Transform, TransformContext } from '../transform';
 export const errorClass: Transform = {
   id: 'error-class',
   description:
-    'Rewrite `throw new Error(msg)` to `throw new ZenithError({ ... })` (reviewer picks a real code).',
+    'Rewrite `throw new Error` with a message to `throw new ZenithError({ ... })` (reviewer picks a real code).',
   run(ctx: TransformContext) {
     const { source, file, text } = ctx;
     const edits: TextEdit[] = [];

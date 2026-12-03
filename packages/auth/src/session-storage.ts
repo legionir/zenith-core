@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import {
   createStorage,
   driverByName,
@@ -56,7 +57,14 @@ export class SessionStorage {
       sync: false,
       migrate: (old) => old,
       validate: (value) => {
-        if (!isAuthTokens(value)) throw new Error('Invalid authentication session');
+        if (!isAuthTokens(value))
+          throw developerError(
+            'Invalid authentication session',
+            ErrorCode.INTERNAL_DEVELOPER_ERROR,
+            {
+              category: 'Validation',
+            },
+          );
         return value;
       },
     });
