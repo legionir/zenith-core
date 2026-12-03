@@ -60,8 +60,7 @@ node scripts/generate-architecture-graph.mjs --check  # گیت تازگی (CI: j
 npm run deps:graph                                    # SVG کامل Graphviz → artifacts/
 \`\`\`
 
-یال‌ها از گراف واقعی importها (dependency-cruiser با resolve به \`src\`؛
-DEC-049 در \`docs/decisions\`) استخراج می‌شوند، نه از \`package.json\`؛ بنابراین
+یال‌ها از گراف واقعی importها (dependency-cruiser با resolve به \`src\`) استخراج می‌شوند، نه از \`package.json\`؛ بنابراین
 import عمیق یا یال پنهان هم دیده می‌شود. SVG آن در هر اجرای CI artifact می‌شود.`;
 
 /**
