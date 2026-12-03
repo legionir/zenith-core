@@ -40,7 +40,14 @@ import { logger } from '@zenith/logger';
 import { deprecate, onGlobalReset } from '@zenith/errors';
 // FEATURE (v0.4.0): Dependency Graph Viewer
 // گراف وابستگی‌ها (Signal → Effect → Directive → DOM) روی hook expose می‌شود.
-import { graph, getDependencyGraph, clearDependencyGraph, type GraphSnapshot, type GraphSignalOptions, type GraphDirectiveOptions } from './graph';
+import {
+  graph,
+  getDependencyGraph,
+  clearDependencyGraph,
+  type GraphSnapshot,
+  type GraphSignalOptions,
+  type GraphDirectiveOptions,
+} from './graph';
 import { canObserveHost } from './observation-policy';
 
 /**
@@ -50,9 +57,15 @@ import { canObserveHost } from './observation-policy';
 export const DEVTOOLS_VERSION = '1.0.0';
 
 /** @public */
-export interface StaticForOptions { expr: string; itemCount: number; }
+export interface StaticForOptions {
+  expr: string;
+  itemCount: number;
+}
 /** @public */
-export interface ResourceDestroyOptions { url: string; stack?: string; }
+export interface ResourceDestroyOptions {
+  url: string;
+  stack?: string;
+}
 
 /**
  * ساختار شیء `window.__ZENITH__` که برای افزونه مرورگر expose می‌شود.
@@ -143,17 +156,29 @@ let current: Installation | null = null;
 const noop = () => {};
 const LIMIT = 1000;
 const staticFors: Array<{ id: string; expr: string; itemCount: number; createdAt: number }> = [];
-const destroyedResources: Array<{ name: string; url: string; destroyedAt: number; stack?: string }> = [];
+const destroyedResources: Array<{
+  name: string;
+  url: string;
+  destroyedAt: number;
+  stack?: string;
+}> = [];
 const cacheStats = { hits: 0, misses: 0, uniqueExpressions: new Set<string>() };
 const activeSSRStores = new Set<string>();
 
 function clearDataStores(): void {
-  staticFors.length = 0; destroyedResources.length = 0;
-  cacheStats.hits = 0; cacheStats.misses = 0; cacheStats.uniqueExpressions.clear(); activeSSRStores.clear();
+  staticFors.length = 0;
+  destroyedResources.length = 0;
+  cacheStats.hits = 0;
+  cacheStats.misses = 0;
+  cacheStats.uniqueExpressions.clear();
+  activeSSRStores.clear();
 }
 function boundedAdd(values: Set<string>, value: string): void {
   values.add(value);
-  if (values.size > LIMIT) { const first = values.values().next().value; if (first !== undefined) values.delete(first); }
+  if (values.size > LIMIT) {
+    const first = values.values().next().value;
+    if (first !== undefined) values.delete(first);
+  }
 }
 function shouldEnableDevtools(): boolean {
   return untrack(() => {
@@ -165,7 +190,9 @@ function shouldEnableDevtools(): boolean {
       const flag = new URLSearchParams(window.location.search).get('zenith-devtools');
       if (flag === 'false' || flag === '0') return false;
       if (flag === 'true' || flag === '1') return true;
-    } catch { /* unavailable location is not a diagnostic failure */ }
+    } catch {
+      /* unavailable location is not a diagnostic failure */
+    }
     return true;
   });
 }
@@ -173,35 +200,70 @@ function shouldEnableDevtools(): boolean {
 function live(installation: Installation): boolean {
   return untrack(() => {
     try {
-      return !installation.closed && current === installation && shouldEnableDevtools() &&
-        Reflect.get(installation.target, '__ZENITH__') === installation.hook;
-    } catch { return false; }
+      return (
+        !installation.closed &&
+        current === installation &&
+        shouldEnableDevtools() &&
+        Reflect.get(installation.target, '__ZENITH__') === installation.hook
+      );
+    } catch {
+      return false;
+    }
   });
 }
 
 function clearSubscriptions(installation: Installation): void {
-  for (const stop of Array.from(installation.subscriptions)) { try { stop(); } catch {} }
+  for (const stop of Array.from(installation.subscriptions)) {
+    try {
+      stop();
+    } catch {}
+  }
   installation.subscriptions.clear();
 }
 function release(installation: Installation): void {
   if (installation.closed) return;
   installation.closed = true;
-  if (current === installation) { current = null; clearDataStores(); }
+  if (current === installation) {
+    current = null;
+    clearDataStores();
+  }
   clearSubscriptions(installation);
-  for (const stop of Array.from(installation.cleanups)) { try { stop(); } catch {} }
+  for (const stop of Array.from(installation.cleanups)) {
+    try {
+      stop();
+    } catch {}
+  }
   installation.cleanups.clear();
   try {
-    if (Reflect.get(installation.target, '__ZENITH__') === installation.hook && !Reflect.deleteProperty(installation.target, '__ZENITH__') && Reflect.get(installation.target, '__ZENITH__') === installation.hook) Reflect.set(installation.target, '__ZENITH__', undefined);
-  } catch { /* an external replacement is not ours to delete */ }
+    if (
+      Reflect.get(installation.target, '__ZENITH__') === installation.hook &&
+      !Reflect.deleteProperty(installation.target, '__ZENITH__') &&
+      Reflect.get(installation.target, '__ZENITH__') === installation.hook
+    )
+      Reflect.set(installation.target, '__ZENITH__', undefined);
+  } catch {
+    /* an external replacement is not ours to delete */
+  }
 }
 // Explicit process reset clears owned diagnostics even when invoked by a host;
 // it does not delete an outside hook or another subsystem's event registrations.
-onGlobalReset(() => { clearDataStores(); if (current) clearSubscriptions(current); });
+onGlobalReset(() => {
+  clearDataStores();
+  if (current) clearSubscriptions(current);
+});
 
 function installLifecycle(installation: Installation): void {
-  const target = installation.target, document = target.document;
-  const pagehide = () => { if (live(installation)) { clearDataStores(); clearSubscriptions(installation); } };
-  const visibility = () => { if (live(installation) && document.visibilityState === 'hidden') clearDataStores(); };
+  const target = installation.target,
+    document = target.document;
+  const pagehide = () => {
+    if (live(installation)) {
+      clearDataStores();
+      clearSubscriptions(installation);
+    }
+  };
+  const visibility = () => {
+    if (live(installation) && document.visibilityState === 'hidden') clearDataStores();
+  };
   // Own only our exact registrations; never overwrite another subsystem's
   // __zenCleanupHandlers array or resolve ambient window during later cleanup.
   target.addEventListener('pagehide', pagehide);
@@ -219,6 +281,8 @@ function installLifecycle(installation: Installation): void {
 }
 
 /** Install a browser-only, ownership-scoped compatibility hook. @public */
+// BUG-DEV-01: نصب idempotent هوک window.__ZENITH__ — نصب دوباره همان نمونهٔ
+// زنده را برمی‌گرداند و هوک دوم ساخته نمی‌شود.
 export function initDevTools(): void {
   try {
     if (!shouldEnableDevtools() || typeof window === 'undefined') return;
@@ -231,41 +295,70 @@ export function initDevTools(): void {
     /** @deprecated Use the options form. */
     function addSignal(id: string, name: string, value: unknown): void;
     function addSignal(id: string, input: GraphSignalOptions | string, value?: unknown): void {
+      // BUG-DEV-08: ثبت یال‌های گراف وابستگی (signal/directive) در هوک devtools.
       if (!usable()) return;
-      if (typeof input === 'string') graph.addSignal(id, input, value); else graph.addSignal(id, input);
+      if (typeof input === 'string') graph.addSignal(id, input, value);
+      else graph.addSignal(id, input);
     }
     function addDirective(id: string, options: GraphDirectiveOptions): void;
     /** @deprecated Use the options form. */
     function addDirective(id: string, type: string, selector: string, expression?: string): void;
-    function addDirective(id: string, input: GraphDirectiveOptions | string, selector?: string, expression?: string): void {
+    function addDirective(
+      id: string,
+      input: GraphDirectiveOptions | string,
+      selector?: string,
+      expression?: string,
+    ): void {
       if (!usable()) return;
-      if (typeof input === 'string') graph.addDirective(id, input, selector ?? '', expression); else graph.addDirective(id, input);
+      if (typeof input === 'string') graph.addDirective(id, input, selector ?? '', expression);
+      else graph.addDirective(id, input);
     }
     function addStaticFor(id: string, options: StaticForOptions): void;
     /** @deprecated Use the options form. */
     function addStaticFor(id: string, expr: string, itemCount: number): void;
-    function addStaticFor(id: string, input: StaticForOptions | string, legacyCount?: number): void {
+    function addStaticFor(
+      id: string,
+      input: StaticForOptions | string,
+      legacyCount?: number,
+    ): void {
       if (!usable()) return;
       const options = untrack(() => {
         if (typeof input === 'string') {
-          deprecate('ZEN-DEPR-104', 'addStaticFor(id, expr, itemCount)', 'addStaticFor(id, { expr, itemCount })');
+          deprecate(
+            'ZEN-DEPR-104',
+            'addStaticFor(id, expr, itemCount)',
+            'addStaticFor(id, { expr, itemCount })',
+          );
           return { expr: input, itemCount: legacyCount ?? 0 };
         }
         return { expr: input.expr, itemCount: input.itemCount };
       });
       if (!usable()) return;
-      const existing = staticFors.find(item => item.id === id);
-      if (existing) { existing.expr = options.expr; existing.itemCount = options.itemCount; }
-      else { staticFors.push({ id, ...options, createdAt: Date.now() }); if (staticFors.length > LIMIT) staticFors.shift(); }
+      const existing = staticFors.find((item) => item.id === id);
+      if (existing) {
+        existing.expr = options.expr;
+        existing.itemCount = options.itemCount;
+      } else {
+        staticFors.push({ id, ...options, createdAt: Date.now() });
+        if (staticFors.length > LIMIT) staticFors.shift();
+      }
     }
     function recordResourceDestroy(name: string, options: ResourceDestroyOptions): void;
     /** @deprecated Use the options form. */
     function recordResourceDestroy(name: string, url: string, stack?: string): void;
-    function recordResourceDestroy(name: string, input: ResourceDestroyOptions | string, legacyStack?: string): void {
+    function recordResourceDestroy(
+      name: string,
+      input: ResourceDestroyOptions | string,
+      legacyStack?: string,
+    ): void {
       if (!usable()) return;
       const options = untrack(() => {
         if (typeof input === 'string') {
-          deprecate('ZEN-DEPR-105', 'recordResourceDestroy(name, url, stack)', 'recordResourceDestroy(name, { url, stack })');
+          deprecate(
+            'ZEN-DEPR-105',
+            'recordResourceDestroy(name, url, stack)',
+            'recordResourceDestroy(name, { url, stack })',
+          );
           return { url: input, stack: legacyStack };
         }
         return { url: input.url, stack: input.stack };
@@ -275,53 +368,134 @@ export function initDevTools(): void {
       if (destroyedResources.length > LIMIT) destroyedResources.shift();
     }
     const hook: ZenithDevtoolsHook = {
-      version: DEVTOOLS_VERSION, graphProtocolVersion: 2, installedAt: Date.now(),
-      getSignals: () => usable() ? getAllSignals() : [],
-      getTimeline: limit => usable() ? getStateTimeline(limit) : [],
-      onStateChange: callback => {
+      version: DEVTOOLS_VERSION,
+      graphProtocolVersion: 2,
+      installedAt: Date.now(),
+      getSignals: () => (usable() ? getAllSignals() : []),
+      getTimeline: (limit) => (usable() ? getStateTimeline(limit) : []),
+      onStateChange: (callback) => {
         if (!usable()) return noop;
         let actual: ((change: StateChange) => void) | null = callback;
-        let native: (() => void) | null = onStateChange(change => { if (usable()) actual?.(change); });
-        const stop = () => { const owned = native; actual = null; native = null; installation.subscriptions.delete(stop); owned?.(); };
-        installation.subscriptions.add(stop); return stop;
+        let native: (() => void) | null = onStateChange((change) => {
+          if (usable()) actual?.(change);
+        });
+        const stop = () => {
+          const owned = native;
+          actual = null;
+          native = null;
+          installation.subscriptions.delete(stop);
+          owned?.();
+        };
+        installation.subscriptions.add(stop);
+        return stop;
       },
-      get components() { return usable() ? componentRegistry : new Map<string, HTMLTemplateElement>(); },
-      getDependencyGraph: () => usable() ? getDependencyGraph() : { nodes: [], edges: [], generatedAt: Date.now(), counts: { signals: 0, effects: 0, directives: 0, dom: 0, edges: 0 } },
-      addSignal, addDirective,
-      addEffect: (id, deps) => { if (usable()) graph.addEffect(id, deps); },
-      addDom: (id, tag) => { if (usable()) graph.addDom(id, tag); },
-      recordRead: (from, to) => { if (usable()) graph.recordRead(from, to); },
-      recordWrite: (from, to) => { if (usable()) graph.recordWrite(from, to); },
-      recordDomUpdate: (from, to) => { if (usable()) graph.recordDomUpdate(from, to); },
-      clearDependencyGraph: () => { if (usable()) clearDependencyGraph(); },
-      addStaticFor, recordResourceDestroy,
-      getStaticFors: () => usable() ? staticFors.map(item => ({ ...item })) : [],
-      getDestroyedResources: () => usable() ? destroyedResources.map(item => ({ ...item })) : [],
-      recordCacheHit: expr => { if (usable()) { cacheStats.hits++; boundedAdd(cacheStats.uniqueExpressions, expr); } },
-      recordCacheMiss: expr => { if (usable()) { cacheStats.misses++; boundedAdd(cacheStats.uniqueExpressions, expr); } },
+      get components() {
+        return usable() ? componentRegistry : new Map<string, HTMLTemplateElement>();
+      },
+      getDependencyGraph: () =>
+        usable()
+          ? getDependencyGraph()
+          : {
+              nodes: [],
+              edges: [],
+              generatedAt: Date.now(),
+              counts: { signals: 0, effects: 0, directives: 0, dom: 0, edges: 0 },
+            },
+      addSignal,
+      addDirective,
+      addEffect: (id, deps) => {
+        if (usable()) graph.addEffect(id, deps);
+      },
+      addDom: (id, tag) => {
+        if (usable()) graph.addDom(id, tag);
+      },
+      recordRead: (from, to) => {
+        if (usable()) graph.recordRead(from, to);
+      },
+      recordWrite: (from, to) => {
+        if (usable()) graph.recordWrite(from, to);
+      },
+      recordDomUpdate: (from, to) => {
+        if (usable()) graph.recordDomUpdate(from, to);
+      },
+      clearDependencyGraph: () => {
+        if (usable()) clearDependencyGraph();
+      },
+      addStaticFor,
+      recordResourceDestroy,
+      getStaticFors: () => (usable() ? staticFors.map((item) => ({ ...item })) : []),
+      getDestroyedResources: () =>
+        usable() ? destroyedResources.map((item) => ({ ...item })) : [],
+      recordCacheHit: (expr) => {
+        if (usable()) {
+          cacheStats.hits++;
+          boundedAdd(cacheStats.uniqueExpressions, expr);
+        }
+      },
+      recordCacheMiss: (expr) => {
+        if (usable()) {
+          cacheStats.misses++;
+          boundedAdd(cacheStats.uniqueExpressions, expr);
+        }
+      },
       getCacheStats: () => {
-        const allowed = usable(), hits = allowed ? cacheStats.hits : 0, misses = allowed ? cacheStats.misses : 0, total = hits + misses;
+        const allowed = usable(),
+          hits = allowed ? cacheStats.hits : 0,
+          misses = allowed ? cacheStats.misses : 0,
+          total = hits + misses;
         const size = allowed ? cacheStats.uniqueExpressions.size : 0;
-        return { hits, misses, total, hitRatio: total > 0 ? hits / total : 0, size, uniqueExpressions: size };
+        return {
+          hits,
+          misses,
+          total,
+          hitRatio: total > 0 ? hits / total : 0,
+          size,
+          uniqueExpressions: size,
+        };
       },
-      recordSSRStore: id => { if (usable()) boundedAdd(activeSSRStores, id); },
-      recordSSRStoreDone: id => { if (usable()) activeSSRStores.delete(id); },
-      getActiveSSRStores: () => usable() ? Array.from(activeSSRStores) : [],
+      recordSSRStore: (id) => {
+        if (usable()) boundedAdd(activeSSRStores, id);
+      },
+      recordSSRStoreDone: (id) => {
+        if (usable()) activeSSRStores.delete(id);
+      },
+      getActiveSSRStores: () => (usable() ? Array.from(activeSSRStores) : []),
     };
-    const installation: Installation = { target, hook, subscriptions: new Set(), cleanups: new Set(), closed: false };
+    const installation: Installation = {
+      target,
+      hook,
+      subscriptions: new Set(),
+      cleanups: new Set(),
+      closed: false,
+    };
     if (!Reflect.set(target, '__ZENITH__', hook)) return;
     current = installation;
-    try { installLifecycle(installation); }
-    catch { release(installation); return; }
-    try { logger.info('[Zenith DevTools] Hook installed.'); logger.debug('Access via window.__ZENITH__'); } catch {}
-  } catch { /* development tools must not interrupt application bootstrap */ }
+    try {
+      installLifecycle(installation);
+    } catch {
+      release(installation);
+      return;
+    }
+    try {
+      logger.info('[Zenith DevTools] Hook installed.');
+      logger.debug('Access via window.__ZENITH__');
+    } catch {}
+  } catch {
+    /* development tools must not interrupt application bootstrap */
+  }
 }
 
 /** @public */
-export function getDevtoolsVersion(): string { return DEVTOOLS_VERSION; }
+export function getDevtoolsVersion(): string {
+  return DEVTOOLS_VERSION;
+}
 /** @public */
-export function isDevtoolsHookInstalled(): boolean { return current !== null && live(current); }
+export function isDevtoolsHookInstalled(): boolean {
+  return current !== null && live(current);
+}
 /** Dispose only owned browser resources; request code cannot reset outside tools. @public */
+// BUG-DEV-03: پاک‌سازی کامل هوک در cleanupDevtools — نمونه آزاد و
+// window.__ZENITH__ برداشته می‌شود تا نصب بعدی تمیز باشد.
 export function cleanupDevtools(): void {
   if (!canObserveHost()) return;
   if (current) release(current);

@@ -1,4 +1,8 @@
-import { createScopedRegistry, createReferenceRegistry, type ReferenceRegistry } from '@zenith/shared';
+import {
+  createScopedRegistry,
+  createReferenceRegistry,
+  type ReferenceRegistry,
+} from '@zenith/shared';
 // packages/components/src/registry.ts
 import { developerError, ErrorCode, deprecate, onGlobalReset } from '@zenith/errors';
 //
@@ -66,15 +70,22 @@ export function setComponentRegistryStore(
   _componentStoreProvider = provider;
 }
 
-const mapAdapters = new WeakMap<Map<string, HTMLTemplateElement>, ReferenceRegistry<HTMLTemplateElement>>();
+const mapAdapters = new WeakMap<
+  Map<string, HTMLTemplateElement>,
+  ReferenceRegistry<HTMLTemplateElement>
+>();
 function fallbackRegistry(): ReferenceRegistry<HTMLTemplateElement> {
   const map = _componentStoreProvider?.() ?? componentRegistry;
   let adapter = mapAdapters.get(map);
-  if (!adapter) { adapter = createReferenceRegistry({ legacyMap: map }); mapAdapters.set(map, adapter); }
+  if (!adapter) {
+    adapter = createReferenceRegistry({ legacyMap: map });
+    mapAdapters.set(map, adapter);
+  }
   return adapter;
 }
-const scopedComponents = createScopedRegistry<HTMLTemplateElement>('components', { fallback: fallbackRegistry });
-
+const scopedComponents = createScopedRegistry<HTMLTemplateElement>('components', {
+  fallback: fallbackRegistry,
+});
 
 /**
  * Type guard برای تشخیص HTMLTemplateElement.
@@ -91,7 +102,8 @@ function isHTMLTemplateElement(value: unknown): value is HTMLTemplateElement {
   return (
     value !== null &&
     typeof value === 'object' &&
-    'nodeName' in value && value.nodeName === 'TEMPLATE' &&
+    'nodeName' in value &&
+    value.nodeName === 'TEMPLATE' &&
     'content' in value
   );
 }

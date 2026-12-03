@@ -1,6 +1,12 @@
 /** Directive classification identities shared by all compilation owners. */
 /** @internal */
-export const STRUCTURAL_DIRECTIVES = new Set(['zen-for', 'zen-if', 'zen-else-if', 'zen-else', 'zen-show']);
+export const STRUCTURAL_DIRECTIVES = new Set([
+  'zen-for',
+  'zen-if',
+  'zen-else-if',
+  'zen-else',
+  'zen-show',
+]);
 
 // Pairs of structural directives that are mutually exclusive (cannot coexist on one element).
 // zen-if + zen-else/zen-else-if is ALLOWED (chain them).
@@ -107,4 +113,3 @@ export const RUNTIME_DIRECTIVES = new Set([
   'zen-button',
   'zen-if-chain',
 ]);
-

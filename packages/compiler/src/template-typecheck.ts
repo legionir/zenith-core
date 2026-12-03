@@ -33,7 +33,14 @@
 //     نادیده گرفته می‌شود — مسیرهای موجود مالک آن‌اند (unplugin در build،
 //     و runtime در اجرا).
 
-import { compile, lex, sanitizeExpression, TokenType, type ASTNode, type ExpressionType } from '@zenith/expressions';
+import {
+  compile,
+  lex,
+  sanitizeExpression,
+  TokenType,
+  type ASTNode,
+  type ExpressionType,
+} from '@zenith/expressions';
 
 /**
  * قرارداد اختیاری نوع state برای typecheck قالب (#111).
@@ -97,7 +104,11 @@ function levenshtein(a: string, b: string): number {
   return previous[b.length]!;
 }
 
-function closestName(input: string, candidates: ReadonlySet<string>, maxDistance = 2): string | null {
+function closestName(
+  input: string,
+  candidates: ReadonlySet<string>,
+  maxDistance = 2,
+): string | null {
   let best: string | null = null;
   let bestDistance = maxDistance + 1;
   for (const name of candidates) {
@@ -133,7 +144,11 @@ function buildLineStarts(text: string): number[] {
   return starts;
 }
 
-function positionAt(lineStarts: number[], textLength: number, offset: number): { line: number; character: number } {
+function positionAt(
+  lineStarts: number[],
+  textLength: number,
+  offset: number,
+): { line: number; character: number } {
   const safe = Math.max(0, Math.min(offset, textLength));
   let low = 0;
   let high = lineStarts.length - 1;
@@ -154,11 +169,24 @@ interface ScannedAttribute {
 }
 
 const VOID_ELEMENTS = new Set([
-  'area', 'base', 'br', 'col', 'embed', 'hr', 'img', 'input', 'link', 'meta',
-  'param', 'source', 'track', 'wbr',
+  'area',
+  'base',
+  'br',
+  'col',
+  'embed',
+  'hr',
+  'img',
+  'input',
+  'link',
+  'meta',
+  'param',
+  'source',
+  'track',
+  'wbr',
 ]);
 
-const FOR_DECL_RE = /^\s*\(?\s*([a-zA-Z_$][\w$]*)\s*(?:,\s*([a-zA-Z_$][\w$]*)\s*)?\)?\s+in\s+([\s\S]+)$/;
+const FOR_DECL_RE =
+  /^\s*\(?\s*([a-zA-Z_$][\w$]*)\s*(?:,\s*([a-zA-Z_$][\w$]*)\s*)?\)?\s+in\s+([\s\S]+)$/;
 const BARE_NAME_RE = /^[a-zA-Z_$][\w$]*$/;
 
 /** directiveهایی که value آن‌ها expression عمومی است. */
@@ -250,7 +278,12 @@ function collectUses(node: ASTNode, arrowParams: string[], out: IdentifierUse[])
     arrowParams.includes(name) || arrowParams.includes(normalizeStateKey(name));
   switch (node.type) {
     case 'Identifier':
-      out.push({ name: node.name, calledAsFunction: false, dereferenced: false, shadowed: isShadowed(node.name) });
+      out.push({
+        name: node.name,
+        calledAsFunction: false,
+        dereferenced: false,
+        shadowed: isShadowed(node.name),
+      });
       break;
     case 'MemberExpression': {
       let root: ASTNode = node;
@@ -357,7 +390,10 @@ function arrowParamTokenIndices(source: string): Set<number> {
 }
 
 /** نگاشت هر use به span دقیق توکن؛ ناموفق → null (fallback: کل value). */
-function tokenSpansForUses(source: string, uses: IdentifierUse[]): Array<{ start: number; end: number } | null> {
+function tokenSpansForUses(
+  source: string,
+  uses: IdentifierUse[],
+): Array<{ start: number; end: number } | null> {
   let tokens;
   try {
     tokens = lex(source);
@@ -421,7 +457,13 @@ function pushDiagnostic(
   const end = valueOffset + (span?.end ?? value.length);
   const from = positionAt(ctx.lineStarts, ctx.textLength, start);
   const to = positionAt(ctx.lineStarts, ctx.textLength, end);
-  ctx.diagnostics.push({ ...diag, line: from.line, character: from.character, endLine: to.line, endCharacter: to.character });
+  ctx.diagnostics.push({
+    ...diag,
+    line: from.line,
+    character: from.character,
+    endLine: to.line,
+    endCharacter: to.character,
+  });
 }
 
 function suggestionFor(ctx: AnalysisContext, name: string): { suggestion?: string } {
@@ -479,8 +521,7 @@ function analyzeGeneralExpression(
           expression: value,
           expected: 'function',
           actual: declared,
-          message:
-            `Identifier '${use.name}' is declared as '${declared}' but is called as a function (ZEN-502).`,
+          message: `Identifier '${use.name}' is declared as '${declared}' but is called as a function (ZEN-502).`,
         });
       } else if (use.dereferenced && (declared === 'null' || declared === 'undefined')) {
         pushDiagnostic(ctx, value, valueOffset, spans[idx] ?? null, {
@@ -509,19 +550,25 @@ function analyzeStatePath(ctx: AnalysisContext, value: string, valueOffset: numb
   const normalized = normalizeStateKey(rawRoot);
   if (isLocal(ctx, rawRoot) || isLocal(ctx, normalized) || ctx.declared.has(normalized)) return;
   const display = trimmed.startsWith('$') ? `$${normalized}` : normalized;
-  pushDiagnostic(ctx, value, valueOffset, { start: 0, end: value.length }, {
-    code: 'ZEN-502',
-    kind: 'unknown-identifier',
-    name: display,
-    expression: value,
-    ...suggestionFor(ctx, display),
-    message:
-      `Unknown identifier '${display}' is not declared in stateTypes (ZEN-502). ` +
-      `This is a compile-time unknown, distinct from a runtime undefined value.` +
-      (closestName(display, ctx.knownNames) === null
-        ? ''
-        : ` Did you mean '${closestName(display, ctx.knownNames)}'?`),
-  });
+  pushDiagnostic(
+    ctx,
+    value,
+    valueOffset,
+    { start: 0, end: value.length },
+    {
+      code: 'ZEN-502',
+      kind: 'unknown-identifier',
+      name: display,
+      expression: value,
+      ...suggestionFor(ctx, display),
+      message:
+        `Unknown identifier '${display}' is not declared in stateTypes (ZEN-502). ` +
+        `This is a compile-time unknown, distinct from a runtime undefined value.` +
+        (closestName(display, ctx.knownNames) === null
+          ? ''
+          : ` Did you mean '${closestName(display, ctx.knownNames)}'?`),
+    },
+  );
 }
 
 function analyzeActionValue(ctx: AnalysisContext, value: string, valueOffset: number): void {
@@ -597,12 +644,16 @@ function analyzeAttributeValue(ctx: AnalysisContext, attr: ScannedAttribute): vo
  * @param stateTypes قرارداد اختیاری نوع state (غایب = legacy، بدون تحلیل).
  * @public
  */
-export function analyzeTemplateTypes(html: string, stateTypes?: TemplateStateTypes): TemplateTypeDiagnostic[] {
+export function analyzeTemplateTypes(
+  html: string,
+  stateTypes?: TemplateStateTypes,
+): TemplateTypeDiagnostic[] {
   const diagnostics: TemplateTypeDiagnostic[] = [];
   if (stateTypes === undefined) return diagnostics;
   try {
     const declared = new Map<string, ExpressionType>();
-    for (const [key, type] of Object.entries(stateTypes)) declared.set(normalizeStateKey(key), type);
+    for (const [key, type] of Object.entries(stateTypes))
+      declared.set(normalizeStateKey(key), type);
     const knownNames = new Set<string>();
     for (const key of declared.keys()) {
       knownNames.add(key);

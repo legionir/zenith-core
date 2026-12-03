@@ -19,7 +19,9 @@
     "README.md",
     "LICENSE"
   ],
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "engines": {
     "node": ">=18.19"
   },

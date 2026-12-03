@@ -67,6 +67,7 @@ export {
   markEffectDisposed,
   recordPanelStateChange,
   recordStateChange,
+  DEFAULTS,
   type DevToolsAPI,
   type DevToolsSignalInfo,
   type SignalInfo,

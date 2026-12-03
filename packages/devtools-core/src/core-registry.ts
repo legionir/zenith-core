@@ -32,13 +32,7 @@ import {
   timeline,
 } from './core-state';
 import type { Cleanup } from '@zenith/shared';
-import type {
-  SignalInfo,
-  StateChange,
-  UntypedSignal,
-  ZenithDevtoolsCoreHook,
-} from './core-types';
-
+import type { SignalInfo, StateChange, UntypedSignal, ZenithDevtoolsCoreHook } from './core-types';
 
 // ── Versioned Hook (`window.__ZENITH_DEVTOOLS_HOOK__`) ──
 
@@ -68,7 +62,9 @@ export const hook: ZenithDevtoolsCoreHook = {
       set = new Set();
       hookListeners.set(key, set);
     }
-    const wrapped = (payload: unknown): void => { Reflect.apply(handler, undefined, [payload]); };
+    const wrapped = (payload: unknown): void => {
+      Reflect.apply(handler, undefined, [payload]);
+    };
     set.add(wrapped);
     let removed = false;
     return () => {
@@ -106,7 +102,8 @@ export function registerSignal<T = unknown>(sig: UntypedSignal<T>, name?: string
   const existing = signalToId.get(untyped);
   if (existing !== undefined) {
     if (name !== undefined) {
-      const info = idToInfo.get(existing); if (info) info.name = name;
+      const info = idToInfo.get(existing);
+      if (info) info.name = name;
     }
     return existing;
   }
@@ -123,11 +120,21 @@ export function registerSignal<T = unknown>(sig: UntypedSignal<T>, name?: string
     }));
     if (generation !== registryGeneration || !isTrackingEnabled()) return '';
     const id = `sig-${allocSignalSeq()}`;
-    const info: SignalInfo = { id, name, ...inspected, createdAt: Date.now(), signalRef: new WeakRef(untyped) };
-    signalToId.set(untyped, id); idToInfo.set(id, info); finalizationRegistry?.register(sig, id);
+    const info: SignalInfo = {
+      id,
+      name,
+      ...inspected,
+      createdAt: Date.now(),
+      signalRef: new WeakRef(untyped),
+    };
+    signalToId.set(untyped, id);
+    idToInfo.set(id, info);
+    finalizationRegistry?.register(sig, id);
     hook.emit('signal:create', info);
     return id;
-  } finally { pendingRegistrations.delete(untyped); }
+  } finally {
+    pendingRegistrations.delete(untyped);
+  }
 }
 
 /**
@@ -180,11 +187,14 @@ export function recordStateChange<T = unknown>(
   if (!info) return undefined;
   const generation = registryGeneration;
   const { capturedOld, capturedNew, subscriberCount } = untrack(() => ({
-    capturedOld: formatCapturedValue(oldValue), capturedNew: formatCapturedValue(newValue),
+    capturedOld: formatCapturedValue(oldValue),
+    capturedNew: formatCapturedValue(newValue),
     subscriberCount: sig.subscriberCount ?? 0,
   }));
-  if (generation !== registryGeneration || idToInfo.get(id) !== info || !isTrackingEnabled()) return undefined;
-  info.value = capturedNew; info.subscriberCount = subscriberCount;
+  if (generation !== registryGeneration || idToInfo.get(id) !== info || !isTrackingEnabled())
+    return undefined;
+  info.value = capturedNew;
+  info.subscriberCount = subscriberCount;
 
   const change: StateChange = {
     id: `chg-${allocChangeSeq()}`,
@@ -202,8 +212,13 @@ export function recordStateChange<T = unknown>(
 
   for (const listener of Array.from(stateChangeListeners)) {
     if (generation !== registryGeneration) break;
-    const callback = listener.callback; if (!callback) continue;
-    try { untrack(() => callback(change)); } catch { /* isolate external listeners */ }
+    const callback = listener.callback;
+    if (!callback) continue;
+    try {
+      untrack(() => callback(change));
+    } catch {
+      /* isolate external listeners */
+    }
   }
   if (generation === registryGeneration) hook.emit('signal:change', change);
   return change;
@@ -243,7 +258,10 @@ export function onStateChange(cb: (change: StateChange) => void): Cleanup {
   if (isSSRContext()) return noopCleanup;
   const listener: StateChangeListener = { callback: cb };
   stateChangeListeners.add(listener);
-  return () => { listener.callback = null; stateChangeListeners.delete(listener); };
+  return () => {
+    listener.callback = null;
+    stateChangeListeners.delete(listener);
+  };
 }
 
 /** @public @deprecated Use resetForTesting() for an explicit process reset (ZEN-DEPR-064). */

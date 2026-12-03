@@ -15,7 +15,16 @@
 
 import { deprecate } from '@zenith/errors';
 import { signal } from '@zenith/state';
-import type { ColumnDef, ColumnSort, ColumnFilter, ColumnFilterOptions, DataTableOptions, DataTableApi, DataTableState, SortDirection } from './types';
+import type {
+  ColumnDef,
+  ColumnSort,
+  ColumnFilter,
+  ColumnFilterOptions,
+  DataTableOptions,
+  DataTableApi,
+  DataTableState,
+  SortDirection,
+} from './types';
 import { columnFilterOptions } from './options';
 import { createTableViews } from './views';
 import { createTableExports } from './export';
@@ -27,9 +36,7 @@ import { setNestedValue } from './values';
  * Create a fully-featured reactive data table
  */
 /** @public */
-export function createDataTable<T extends object>(
-  options: DataTableOptions<T>,
-): DataTableApi<T> {
+export function createDataTable<T extends object>(options: DataTableOptions<T>): DataTableApi<T> {
   const {
     columns: initialColumns,
     data: initialData = [],
@@ -79,7 +86,22 @@ export function createDataTable<T extends object>(
           overscan: 5,
           viewportHeight: 400,
         };
-  const { visibleColumns, filteredData, totalRows, totalPages, pageData, selectedRowData } = createTableViews({ data, columns, hiddenColumns, globalSearch, columnFilters, sortState, currentPage, pageSize, selectedRows, rowKey, filtering, sorting, pagination });
+  const { visibleColumns, filteredData, totalRows, totalPages, pageData, selectedRowData } =
+    createTableViews({
+      data,
+      columns,
+      hiddenColumns,
+      globalSearch,
+      columnFilters,
+      sortState,
+      currentPage,
+      pageSize,
+      selectedRows,
+      rowKey,
+      filtering,
+      sorting,
+      pagination,
+    });
 
   function setData(newData: T[]) {
     data.set([...newData]);
@@ -151,13 +173,24 @@ export function createDataTable<T extends object>(
   function setColumnFilter(key: string, options: ColumnFilterOptions): void;
   /** @deprecated Use the options overload (ZEN-DEPR-089). */
   function setColumnFilter(key: string, value: string, operator?: ColumnFilter['operator']): void;
-  function setColumnFilter(key: string, optionsOrValue: ColumnFilterOptions | string, legacyOperator?: ColumnFilter['operator']): void {
+  function setColumnFilter(
+    key: string,
+    optionsOrValue: ColumnFilterOptions | string,
+    legacyOperator?: ColumnFilter['operator'],
+  ): void {
     let value: string, operator: ColumnFilter['operator'];
     if (typeof optionsOrValue === 'string' || arguments.length > 2) {
-      deprecate('ZEN-DEPR-089', 'setColumnFilter(key, value, operator)', 'setColumnFilter(key, { value, operator })');
-      value = optionsOrValue as string; operator = legacyOperator === undefined ? 'contains' : legacyOperator;
+      deprecate(
+        'ZEN-DEPR-089',
+        'setColumnFilter(key, value, operator)',
+        'setColumnFilter(key, { value, operator })',
+      );
+      value = optionsOrValue as string;
+      operator = legacyOperator === undefined ? 'contains' : legacyOperator;
     } else {
-      const resolved = columnFilterOptions.resolve(optionsOrValue); value = resolved.value; operator = resolved.operator ?? 'contains';
+      const resolved = columnFilterOptions.resolve(optionsOrValue);
+      value = resolved.value;
+      operator = resolved.operator ?? 'contains';
     }
     if (!filtering.enabled) return;
     const current = columnFilters.get().filter((f) => f.key !== key);
@@ -246,15 +279,33 @@ export function createDataTable<T extends object>(
     editingCell.set(null);
   }
 
-  const { exportCsv, exportToCSV, exportToJSON } = createTableExports({ visibleColumns, selectedRowData, filteredData });
-  const virtualWindow = createTableVirtualWindow({ filteredData, pageData, virtualCfg, scrollTopSignal });
+  const { exportCsv, exportToCSV, exportToJSON } = createTableExports({
+    visibleColumns,
+    selectedRowData,
+    filteredData,
+  });
+  const virtualWindow = createTableVirtualWindow({
+    filteredData,
+    pageData,
+    virtualCfg,
+    scrollTopSignal,
+  });
 
   function setScrollTop(scrollTop: number): void {
     scrollTopSignal.set(Math.max(0, scrollTop));
   }
 
   function renderAriaGrid(container: HTMLElement): () => void {
-    return renderTableGrid(container, { visibleColumns, virtualCfg, virtualWindow, pageData, sortState, totalRows, rowKey, isRowSelected });
+    return renderTableGrid(container, {
+      visibleColumns,
+      virtualCfg,
+      virtualWindow,
+      pageData,
+      sortState,
+      totalRows,
+      rowKey,
+      isRowSelected,
+    });
   }
 
   function getState(): DataTableState {

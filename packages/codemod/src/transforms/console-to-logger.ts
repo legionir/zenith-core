@@ -85,7 +85,7 @@ export const consoleToLogger: Transform = {
         node.expression.text === 'console' &&
         !ts.isCallExpression(node.parent)
       ) {
-        // ارجاع غیرفراخوانی (`const c = console.log`) — بدون shadowing هم manual.
+        // ارجاع غیرفراخوانی به متد console (مثل `const c = console['log']`) — بدون shadowing هم manual.
         manuals.push(
           manual(
             file,

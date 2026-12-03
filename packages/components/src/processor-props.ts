@@ -6,7 +6,6 @@
 import { compileExpression } from '@zenith/expressions';
 import { logger } from '@zenith/logger';
 
-
 /**
  * پیشوند attribute برای Props از نوع Expression.
  *

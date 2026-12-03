@@ -24,7 +24,12 @@ export interface ParityResult {
 }
 
 /** @public */
-export interface ParityReport { total: number; passed: number; failed: number; results: ParityResult[]; }
+export interface ParityReport {
+  total: number;
+  passed: number;
+  failed: number;
+  results: ParityResult[];
+}
 
 /** @public */
 export interface ParityTestSuite {
@@ -145,25 +150,50 @@ export const STANDARD_TEST_SUITES: ParityTestSuite[] = [
 /** Callback operands are retained, not wrapped or decoded. @public */
 export type ParityRunner = (ctx: ParityTestContext) => string;
 /** @public */
-export interface ParityRunnerOptions { runtimeRunner: ParityRunner; compilerRunner: ParityRunner; }
+export interface ParityRunnerOptions {
+  runtimeRunner: ParityRunner;
+  compilerRunner: ParityRunner;
+}
 // Only callability is validated. The callback signature/return type is the
 // caller's contract, not a claim that arbitrary callback results were decoded.
-const parityRunner = s.custom<ParityRunner>(value => typeof value === 'function', 'parity runner callback');
-const parityRunnerOptions = /* @__PURE__ */ defineOptions<ParityRunnerOptions>('ParityRunnerOptions', s.object({ runtimeRunner: parityRunner, compilerRunner: parityRunner }));
+const parityRunner = s.custom<ParityRunner>(
+  (value) => typeof value === 'function',
+  'parity runner callback',
+);
+const parityRunnerOptions = /* @__PURE__ */ defineOptions<ParityRunnerOptions>(
+  'ParityRunnerOptions',
+  s.object({ runtimeRunner: parityRunner, compilerRunner: parityRunner }),
+);
 /** @public */
 export function runParityTest(suite: ParityTestSuite, options: ParityRunnerOptions): ParityResult[];
 /** @public @deprecated Use runParityTest(suite, { runtimeRunner, compilerRunner }) (ZEN-DEPR-090; removal in 2.0). */
-export function runParityTest(suite: ParityTestSuite, runtimeRunner: ParityRunner, compilerRunner: ParityRunner): ParityResult[];
-export function runParityTest(suite: ParityTestSuite, optionsOrRunner: ParityRunnerOptions | ParityRunner, legacyCompiler?: ParityRunner): ParityResult[] {
+export function runParityTest(
+  suite: ParityTestSuite,
+  runtimeRunner: ParityRunner,
+  compilerRunner: ParityRunner,
+): ParityResult[];
+export function runParityTest(
+  suite: ParityTestSuite,
+  optionsOrRunner: ParityRunnerOptions | ParityRunner,
+  legacyCompiler?: ParityRunner,
+): ParityResult[] {
   if (typeof optionsOrRunner === 'function' || arguments.length > 2) {
-    deprecate('ZEN-DEPR-090', 'runParityTest(suite, runtimeRunner, compilerRunner)', 'runParityTest(suite, { runtimeRunner, compilerRunner })');
+    deprecate(
+      'ZEN-DEPR-090',
+      'runParityTest(suite, runtimeRunner, compilerRunner)',
+      'runParityTest(suite, { runtimeRunner, compilerRunner })',
+    );
     return executeParity(suite, optionsOrRunner as ParityRunner, legacyCompiler!);
   }
   const { runtimeRunner, compilerRunner } = parityRunnerOptions.resolve(optionsOrRunner);
   return executeParity(suite, runtimeRunner, compilerRunner);
 }
 
-function executeParity(suite: ParityTestSuite, runtimeRunner: ParityRunner, compilerRunner: ParityRunner): ParityResult[] {
+function executeParity(
+  suite: ParityTestSuite,
+  runtimeRunner: ParityRunner,
+  compilerRunner: ParityRunner,
+): ParityResult[] {
   return suite.cases.map((testCase) => {
     const runtimeOutput = runtimeRunner(testCase);
     const compilerOutput = compilerRunner(testCase);
@@ -194,12 +224,23 @@ function normalizeOutput(html: string): string {
 /** @public */
 export function runAllParityTests(options: ParityRunnerOptions): ParityReport;
 /** @public @deprecated Use runAllParityTests({ runtimeRunner, compilerRunner }) (ZEN-DEPR-091; removal in 2.0). */
-export function runAllParityTests(runtimeRunner: ParityRunner, compilerRunner: ParityRunner): ParityReport;
-export function runAllParityTests(optionsOrRunner: ParityRunnerOptions | ParityRunner, legacyCompiler?: ParityRunner): ParityReport {
+export function runAllParityTests(
+  runtimeRunner: ParityRunner,
+  compilerRunner: ParityRunner,
+): ParityReport;
+export function runAllParityTests(
+  optionsOrRunner: ParityRunnerOptions | ParityRunner,
+  legacyCompiler?: ParityRunner,
+): ParityReport {
   let runtimeRunner: ParityRunner, compilerRunner: ParityRunner;
   if (typeof optionsOrRunner === 'function' || arguments.length > 1) {
-    deprecate('ZEN-DEPR-091', 'runAllParityTests(runtimeRunner, compilerRunner)', 'runAllParityTests({ runtimeRunner, compilerRunner })');
-    runtimeRunner = optionsOrRunner as ParityRunner; compilerRunner = legacyCompiler!;
+    deprecate(
+      'ZEN-DEPR-091',
+      'runAllParityTests(runtimeRunner, compilerRunner)',
+      'runAllParityTests({ runtimeRunner, compilerRunner })',
+    );
+    runtimeRunner = optionsOrRunner as ParityRunner;
+    compilerRunner = legacyCompiler!;
   } else {
     ({ runtimeRunner, compilerRunner } = parityRunnerOptions.resolve(optionsOrRunner));
   }

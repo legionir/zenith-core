@@ -10,7 +10,8 @@ it('supports asynchronous Node parsing without a synchronous document assertion'
   const second = parser('<p>second</p>');
   expect(first).toBeInstanceOf(Promise);
   const [a, b] = await Promise.all([first, second]);
-  expect(a.body.textContent).toBe('first'); expect(b.body.textContent).toBe('second');
+  expect(a.body.textContent).toBe('first');
+  expect(b.body.textContent).toBe('second');
   expect(a).not.toBe(b);
   expect((await compileTemplate('<p zen-text="$name"></p>')).effectCount).toBe(1);
 });

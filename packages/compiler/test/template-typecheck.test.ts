@@ -6,11 +6,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import {
-  analyzeTemplateTypes,
-  compileTemplate,
-  type TemplateStateTypes,
-} from '@zenith/compiler';
+import { analyzeTemplateTypes, compileTemplate, type TemplateStateTypes } from '@zenith/compiler';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const fixture = (name: string): string => readFileSync(join(here, 'fixtures', name), 'utf8');
@@ -62,7 +58,8 @@ describe('analyzeTemplateTypes (#111)', () => {
   });
 
   it('keeps for item/index locals (incl. nested) and checks the list expression outside', () => {
-    const ok = '<ul><li zen-for="item in $items"><b zen-text="item"></b><i zen-for="(sub, k) in $items"><em zen-text="sub"></em><u zen-text="k"></u></i></li></ul>';
+    const ok =
+      '<ul><li zen-for="item in $items"><b zen-text="item"></b><i zen-for="(sub, k) in $items"><em zen-text="sub"></em><u zen-text="k"></u></i></li></ul>';
     expect(analyzeTemplateTypes(ok, SCHEMA)).toEqual([]);
     // list expression در scope بیرونی است: `item` آنجا ناشناخته است.
     const [listFinding] = analyzeTemplateTypes('<li zen-for="item in item"></li>', SCHEMA);
@@ -97,10 +94,9 @@ describe('analyzeTemplateTypes (#111)', () => {
       analyzeTemplateTypes('<div zen-text="$items.map(title => title)"></div>', SCHEMA),
     ).toEqual([]);
     // اما نام واقعاً ناشناخته در بدنهٔ arrow گرفته می‌شود.
-    const [finding] = analyzeTemplateTypes(
-      '<div zen-text="$items.map(x => y)"></div>',
-      { items: 'array' },
-    );
+    const [finding] = analyzeTemplateTypes('<div zen-text="$items.map(x => y)"></div>', {
+      items: 'array',
+    });
     expect(finding?.name).toBe('y');
   });
 
@@ -113,7 +109,10 @@ describe('analyzeTemplateTypes (#111)', () => {
   });
 
   it('checks bare action names (unknown vs non-function)', () => {
-    const [unknown] = analyzeTemplateTypes('<button zen-action:click="bogusAction">x</button>', SCHEMA);
+    const [unknown] = analyzeTemplateTypes(
+      '<button zen-action:click="bogusAction">x</button>',
+      SCHEMA,
+    );
     expect(unknown?.kind).toBe('unknown-identifier');
     const [mismatch] = analyzeTemplateTypes(
       '<button zen-action:click="retryCount">x</button>',
@@ -139,9 +138,7 @@ describe('analyzeTemplateTypes (#111)', () => {
     const [finding] = analyzeTemplateTypes('<span zen-text="$maybeName.first"></span>', SCHEMA);
     expect(finding?.kind).toBe('incompatible-type');
     expect(finding?.actual).toBe('undefined');
-    expect(
-      analyzeTemplateTypes('<span zen-text="$maybeName?.first"></span>', SCHEMA),
-    ).toEqual([]);
+    expect(analyzeTemplateTypes('<span zen-text="$maybeName?.first"></span>', SCHEMA)).toEqual([]);
   });
 
   it('checks member roots, not properties, and zen-model paths', () => {
@@ -149,9 +146,7 @@ describe('analyzeTemplateTypes (#111)', () => {
     expect(member?.name).toBe('$user');
     const [model] = analyzeTemplateTypes('<input zen-model="$field" />', SCHEMA);
     expect(model?.kind).toBe('unknown-identifier');
-    expect(
-      analyzeTemplateTypes('<input zen-model="$title" />', SCHEMA),
-    ).toEqual([]);
+    expect(analyzeTemplateTypes('<input zen-model="$title" />', SCHEMA)).toEqual([]);
   });
 
   it('skips non-expression directives and unknown directive values (no false positives)', () => {
@@ -173,7 +168,8 @@ describe('analyzeTemplateTypes (#111)', () => {
   });
 
   it('ignores script/style raw text and never throws on garbage', () => {
-    const html = '<script>const t = "<div zen-text=\\"bogus\\">";</script><style>.x{content:"zen-text"}</style>';
+    const html =
+      '<script>const t = "<div zen-text=\\"bogus\\">";</script><style>.x{content:"zen-text"}</style>';
     expect(analyzeTemplateTypes(html, SCHEMA)).toEqual([]);
     expect(analyzeTemplateTypes('<<<<<zen-{{{', SCHEMA)).toEqual([]);
     expect(analyzeTemplateTypes('', SCHEMA)).toEqual([]);

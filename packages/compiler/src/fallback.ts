@@ -22,7 +22,10 @@ function getStrictHint(dirName: string): string {
 }
 
 /** Preserve original warning/throw/attribute order. @internal */
-export function preserveDirectiveForRuntime(dir: DirectiveInfo, input: { session: CompileSession; varName: string; elementPath: string }): void {
+export function preserveDirectiveForRuntime(
+  dir: DirectiveInfo,
+  input: { session: CompileSession; varName: string; elementPath: string },
+): void {
   const { session, varName, elementPath } = input;
   const { options, warnings, runtimeDirectives, codeLines } = session;
   // BUG-COMP-08 FIX: غنی‌سازی پیام error با جزئیات بیشتر

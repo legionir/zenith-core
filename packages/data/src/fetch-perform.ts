@@ -8,7 +8,6 @@ import { resourceHttpError } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import type { FetchState } from './fetch-helpers';
 
-
 // ═══════════════════════════════════════════════════════════════════════
 // Perform fetch
 // ═══════════════════════════════════════════════════════════════════════

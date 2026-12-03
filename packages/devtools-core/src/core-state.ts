@@ -10,12 +10,7 @@ import { isGlobalDiagnosticsAllowed } from './observation-policy';
 import type { Cleanup } from '@zenith/shared';
 import { DEVTOOLS_CORE_DEFAULTS } from './core-options';
 import type { DevtoolsCoreOptions } from './core-options';
-import type {
-  SignalInfo,
-  StateChange,
-  UntypedSignal,
-} from './core-types';
-
+import type { SignalInfo, StateChange, UntypedSignal } from './core-types';
 
 // ── وضعیت داخلی ──
 
@@ -29,7 +24,9 @@ export const idToInfo = new Map<string, SignalInfo>();
 export let nextSignalSeq = 1;
 export let nextChangeSeq = 1;
 export const timeline: StateChange[] = [];
-export interface StateChangeListener { callback: ((change: StateChange) => void) | null; }
+export interface StateChangeListener {
+  callback: ((change: StateChange) => void) | null;
+}
 export const stateChangeListeners = new Set<StateChangeListener>();
 export const pendingRegistrations = new WeakSet<UntypedSignal>();
 export let registryGeneration = 0;
@@ -38,7 +35,9 @@ export const restoringOperations = new Set<object>();
 // older disposer must not unpublish the hook still used by another installation.
 export const activeInstallations = new Set<object>();
 
-export interface PanelRegistration { value: unknown; }
+export interface PanelRegistration {
+  value: unknown;
+}
 export const registeredCaches = new Map<string, PanelRegistration>();
 export const registeredStores = new Map<string, PanelRegistration>();
 export const registeredApps = new Map<string, PanelRegistration>();
@@ -51,13 +50,21 @@ export const finalizationRegistry: FinalizationRegistry<string> | null =
       })
     : null;
 
-export function isSSRContext(): boolean { return !isGlobalDiagnosticsAllowed(); }
+export function isSSRContext(): boolean {
+  return !isGlobalDiagnosticsAllowed();
+}
 
 export function isTrackingEnabled(): boolean {
   if (isSSRContext()) return false;
   const g = globalThis as Record<string, unknown>;
   if (g.__ZENITH_DEVTOOLS__ === false) return false;
-  if (g.__ZENITH_DEV__ === false && g.__ZENITH_DEVTOOLS__ !== true && !currentConfig.enabled) {
+  // #57: the dev flag as `globalThis.__ZENITH_DEV__` (not via the `g`
+  // alias) so the production build's esbuild `define` strips it.
+  if (
+    globalThis.__ZENITH_DEV__ === false &&
+    g.__ZENITH_DEVTOOLS__ !== true &&
+    !currentConfig.enabled
+  ) {
     return false;
   }
   return currentConfig.enabled;

@@ -11,6 +11,8 @@ export type {
 /** @public */
 export { CodemodError } from './errors';
 /** @public */
+export { DEFAULTS } from './types';
+/** @public */
 export { TRANSFORMS, transformById } from './registry';
 /** @public */
 export { transformText, runCodemods, resolveTransforms } from './runner';

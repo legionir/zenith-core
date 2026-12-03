@@ -5,7 +5,6 @@
 
 import type { Cleanup } from '@zenith/shared';
 
-
 /** Read-only heterogeneous inspection view; it is not a writable Signal<unknown>. @public */
 export interface UntypedSignal<T = unknown> {
   get(): T;

@@ -1,7 +1,9 @@
 import type { CsvExportOptions, DataTableApi } from './types';
 import { getNestedValue, downloadFile } from './values';
 /** Export from live owner views; construction does not read them. @internal */
-export function createTableExports<T>(input: Pick<DataTableApi<T>, 'visibleColumns' | 'selectedRowData' | 'filteredData'>) {
+export function createTableExports<T>(
+  input: Pick<DataTableApi<T>, 'visibleColumns' | 'selectedRowData' | 'filteredData'>,
+) {
   const { visibleColumns, selectedRowData, filteredData } = input;
   function exportCsv(csvOptions: CsvExportOptions = {}): string {
     const {

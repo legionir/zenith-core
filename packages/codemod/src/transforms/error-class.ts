@@ -53,7 +53,7 @@ export const errorClass: Transform = {
           );
         } else {
           const message = args[0]!.getText(source);
-          let cause = '';
+          let causeValue = '';
           if (args.length === 2) {
             const second = args[1]!;
             const causeProp =
@@ -66,7 +66,7 @@ export const errorClass: Transform = {
               ts.isIdentifier(causeProp.name) &&
               causeProp.name.text === 'cause'
             ) {
-              cause = `, cause: ${causeProp.initializer.getText(source)}`;
+              causeValue = causeProp.initializer.getText(source);
             } else {
               manuals.push(
                 manual(
@@ -79,10 +79,23 @@ export const errorClass: Transform = {
               );
             }
           }
+          // Emit the object literal expanded (one property per line): the
+          // single-line form always exceeds prettier's print width (the
+          // TODO comment alone is long), so the committed fixtures — and
+          // any prettier-clean consumer file — use the expanded form.
+          const stmtStart = node.getStart(source);
+          const lineStart = text.lastIndexOf('\n', stmtStart - 1) + 1;
+          const indent = /^[\t ]*/.exec(text.slice(lineStart, stmtStart))?.[0] ?? '';
+          const props = [
+            `code: '' /* TODO(codemod): set a real ZEN-xxxx code */`,
+            `category: 'Internal'`,
+            `message: ${message}`,
+          ];
+          if (causeValue) props.push(`cause: ${causeValue}`);
           edits.push({
             start,
             end: node.expression.end,
-            text: `new ZenithError({ code: '' /* TODO(codemod): set a real ZEN-xxxx code */, category: 'Internal', message: ${message}${cause} })`,
+            text: `new ZenithError({\n${indent}  ${props.join(`,\n${indent}  `)},\n${indent}})`,
           });
           manuals.push(
             manual(
@@ -90,7 +103,7 @@ export const errorClass: Transform = {
               source,
               start,
               'error-class',
-              'Pick a real `ZEN-xxxx` code for this `ZenithError` (placeholder `code: \'\'`).',
+              "Pick a real `ZEN-xxxx` code for this `ZenithError` (placeholder `code: ''`).",
             ),
           );
           needsImport = true;

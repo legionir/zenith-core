@@ -5,7 +5,6 @@
 
 import { s, defineOptions } from '@zenith/schema';
 
-
 /** @public */
 export const DEVTOOLS_HOOK_VERSION = '1.5.0';
 

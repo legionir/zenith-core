@@ -5,7 +5,15 @@
 //     موقت — باید با کد خروج غیرصفر رد شود و هیچ فایل بیرون cwd نوشته نشود.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
 import { build } from 'esbuild';
-import { mkdtempSync, mkdirSync, rmSync, existsSync, readdirSync, readFileSync } from 'node:fs';
+import {
+  mkdtempSync,
+  mkdirSync,
+  rmSync,
+  existsSync,
+  readdirSync,
+  readFileSync,
+  symlinkSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, dirname } from 'node:path';
 import { execFileSync } from 'node:child_process';
@@ -81,8 +89,13 @@ describe('zenith create CLI integration (#7)', () => {
       platform: 'node',
       target: 'node18',
       // commander (CJS) uses require() internally; ESM output needs a real require.
+      // Bundled CJS (typescript) also reads __filename/__dirname at load
+      // (isFileSystemCaseSensitive); ESM output defines neither, so the
+      // bundle crashed before main ran. The real build externalizes
+      // typescript (peerDep) instead; this harness bundles it, so define
+      // the CJS globals from import.meta.url like a Node ESM wrapper.
       banner: {
-        js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url);",
+        js: "import { createRequire as __cr } from 'node:module'; const require = __cr(import.meta.url); import { fileURLToPath as __zenithFileURLToPath } from 'node:url'; import { dirname as __zenithDirname } from 'node:path'; const __filename = __zenithFileURLToPath(import.meta.url); const __dirname = __zenithDirname(__filename);",
       },
       plugins: [
         {
@@ -101,6 +114,17 @@ describe('zenith create CLI integration (#7)', () => {
         },
       ],
     });
+    // The bundled CLI resolves template files from `<bundle-dir>/../templates`
+    // (the installed @zenith/templates layout: dist/../templates). The
+    // single-file harness bundle has no such sibling, so reproduce the
+    // layout by linking the repo's template sources next to the bundle;
+    // otherwise getTemplateManifest finds no package.json and create fails
+    // parsing `undefined` as JSON.
+    symlinkSync(
+      join(ROOT, 'packages', 'templates', 'templates'),
+      join(sandbox, 'templates'),
+      'dir',
+    );
   });
 
   afterAll(() => {
@@ -115,8 +139,12 @@ describe('zenith create CLI integration (#7)', () => {
         stdio: 'pipe',
       });
       return { code: 0, out };
-    } catch (e: any) {
-      return { code: e.status as number, out: String(e.stdout ?? '') + String(e.stderr ?? '') };
+    } catch (e) {
+      const err = e as { status?: number; stdout?: unknown; stderr?: unknown };
+      return {
+        code: err.status as number,
+        out: String(err.stdout ?? '') + String(err.stderr ?? ''),
+      };
     }
   }
 

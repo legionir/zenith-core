@@ -6,7 +6,10 @@ import { compileNode } from './walk';
 import { analyzeTemplateTypes } from './template-typecheck';
 
 /** Compile source in one isolated session; returned code preserves the renderer ABI. @public */
-export async function compileTemplate(html: string, options: CompilerOptions = {}): Promise<CompiledTemplate> {
+export async function compileTemplate(
+  html: string,
+  options: CompilerOptions = {},
+): Promise<CompiledTemplate> {
   const parser = createParser();
   const doc = await parser(html);
   const root = doc.body;
@@ -39,7 +42,16 @@ export async function compileTemplate(html: string, options: CompilerOptions = {
   // (parity با مسیر runtime zen-model که Cleanup برمی‌گرداند).
   codeLines.push('  const __disposers = [];');
 
-  const session: CompileSession = { options, codeLines, allExprs, runtimeDirectives, warnings, elementCount: 0, effectCount: 0, varCounter: 0 };
+  const session: CompileSession = {
+    options,
+    codeLines,
+    allExprs,
+    runtimeDirectives,
+    warnings,
+    elementCount: 0,
+    effectCount: 0,
+    varCounter: 0,
+  };
 
   // Compile فرزندان root.
   for (const child of Array.from(root.childNodes)) {

@@ -131,7 +131,7 @@ export function registerActions(this: CrudScope): void {
 
 /** Private engine helper. @internal */
 export function guardAction(this: CrudScope, fn: ActionFn, permission?: string): ActionFn {
-  return ((ctx: ActionContext) => {
+  return (ctx: ActionContext) => {
     const event = ctx?.event;
     if (event && typeof event === 'object') {
       if ((event as Event & { __crudHandled?: boolean }).__crudHandled) return;
@@ -157,5 +157,5 @@ export function guardAction(this: CrudScope, fn: ActionFn, permission?: string):
         `[CrudEngine] Action handler failed: ${e instanceof Error ? e.message : String(e)}`,
       );
     }
-  });
+  };
 }

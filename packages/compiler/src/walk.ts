@@ -1,11 +1,19 @@
 import { logger } from '@zenith/logger';
 import type { CompileSession } from './session';
-import { STRUCTURAL_DIRECTIVES, STRUCTURAL_CONFLICT_MATRIX, COMPILABLE_DIRECTIVES, RUNTIME_DIRECTIVES } from './directives';
+import {
+  STRUCTURAL_DIRECTIVES,
+  STRUCTURAL_CONFLICT_MATRIX,
+  COMPILABLE_DIRECTIVES,
+  RUNTIME_DIRECTIVES,
+} from './directives';
 import { emitDirective } from './emit-directive';
 import { preserveDirectiveForRuntime } from './fallback';
 import { analyzeElement } from './analyze-element';
 /** Depth-first source walk owns variable numbering and fallback decisions. @internal */
-export function compileNode(node: Node, input: { session: CompileSession; parentVar: string; path: string }): void {
+export function compileNode(
+  node: Node,
+  input: { session: CompileSession; parentVar: string; path: string },
+): void {
   const { session, parentVar, path } = input;
   const { codeLines, warnings, options } = session;
   if (node.nodeType !== 1) {
@@ -42,6 +50,8 @@ export function compileNode(node: Node, input: { session: CompileSession; parent
   // بررسی zen-for — در صورت وجود، الگوریتم پردازش directiveها و فرزندان تغییر می‌کند.
   const hasFor = info.directives.some((d) => d.name === 'zen-for');
 
+  // BUG-06: تداخل zen-for با zen-else-if/zen-else — اولویت directiveهای ساختاری
+  // با STRUCTURAL_CONFLICT_MATRIX بررسی و هشدار داده می‌شود.
   // BUG-COMP-01 FIX (v1.3.0): بررسی جامع تداخل directiveهای ساختاری.
   // از ماتریس STRUCTURAL_CONFLICT_MATRIX استفاده می‌کند تا هر جفت
   // directive ناسازگار روی یک المنت را تشخیص دهد.
@@ -80,7 +90,13 @@ export function compileNode(node: Node, input: { session: CompileSession; parent
     }
 
     // ابتدا تلاش کن directive را compile کن
-    const compiled = emitDirective(dir, { session, varName, parentVar, allDirectives: info.directives, el });
+    const compiled = emitDirective(dir, {
+      session,
+      varName,
+      parentVar,
+      allDirectives: info.directives,
+      el,
+    });
 
     if (!compiled) {
       // BUG-COMP-07 FIX: بهبود مدیریت fallback زمانی که compileCompilableDirective

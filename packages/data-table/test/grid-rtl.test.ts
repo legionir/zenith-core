@@ -31,7 +31,9 @@ function mount(dir?: 'rtl' | 'ltr', inherit?: 'rtl' | 'ltr') {
   document.body.appendChild(host);
   const dispose = table.renderAriaGrid(container);
   const cells = () =>
-    Array.from(container.querySelectorAll('[role="columnheader"], [role="gridcell"]')) as HTMLElement[];
+    Array.from(
+      container.querySelectorAll('[role="columnheader"], [role="gridcell"]'),
+    ) as HTMLElement[];
   return { container, cells, dispose };
 }
 

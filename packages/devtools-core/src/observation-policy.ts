@@ -7,6 +7,10 @@ export function isGlobalDiagnosticsAllowed(): boolean {
     if (!isGlobalObservationEnabled()) return false;
     if (Reflect.get(globalThis, '__ZENITH_SSR__') === true) return false;
     const document: unknown = Reflect.get(globalThis, 'document');
-    return !document || (typeof document !== 'object' && typeof document !== 'function') || Reflect.get(document, '__zenithSSR__') !== true;
+    return (
+      !document ||
+      (typeof document !== 'object' && typeof document !== 'function') ||
+      Reflect.get(document, '__zenithSSR__') !== true
+    );
   });
 }

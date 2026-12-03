@@ -71,8 +71,4 @@ export {
   registerApp,
   getRegisteredApps,
 } from './core-panels';
-export {
-  installDevtoolsCore,
-  registerCache,
-  registerStore,
-} from './core-install';
+export { installDevtoolsCore, registerCache, registerStore } from './core-install';

@@ -7,7 +7,6 @@ import { logger } from '@zenith/logger';
 import { registerComponent } from './registry';
 import { escapeHTML, loadComponent } from './async-loader';
 
-
 /**
  * Signature of the walker-supplied `processChildren` callback. Mirrors the
  * shape used by `processComponent` in `./processor.ts`.

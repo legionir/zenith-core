@@ -5,12 +5,7 @@
 // walker/hydrate/context/auth-api، `Zen`) قابل نگاشت مطمئن نیستند ⇒ در import
 // باقی می‌مانند + manual.
 import ts from 'typescript';
-import {
-  ensureNamedImports,
-  manual,
-  removeSpecifiers,
-  type TextEdit,
-} from '../edits';
+import { ensureNamedImports, manual, removeSpecifiers, type TextEdit } from '../edits';
 import type { ManualItem } from '../types';
 import type { Transform, TransformContext } from '../transform';
 
@@ -86,11 +81,11 @@ const ORIGINS: Readonly<Record<string, string>> = {
   assertCompatible: '@zenith/runtime-core',
   hydrate: '@zenith/runtime-core',
   startFromSSR: '@zenith/runtime-core',
-  createFocusTrap: '@zenith/runtime-core',
-  createRovingTabindex: '@zenith/runtime-core',
-  lockScroll: '@zenith/runtime-core',
+  createFocusTrap: '@zenith/a11y',
+  createRovingTabindex: '@zenith/a11y',
+  lockScroll: '@zenith/a11y',
   useId: '@zenith/runtime-core',
-  computePosition: '@zenith/runtime-core',
+  computePosition: '@zenith/ui/position',
   appOptions: '@zenith/runtime-core',
   APP_OPTIONS_DEFAULTS: '@zenith/runtime-core',
   appOptionsSchema: '@zenith/runtime-core',
@@ -194,7 +189,9 @@ export const runtimeImports: Transform = {
       byModule.set(origin, list);
     }
 
-    for (const [origin, names] of [...byModule.entries()].sort((a, b) => a[0].localeCompare(b[0]))) {
+    for (const [origin, names] of [...byModule.entries()].sort((a, b) =>
+      a[0].localeCompare(b[0]),
+    )) {
       edits.push(...ensureNamedImports(source, text, origin, names));
     }
     return { edits, manual: manuals, changes: [...changes] };

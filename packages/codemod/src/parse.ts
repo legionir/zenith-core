@@ -18,10 +18,7 @@ export interface ParsedFile {
  *
  * @public
  */
-export function parseSource(
-  text: string,
-  filename: string,
-): ParsedFile | null {
+export function parseSource(text: string, filename: string): ParsedFile | null {
   const scriptKind = filename.endsWith('.tsx')
     ? ts.ScriptKind.TSX
     : filename.endsWith('.jsx')

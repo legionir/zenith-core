@@ -17,7 +17,12 @@ export {
   registerInvalidateHook,
 } from './fetcher';
 /** @public */
-export type { FetchCacheReadOptions, FetchCacheWriteOptions, ProcessFetchWithCacheOptions, FetchState } from './fetcher';
+export type {
+  FetchCacheReadOptions,
+  FetchCacheWriteOptions,
+  ProcessFetchWithCacheOptions,
+  FetchState,
+} from './fetcher';
 
 /** @public */
 export {

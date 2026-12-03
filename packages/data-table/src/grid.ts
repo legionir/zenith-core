@@ -2,7 +2,10 @@ import type { DataTableApi } from './types';
 import type { TableVirtualConfig } from './virtual-window';
 import { getNestedValue } from './values';
 /** Rendering snapshots are read at invocation, not engine construction. @internal */
-export type TableGridInput<T extends object> = Pick<DataTableApi<T>, 'visibleColumns' | 'virtualWindow' | 'pageData' | 'sortState' | 'totalRows' | 'isRowSelected'> & { virtualCfg: TableVirtualConfig; rowKey: string; };
+export type TableGridInput<T extends object> = Pick<
+  DataTableApi<T>,
+  'visibleColumns' | 'virtualWindow' | 'pageData' | 'sortState' | 'totalRows' | 'isRowSelected'
+> & { virtualCfg: TableVirtualConfig; rowKey: string };
 /** #100: APG grid pattern — horizontal arrows follow the effective direction
  * (explicit dir → inherited dir → computed style, same resolution as
  * virtual-list/a11y; steps match `resolveHorizontalStep` in @zenith/i18n,
@@ -15,8 +18,20 @@ function gridRtl(container: HTMLElement): boolean {
   return container.ownerDocument.defaultView?.getComputedStyle(container).direction === 'rtl';
 }
 /** Attach one keyboard listener and retain native cleanup/DOM order. @internal */
-export function renderTableGrid<T extends object>(container: HTMLElement, input: TableGridInput<T>): () => void {
-  const { visibleColumns, virtualCfg, virtualWindow, pageData, sortState, totalRows, rowKey, isRowSelected } = input;
+export function renderTableGrid<T extends object>(
+  container: HTMLElement,
+  input: TableGridInput<T>,
+): () => void {
+  const {
+    visibleColumns,
+    virtualCfg,
+    virtualWindow,
+    pageData,
+    sortState,
+    totalRows,
+    rowKey,
+    isRowSelected,
+  } = input;
   const cols = visibleColumns.get();
   const win = virtualCfg.enabled ? virtualWindow.get() : null;
   const rows = win ? win.visibleRows : pageData.get();

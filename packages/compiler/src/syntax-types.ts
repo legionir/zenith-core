@@ -1,5 +1,9 @@
 /** Private analyzed HTML directive operands. @internal */
-export interface DirectiveInfo { name: string; value: string; raw: string; }
+export interface DirectiveInfo {
+  name: string;
+  value: string;
+  raw: string;
+}
 /** @internal */
 export interface ElementInfo {
   /** tagName. */
