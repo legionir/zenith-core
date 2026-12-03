@@ -2,7 +2,9 @@ import { _getMutableContext } from './context';
 import { _getStateRuntime } from './runtime-state';
 import type { InspectedSignal, SignalInfo, StateChange } from './registry-types';
 
-export interface LegacyListener { callback: ((change: StateChange) => void) | null; }
+export interface LegacyListener {
+  callback: ((change: StateChange) => void) | null;
+}
 /** A context-owned record set; Signal identity and sequence allocation stay shared. */
 export interface LegacyRegistryRuntime {
   signalToId: WeakMap<InspectedSignal, number>;
@@ -42,12 +44,20 @@ export function _getLegacyRegistryRuntime(): LegacyRegistryRuntime {
   let registry = runtime.registries.get(context);
   if (registry) return registry;
   registry = {
-    signalToId: new WeakMap(), idToInfo: new Map(), timeline: [], listeners: new Set(),
-    finalizer: null, lastCleanupTime: 0, generation: 0, closed: false,
+    signalToId: new WeakMap(),
+    idToInfo: new Map(),
+    timeline: [],
+    listeners: new Set(),
+    finalizer: null,
+    lastCleanupTime: 0,
+    generation: 0,
+    closed: false,
   };
   const ownedRegistry = registry;
   if (typeof FinalizationRegistry !== 'undefined') {
-    registry.finalizer = new FinalizationRegistry<number>(id => { ownedRegistry.idToInfo.delete(id); });
+    registry.finalizer = new FinalizationRegistry<number>((id) => {
+      ownedRegistry.idToInfo.delete(id);
+    });
   }
   runtime.registries.set(context, registry);
   try {

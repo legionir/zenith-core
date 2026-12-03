@@ -3,7 +3,6 @@
 // سریالایز state و helperهای hydration — استخراج مکانیکی از render.ts،
 // بدون تغییر رفتار (#40).
 
-
 /**
  * Serialize state for server-to-client transfer.
  * Strips functions and other non-serializable values.
@@ -17,6 +16,9 @@ export function serializeState(state: Record<string, unknown>): string {
 
 /**
  * Inject serialized state into HTML output.
+ *
+ * BUG-8: state در script جداگانه (zenith-state) و جدا از placeholderهای head
+ * emit می‌شود؛ دیگر با head chunk overwrite نمی‌گردد.
  */
 export function injectState(html: string, state: string): string {
   const script = `<script id="zenith-state" type="application/json">${state}</script>`;

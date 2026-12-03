@@ -28,7 +28,10 @@ export function sanitizeHTML(dirty: string): string {
 /** @public */
 export function sanitizeHTMLInDocument(dirty: string, document: Document): string {
   if (!dirty || typeof dirty !== 'string') return '';
-  const root = document.createElement('div'); root.innerHTML = dirty; cleanNode(root); return root.innerHTML;
+  const root = document.createElement('div');
+  root.innerHTML = dirty;
+  cleanNode(root);
+  return root.innerHTML;
 }
 
 /** @public */
@@ -43,6 +46,8 @@ export interface SanitizeOptions {
 
 /** @public */
 export function sanitizeHTMLWithOptions(dirty: string, options: SanitizeOptions = {}): string {
+  // BUG-SEC-03: اصلاح sanitizeHTMLWithOptions — ورودی خالی یا غیررشته‌ای امن
+  // برمی‌گردد و policy (تگ‌ها و attributeهای مجاز) پیش از خروجی اعمال می‌شود.
   if (!dirty || typeof dirty !== 'string') return '';
 
   // BUG-SEC-02 FIX: SSR fallback - try DOMParser first

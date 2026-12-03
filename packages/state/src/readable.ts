@@ -53,7 +53,9 @@ export function isReadable(value: unknown): value is Readable<unknown> {
 }
 
 /** A setter was observed, but its accepted domain is not known. @public */
-export interface WritableCapability { set(value: never): unknown; }
+export interface WritableCapability {
+  set(value: never): unknown;
+}
 
 /**
  * Detect setter capability only, without inventing a getter or a writable

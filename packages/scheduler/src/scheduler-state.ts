@@ -7,7 +7,6 @@ import { AGING_THRESHOLD, PRIORITY_AGING_RATE, type Priority } from './scheduler
 import type { SchedulerAdapter, SchedulerHooks } from './scheduler-adapter';
 import { emitError } from '@zenith/errors';
 
-
 /**
  * یک Task در صف Scheduler.
  */

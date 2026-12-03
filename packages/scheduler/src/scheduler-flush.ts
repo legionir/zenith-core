@@ -8,7 +8,6 @@ import { normalizePriority, MAX_FLUSH_ITERATIONS, type PriorityInput } from './s
 import { _customAdapter } from './scheduler-adapter';
 import { _sched, queue, afterFlushCallbacks, getEffectivePriority } from './scheduler-state';
 
-
 /**
  * اجرای تمام Taskهای موجود در صف.
  */
@@ -106,9 +105,8 @@ export function flushQueue(): void {
       }
     }
 
-    if (hitMaxIterations) {
-      // Queue already cleared above
-    } else {
+    if (!hitMaxIterations) {
+      // Queue already cleared above when the iteration cap was hit.
       queue.clear();
     }
   }

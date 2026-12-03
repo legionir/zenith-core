@@ -22,7 +22,6 @@
 // نکته: این کد نباید از `window` یا `document` استفاده کند — از `self` استفاده
 // می‌کنیم که در SW context به‌عنوان global scope در دسترس است.
 
-
 export { cacheStrategyOptionsSchema, type CacheStrategyOptions } from './strategy-options';
 
 /** @public */

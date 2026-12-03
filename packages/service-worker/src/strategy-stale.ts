@@ -4,9 +4,12 @@
 // بدون تغییر رفتار (#40).
 
 import { deprecate } from '@zenith/errors';
-import { resolveStrategyOptions, legacyStrategyOptions, type CacheStrategyOptions } from './strategy-options';
+import {
+  resolveStrategyOptions,
+  legacyStrategyOptions,
+  type CacheStrategyOptions,
+} from './strategy-options';
 import { getCaches, offlineResponse } from './strategy-types';
-
 
 /**
  * FEATURE (v0.4.0): استراتژی Stale-While-Revalidate.
@@ -24,12 +27,25 @@ import { getCaches, offlineResponse } from './strategy-types';
  * @param cacheName نام cache.
  */
 /** @public */
-export function staleWhileRevalidate(request: Request, options: CacheStrategyOptions): Promise<Response>;
+export function staleWhileRevalidate(
+  request: Request,
+  options: CacheStrategyOptions,
+): Promise<Response>;
 /** @public @deprecated Use staleWhileRevalidate(request, { cacheName }). */
 export function staleWhileRevalidate(request: Request, cacheName: string): Promise<Response>;
-export async function staleWhileRevalidate(request: Request, options: CacheStrategyOptions | string): Promise<Response> {
-  if (typeof options === 'string') deprecate('ZEN-DEPR-083', 'staleWhileRevalidate(request, cacheName)', 'staleWhileRevalidate(request, { cacheName })');
-  const { cacheName } = resolveStrategyOptions(typeof options === 'string' ? legacyStrategyOptions({ cacheName: options }) : options);
+export async function staleWhileRevalidate(
+  request: Request,
+  options: CacheStrategyOptions | string,
+): Promise<Response> {
+  if (typeof options === 'string')
+    deprecate(
+      'ZEN-DEPR-083',
+      'staleWhileRevalidate(request, cacheName)',
+      'staleWhileRevalidate(request, { cacheName })',
+    );
+  const { cacheName } = resolveStrategyOptions(
+    typeof options === 'string' ? legacyStrategyOptions({ cacheName: options }) : options,
+  );
   // SECURITY (v0.5.0): POST guard — جلوگیری از بازگشتِ cache GET برای درخواست POST.
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return fetch(request);

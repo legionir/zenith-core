@@ -1,6 +1,9 @@
 import type { Signal } from './signal';
 /** Safe heterogeneous registry view; the actual object is not wrapped. @public */
-export type InspectedSignal = Pick<Signal<unknown>, 'get' | 'peek' | 'subscriberCount' | 'removeSubscriber' | 'dispose'>;
+export type InspectedSignal = Pick<
+  Signal<unknown>,
+  'get' | 'peek' | 'subscriberCount' | 'removeSubscriber' | 'dispose'
+>;
 
 /**
  * اطلاعات یک Signal در رجیستری.
@@ -52,4 +55,3 @@ export interface StateChange {
   /** Stack trace (برای دیباگ). */
   stack?: string;
 }
-

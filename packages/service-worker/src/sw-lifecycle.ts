@@ -5,7 +5,6 @@
 
 import { logger } from '@zenith/logger';
 
-
 /** @public */
 export interface UnregisterSWOptions {
   /** #96: آیا تمام کش‌های CacheStorage همزمان با لغو ثبت پاک شوند؟ (پیش‌فرض: true) */

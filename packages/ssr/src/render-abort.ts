@@ -2,7 +2,6 @@
 //
 // خطا و abort استریم — استخراج مکانیکی از render.ts، بدون تغییر رفتار (#40).
 
-
 export function createAbortError(): Error {
   if (typeof DOMException !== 'undefined') {
     return new DOMException('SSR streaming aborted.', 'AbortError');

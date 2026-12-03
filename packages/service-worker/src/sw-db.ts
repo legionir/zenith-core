@@ -6,7 +6,6 @@
 import { SYNC_DB_NAME, SYNC_DB_VERSION, SYNC_STORE } from './sw-state';
 import type { QueuedMutation } from './sw-types';
 
-
 /**
  * FEATURE (v0.5.0): باز کردنِ IndexedDB برای صفِ background sync.
  *

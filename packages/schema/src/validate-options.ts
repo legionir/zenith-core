@@ -9,7 +9,6 @@ import type { SchemaNode } from './types';
 import { isPlainObject } from './validate-check';
 import { validate } from './validate-engine';
 
-
 // ── defineOptions ──
 
 function collectDefaults(node: SchemaNode): unknown | typeof MISSING {

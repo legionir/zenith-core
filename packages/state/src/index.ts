@@ -52,7 +52,13 @@ export {
   type AsyncSignal,
 } from './async';
 // #187 FIX: brand و type-guard برای مقادیر واکنش‌گرای قابل‌خواندن (Signal/Computed).
-export { isReadable, isWritable, ZENITH_READABLE, type Readable, type WritableCapability } from './readable';
+export {
+  isReadable,
+  isWritable,
+  ZENITH_READABLE,
+  type Readable,
+  type WritableCapability,
+} from './readable';
 // #141 / DEC-021 — «مقدار یا ظرف خواندنی» با نام قراردادی SPEC:
 //   MaybeSignal ≡ MaybeReactive در @zenith/shared (بند ۲.۱).
 //   عمداً **local alias** است نه import از shared: state یک singleton

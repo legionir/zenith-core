@@ -174,7 +174,7 @@ function fromNode(doc: JsonSchema): Schema<unknown> {
 export function fromJsonSchema(doc: JsonSchema): Schema<unknown> {
   const d = asDoc(doc);
   if (!d) {
-    throw new TypeError('[ZEN-1001] fromJsonSchema: ورودی باید یک JSON Schema object باشد.');
+    throw new TypeError('[ZEN-1001] fromJsonSchema: expected a JSON Schema object.');
   }
   return fromNode(d);
 }

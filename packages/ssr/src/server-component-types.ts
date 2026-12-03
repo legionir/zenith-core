@@ -3,7 +3,6 @@
 // تایپ ServerComponent — استخراج مکانیکی از server-component.ts،
 // بدون تغییر رفتار (#40).
 
-
 // ── TYPES ──
 
 /**

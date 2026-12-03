@@ -10,7 +10,6 @@ import type { ServerComponent } from './server-component';
 import type { SSRDOMInstance } from './dom-types';
 import type { SSRHeadInput, SSRI18nInput } from './render-serialize';
 
-
 // ── AsyncLocalStorage for thread-safe DOM isolation ──
 
 /**

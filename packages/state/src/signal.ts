@@ -31,6 +31,17 @@ import { ZENITH_READABLE } from './readable';
 import { developerError } from '@zenith/errors';
 
 /**
+ * Schedule every subscriber of a signal with its stored priority (#87: one
+ * copy shared by set() and update(), so the signal-only bundle carries the
+ * notification loop once, not twice).
+ */
+function notifySubscribers(subscribers: Set<EffectSubscriber>): void {
+  subscribers.forEach((effectFn) => {
+    scheduleEffect(effectFn, getEffectPriority(effectFn));
+  });
+}
+
+/**
  * کلاس Signal: قلب تپنده‌ی سیستم Reactivity.
  *
  * هر Signal دو مسئولیت اصلی دارد:
@@ -132,10 +143,7 @@ export class Signal<T> {
     // هر Effect را با priority ذخیره‌شده‌اش schedule می‌کنیم.
     // این اولویت توسط effect(fn, priority) تعیین می‌شود.
     // اگر Effect اولویتی نداشته باشد، 'normal' استفاده می‌شود.
-    this._subscribers.forEach((effectFn) => {
-      const priority = getEffectPriority(effectFn);
-      scheduleEffect(effectFn, priority);
-    });
+    notifySubscribers(this._subscribers);
   }
 
   /**
@@ -180,10 +188,7 @@ export class Signal<T> {
     // ── فاز ۱۰ / #147: اطلاع به SignalObserver + رجیستری میراث ──
     notifySignalChange(this, oldValue, next);
     // ── فاز ۷: Scheduler ──
-    this._subscribers.forEach((effectFn) => {
-      const priority = getEffectPriority(effectFn);
-      scheduleEffect(effectFn, priority);
-    });
+    notifySubscribers(this._subscribers);
   }
 
   /**
@@ -236,7 +241,10 @@ Reflect.set(Signal.prototype, ZENITH_READABLE, true);
  * For get-only containers use Readable<T>; computed() supplies this full view.
  * @public
  */
-export type ReadonlySignal<T> = Pick<Signal<T>, 'get' | 'peek' | 'subscriberCount' | 'removeSubscriber' | 'dispose'>;
+export type ReadonlySignal<T> = Pick<
+  Signal<T>,
+  'get' | 'peek' | 'subscriberCount' | 'removeSubscriber' | 'dispose'
+>;
 
 // FEATURE (v1.3.0): untrack() — execute a function without tracking dependencies.
 // All signal.get() calls inside fn() will NOT register subscriptions.

@@ -46,7 +46,9 @@ export interface HydrationResult {
 export function deserializeStateFromString(serialized: string): Record<string, unknown> {
   try {
     const value: unknown = JSON.parse(serialized);
-    return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+    return value && typeof value === 'object' && !Array.isArray(value)
+      ? (value as Record<string, unknown>)
+      : {};
   } catch {
     return {};
   }

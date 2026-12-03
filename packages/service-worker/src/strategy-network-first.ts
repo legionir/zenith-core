@@ -4,9 +4,12 @@
 // بدون تغییر رفتار (#40).
 
 import { deprecate } from '@zenith/errors';
-import { resolveStrategyOptions, legacyStrategyOptions, type CacheStrategyOptions } from './strategy-options';
+import {
+  resolveStrategyOptions,
+  legacyStrategyOptions,
+  type CacheStrategyOptions,
+} from './strategy-options';
 import { getCaches, offlineResponse } from './strategy-types';
-
 
 /**
  * FEATURE (v0.4.0): استراتژی Network-First.
@@ -25,10 +28,27 @@ import { getCaches, offlineResponse } from './strategy-types';
 /** @public */
 export function networkFirst(request: Request, options: CacheStrategyOptions): Promise<Response>;
 /** @public @deprecated Use networkFirst(request, { cacheName, timeout }). */
-export function networkFirst(request: Request, cacheName: string, timeout?: number): Promise<Response>;
-export async function networkFirst(request: Request, options: CacheStrategyOptions | string, legacyTimeout = 3000): Promise<Response> {
-  if (typeof options === 'string') deprecate('ZEN-DEPR-080', 'networkFirst(request, cacheName, timeout)', 'networkFirst(request, { cacheName, timeout })');
-  const { cacheName, timeout = 3000 } = resolveStrategyOptions(typeof options === 'string' ? legacyStrategyOptions({ cacheName: options, timeout: legacyTimeout }) : options);
+export function networkFirst(
+  request: Request,
+  cacheName: string,
+  timeout?: number,
+): Promise<Response>;
+export async function networkFirst(
+  request: Request,
+  options: CacheStrategyOptions | string,
+  legacyTimeout = 3000,
+): Promise<Response> {
+  if (typeof options === 'string')
+    deprecate(
+      'ZEN-DEPR-080',
+      'networkFirst(request, cacheName, timeout)',
+      'networkFirst(request, { cacheName, timeout })',
+    );
+  const { cacheName, timeout = 3000 } = resolveStrategyOptions(
+    typeof options === 'string'
+      ? legacyStrategyOptions({ cacheName: options, timeout: legacyTimeout })
+      : options,
+  );
   // SECURITY (v0.5.0): POST guard — جلوگیری از fallback به cache GET برای mutationها.
   if (request.method !== 'GET' && request.method !== 'HEAD') {
     return fetch(request);

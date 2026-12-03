@@ -1,4 +1,11 @@
-import { setOwner, getOwner, disposeOwner, createOwner, _getMutableContext, _runInEffectContext } from './context';
+import {
+  setOwner,
+  getOwner,
+  disposeOwner,
+  createOwner,
+  _getMutableContext,
+  _runInEffectContext,
+} from './context';
 
 /** Create a detached reactivity root; ambient ownership is synchronous. @public */
 export function createRoot<T>(fn: (dispose: () => void) => T): T {
@@ -8,8 +15,13 @@ export function createRoot<T>(fn: (dispose: () => void) => T): T {
     const rootOwner = createOwner(null);
     const dispose = () => disposeOwner(rootOwner);
     setOwner(rootOwner);
-    try { return fn(dispose); }
-    catch (error) { dispose(); throw error; }
-    finally { context.owner = previousOwner; }
+    try {
+      return fn(dispose);
+    } catch (error) {
+      dispose();
+      throw error;
+    } finally {
+      context.owner = previousOwner;
+    }
   });
 }

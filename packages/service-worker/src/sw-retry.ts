@@ -5,7 +5,6 @@
 import { deprecate } from '@zenith/errors';
 import type { QueuedMutation } from './sw-types';
 
-
 /**
  * FEATURE (v0.5.0): retry یک mutation از صف.
  *
@@ -43,14 +42,30 @@ export interface RetryWithBackoffOptions {
 }
 
 /** @public */
-export async function retryWithBackoff(mutation: QueuedMutation, options?: RetryWithBackoffOptions): Promise<boolean>;
+export async function retryWithBackoff(
+  mutation: QueuedMutation,
+  options?: RetryWithBackoffOptions,
+): Promise<boolean>;
 /** @public @deprecated #55 — امضای positional؛ از `retryWithBackoff(mutation, { maxRetries })` استفاده کنید (ZEN-DEPR-067، حذف در ۲.۰). */
-export async function retryWithBackoff(mutation: QueuedMutation, maxRetries?: number): Promise<boolean>;
-export async function retryWithBackoff(mutation: QueuedMutation, maxRetriesOrOptions?: number | RetryWithBackoffOptions): Promise<boolean> {
+export async function retryWithBackoff(
+  mutation: QueuedMutation,
+  maxRetries?: number,
+): Promise<boolean>;
+export async function retryWithBackoff(
+  mutation: QueuedMutation,
+  maxRetriesOrOptions?: number | RetryWithBackoffOptions,
+): Promise<boolean> {
   if (typeof maxRetriesOrOptions === 'number') {
-    deprecate('ZEN-DEPR-067', 'retryWithBackoff(mutation, maxRetries)', 'retryWithBackoff(mutation, { maxRetries })');
+    deprecate(
+      'ZEN-DEPR-067',
+      'retryWithBackoff(mutation, maxRetries)',
+      'retryWithBackoff(mutation, { maxRetries })',
+    );
   }
-  const maxRetries = typeof maxRetriesOrOptions === 'number' ? maxRetriesOrOptions : (maxRetriesOrOptions?.maxRetries ?? 3);
+  const maxRetries =
+    typeof maxRetriesOrOptions === 'number'
+      ? maxRetriesOrOptions
+      : (maxRetriesOrOptions?.maxRetries ?? 3);
   const baseDelay = 1000;
   const maxDelay = 30000;
   for (let attempt = 0; attempt <= maxRetries; attempt++) {

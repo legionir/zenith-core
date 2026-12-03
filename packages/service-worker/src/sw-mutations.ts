@@ -8,7 +8,6 @@ import { addToQueue } from './sw-db';
 import { _config, _queue } from './sw-state';
 import type { QueuedMutation } from './sw-types';
 
-
 /**
  * FEATURE (v0.4.0): هندل کردن mutation — fetch، در صورت شکست صف کن.
  *

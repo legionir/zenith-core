@@ -5,7 +5,6 @@
 
 import type { RouteMatcher, SWRuntimeConfig } from './sw-types';
 
-
 /**
  * FEATURE (v0.4.0): تطبیق یک request با route ها.
  *

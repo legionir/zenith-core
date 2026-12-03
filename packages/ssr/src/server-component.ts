@@ -33,7 +33,6 @@
 //   - Expressionهای پیچیده در propها (مثل ${a + b}) پشتیبانی نمی‌شود.
 //     فقط $key.path برای ارجاع به state پشتیبانی می‌شود.
 
-
 export type { ServerComponent } from './server-component-types';
 export * from './server-component-registry';
 export * from './server-component-render';

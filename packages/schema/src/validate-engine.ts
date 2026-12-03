@@ -9,7 +9,6 @@ import { warnReporter } from './validate-reporter';
 import type { Schema } from './s';
 import type { ResolvedValidateOptions, SafeResult, SchemaNode, ValidateOptions } from './types';
 
-
 /** نتیجهٔ داخلی: issues + مقدار (روی موفقیت همیشه مقدار محاسبه‌شده با defaults/coerce). */
 function run<T>(schema: Schema<T>, input: unknown, opts?: ValidateOptions): SafeResult<T> {
   const resolved = resolveOpts(opts);

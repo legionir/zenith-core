@@ -4,14 +4,17 @@
 // بدون تغییر رفتار (#40).
 
 import { deprecate, developerError, ErrorCode } from '@zenith/errors';
-import { resolveStrategyOptions, legacyStrategyOptions, type CacheStrategyOptions } from './strategy-options';
+import {
+  resolveStrategyOptions,
+  legacyStrategyOptions,
+  type CacheStrategyOptions,
+} from './strategy-options';
 import { cacheFirst } from './strategy-cache-first';
 import { networkFirst } from './strategy-network-first';
 import { staleWhileRevalidate } from './strategy-stale';
 import { networkOnly, cacheOnly } from './strategy-simple';
 import { cacheThenNetwork } from './strategy-cache-then-network';
 import type { CacheStrategyName } from './strategy-types';
-
 
 /**
  * FEATURE (v0.4.0): Dispatch به استراتژی با نام.
@@ -27,12 +30,35 @@ import type { CacheStrategyName } from './strategy-types';
  * @param timeout      timeout برای networkFirst.
  */
 /** @public */
-export function applyStrategy(strategyName: CacheStrategyName, request: Request, options: CacheStrategyOptions): Promise<Response>;
+export function applyStrategy(
+  strategyName: CacheStrategyName,
+  request: Request,
+  options: CacheStrategyOptions,
+): Promise<Response>;
 /** @public @deprecated Use applyStrategy(strategyName, request, { cacheName, timeout }). */
-export function applyStrategy(strategyName: CacheStrategyName, request: Request, cacheName: string, timeout?: number): Promise<Response>;
-export async function applyStrategy(strategyName: CacheStrategyName, request: Request, options: CacheStrategyOptions | string, legacyTimeout?: number): Promise<Response> {
-  if (typeof options === 'string') deprecate('ZEN-DEPR-082', 'applyStrategy(strategyName, request, cacheName, timeout)', 'applyStrategy(strategyName, request, { cacheName, timeout })');
-  const config = resolveStrategyOptions(typeof options === 'string' ? legacyStrategyOptions({ cacheName: options, timeout: legacyTimeout }) : options);
+export function applyStrategy(
+  strategyName: CacheStrategyName,
+  request: Request,
+  cacheName: string,
+  timeout?: number,
+): Promise<Response>;
+export async function applyStrategy(
+  strategyName: CacheStrategyName,
+  request: Request,
+  options: CacheStrategyOptions | string,
+  legacyTimeout?: number,
+): Promise<Response> {
+  if (typeof options === 'string')
+    deprecate(
+      'ZEN-DEPR-082',
+      'applyStrategy(strategyName, request, cacheName, timeout)',
+      'applyStrategy(strategyName, request, { cacheName, timeout })',
+    );
+  const config = resolveStrategyOptions(
+    typeof options === 'string'
+      ? legacyStrategyOptions({ cacheName: options, timeout: legacyTimeout })
+      : options,
+  );
   switch (strategyName) {
     case 'cacheFirst':
       return cacheFirst(request, config);

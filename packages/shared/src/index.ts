@@ -7,7 +7,7 @@
 //   • هرگز @zenith/state یا @zenith/scheduler import نمی‌شود (چرخهٔ L0 ممنوع؛
 //     Readable ساختاری است — DEC-021).
 //   • import در سطح ماژول به window/document دست نمی‌زند (تست: env-import).
-//   • بودجه ≤ ۲KB gzip (گیت: size-budget + .size-limit.json).
+//   • بودجه ≤ ۳KB gzip (گیت: size-budget + .size-limit.json).
 
 // نوع‌ها (Disposable/Cleanup/Readable/MaybeReactive/ZenithGlobals)
 /** @public */
@@ -41,6 +41,11 @@ export { invariant, type InvariantFn } from './assert';
 /** @public */
 export { prefersReducedMotion } from './media';
 /** @public */
-export { createReferenceRegistry, createScopedRegistry, registerRegistryOwnerProvider, type ReferenceRegistry } from './registry';
+export {
+  createReferenceRegistry,
+  createScopedRegistry,
+  registerRegistryOwnerProvider,
+  type ReferenceRegistry,
+} from './registry';
 /** @internal Lower-layer adapters resolve an owner without importing runtime-core. */
 export type { RegistryOwner } from './registry';

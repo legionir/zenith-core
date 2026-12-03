@@ -68,7 +68,7 @@ export function toDirectiveManifest(metas: readonly DirectiveMeta[]): ZenithMeta
     version: 1,
     generatedFrom: 'defineDirectiveMeta registry',
     directives: [...metas]
-      .sort((a, b) => (a.name < b.name ? -1 : a.name > b.name ? 1 : 0))
+      .sort((a, b) => (a.name < b.name ? -1 : 1))
       .map((m) => structuredCloned(m) as DirectiveMeta),
   };
 }

@@ -8,7 +8,6 @@ import { logger } from '@zenith/logger';
 import { createScopedRegistry } from '@zenith/shared';
 import type { ServerComponent } from './server-component-types';
 
-
 // ── REGISTRY ──
 
 /**
