@@ -1,3 +1,4 @@
+import { developerError } from '@zenith/errors';
 import type { Cleanup } from '@zenith/shared';
 import type { MockServer } from './index';
 import { PASSTHROUGH, raceAbort } from './http';
@@ -22,7 +23,7 @@ export async function installWorker(
   const container =
     options.serviceWorker ??
     (typeof navigator === 'undefined' ? undefined : navigator.serviceWorker);
-  if (!container) throw new Error('Service Worker is unavailable.');
+  if (!container) throw developerError('Service Worker is unavailable.');
   const timeout = options.activationTimeout ?? 5000;
   if (!Number.isFinite(timeout) || timeout <= 0 || timeout > 2_147_483_647)
     throw new TypeError('Invalid worker activation timeout.');
@@ -103,7 +104,7 @@ export async function installWorker(
     );
     check();
     worker = registration.installing ?? registration.waiting ?? registration.active ?? undefined;
-    if (!worker) throw new Error('Mock worker did not install.');
+    if (!worker) throw developerError('Mock worker did not install.');
     const selected = worker;
     await wait(
       new Promise<void>((resolve, reject) => {

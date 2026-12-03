@@ -15,7 +15,7 @@ import {
 import { isAsyncLocalStorageAvailable } from '@zenith/ssr/internal';
 import { logger } from '@zenith/logger';
 import type { App } from '@zenith/runtime-core';
-import { createReservedError } from '@zenith/errors';
+import { createReservedError, developerError } from '@zenith/errors';
 import { serveStatic, type StaticOptions } from './static';
 import { encodingFor, type Compression } from './compression';
 import { nodeHandlerOptions } from './options';
@@ -222,7 +222,7 @@ export function createNodeHandler(rawOptions: NodeHandlerOptions) {
         const load = <T>(fn: () => T | Promise<T>) =>
           untilAbort(
             Promise.resolve().then(() => {
-              if (controller.signal.aborted) throw new Error('Request aborted.');
+              if (controller.signal.aborted) throw developerError('Request aborted.');
               return fn();
             }),
             controller.signal,

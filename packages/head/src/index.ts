@@ -116,7 +116,7 @@ function attributes(values: Record<string, string> = {}): string {
 function json(value: unknown): string {
   try {
     const result = JSON.stringify(value);
-    if (!result || !value || typeof value !== 'object') throw new Error();
+    if (!result || !value || typeof value !== 'object') throw createReservedError('ZEN-1502');
     return result
       .replace(/</g, '\\u003c')
       .replace(/>/g, '\\u003e')

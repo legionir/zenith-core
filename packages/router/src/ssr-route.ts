@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import { signal } from '@zenith/state';
 import {
   ensureRouteAsyncContext,
@@ -13,7 +14,11 @@ import type { RouteState } from './route-state';
 export async function runWithRoute<T>(initialPath: string, fn: () => Promise<T> | T): Promise<T> {
   await ensureRouteAsyncContextAsync();
   const storage = getRouteAsyncLocalStorage();
-  if (!storage) throw new Error('runWithRoute requires a native Node route context.');
+  if (!storage)
+    throw developerError(
+      'runWithRoute requires a native Node route context.',
+      ErrorCode.SSR_ASYNC_LOCAL_STORAGE_UNAVAILABLE,
+    );
   const contextSignal = signal<RouteState>({ path: initialPath, params: {} });
   return storage.run({ signal: contextSignal }, async () => {
     try {
@@ -31,7 +36,11 @@ export async function runWithRoute<T>(initialPath: string, fn: () => Promise<T> 
 export function runWithRouteSync<T>(initialPath: string, fn: () => T): T {
   ensureRouteAsyncContext();
   const storage = getRouteAsyncLocalStorage();
-  if (!storage) throw new Error('Synchronous route isolation requires @zenith/router/node.');
+  if (!storage)
+    throw developerError(
+      'Synchronous route isolation requires @zenith/router/node.',
+      ErrorCode.SSR_ASYNC_LOCAL_STORAGE_UNAVAILABLE,
+    );
   const contextSignal = signal<RouteState>({ path: initialPath, params: {} });
   return storage.run({ signal: contextSignal }, () => {
     try {

@@ -1,4 +1,6 @@
 /** Environment selection and lazy per-parser import ownership. @internal */
+import { developerError, ErrorCode } from '@zenith/errors';
+
 export function createParser(): (html: string) => Document | Promise<Document> {
   if (typeof DOMParser !== 'undefined') {
     return (html: string) => new DOMParser().parseFromString(html, 'text/html');
@@ -20,8 +22,9 @@ export function createParser(): (html: string) => Document | Promise<Document> {
               null;
           })
           .catch(() => {
-            throw new Error(
+            throw developerError(
               '[Zenith Compiler] DOMParser or jsdom is required. Install jsdom: npm install jsdom',
+              ErrorCode.SSR_JSDOM_REQUIRED,
             );
           });
       }

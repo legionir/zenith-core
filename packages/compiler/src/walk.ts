@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import type { CompileSession } from './session';
 import {
@@ -116,7 +117,7 @@ export function compileNode(
           `Consider simplifying the expression or using a simpler directive variant for better performance.`;
         warnings.push(fallbackWarning);
         if (options.strict) {
-          throw new Error(fallbackWarning);
+          throw developerError(fallbackWarning, ErrorCode.COMPILE_EXPRESSION_ERROR);
         }
         if (logger.isEnabled('warn')) {
           logger.warn(fallbackWarning);
@@ -131,7 +132,7 @@ export function compileNode(
           `Check the spelling or add it to the VALID_DIRECTIVES list.`;
         warnings.push(warning);
         if (options.strict) {
-          throw new Error(warning);
+          throw developerError(warning, ErrorCode.COMPILE_UNKNOWN_DIRECTIVE);
         }
         if (logger.isEnabled('warn')) {
           logger.warn(warning);

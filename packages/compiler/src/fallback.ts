@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import type { DirectiveInfo } from './syntax-types';
 import type { CompileSession } from './session';
@@ -36,7 +37,7 @@ export function preserveDirectiveForRuntime(
     ` and will be processed by runtime walker at ${elementPath}.${hint}`;
   warnings.push(warning);
   if (options.strict) {
-    throw new Error(warning);
+    throw developerError(warning, ErrorCode.COMPILE_UNKNOWN_DIRECTIVE);
   }
   // در حالت غیر strict، warning را به stderr چاپ کن
   if (logger.isEnabled('warn')) {

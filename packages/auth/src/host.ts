@@ -1,3 +1,5 @@
+import { developerError, ErrorCode } from '@zenith/errors';
+
 export function assertAuthEndpoint(url: string): void {
   const base = typeof location !== 'undefined' ? location.href : 'http://localhost/';
   const endpoint = new URL(url, base);
@@ -7,7 +9,13 @@ export function assertAuthEndpoint(url: string): void {
     endpoint.password ||
     (typeof location !== 'undefined' && endpoint.origin !== location.origin)
   ) {
-    throw new Error('Authentication endpoint must be same-origin HTTP(S)');
+    throw developerError(
+      'Authentication endpoint must be same-origin HTTP(S)',
+      ErrorCode.INTERNAL_DEVELOPER_ERROR,
+      {
+        category: 'Security',
+      },
+    );
   }
 }
 

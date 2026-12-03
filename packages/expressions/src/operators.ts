@@ -5,6 +5,8 @@
  * No `any` escapes through the evaluator's public unknown result.
  * @internal
  */
+import { developerError, ErrorCode } from '@zenith/errors';
+
 export function binaryOperation(
   operator: string,
   operands: { left: unknown; right: unknown },
@@ -41,7 +43,10 @@ export function binaryOperation(
     case '>=':
       return left >= right;
     default:
-      throw new Error(`Unknown binary operator: '${operator}'`);
+      throw developerError(
+        `Unknown binary operator: '${operator}'`,
+        ErrorCode.EXPRESSION_UNKNOWN_OPERATOR,
+      );
   }
 }
 /** Same native-coercion boundary as binaryOperation. @internal */
@@ -50,5 +55,8 @@ export function unaryOperation(operator: string, value: any): unknown {
   if (operator === '!') return !value;
   if (operator === '-') return -value;
   if (operator === '+') return +value;
-  throw new Error(`Unknown unary operator: '${operator}'`);
+  throw developerError(
+    `Unknown unary operator: '${operator}'`,
+    ErrorCode.EXPRESSION_UNKNOWN_OPERATOR,
+  );
 }

@@ -1,3 +1,4 @@
+import { developerError, ErrorCode } from '@zenith/errors';
 import type { Walk } from './walk-types';
 import { processIfChain } from './if-chain';
 import { processNodeDirectives } from './node-directives';
@@ -249,8 +250,9 @@ function walk(
       const exportName = lazyHit.processExport ?? 'processLazyDirective';
       const fn = (module as Record<string, unknown>)[exportName];
       if (typeof fn !== 'function') {
-        throw new Error(
+        throw developerError(
           `[Zenith] Lazy directive "${lazyHit.name}" module has no "${exportName}" export.`,
+          ErrorCode.INTERNAL_DEVELOPER_ERROR,
         );
       }
       return (
