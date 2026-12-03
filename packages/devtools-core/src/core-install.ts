@@ -117,7 +117,7 @@ function installCore(opts?: DevtoolsCoreOptions): Disposable {
  */
 /** @public */
 export function registerCache(name: string, cache: unknown): Cleanup {
-  deprecate('ZEN-DEPR-042', 'registerCache (@zenith/devtools-core)', 'registerDevtoolsCache');
+  deprecate('ZEN-DEPR-042', 'registerCache()', 'registerDevtoolsCache');
   return registerDevtoolsCache(name, cache);
 }
 
@@ -128,6 +128,6 @@ export function registerCache(name: string, cache: unknown): Cleanup {
  */
 /** @public */
 export function registerStore(name: string, store: unknown): Cleanup {
-  deprecate('ZEN-DEPR-043', 'registerStore (@zenith/devtools-core)', 'registerDevtoolsStore');
+  deprecate('ZEN-DEPR-043', 'registerStore()', 'registerDevtoolsStore');
   return registerDevtoolsStore(name, store);
 }

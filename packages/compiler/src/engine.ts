@@ -85,7 +85,7 @@ export async function compileTemplate(
     if (findings.length > 0) {
       const messages = findings.map(
         (finding) =>
-          `[Zenith Compiler] ${finding.message} at line ${finding.line + 1}, column ${finding.character + 1}.`,
+          `[Zenith Compiler] ${finding.message} (line ${finding.line + 1}, col ${finding.character + 1}).`,
       );
       for (const message of messages) warnings.push(message);
       if (options.strict) {

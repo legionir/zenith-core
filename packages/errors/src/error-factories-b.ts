@@ -6,6 +6,7 @@
 
 import { ZenithError } from './error-class';
 import { ErrorCode, errorDocsUrl, type ErrorCategory } from './error-kinds';
+import { levenshteinDistance } from './levenshtein';
 
 /**
  * FEATURE (v1.0.0): خطای syntax برای expression.
@@ -184,45 +185,12 @@ export function findClosestMatch(
   const scored = normalizedCandidates
     .map(({ original, normalized: candidate }) => ({
       original,
-      distance: levenshtein(normalized, candidate),
+      distance: levenshteinDistance(normalized, candidate),
     }))
     .filter((x) => x.distance <= threshold)
     .sort((a, b) => a.distance - b.distance);
 
   return scored.length > 0 ? scored[0]!.original : null;
-}
-
-/**
- * محاسبه Levenshtein distance بین دو رشته.
- */
-function levenshtein(a: string, b: string): number {
-  if (a === b) return 0;
-  if (a.length === 0) return b.length;
-  if (b.length === 0) return a.length;
-
-  const matrix: number[][] = [];
-  for (let i = 0; i <= b.length; i++) {
-    matrix[i] = [i];
-  }
-  for (let j = 0; j <= a.length; j++) {
-    matrix[0]![j] = j;
-  }
-
-  for (let i = 1; i <= b.length; i++) {
-    for (let j = 1; j <= a.length; j++) {
-      if (b.charAt(i - 1) === a.charAt(j - 1)) {
-        matrix[i]![j] = matrix[i - 1]![j - 1]!;
-      } else {
-        matrix[i]![j] = Math.min(
-          matrix[i - 1]![j - 1]! + 1, // substitution
-          matrix[i]![j - 1]! + 1, // insertion
-          matrix[i - 1]![j]! + 1, // deletion
-        );
-      }
-    }
-  }
-
-  return matrix[b.length]![a.length]!;
 }
 
 // ─────────────────────────────────────────────────────────────

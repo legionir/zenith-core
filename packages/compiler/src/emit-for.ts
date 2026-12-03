@@ -96,21 +96,13 @@ export function emitForDirective(dir: DirectiveInfo, input: DirectiveInput): boo
     const templateInnerHTML = el.innerHTML;
     const needsInnerHTML = templateInnerHTML.length > 0;
 
-    codeLines.push(
-      `  // zen-for compiled (v0.4.0): keyed diffing; child directives via processChildren`,
-    );
-    codeLines.push(`  // FEATURE (v0.4.0): processChildren حالا یک تابع teardown برمی‌گرداند که`);
-    codeLines.push(`  // در __entry.dispose ذخیره می‌شود و هنگام removal آیتم صدا زده می‌شود`);
-    codeLines.push(`  // تا Effectهای فرزندان clone پاکسازی شوند (رفع نشت حافظه‌ی v0.3.0).`);
     codeLines.push(`  const ${ph} = document.createComment('zen-for');`);
     codeLines.push(`  ${parentVar}.appendChild(${ph});`);
-    codeLines.push(`  const ${tpl} = ${varName}; // template element (NOT appended to DOM)`);
+    codeLines.push(`  const ${tpl} = ${varName};`);
     if (needsInnerHTML) {
       codeLines.push(`  ${tpl}.innerHTML = ${JSON.stringify(templateInnerHTML)};`);
     }
-    codeLines.push(
-      `  const ${itemsMap} = new Map(); // key -> { node, itemSig, indexSig, dispose }`,
-    );
+    codeLines.push(`  const ${itemsMap} = new Map();`);
     codeLines.push(`  effect(() => {`);
     codeLines.push(`    const __list = ${listExprJs};`);
     codeLines.push(
@@ -127,16 +119,9 @@ export function emitForDirective(dir: DirectiveInfo, input: DirectiveInput): boo
     codeLines.push(`        const __clone = ${tpl}.cloneNode(true);`);
     codeLines.push(`        const __itemSig = signal(__item);`);
     codeLines.push(`        const __indexSig = signal(__i);`);
-    codeLines.push(`        // Build a local STATE (not ctx) — processChildren (walkAndBind)`);
-    codeLines.push(`        // expects a state object whose keys are signal instances.`);
-    codeLines.push(`        // Object.create(state) inherits all parent state signals via the`);
-    codeLines.push(`        // prototype chain; we then shadow with item/index signals.`);
     codeLines.push(`        const __localState = Object.create(state || null);`);
     codeLines.push(`        __localState[${JSON.stringify(itemName)}] = __itemSig;`);
     codeLines.push(`        __localState[${JSON.stringify(indexName)}] = __indexSig;`);
-    codeLines.push(`        // FEATURE (v0.4.0): processChildren یک تابع teardown برمی‌گرداند`);
-    codeLines.push(`        // که disposeِ Effectهای فرزندان clone را در __entry.dispose`);
-    codeLines.push(`        // نگه می‌دارد. هنگام removal آیتم، این تابع صدا زده می‌شود.`);
     codeLines.push(`        let __dispose = null;`);
     codeLines.push(`        if (typeof processChildren === 'function') {`);
     codeLines.push(`          try { __dispose = processChildren(__clone, __localState) || null; }`);
@@ -149,8 +134,6 @@ export function emitForDirective(dir: DirectiveInfo, input: DirectiveInput): boo
     );
     codeLines.push(`        ${itemsMap}.set(__key, __entry);`);
     codeLines.push(`      } else {`);
-    codeLines.push(`        // Update existing item's signals — inner effects that depend on`);
-    codeLines.push(`        // $item/$index re-run via the signal system.`);
     codeLines.push(`        __entry.itemSig.set(__item);`);
     codeLines.push(`        __entry.indexSig.set(__i);`);
     codeLines.push(`      }`);
@@ -161,12 +144,6 @@ export function emitForDirective(dir: DirectiveInfo, input: DirectiveInput): boo
     codeLines.push(`    }`);
     codeLines.push(`    for (const [__k, __e] of ${itemsMap}) {`);
     codeLines.push(`      if (!__usedKeys.has(__k)) {`);
-    codeLines.push(
-      `        // FEATURE (v0.4.0): dispose Effectهای فرزندان clone قبل از removeChild.`,
-    );
-    codeLines.push(`        // این نشت حافظه‌ی v0.3.0 را برطرف می‌کند — Effectهای فرزندان`);
-    codeLines.push(`        // که توسط processChildren (walkAndBind) ایجاد شده بودند، حالا`);
-    codeLines.push(`        // به‌درستی پاکسازی می‌شوند.`);
     codeLines.push(`        if (typeof __e.dispose === 'function') {`);
     codeLines.push(
       `          try { __e.dispose(); } catch (e) { diagnostics.error('[Zenith] zen-for item dispose failed.'); }`,

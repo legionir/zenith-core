@@ -3358,6 +3358,12 @@
         "deprecated": false
       },
       {
+        "name": "levenshteinDistance",
+        "kind": "function",
+        "tag": "internal",
+        "deprecated": false
+      },
+      {
         "name": "markErrorRouted",
         "kind": "function",
         "tag": "internal",

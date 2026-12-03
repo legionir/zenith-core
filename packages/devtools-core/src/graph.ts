@@ -92,6 +92,13 @@ export class RuntimeGraph {
     });
   }
 
+  /** Replace any node with this id (evicting the oldest of its type first). */
+  private replaceNode(node: GraphNode): void {
+    if (this.nodes.has(node.id)) this.removeNode(node.id);
+    this.evictIfNeeded(node.type);
+    this.nodes.set(node.id, node);
+  }
+
   /** @public */
   addSignal(id: string, options: GraphSignalOptions): void;
   /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */
@@ -101,7 +108,7 @@ export class RuntimeGraph {
     const generation = generations.get(this);
     const { name, value } = untrack(() => {
       if (typeof input === 'string') {
-        deprecate('ZEN-DEPR-101', 'addSignal(id, name, value)', 'addSignal(id, { name, value })');
+        deprecate('ZEN-DEPR-101', 'addSignal(id, ...)', 'addSignal(id, options)');
         return { name: input, value: legacyValue };
       }
       return { name: input.name, value: input.value };
@@ -113,9 +120,7 @@ export class RuntimeGraph {
       existing.value = value;
       return;
     }
-    if (existing) this.removeNode(id);
-    this.evictIfNeeded('signal');
-    this.nodes.set(id, { id, type: 'signal', label: name || id, value, createdAt: Date.now() });
+    this.replaceNode({ id, type: 'signal', label: name || id, value, createdAt: Date.now() });
   }
 
   addEffect(id: string, deps: string[] = []): void {
@@ -128,9 +133,7 @@ export class RuntimeGraph {
       existing.deps = captured;
       return;
     }
-    if (existing) this.removeNode(id);
-    this.evictIfNeeded('effect');
-    this.nodes.set(id, {
+    this.replaceNode({
       id,
       type: 'effect',
       label: id,
@@ -158,11 +161,7 @@ export class RuntimeGraph {
     const generation = generations.get(this);
     const { directiveType, elementSelector, expression } = untrack(() => {
       if (typeof input === 'string') {
-        deprecate(
-          'ZEN-DEPR-102',
-          'addDirective(id, type, selector, expression)',
-          'addDirective(id, { directiveType, elementSelector, expression })',
-        );
+        deprecate('ZEN-DEPR-102', 'addDirective(id, ...)', 'addDirective(id, options)');
         return {
           directiveType: input,
           elementSelector: legacySelector ?? '',
@@ -184,9 +183,7 @@ export class RuntimeGraph {
       existing.label = `${directiveType}${expression ? `="${expression}"` : ''}`;
       return;
     }
-    if (existing) this.removeNode(id);
-    this.evictIfNeeded('directive');
-    this.nodes.set(id, {
+    this.replaceNode({
       id,
       type: 'directive',
       label: `${directiveType}${expression ? `="${expression}"` : ''}`,
@@ -205,9 +202,7 @@ export class RuntimeGraph {
       existing.label = `<${domTag.toLowerCase()}>`;
       return;
     }
-    if (existing) this.removeNode(id);
-    this.evictIfNeeded('dom');
-    this.nodes.set(id, {
+    this.replaceNode({
       id,
       type: 'dom',
       label: `<${domTag.toLowerCase()}>`,
