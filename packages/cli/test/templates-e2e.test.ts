@@ -75,7 +75,7 @@ describe('zenith create templates (standard & --pwa), demos, and automated a11y 
     expect(pwaViteConfigTemplate()).toContain('VitePWA');
     const generatedPackage = JSON.parse(packageJsonTemplate('my-app'));
     expect(generatedPackage.name).toBe('my-app');
-    expect(generatedPackage.devDependencies.vite).toBe('^6.4.4');
+    expect(generatedPackage.devDependencies.vite).toBe('^6.4.6');
     const pluginPackage = JSON.parse(
       readFileSync(join(process.cwd(), 'packages/vite-plugin/package.json'), 'utf8'),
     );
