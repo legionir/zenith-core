@@ -76,7 +76,7 @@ npm ci && npm run build && npm run build:browser
 
 ---
 
-## 📦 پکیج‌ها (۴۵)
+## 📦 پکیج‌ها (۶۳)
 
 لایه‌ها طبق [ARCHITECTURE.md §۱](ARCHITECTURE.md). تا پیش از انتشار رسمی npm (#66) همهٔ پکیج‌ها از راه source ورک‌اسپیس و باندل‌های مرورگری در دسترس‌اند.
 
@@ -121,6 +121,9 @@ npm ci && npm run build && npm run build:browser
 | [`@zenith/devtools`](packages/devtools) | L4 | hook برای افزونهٔ مرورگر | [📄](packages/devtools/README.md) |
 | [`@zenith/service-worker`](packages/service-worker) | L4 | استراتژی‌های cache و sync آفلاین | [📄](packages/service-worker/README.md) |
 | [`@zenith/testing`](packages/testing) | L4 | ابزار تست signal/effect/directive | [📄](packages/testing/README.md) |
+| [`@zenith/adapter-edge`](packages/adapter-edge) | L4 | SSR با Fetch برای Cloudflare Workers و Deno | [📄](packages/adapter-edge/README.md) |
+| [`@zenith/adapter-node`](packages/adapter-node) | L4 | سرور HTTP نود، assetهای استاتیک امن و SSR با مالکیت درخواست | [📄](packages/adapter-node/README.md) |
+| [`@zenith/mock`](packages/mock) | L4 | موک REST و WebSocket برای تست‌های fetch و Service Worker | [📄](packages/mock/README.md) |
 | [`zenith`](packages/zenith) | L5 | پکیج چتر یکپارچه (`minimal`/`spa`/`full` + باندل مرورگر و SRI — #149) | [📄](packages/zenith/README.md) |
 | [`@zenith/compiler`](packages/compiler) | Tooling | پیش‌کامپایل قالب‌ها | [📄](packages/compiler/README.md) |
 | [`@zenith/vite-plugin`](packages/vite-plugin) | Tooling | HMR و تزریق devtools (facade روی `unplugin-zenith/vite` — #164) | [📄](packages/vite-plugin/README.md) |
@@ -130,11 +133,18 @@ npm ci && npm run build && npm run build:browser
 | [`@zenith/language-server`](packages/language-server) | Tooling | هستهٔ LSP مشترک (تحلیل دایرکتیو/سیگنال — #160) | [📄](packages/language-server/README.md) |
 | [`@zenith/templates`](packages/templates) | Tooling | قالب‌های داده‌محور پروژه و موتور scaffold (#158) | [📄](packages/templates/README.md) |
 | [`@zenith/create-zenith`](packages/create-zenith) | Tooling | scaffolder مستقل `create-zenith` (#158) | [📄](packages/create-zenith/README.md) |
+| [`@zenith/eslint-plugin`](packages/eslint-plugin) | Tooling | قوانین ESLint برای قراردادهای API عمومی Zenith | [📄](packages/eslint-plugin/README.md) |
+| [`@zenith/testing-e2e`](packages/testing-e2e) | Tooling | فیکسچرهای Playwright با آمادگی صریح، تشخیص و بررسی axe | [📄](packages/testing-e2e/README.md) |
 | [`@zenith/theme`](packages/theme) | L2 | حالت روشن/تاریک، tokenها، dir و اسکریپت no-flash (#161) | [📄](packages/theme/README.md) |
 | [`@zenith/auth-oauth`](packages/auth-oauth) | L2 | OAuth2/OIDC با PKCE، discovery، JWKS (#162) | [📄](packages/auth-oauth/README.md) |
 | [`@zenith/feature-flags`](packages/feature-flags) | L2 | پرچم‌های ویژگی واکنشی با rollout پایدار (#168) | [📄](packages/feature-flags/README.md) |
 | [`@zenith/charts`](packages/charts) | L2 | نمودار SVG (line/area/bar/pie/scatter) با جدول a11y (#169) | [📄](packages/charts/README.md) |
 | [`@zenith/icons`](packages/icons) | L2 | رجیستری آیکن SVG با sanitize و zen-icon (#170) | [📄](packages/icons/README.md) |
+| [`@zenith/a11y`](packages/a11y) | L2 | focus قابل‌دسترس، اعلامیه‌ها و primitives صفحه‌کلید | [📄](packages/a11y/README.md) |
+| [`@zenith/analytics`](packages/analytics) | L2 | آنالیتیکس با رضایت کاربر، batching محدود، redact و providerهای ایزوله | [📄](packages/analytics/README.md) |
+| [`@zenith/head`](packages/head) | L2 | مدیریت reactive سربرگ سند (head) به‌ازای هر App و درخواست | [📄](packages/head/README.md) |
+| [`@zenith/realtime`](packages/realtime) | L2 | انتقال typed با WebSocket/EventSource، صف‌های محدود و reconnect قطعی | [📄](packages/realtime/README.md) |
+| [`@zenith/ui`](packages/ui) | L2 | کنترلرهای headless UI قابل‌دسترس و پلاگین دایرکتیو | [📄](packages/ui/README.md) |
 | [`zenith-vscode`](tools/vscode-extension) | Tooling | پشتیبانی زبان VS Code | [📄](tools/vscode-extension/README.md) |
 | [`devtools-extension`](tools/devtools-extension) | Tooling | افزونهٔ مرورگر (Chrome/Firefox) | [📄](tools/devtools-extension/README.md) |
 

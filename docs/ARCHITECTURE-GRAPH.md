@@ -2,7 +2,7 @@
 
 > این فایل **خودکار** از گراف واقعی importها تولید می‌شود (dependency-cruiser).
 > ویرایش دستی بی‌فایده است: گیت CI آن را کهنه تشخیص می‌دهد.
-> مقیاس فعلی: **50 پکیج** و **194 یال** یکتا (fold‌شده در سطح پکیج).
+> مقیاس فعلی: **63 پکیج** و **278 یال** یکتا (fold‌شده در سطح پکیج).
 
 ## نمودار (Mermaid)
 
@@ -29,7 +29,9 @@ graph LR
   end
   subgraph L2["L2"]
     direction TB
+    a11y["a11y"]
     actions["actions"]
+    analytics["analytics"]
     auth["auth"]
     auth_oauth["auth-oauth"]
     charts["charts"]
@@ -40,17 +42,20 @@ graph LR
     events["events"]
     feature_flags["feature-flags"]
     form["form"]
+    head["head"]
     http["http"]
     i18n["i18n"]
     icons["icons"]
     notifications["notifications"]
     permission["permission"]
+    realtime["realtime"]
     resource["resource"]
     router["router"]
     store["store"]
     suspense["suspense"]
     theme["theme"]
     transition["transition"]
+    ui["ui"]
     virtual_list["virtual-list"]
   end
   subgraph L3["L3"]
@@ -61,8 +66,11 @@ graph LR
   end
   subgraph L4["L4"]
     direction TB
+    adapter_edge["adapter-edge"]
+    adapter_node["adapter-node"]
     crud["crud"]
     devtools["devtools"]
+    mock["mock"]
     service_worker["service-worker"]
     stateful["stateful"]
     testing["testing"]
@@ -74,16 +82,40 @@ graph LR
   subgraph TOOLING["TOOLING"]
     direction TB
     cli["cli"]
+    codemod["codemod"]
     compiler["compiler"]
+    create_zenith["create-zenith"]
+    eslint_plugin["eslint-plugin"]
     language_server["language-server"]
+    templates["templates"]
+    testing_e2e["testing-e2e"]
+    unplugin_zenith["unplugin-zenith"]
     vite_plugin["vite-plugin"]
-    vscode_extension["vscode-extension"]
   end
+  a11y --> errors
+  a11y --> expressions
+  a11y --> schema
+  a11y --> shared
+  a11y --> state
   actions --> errors
   actions --> logger
+  adapter_edge --> errors
+  adapter_edge --> logger
+  adapter_edge --> shared
+  adapter_node --> errors
+  adapter_node --> logger
+  adapter_node --> schema
+  adapter_node --> shared
+  adapter_node --> ssr
+  analytics --> errors
+  analytics --> expressions
+  analytics --> logger
+  analytics --> schema
+  analytics --> shared
   auth --> errors
   auth --> logger
   auth --> schema
+  auth --> shared
   auth --> state
   auth --> storage
   auth_oauth --> errors
@@ -94,11 +126,18 @@ graph LR
   charts --> shared
   charts --> state
   cli --> expressions
+  cli --> templates
   compiler --> dependency_graph
+  compiler --> errors
+  compiler --> expressions
+  compiler --> logger
+  compiler --> schema
   components --> cache
   components --> errors
   components --> expressions
   components --> logger
+  components --> shared
+  create_zenith --> templates
   crud --> actions
   crud --> errors
   crud --> logger
@@ -110,7 +149,10 @@ graph LR
   data --> errors
   data --> expressions
   data --> logger
+  data --> schema
   data --> state
+  data_table --> errors
+  data_table --> schema
   data_table --> state
   dependency_graph --> expressions
   devtools --> components
@@ -124,6 +166,8 @@ graph LR
   error_boundary --> errors
   error_boundary --> logger
   error_boundary --> state
+  eslint_plugin --> expressions
+  eslint_plugin --> schema
   events --> actions
   events --> error_boundary
   events --> errors
@@ -138,7 +182,13 @@ graph LR
   feature_flags --> storage
   form --> errors
   form --> logger
+  form --> schema
   form --> state
+  head --> errors
+  head --> expressions
+  head --> schema
+  head --> shared
+  head --> state
   http --> cache
   http --> errors
   http --> schema
@@ -152,24 +202,42 @@ graph LR
   icons --> security
   jalali --> errors
   jalali --> shared
+  language_server --> compiler
   logger --> errors
   logger --> shared
+  mock --> errors
+  mock --> logger
+  mock --> schema
+  mock --> shared
+  notifications --> a11y
   notifications --> errors
   notifications --> shared
   notifications --> state
   permission --> errors
   permission --> logger
   permission --> security
+  permission --> shared
   permission --> state
+  realtime --> errors
+  realtime --> expressions
+  realtime --> logger
+  realtime --> schema
+  realtime --> shared
+  realtime --> state
   resource --> cache
   resource --> errors
   resource --> expressions
   resource --> logger
+  resource --> shared
   resource --> state
+  router --> a11y
   router --> cache
+  router --> head
   router --> logger
   router --> state
+  runtime --> a11y
   runtime --> actions
+  runtime --> analytics
   runtime --> auth
   runtime --> components
   runtime --> data
@@ -178,7 +246,6 @@ graph LR
   runtime --> errors
   runtime --> events
   runtime --> expressions
-  runtime --> jalali
   runtime --> logger
   runtime --> notifications
   runtime --> resource
@@ -187,10 +254,12 @@ graph LR
   runtime --> scheduler
   runtime --> schema
   runtime --> security
+  runtime --> shared
   runtime --> state
   runtime --> storage
   runtime --> suspense
   runtime --> transition
+  runtime --> ui
   runtime_core --> errors
   runtime_core --> expressions
   runtime_core --> logger
@@ -202,16 +271,21 @@ graph LR
   scheduler --> errors
   schema --> errors
   schema --> shared
+  security --> errors
   security --> logger
+  security --> schema
   security --> shared
   service_worker --> errors
   service_worker --> logger
   service_worker --> schema
   shared --> errors
   ssr --> errors
+  ssr --> head
   ssr --> logger
   ssr --> runtime
+  ssr --> runtime_core
   ssr --> scheduler
+  ssr --> shared
   ssr --> state
   state --> errors
   state --> logger
@@ -225,27 +299,48 @@ graph LR
   storage --> logger
   storage --> shared
   store --> errors
+  store --> shared
   store --> state
   suspense --> error_boundary
   suspense --> errors
+  suspense --> schema
   suspense --> security
   suspense --> state
   testing --> errors
+  testing --> mock
   testing --> scheduler
+  testing --> schema
   testing --> state
+  testing_e2e --> errors
+  testing_e2e --> runtime_core
+  testing_e2e --> scheduler
+  testing_e2e --> schema
+  testing_e2e --> state
   theme --> errors
   theme --> schema
   theme --> state
   theme --> storage
+  transition --> a11y
   transition --> errors
   transition --> logger
-  transition --> shared
+  ui --> a11y
+  ui --> errors
+  ui --> expressions
+  ui --> jalali
+  ui --> schema
+  ui --> shared
+  ui --> state
+  ui --> transition
+  unplugin_zenith --> compiler
+  unplugin_zenith --> errors
+  unplugin_zenith --> expressions
+  unplugin_zenith --> logger
+  unplugin_zenith --> schema
   virtual_list --> errors
   virtual_list --> expressions
   virtual_list --> state
-  vite_plugin --> compiler
-  vite_plugin --> expressions
-  vite_plugin --> schema
+  vite_plugin --> unplugin_zenith
+  zenith --> a11y
   zenith --> actions
   zenith --> auth
   zenith --> cache
@@ -254,6 +349,7 @@ graph LR
   zenith --> errors
   zenith --> events
   zenith --> form
+  zenith --> head
   zenith --> http
   zenith --> i18n
   zenith --> jalali
@@ -273,6 +369,7 @@ graph LR
   zenith --> suspense
   zenith --> testing
   zenith --> transition
+  zenith --> ui
 ```
 
 ## لایه‌ها
@@ -283,9 +380,9 @@ graph LR
 | **L1** | 4 | `dependency-graph`, `devtools-core`, `expressions`, `state` |
 | **L2** | 28 | `a11y`, `actions`, `analytics`, `auth`, `auth-oauth`, `charts`, `components`, `data`, `data-table`, `error-boundary`, `events`, `feature-flags`, `form`, `head`, `http`, `i18n`, `icons`, `notifications`, `permission`, `realtime`, `resource`, `router`, `store`, `suspense`, `theme`, `transition`, `ui`, `virtual-list` |
 | **L3** | 3 | `runtime`, `runtime-core`, `ssr` |
-| **L4** | 8 | `adapter-edge`, `adapter-node`, `crud`, `devtools`, `service-worker`, `ssg`, `stateful`, `testing` |
+| **L4** | 9 | `adapter-edge`, `adapter-node`, `crud`, `devtools`, `mock`, `service-worker`, `ssg`, `stateful`, `testing` |
 | **L5** | 1 | `zenith` |
-| **TOOLING** | 13 | `cli`, `codemod`, `compiler`, `create-zenith`, `devtools-extension`, `eslint-plugin`, `language-server`, `mock`, `templates`, `testing-e2e`, `unplugin-zenith`, `vite-plugin`, `vscode-extension` |
+| **TOOLING** | 12 | `cli`, `codemod`, `compiler`, `create-zenith`, `devtools-extension`, `eslint-plugin`, `language-server`, `templates`, `testing-e2e`, `unplugin-zenith`, `vite-plugin`, `vscode-extension` |
 
 > نقشهٔ رسمی و قاعدهٔ مجاز بودن یال‌ها در [docs/ARCHITECTURE-LAYERS.md](./ARCHITECTURE-LAYERS.md) است؛ اجرای گیت با `npm run deps` انجام می‌شود و ADR آن [ADR-0005](./adr/0005-layered-monorepo.md) است.
 

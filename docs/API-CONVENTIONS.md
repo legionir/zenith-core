@@ -283,7 +283,9 @@ export const DEFAULTS = defineDefaults({ ttl: 0, maxSize: 100 });
 | `initAuth` / `initEventDelegation` / `initDevTools` | `init*` | `configureAuth`+`start` / `install` | #118 |
 | `configureX` (auth/scheduler/cache/analytics/componentCache) | `configure*` | نگه‌داشته (تنظیم گزینه، نه راه‌اندازی) — رفتار مجاز | — |
 | `setupSW` / `setupKillSwitchSW` | `setup*` | `install`/`start` | #118 |
+| `setupWorker` (mock) | `setup*` | `installWorker` (همین حالا delegate می‌کند) | #118 |
 | `loadComponent` / `loadComponents` / `loadPreloadedState` / `startFromSSR` | `load*/start*` | `install`/`hydrate` | #118 |
+| `loadQueue` (service-worker، داخلی) | helper بارگذاری صف داخلی؛ نام می‌ماند (رفتاری) | — |
 | `installPrefetch` / `installPopstateListener` / `installDOMGlobalGetters` | `install*` | سازگار با `install` — نگه‌داشته | — |
 
 ### ۶.۳ پاک‌سازی/ریست (`clearX`/`cleanupX` → `dispose()`/`resetForTesting()`)
@@ -292,6 +294,8 @@ export const DEFAULTS = defineDefaults({ ttl: 0, maxSize: 100 });
 |---|---|---|
 | `clearActions`/`clearComponents`/`clearAuth`/`clearStores`/`clearResources`/`clearPermissionManagers`/`clearServerComponents`/`clearEventModifiers`/`clearCustomDirectives`/`clearScheduler`/`clearRegistry` | روی شیء/registry: `dispose()` یا `unregisterX` | #118 |
 | `cleanupRouter`/`cleanupDevtools`/`cleanupSWListeners` | `dispose()` | #118 |
+| `cleanupDeadSignals`/`cleanupRender`/`cleanupScope` (داخلی) | helperهای پاک‌سازی داخلی؛ نام می‌ماند (رفتاری) | — |
+| `cleanupRemovedSpecifiers` (codemod، داخلی) | helper پس‌پردازش متنِ حذف specifier؛ عمومی نیست — نام می‌ماند (رفتاری) | — |
 | مسیرهای تست‌محور | `resetForTesting()` در `@zenith/testing` | #118 |
 
 ### ۶.۴ اتصال DOM: `processX` → `bindX` (نگاشت نام، بدون تغییر رفتار)
