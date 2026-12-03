@@ -219,4 +219,24 @@ describe('compileTemplate stateTypes opt-in (#111)', () => {
     expect(res.warnings.filter((w) => w.includes('ZEN-502'))).toEqual([]);
     expect(res.effectCount).toBeGreaterThan(0);
   });
+
+  it('preserves runtime-only zen-action:click for the runtime walker (#111)', async () => {
+    // zen-action is runtime-only by design (RUNTIME_DIRECTIVES, not
+    // COMPILABLE_DIRECTIVES; DIRECTIVE-PARITY.md lists it as Passthrough):
+    // even with every name declared it must NOT compile — it is preserved
+    // for the runtime walker, and strict mode rejects it.
+    const html = '<button zen-action:click="submitForm($event)">Save</button>';
+    const res = await compileTemplate(html, { stateTypes: SCHEMA });
+    expect(res.warnings.filter((w) => w.includes('ZEN-502'))).toEqual([]);
+    expect(res.runtimeDirectives).toEqual([
+      {
+        directive: 'zen-action:click',
+        value: 'submitForm($event)',
+        elementPath: 'root > button#el0',
+      },
+    ]);
+    await expect(compileTemplate(html, { stateTypes: SCHEMA, strict: true })).rejects.toThrow(
+      'zen-action:click',
+    );
+  });
 });
