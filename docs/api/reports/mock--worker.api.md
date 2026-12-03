@@ -4,6 +4,9 @@
 
 ```ts
 
+// @public
+export const MOCK_WORKER_PROTOCOL_VERSION = 2;
+
 // (No @packageDocumentation comment for this package)
 
 ```

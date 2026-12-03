@@ -24,7 +24,21 @@ import path from 'node:path';
 import url from 'node:url';
 import { createRequire } from 'node:module';
 
-const require = createRequire(import.meta.url);
+/**
+ * Lazily create a `require` for the optional `lighthouse` dependency.
+ * `import.meta.url` does not exist in the CJS bundle — the build defines
+ * `import.meta` as `undefined` there, so `createRequire(import.meta.url)`
+ * at module scope throws "Cannot read properties of undefined (reading
+ * 'url')" as soon as the entry is required. Resolve from `__filename`
+ * instead when `import.meta.url` is absent; the ESM path is unchanged.
+ */
+function getRequire(): NodeRequire {
+  try {
+    return createRequire(import.meta.url);
+  } catch {
+    return createRequire(__filename);
+  }
+}
 
 /**
  * گزینه‌های lighthouse audit.
@@ -201,7 +215,7 @@ async function runLighthouse(
 ): Promise<LighthouseRawResult> {
   let lighthouse: LighthouseRunner;
   try {
-    lighthouse = require('lighthouse').default;
+    lighthouse = getRequire()('lighthouse').default;
   } catch {
     throw new Error(
       '[Zenith Lighthouse] lighthouse is not installed. Install it with: npm install -D lighthouse',
