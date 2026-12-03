@@ -4,6 +4,8 @@
 // رفتار Vite-only (HMR/DevTools) این‌جا وجود ندارد؛ درخواست صریح آن‌ها با
 // `ZEN-2520`/`ZEN-2521` رد می‌شود (نگاه کنید به `assertPortableOptions`).
 import { zenithUnplugin } from './unplugin';
+export type { ZenithUnpluginOptions } from './shared';
+export type { CompileOptions, VitePluginCompileOptions } from './compile-types';
 
 /**
  * پلاگین Webpack زنیت (هستهٔ مشترک؛ بدون HMR/DevTools).

@@ -26,6 +26,7 @@ import {
 import { resolveUIOptions, watchUIOptions } from './options';
 import { createPortal } from './portal';
 import { createUIMotion, type UITransitionConfig } from './motion';
+export type { UITransitionConfig } from './motion';
 /** @public */
 export interface DialogConfig extends UITransitionConfig {
   modal?: boolean;

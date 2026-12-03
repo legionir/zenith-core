@@ -6,6 +6,8 @@
 import type { Plugin as RollupPlugin } from 'rollup';
 import { zenithUnplugin } from './unplugin';
 import type { ZenithUnpluginOptions } from './shared';
+export type { ZenithUnpluginOptions } from './shared';
+export type { CompileOptions, VitePluginCompileOptions } from './compile-types';
 
 /**
  * پلاگین Rollup زنیت (هستهٔ مشترک؛ بدون HMR/DevTools).

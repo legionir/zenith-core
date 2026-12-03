@@ -1,4 +1,5 @@
 import { createUIMotion, UI_MOTION_SHAPE, type UITransitionConfig } from './motion';
+export type { UITransitionConfig } from './motion';
 import type { MaybeReactive } from '@zenith/shared';
 import { signal, untrack } from '@zenith/state';
 import { useId } from '@zenith/a11y';

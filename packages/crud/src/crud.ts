@@ -51,7 +51,10 @@ import { Zen } from '@zenith/runtime';
 // @param current  داده‌های فعلی (بعد از optimistic delete).
 // @param snapshot داده‌های قبل از optimistic delete.
 // @returns داده‌های merge شده.
-function rollbackWithMerge(current: any[], snapshot: any[]): any[] {
+function rollbackWithMerge(
+  current: Array<Record<string, unknown>>,
+  snapshot: Array<Record<string, unknown>>,
+): Array<Record<string, unknown>> {
   const snapshotIds = new Set(snapshot.map((item) => item.id));
 
   // آیتم‌هایی که بین حذف و rollback اضافه شده‌اند.
@@ -84,14 +87,14 @@ function rollbackWithMerge(current: any[], snapshot: any[]): any[] {
 //   // → { user: { name: 'Ali' } }
 //   setNestedValue(obj, 'tags[0]', 'admin');
 //   // → { user: { name: 'Ali' }, tags: ['admin'] }
-function setNestedValue(obj: Record<string, any>, path: string, value: any): void {
+function setNestedValue(obj: Record<string, unknown>, path: string, value: unknown): void {
   const keys = path.replace(/\[(\d+)\]/g, '.$1').split('.');
   const lastKey = keys[keys.length - 1];
   // `split` always yields at least one element, so this only guards the
   // empty-path case and narrows the index type for TypeScript.
   if (lastKey === undefined) return;
 
-  let current = obj;
+  let current: Record<string, unknown> = obj;
   for (let i = 0; i < keys.length - 1; i++) {
     const key = keys[i]!;
     // در صورت نیاز، object یا array بعدی را بساز.
@@ -99,7 +102,9 @@ function setNestedValue(obj: Record<string, any>, path: string, value: any): voi
       const nextKey = keys[i + 1];
       current[key] = nextKey !== undefined && /^\d+$/.test(nextKey) ? [] : {};
     }
-    current = current[key];
+    // #38: مقدار میانی همیشه object/array ساخته‌شده توسط همین تابع یا
+    // دادهٔ فرم است؛ cast به رکورد دقیق به‌جای `any` است.
+    current = current[key] as Record<string, unknown>;
   }
   current[lastKey] = value;
 }
@@ -111,8 +116,8 @@ function setNestedValue(obj: Record<string, any>, path: string, value: any): voi
 // جمع‌آوری داده‌های فرم با پشتیبانی از nested keys.
 // قبلاً از body[key] = value استفاده می‌کردیم که keys تو در تو مثل
 // "user[0].name" را به‌درستی parse نمی‌کرد.
-function collectFormData(formEl: HTMLFormElement): Record<string, any> {
-  const data: Record<string, any> = {};
+function collectFormData(formEl: HTMLFormElement): Record<string, unknown> {
+  const data: Record<string, unknown> = {};
   const formData = new FormData(formEl);
   for (const [key, value] of formData.entries()) {
     setNestedValue(data, key, value);
@@ -252,10 +257,12 @@ Zen.action('crudDelete', async ({ element }) => {
   }
 
   // Optimistic delete با snapshot برای rollback.
-  let snapshot: any[] | null = null;
+  let snapshot: Array<Record<string, unknown>> | null = null;
   if (resource.data && Array.isArray(resource.data)) {
     snapshot = [...resource.data];
-    resource.setData((old) => (old as any[]).filter((item) => String(item.id) !== String(id)));
+    resource.setData((old) =>
+      (old as Array<Record<string, unknown>>).filter((item) => String(item.id) !== String(id)),
+    );
   }
 
   const result = await resource.delete(id);

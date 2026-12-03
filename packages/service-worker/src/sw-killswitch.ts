@@ -2,7 +2,7 @@
 //
 // kill-switch اضطراری SW — استخراج مکانیکی از sw.ts، بدون تغییر رفتار (#40).
 
-import { addSWListener } from './sw-listeners';
+import { addSWListener, type ServiceWorkerEvent } from './sw-listeners';
 
 export function setupKillSwitchSW(): void {
   if (typeof self === 'undefined') return;
@@ -17,14 +17,14 @@ export function setupKillSwitchSW(): void {
     };
   };
 
-  addSWListener('install', (event: any) => {
+  addSWListener('install', (event: ServiceWorkerEvent) => {
     const p = Promise.resolve(swSelf.skipWaiting?.());
     if (event && typeof event.waitUntil === 'function') {
       event.waitUntil(p);
     }
   });
 
-  addSWListener('activate', (event: any) => {
+  addSWListener('activate', (event: ServiceWorkerEvent) => {
     const killPromise = (async () => {
       const cacheStore = typeof caches !== 'undefined' ? caches : null;
       if (cacheStore) {

@@ -17,6 +17,7 @@ import {
 } from './internal';
 import { resolveUIOptions, watchUIOptions } from './options';
 import { createUIMotion, type UITransitionConfig } from './motion';
+export type { UITransitionConfig } from './motion';
 /** @public */
 export interface PopoverConfig extends ComputePositionOptions, UITransitionConfig {
   trigger?: HTMLElement | string;

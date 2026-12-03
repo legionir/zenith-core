@@ -15,6 +15,7 @@
 import { createReservedError, type ZenithError } from '@zenith/errors';
 import { safeValidate } from './validate';
 import type { Schema } from './s';
+export type { Schema } from './s';
 
 /**
  * گزینه‌های `parseJsonAttr` — خواندن tolerant مقدار JSON یک attribute (#120).
@@ -46,13 +47,20 @@ export interface ParseJsonAttrOptions<T> {
  * @returns مقدار parse‌شده یا `fallback`.
  * @public
  */
-export function parseJsonAttr<T>(el: Element, options: ParseJsonAttrOptions<T> & { attr: string }): T;
+export function parseJsonAttr<T>(
+  el: Element,
+  options: ParseJsonAttrOptions<T> & { attr: string },
+): T;
 /**
  * @deprecated Use parseJsonAttr(el, { attr, ...options }) (removal in 2.0).
  * @public
  */
 export function parseJsonAttr<T>(el: Element, attr: string, options: ParseJsonAttrOptions<T>): T;
-export function parseJsonAttr<T>(el: Element, attrOrOptions: string | (ParseJsonAttrOptions<T> & { attr: string }), legacyOptions?: ParseJsonAttrOptions<T>): T {
+export function parseJsonAttr<T>(
+  el: Element,
+  attrOrOptions: string | (ParseJsonAttrOptions<T> & { attr: string }),
+  legacyOptions?: ParseJsonAttrOptions<T>,
+): T {
   const attr = typeof attrOrOptions === 'string' ? attrOrOptions : attrOrOptions.attr;
   const options = typeof attrOrOptions === 'string' ? legacyOptions! : attrOrOptions;
   const raw = el.getAttribute(attr);

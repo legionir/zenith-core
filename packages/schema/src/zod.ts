@@ -6,6 +6,7 @@
 // می‌دهد. الگوی duck: DEC-021/#141 (بدون یال به بیرون L0).
 
 import type { Schema } from './s';
+export type { Schema } from './s';
 import { s } from './s';
 import type { Issue, SafeResult } from './types';
 

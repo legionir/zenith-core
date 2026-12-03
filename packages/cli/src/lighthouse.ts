@@ -23,7 +23,6 @@ import http from 'node:http';
 import path from 'node:path';
 import url from 'node:url';
 import { createRequire } from 'node:module';
-import { type ChildProcess } from 'node:child_process';
 
 const require = createRequire(import.meta.url);
 
@@ -94,12 +93,14 @@ export interface LighthouseResult {
 }
 
 /**
- * راه‌اندازی یک static server ساده برای serve کردن پوشه.
+ * #38: سرور استاتیک موقت برای audit؛ `process` همان `http.Server` است
+ * (نه ChildProcess — تایپ قبلی با cast پنهان شده بود) و تابع
+ * `Promise` برمی‌گرداند.
  */
 function startStaticServer(
   rootDir: string,
   port: number,
-): { process: ChildProcess; url: string; stop: () => void } {
+): Promise<{ process: http.Server; url: string; stop: () => void }> {
   // استفاده از node http مستقیم برای سادگی
 
   const mimeTypes: Record<string, string> = {
@@ -119,8 +120,8 @@ function startStaticServer(
     '.webmanifest': 'application/manifest+json',
   };
 
-  const server = http.createServer((req: any, res: any) => {
-    const parsedPathname = url.parse(req.url).pathname;
+  const server = http.createServer((req: http.IncomingMessage, res: http.ServerResponse) => {
+    const parsedPathname = url.parse(req.url ?? '/').pathname;
     let pathname = parsedPathname === null ? '/' : parsedPathname;
     if (pathname === '/') pathname = '/index.html';
 
@@ -148,7 +149,7 @@ function startStaticServer(
     });
   });
 
-  return new Promise((resolve) => {
+  return new Promise<{ process: http.Server; url: string; stop: () => void }>((resolve) => {
     server.listen(port, () => {
       const address = server.address();
       if (address === null || typeof address === 'string') {
@@ -163,14 +164,42 @@ function startStaticServer(
         stop: () => server.close(),
       });
     });
-  }) as any;
+  });
 }
+
+/**
+ * #38: شکل حداقلی نتیجهٔ پکیج `lighthouse` (بدون تایپ رسمی) که
+ * `runLighthouseAudit` به آن نیاز دارد — فقط `lhr.categories`/`lhr.audits`
+ * و `report`؛ به‌جای تایپ `any`، مصرف‌کننده `unknown` نمی‌بیند و
+ * دسترسی به فیلدها type-checked است.
+ */
+interface LighthouseRawResult {
+  lhr: {
+    categories: Record<
+      string,
+      { score?: number | null; auditRefs?: Array<{ id: string }> } | undefined
+    >;
+    audits: Record<
+      string,
+      { id: string; title: string; description: string; score: number | null }
+    >;
+  };
+  report?: string;
+}
+
+type LighthouseRunner = (
+  url: string,
+  flags: { onlyCategories: string[]; output: string; quiet: boolean; chromeFlags: string[] },
+) => Promise<LighthouseRawResult>;
 
 /**
  * اجرای lighthouse روی یک URL.
  */
-async function runLighthouse(url: string, options: LighthouseOptions): Promise<any> {
-  let lighthouse: any;
+async function runLighthouse(
+  url: string,
+  options: LighthouseOptions,
+): Promise<LighthouseRawResult> {
+  let lighthouse: LighthouseRunner;
   try {
     lighthouse = require('lighthouse').default;
   } catch {
@@ -185,7 +214,7 @@ async function runLighthouse(url: string, options: LighthouseOptions): Promise<a
     onlyCategories: ['pwa', 'performance', 'accessibility', 'best-practices', 'seo'],
     output: 'json',
     quiet: !options.verbose,
-    chromeFlags: chromeFlags as any,
+    chromeFlags,
   };
 
   const result = await lighthouse(url, flags);

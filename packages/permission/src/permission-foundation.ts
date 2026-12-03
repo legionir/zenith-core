@@ -16,7 +16,8 @@ export function deepFreeze<T>(obj: T): T {
   if (obj === null || typeof obj !== 'object') return obj;
   const propNames = Reflect.ownKeys(obj);
   for (const name of propNames) {
-    const value = (obj as any)[name];
+    // #38: `obj` ژنریک است؛ خواندن پراپرتی پویا با رکورد دقیق انجام می‌شود، نه `any`.
+    const value = (obj as Record<PropertyKey, unknown>)[name];
     if (
       value !== null &&
       (typeof value === 'object' || typeof value === 'function') &&
