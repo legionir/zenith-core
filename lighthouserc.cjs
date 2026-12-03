@@ -1,4 +1,3 @@
-
 /* eslint-disable @typescript-eslint/no-require-imports -- CommonJS config file (LHCI loads it with require) */
 // lighthouserc.cjs — LHCI gate for #90 (auto-discovered by `lhci autorun`).
 //

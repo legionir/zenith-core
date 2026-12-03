@@ -3,7 +3,12 @@ import { processIfChain } from './if-chain';
 import { processNodeDirectives } from './node-directives';
 import { trackDirective } from './walker-telemetry';
 import { getCustomDirectiveRegistration } from './custom-directives';
-import { getLoadedProcessor, isLazyBound, matchLazyDirective, processLazyDirective } from './directives/lazy';
+import {
+  getLoadedProcessor,
+  isLazyBound,
+  matchLazyDirective,
+  processLazyDirective,
+} from './directives/lazy';
 import type { processVirtualRepeat } from './directives/virtual-repeat';
 import type { processDatePicker } from './directives/date-picker';
 import { processFor } from './directives/for';
@@ -41,7 +46,11 @@ function walk(
       newNode: HTMLElement,
       options: { localContext: Record<string, unknown>; itemDisposes: (() => void)[] },
     ): void => {
-      processNodeDirectives(newNode, { context: options.localContext, state, disposes: options.itemDisposes });
+      processNodeDirectives(newNode, {
+        context: options.localContext,
+        state,
+        disposes: options.itemDisposes,
+      });
       for (const child of Array.from(newNode.children)) {
         walk(child, options.localContext, state, options.itemDisposes);
       }
@@ -193,6 +202,8 @@ function walk(
     return;
   }
 
+  // BUG-1: `zen-error` به processErrorBoundary dispatch می‌شود؛ پیش‌تر walker آن را
+  // import نمی‌کرد و zen-error یک attribute مرده بود.
   if (el.hasAttribute('zen-error')) {
     processErrorBoundary(
       el,
@@ -346,4 +357,6 @@ function walkChildren(
 }
 
 /** Return the same recursive traversal; no public root or new global registry. @internal */
-export function createTreeWalker(): Walk { return walk; }
+export function createTreeWalker(): Walk {
+  return walk;
+}

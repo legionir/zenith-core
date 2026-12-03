@@ -70,7 +70,9 @@ export function schemaToHtml(schema: FormSchema, formVar = '$form'): string {
     lines.push(`<div class="form-field">`);
 
     if (field.type === 'select' && field.options) {
-      lines.push(`  <label for="${fieldId}">${label}</label>\n  <select id="${fieldId}" zen-model="${modelExpr}">`);
+      lines.push(
+        `  <label for="${fieldId}">${label}</label>\n  <select id="${fieldId}" zen-model="${modelExpr}">`,
+      );
       for (const opt of field.options) {
         // FIX (v1.2.3): escape option value و label.
         lines.push(
@@ -79,9 +81,13 @@ export function schemaToHtml(schema: FormSchema, formVar = '$form'): string {
       }
       lines.push(`  </select>`);
     } else if (field.type === 'textarea') {
-      lines.push(`  <label for="${fieldId}">${label}</label>\n  <textarea id="${fieldId}" zen-model="${modelExpr}" placeholder="${placeholder}"></textarea>`);
+      lines.push(
+        `  <label for="${fieldId}">${label}</label>\n  <textarea id="${fieldId}" zen-model="${modelExpr}" placeholder="${placeholder}"></textarea>`,
+      );
     } else if (field.type === 'checkbox') {
-      lines.push(`  <label for="${fieldId}">${label}</label>\n  <input id="${fieldId}" type="checkbox" zen-model="${modelExpr}">`);
+      lines.push(
+        `  <label for="${fieldId}">${label}</label>\n  <input id="${fieldId}" type="checkbox" zen-model="${modelExpr}">`,
+      );
     } else {
       lines.push(
         `  <label for="${fieldId}">${label}</label>\n  <input id="${fieldId}" type="${field.type || 'text'}" zen-model="${modelExpr}" zen-validate="${rules}" placeholder="${placeholder}">`,

@@ -6,7 +6,6 @@
 import type { Signal } from '@zenith/state';
 import type { VirtualListController } from './virtual-list-config';
 
-
 // ── Animate Mount/Unmount ──
 // (انیمیشن mount/unmount آیتم‌ها: فقط در همین wrapper مصرف می‌شود؛
 // موتور مبنا از آن بی‌خبر است — #47.)

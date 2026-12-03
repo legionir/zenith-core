@@ -4,7 +4,9 @@ import { hydrate, startFromSSR } from '../src';
 import { resetDeprecationWarnings } from '@zenith/errors';
 import { setHostPrinter } from '@zenith/errors/internal';
 
-afterEach(() => { resetDeprecationWarnings(); });
+afterEach(() => {
+  resetDeprecationWarnings();
+});
 
 it('#56 legacy ssr hydrate bridge warns once (ZEN-DEPR-108) and keeps its result shape', async () => {
   const messages: string[] = [];

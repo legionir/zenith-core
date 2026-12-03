@@ -74,6 +74,19 @@ export interface ZenithLanguageServerOptions {
   onLog?: (message: string) => void;
 }
 
+/**
+ * #53: پیش‌فرض‌های منجمد برای `@zenith/language-server`
+ * (`ZenithLanguageServerOptions`).
+ * @default { strict: false, maxFileSizeKb: 1024 }
+ * @unit KB (maxFileSizeKb)
+ * @since 1.5.0
+ * @public
+ */
+export const DEFAULTS = /* @__PURE__ */ Object.freeze({
+  strict: false,
+  maxFileSizeKb: 1024,
+});
+
 /** One document change (full text, or a single range replacement). @public */
 export interface ZenithTextDocumentChange {
   text: string;
@@ -82,22 +95,51 @@ export interface ZenithTextDocumentChange {
 
 /** The language server handle. @public */
 export interface ZenithLanguageServer {
-  openDocument(document: { uri: LspDocumentUri; text: string; version: number; languageId?: string }): void;
-  changeDocument(uri: LspDocumentUri, options: { changes: readonly ZenithTextDocumentChange[]; version: number }): boolean;
+  openDocument(document: {
+    uri: LspDocumentUri;
+    text: string;
+    version: number;
+    languageId?: string;
+  }): void;
+  changeDocument(
+    uri: LspDocumentUri,
+    options: { changes: readonly ZenithTextDocumentChange[]; version: number },
+  ): boolean;
   /** @deprecated Use `changeDocument(uri, { changes, version })` instead. */
-  changeDocument(uri: LspDocumentUri, changes: readonly ZenithTextDocumentChange[], version: number): boolean;
+  changeDocument(
+    uri: LspDocumentUri,
+    changes: readonly ZenithTextDocumentChange[],
+    version: number,
+  ): boolean;
   closeDocument(uri: LspDocumentUri): void;
   diagnosticsFor(uri: LspDocumentUri): LspDiagnostic[];
   completionFor(uri: LspDocumentUri, position: LspPosition): LspCompletionItem[];
   hoverFor(uri: LspDocumentUri, position: LspPosition): LspHover | null;
   definitionFor(uri: LspDocumentUri, position: LspPosition): LspLocation | null;
-  referencesFor(uri: LspDocumentUri, options: { position: LspPosition; includeDeclaration?: boolean }): LspLocation[];
+  referencesFor(
+    uri: LspDocumentUri,
+    options: { position: LspPosition; includeDeclaration?: boolean },
+  ): LspLocation[];
   /** @deprecated Use `referencesFor(uri, { position, includeDeclaration })` instead. */
-  referencesFor(uri: LspDocumentUri, position: LspPosition, includeDeclaration?: boolean): LspLocation[];
-  renameFor(uri: LspDocumentUri, options: { position: LspPosition; newName: string }): { changes: Record<string, { range: LspRange; newText: string }[]> } | { error: string };
+  referencesFor(
+    uri: LspDocumentUri,
+    position: LspPosition,
+    includeDeclaration?: boolean,
+  ): LspLocation[];
+  renameFor(
+    uri: LspDocumentUri,
+    options: { position: LspPosition; newName: string },
+  ): { changes: Record<string, { range: LspRange; newText: string }[]> } | { error: string };
   /** @deprecated Use `renameFor(uri, { position, newName })` instead. */
-  renameFor(uri: LspDocumentUri, position: LspPosition, newName: string): { changes: Record<string, { range: LspRange; newText: string }[]> } | { error: string };
-  formatFor(uri: LspDocumentUri, options?: LspFormattingOptions): { range: LspRange; newText: string }[];
+  renameFor(
+    uri: LspDocumentUri,
+    position: LspPosition,
+    newName: string,
+  ): { changes: Record<string, { range: LspRange; newText: string }[]> } | { error: string };
+  formatFor(
+    uri: LspDocumentUri,
+    options?: LspFormattingOptions,
+  ): { range: LspRange; newText: string }[];
   symbolsFor(uri: LspDocumentUri): LspDocumentSymbol[];
   foldingFor(uri: LspDocumentUri): LspFoldingRange[];
   linksFor(uri: LspDocumentUri): LspDocumentLink[];
@@ -171,11 +213,16 @@ export function createZenithLanguageServer(
     const diagnostics =
       document === undefined || isTooLarge(document.text)
         ? []
-        : computeDiagnostics(document.text, uri, { strict, ...(stateTypes === undefined ? {} : { stateTypes }) });
+        : computeDiagnostics(document.text, uri, {
+            strict,
+            ...(stateTypes === undefined ? {} : { stateTypes }),
+          });
     try {
       onDiagnostics({ uri, version, diagnostics });
     } catch (error) {
-      log(`onDiagnostics failed for ${uri}: ${error instanceof Error ? error.message : String(error)}`);
+      log(
+        `onDiagnostics failed for ${uri}: ${error instanceof Error ? error.message : String(error)}`,
+      );
     }
   };
 
@@ -198,8 +245,7 @@ export function createZenithLanguageServer(
       version?: number,
     ) {
       const changes = 'changes' in changesOrOptions ? changesOrOptions.changes : changesOrOptions;
-      const resolvedVersion =
-        'changes' in changesOrOptions ? changesOrOptions.version : version!;
+      const resolvedVersion = 'changes' in changesOrOptions ? changesOrOptions.version : version!;
       const current = store.get(uri);
       if (current === undefined) return false;
       let text = current.text;
@@ -221,7 +267,9 @@ export function createZenithLanguageServer(
         try {
           onDiagnostics({ uri, diagnostics: [] });
         } catch (error) {
-          log(`onDiagnostics failed for ${uri}: ${error instanceof Error ? error.message : String(error)}`);
+          log(
+            `onDiagnostics failed for ${uri}: ${error instanceof Error ? error.message : String(error)}`,
+          );
         }
       }
     },
@@ -229,7 +277,10 @@ export function createZenithLanguageServer(
       const text = readableText(uri);
       return text === null
         ? []
-        : computeDiagnostics(text, uri, { strict, ...(stateTypes === undefined ? {} : { stateTypes }) });
+        : computeDiagnostics(text, uri, {
+            strict,
+            ...(stateTypes === undefined ? {} : { stateTypes }),
+          });
     },
     completionFor(uri, position) {
       const text = readableText(uri);
@@ -308,12 +359,23 @@ export function createZenithLanguageServer(
       }
       const method = typeof message.method === 'string' ? message.method : null;
       if (method === null) {
-        return errorResponse(null, LSP_ERROR_CODES.InvalidRequest, 'Message must carry a method string.');
+        return errorResponse(
+          null,
+          LSP_ERROR_CODES.InvalidRequest,
+          'Message must carry a method string.',
+        );
       }
-      const request: JsonRpcRequest = { jsonrpc: '2.0', id: undefined, method, params: message.params };
+      const request: JsonRpcRequest = {
+        jsonrpc: '2.0',
+        id: undefined,
+        method,
+        params: message.params,
+      };
       const rawId = message.id;
-      if (typeof rawId === 'string' || typeof rawId === 'number' || rawId === null) request.id = rawId;
-      const id = typeof request.id === 'string' || typeof request.id === 'number' ? request.id : null;
+      if (typeof rawId === 'string' || typeof rawId === 'number' || rawId === null)
+        request.id = rawId;
+      const id =
+        typeof request.id === 'string' || typeof request.id === 'number' ? request.id : null;
       const isNotification = request.id === undefined;
       if (disposed && !isNotification) {
         return errorResponse(id, LSP_ERROR_CODES.InvalidRequest, 'Server is disposed.');
@@ -363,15 +425,26 @@ export function createZenithLanguageServer(
                 }
               : null;
             if (item === null || item.uri === null || item.text === null) {
-              if (!isNotification) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'didOpen needs textDocument { uri, text, version }.');
+              if (!isNotification)
+                return errorResponse(
+                  id,
+                  LSP_ERROR_CODES.InvalidParams,
+                  'didOpen needs textDocument { uri, text, version }.',
+                );
               return null;
             }
-            server.openDocument({ uri: item.uri, text: item.text, version: item.version, languageId: item.languageId });
+            server.openDocument({
+              uri: item.uri,
+              text: item.text,
+              version: item.version,
+              languageId: item.languageId,
+            });
             return null;
           }
           case LSP_METHODS.DidChangeTextDocumentNotification: {
             const params = isRecord(request.params) ? request.params : null;
-            const textDocument = params !== null && isRecord(params.textDocument) ? params.textDocument : null;
+            const textDocument =
+              params !== null && isRecord(params.textDocument) ? params.textDocument : null;
             const document =
               textDocument === null
                 ? null
@@ -379,20 +452,34 @@ export function createZenithLanguageServer(
                     uri: asUri(textDocument.uri),
                     version: textDocument.version,
                   };
-            const rawChanges = params !== null && Array.isArray(params.contentChanges) ? params.contentChanges : null;
+            const rawChanges =
+              params !== null && Array.isArray(params.contentChanges)
+                ? params.contentChanges
+                : null;
             if (document === null || document.uri === null || rawChanges === null) {
-              if (!isNotification) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'didChange needs textDocument { uri, version } and contentChanges.');
+              if (!isNotification)
+                return errorResponse(
+                  id,
+                  LSP_ERROR_CODES.InvalidParams,
+                  'didChange needs textDocument { uri, version } and contentChanges.',
+                );
               return null;
             }
             const changes: ZenithTextDocumentChange[] = [];
             for (const raw of rawChanges) {
               if (!isRecord(raw) || typeof raw.text !== 'string') {
-                if (!isNotification) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'Each content change needs a text string.');
+                if (!isNotification)
+                  return errorResponse(
+                    id,
+                    LSP_ERROR_CODES.InvalidParams,
+                    'Each content change needs a text string.',
+                  );
                 return null;
               }
               const range = raw.range === undefined ? undefined : asRange(raw.range);
               if (raw.range !== undefined && range === null) {
-                if (!isNotification) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'Invalid change range.');
+                if (!isNotification)
+                  return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'Invalid change range.');
                 return null;
               }
               changes.push(range == null ? { text: raw.text } : { text: raw.text, range });
@@ -407,7 +494,12 @@ export function createZenithLanguageServer(
             const params = isRecord(request.params) ? request.params.textDocument : undefined;
             const uri = isRecord(params) ? asUri(params.uri) : null;
             if (uri === null) {
-              if (!isNotification) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'didClose needs textDocument { uri }.');
+              if (!isNotification)
+                return errorResponse(
+                  id,
+                  LSP_ERROR_CODES.InvalidParams,
+                  'didClose needs textDocument { uri }.',
+                );
               return null;
             }
             server.closeDocument(uri);
@@ -415,27 +507,53 @@ export function createZenithLanguageServer(
           }
           case LSP_METHODS.CompletionRequest: {
             const position = readPositionParams(request.params);
-            if (position === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'completion needs textDocument { uri } and position.');
+            if (position === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'completion needs textDocument { uri } and position.',
+              );
             return okResponse(id, server.completionFor(position.uri, position.position));
           }
           case LSP_METHODS.HoverRequest: {
             const position = readPositionParams(request.params);
-            if (position === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'hover needs textDocument { uri } and position.');
+            if (position === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'hover needs textDocument { uri } and position.',
+              );
             return okResponse(id, server.hoverFor(position.uri, position.position));
           }
           case LSP_METHODS.DefinitionRequest: {
             const position = readPositionParams(request.params);
-            if (position === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'definition needs textDocument { uri } and position.');
+            if (position === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'definition needs textDocument { uri } and position.',
+              );
             return okResponse(id, server.definitionFor(position.uri, position.position));
           }
           case LSP_METHODS.ReferencesRequest: {
             const position = readPositionParams(request.params);
-            if (position === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'references needs textDocument { uri } and position.');
+            if (position === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'references needs textDocument { uri } and position.',
+              );
             const includeDeclaration =
               isRecord(request.params) && isRecord(request.params.context)
                 ? (request.params.context as Record<string, unknown>).includeDeclaration !== false
                 : true;
-            return okResponse(id, server.referencesFor(position.uri, { position: position.position, includeDeclaration }));
+            return okResponse(
+              id,
+              server.referencesFor(position.uri, {
+                position: position.position,
+                includeDeclaration,
+              }),
+            );
           }
           case LSP_METHODS.RenameRequest: {
             const position = readPositionParams(request.params);
@@ -443,29 +561,58 @@ export function createZenithLanguageServer(
               isRecord(request.params) && typeof request.params.newName === 'string'
                 ? request.params.newName
                 : null;
-            if (position === null || newName === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'rename needs textDocument { uri }, position and newName.');
-            const outcome = server.renameFor(position.uri, { position: position.position, newName });
-            if ('error' in outcome) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, outcome.error);
+            if (position === null || newName === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'rename needs textDocument { uri }, position and newName.',
+              );
+            const outcome = server.renameFor(position.uri, {
+              position: position.position,
+              newName,
+            });
+            if ('error' in outcome)
+              return errorResponse(id, LSP_ERROR_CODES.InvalidParams, outcome.error);
             return okResponse(id, outcome);
           }
           case LSP_METHODS.FormattingRequest: {
             const params = readDocumentParams(request.params);
-            if (params === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'formatting needs textDocument { uri }.');
+            if (params === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'formatting needs textDocument { uri }.',
+              );
             return okResponse(id, server.formatFor(params.uri, undefined));
           }
           case LSP_METHODS.FoldingRangeRequest: {
             const params = readDocumentParams(request.params);
-            if (params === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'foldingRange needs textDocument { uri }.');
+            if (params === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'foldingRange needs textDocument { uri }.',
+              );
             return okResponse(id, server.foldingFor(params.uri));
           }
           case LSP_METHODS.DocumentLinkRequest: {
             const params = readDocumentParams(request.params);
-            if (params === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'documentLink needs textDocument { uri }.');
+            if (params === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'documentLink needs textDocument { uri }.',
+              );
             return okResponse(id, server.linksFor(params.uri));
           }
           case LSP_METHODS.SemanticTokensRequest: {
             const params = readDocumentParams(request.params);
-            if (params === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'semanticTokens/full needs textDocument { uri }.');
+            if (params === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'semanticTokens/full needs textDocument { uri }.',
+              );
             return okResponse(id, server.tokensFor(params.uri));
           }
           case LSP_METHODS.CodeActionRequest: {
@@ -476,17 +623,28 @@ export function createZenithLanguageServer(
               context !== null && Array.isArray(context.diagnostics)
                 ? (context.diagnostics as LspDiagnostic[])
                 : null;
-            if (document === null) return errorResponse(id, LSP_ERROR_CODES.InvalidParams, 'codeAction needs textDocument { uri } and context { diagnostics }.');
+            if (document === null)
+              return errorResponse(
+                id,
+                LSP_ERROR_CODES.InvalidParams,
+                'codeAction needs textDocument { uri } and context { diagnostics }.',
+              );
             const diagnostics = rawDiagnostics ?? server.diagnosticsFor(document.uri);
             return okResponse(id, server.actionsFor(document.uri, diagnostics));
           }
           default:
             return isNotification
               ? null
-              : errorResponse(id, LSP_ERROR_CODES.MethodNotFound, `Unknown method "${request.method}".`);
+              : errorResponse(
+                  id,
+                  LSP_ERROR_CODES.MethodNotFound,
+                  `Unknown method "${request.method}".`,
+                );
         }
       } catch (error) {
-        log(`handler failed for ${request.method}: ${error instanceof Error ? error.message : String(error)}`);
+        log(
+          `handler failed for ${request.method}: ${error instanceof Error ? error.message : String(error)}`,
+        );
         return isNotification
           ? null
           : errorResponse(id, LSP_ERROR_CODES.InternalError, 'Internal server error.');
@@ -508,7 +666,9 @@ function readDocumentParams(params: unknown): { uri: LspDocumentUri } | null {
   return uri === null ? null : { uri };
 }
 
-function readPositionParams(params: unknown): { uri: LspDocumentUri; position: LspPosition } | null {
+function readPositionParams(
+  params: unknown,
+): { uri: LspDocumentUri; position: LspPosition } | null {
   const document = readDocumentParams(params);
   if (document === null) return null;
   if (!isRecord(params)) return null;

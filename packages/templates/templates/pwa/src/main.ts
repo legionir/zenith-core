@@ -6,7 +6,8 @@ import { logger } from '@zenith/logger';
 // ── PWA: Register Service Worker ──
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => {
-    navigator.serviceWorker.register('/sw.js', { scope: '/' })
+    navigator.serviceWorker
+      .register('/sw.js', { scope: '/' })
       .then((reg) => {
         logger.debug('[Zenith PWA] Service Worker registered.', { scope: reg.scope });
 
@@ -53,9 +54,10 @@ updateOnlineStatus();
 const state = {
   count: signal(0),
   appVersion: '1.4.0',
-  isPWA: typeof window.matchMedia === 'function'
-    ? window.matchMedia('(display-mode: standalone)').matches
-    : false,
+  isPWA:
+    typeof window.matchMedia === 'function'
+      ? window.matchMedia('(display-mode: standalone)').matches
+      : false,
 };
 
 Zen.action('increment', ({ state: s }) => {

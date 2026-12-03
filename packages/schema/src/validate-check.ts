@@ -7,7 +7,6 @@ import { parseDuration } from '@zenith/shared';
 import { isDev } from './validate-reporter';
 import type { Issue, ResolvedValidateOptions, SchemaNode, ValidateOptions } from './types';
 
-
 export function resolveOpts(opts?: ValidateOptions): ResolvedValidateOptions {
   return {
     mode: opts?.mode ?? (isDev() ? 'throw' : 'warn'),
@@ -19,9 +18,7 @@ export function resolveOpts(opts?: ValidateOptions): ResolvedValidateOptions {
 }
 
 function typeOf(v: unknown): string {
-  if (v === null) return 'null';
-  if (Array.isArray(v)) return 'array';
-  return typeof v;
+  return v === null ? 'null' : Array.isArray(v) ? 'array' : typeof v;
 }
 
 function issue(
@@ -31,12 +28,13 @@ function issue(
   value: unknown,
   extra?: string,
 ): Issue {
+  const received = typeOf(value);
   return {
     path: [...path],
     code,
     expected,
-    received: typeOf(value),
-    message: extra ?? `expected ${expected}, got ${typeOf(value)}`,
+    received,
+    message: extra ?? `expected ${expected}, got ${received}`,
   };
 }
 
@@ -54,9 +52,7 @@ function coerceValue(node: SchemaNode, value: unknown): unknown {
     return Number.isNaN(n) ? value : n;
   }
   if (node.kind === 'boolean') {
-    if (text === 'true') return true;
-    if (text === 'false') return false;
-    return value;
+    return text === 'true' ? true : text === 'false' ? false : value;
   }
   if (node.kind === 'duration') {
     const d = parseDuration(text as string);
@@ -73,30 +69,19 @@ export interface Ctx {
   stop: boolean;
 }
 
-export function check(
-  node: SchemaNode,
-  options: { value: unknown; path: (string | number)[]; ctx: Ctx },
-): { ok: boolean; value: unknown };
-/** @deprecated Use `check(node, { value, path, ctx })`. */
+// `check` is an internal-only recursive hot path (not a public subpath, not
+// in the barrel): every call site already passes positional
+// `(node, value, path, ctx)`, and the options overload it used to carry had
+// zero callers — its runtime detection alone cost ~350 bytes against the 4KB
+// budget (#142), so it was removed rather than kept honest. Do not re-add
+// an options overload without callers.
+// eslint-disable-next-line zenith/options-object -- see note above
 export function check(
   node: SchemaNode,
   value: unknown,
   path: (string | number)[],
   ctx: Ctx,
-): { ok: boolean; value: unknown };
-export function check(
-  node: SchemaNode,
-  valueOrOptions: unknown,
-  path?: (string | number)[],
-  ctx?: Ctx,
 ): { ok: boolean; value: unknown } {
-  // The options form carries `value`, `path` and `ctx` together; a validated
-  // value is arbitrary data and is never expected to carry all three.
-  const isOptions = (v: unknown): v is { value: unknown; path: (string | number)[]; ctx: Ctx } =>
-    typeof v === 'object' && v !== null && 'value' in v && 'path' in v && 'ctx' in v;
-  const value = isOptions(valueOrOptions) ? valueOrOptions.value : valueOrOptions;
-  path = isOptions(valueOrOptions) ? valueOrOptions.path : path!;
-  ctx = isOptions(valueOrOptions) ? valueOrOptions.ctx : ctx!;
   const add = (i: Issue): { ok: false; value: unknown } => {
     ctx.issues.push(i);
     if (ctx.opts.abortEarly) ctx.stop = true;
@@ -237,14 +222,7 @@ export function check(
         }
         case 'enum': {
           if (node.values.some((x) => Object.is(x, v))) return { ok: true, value: v };
-          return add(
-            issue(
-              path,
-              'ZEN-1001',
-              `enum(${node.values.map((x) => JSON.stringify(x)).join('|')})`,
-              v,
-            ),
-          );
+          return add(issue(path, 'ZEN-1001', describe(node), v));
         }
         case 'duration': {
           let ms = v;

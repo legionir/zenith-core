@@ -12,31 +12,31 @@ const STATIC_CACHE = 'zenith-static-' + CACHE_VERSION;
 const IMAGE_CACHE = 'zenith-images-' + CACHE_VERSION;
 const API_CACHE = 'zenith-api-' + CACHE_VERSION;
 
-const APP_SHELL = [
-  '/',
-  '/index.html',
-  '/manifest.json',
-  '/icons/app.svg',
-];
+const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/app.svg'];
 
 // ── Install: پیش‌cache کردن App Shell ──
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(STATIC_CACHE).then((cache) => cache.addAll(APP_SHELL))
-      .then(() => self.skipWaiting())
+    caches
+      .open(STATIC_CACHE)
+      .then((cache) => cache.addAll(APP_SHELL))
+      .then(() => self.skipWaiting()),
   );
 });
 
 // ── Activate: پاکسازی cacheهای قدیمی ──
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys().then((keys) => {
-      return Promise.all(
-        keys
-          .filter((key) => ![STATIC_CACHE, IMAGE_CACHE, API_CACHE].includes(key))
-          .map((key) => caches.delete(key))
-      );
-    }).then(() => self.clients.claim())
+    caches
+      .keys()
+      .then((keys) => {
+        return Promise.all(
+          keys
+            .filter((key) => ![STATIC_CACHE, IMAGE_CACHE, API_CACHE].includes(key))
+            .map((key) => caches.delete(key)),
+        );
+      })
+      .then(() => self.clients.claim()),
   );
 });
 
@@ -109,12 +109,14 @@ async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
   const cached = await cache.match(request);
 
-  const fetchPromise = fetch(request).then((response) => {
-    if (response.ok) {
-      cache.put(request, response.clone());
-    }
-    return response;
-  }).catch(() => cached);
+  const fetchPromise = fetch(request)
+    .then((response) => {
+      if (response.ok) {
+        cache.put(request, response.clone());
+      }
+      return response;
+    })
+    .catch(() => cached);
 
   return cached || fetchPromise;
 }
@@ -138,7 +140,7 @@ self.addEventListener('sync', (event) => {
         clients.forEach((client) => {
           client.postMessage({ type: 'zenith-sync' });
         });
-      })
+      }),
     );
   }
 });
@@ -169,6 +171,6 @@ self.addEventListener('notificationclick', (event) => {
       if (self.clients.openWindow) {
         return self.clients.openWindow(event.notification.data);
       }
-    })
+    }),
   );
 });

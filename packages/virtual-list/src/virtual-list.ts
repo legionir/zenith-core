@@ -26,16 +26,75 @@
 // - zen-dynamic-heights: "true" برای ارتفاع متغیر (پیش‌فرض: "false")
 // - zen-animate-mount / zen-animate-unmount: preset انیمیشن mount/unmount
 
-
 import { signal, effect, type Signal } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { deprecate } from '@zenith/errors';
-import { createVirtualList, registerVirtualListNodeDisposes, type VirtualListApi, type VirtualListDirection } from './controller';
+import {
+  createVirtualList,
+  registerVirtualListNodeDisposes,
+  type VirtualItemSize,
+  type VirtualListApi,
+  type VirtualListDirection,
+  type VirtualListOptions,
+} from './controller';
 import { makeController } from './virtual-list-items';
-import { virtualListConfigToOptions, type VirtualListConfig, type VirtualRange, type VirtualListController } from './virtual-list-config';
+import { type VirtualRange, type VirtualListController } from './virtual-list-config';
 import { animateItem, type ItemBinding } from './virtual-list-items';
 
-export { virtualListConfigToOptions, type VirtualListConfig, type VirtualRange, type VirtualListController } from './virtual-list-config';
+export { type VirtualRange, type VirtualListController } from './virtual-list-config';
+
+/**
+ * @deprecated از `VirtualListOptions<T>` API مبنا استفاده کنید (#47، ZEN-DEPR-001).
+ *
+ * یکی‌سازی #47: این تایپ دیگر ساختار مستقلی نیست — صرفاً نمای قدیمی
+ * (`itemHeight`/`buffer`) از فیلدهای مشترک `VirtualListOptions` است و
+ * type-check تضمین می‌کند هر وقت دو طرف واگرا شوند اینجا می‌شکند.
+ * ترجمهٔ اجرایی با `virtualListConfigToOptions` انجام می‌شود.
+ * (#50: تعریف متعارف اینجاست، نه در `virtual-list-config.ts`.)
+ 
+ * @public
+ */
+export interface VirtualListConfig {
+  itemHeight: number;
+  buffer: number;
+  /** فقط wrapper مصرف می‌کند (measure/height style) — خارج از options موتور. */
+  dynamicHeights: boolean;
+  direction: 'vertical' | 'horizontal';
+  /** فقط wrapper مصرف می‌کند (انیمیشن mount/unmount آیتم). */
+  animateMount: string | null;
+  animateUnmount: string | null;
+}
+
+/**
+ * @deprecated ترجیحاً `createVirtualList(VirtualListOptions<T>)` مستقیم؛ این
+ * helper همان پل config→options است که داخل wrapper دایرکتیو هم استفاده می‌شود
+ * تا فقط یک مسیر ترجمه وجود داشته باشد (#47 — «یکی کردن VirtualListConfig و
+ * VirtualListOptions<T>»). فیلدهای فقط-wrapper (dynamicHeights/animateMount/
+ * animateUnmount) به options موتور ترجمه نمی‌شوند؛ موتور از آن‌ها بی‌خبر است.
+ 
+ * @public
+ */
+export function virtualListConfigToOptions<
+  T,
+  B extends Pick<VirtualListOptions<T>, 'items' | 'container'>,
+>(
+  config: VirtualListConfig,
+  base: B,
+): B & {
+  itemSize: VirtualItemSize<T>;
+  overscan: number;
+  direction: VirtualListDirection;
+} {
+  const itemSize: VirtualItemSize<T> = config.dynamicHeights
+    ? () => config.itemHeight
+    : config.itemHeight;
+  return {
+    ...base,
+    itemSize,
+    overscan: config.buffer,
+    direction: config.direction,
+  };
+}
 
 // ── Main Export (deprecated directive wrapper) ──
 
@@ -43,12 +102,18 @@ export { virtualListConfigToOptions, type VirtualListConfig, type VirtualRange, 
  * @deprecated از createVirtualList استفاده کنید (ZEN-DEPR-001، #47).
  *
  * پردازش دایرکتیو `zen-virtual-list` — wrapper روی موتور مبنا.
+ 
+ * @public
  */
 export function processVirtualList(
   el: HTMLElement,
   listExpr: string,
   context: Record<string, unknown>,
-  processChildren: (node: HTMLElement, ctx: Record<string, unknown>, disposes: (() => void)[]) => void,
+  processChildren: (
+    node: HTMLElement,
+    ctx: Record<string, unknown>,
+    disposes: (() => void)[],
+  ) => void,
   disposes: (() => void)[],
 ): VirtualListController {
   deprecate(
@@ -184,7 +249,9 @@ export function processVirtualList(
       }
       const parentSignals = context.__zenith_signals__ as
         Map<string, Pick<Signal<unknown>, 'get'>> | undefined;
-      const signalsMap = parentSignals ? new Map(parentSignals) : new Map<string, Pick<Signal<unknown>, 'get'>>();
+      const signalsMap = parentSignals
+        ? new Map(parentSignals)
+        : new Map<string, Pick<Signal<unknown>, 'get'>>();
       signalsMap.set('item', itemSignal);
       signalsMap.set('index', indexSignal);
       Object.defineProperty(childCtx, '__zenith_signals__', {

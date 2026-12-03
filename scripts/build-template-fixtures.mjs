@@ -19,7 +19,16 @@
 // `scripts/test/template-fixtures.test.mjs`; everything that shells out to
 // npm/vite/tsx runs in the `templates-e2e` CI job (validation phase).
 import { execFileSync } from 'node:child_process';
-import { existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readdirSync,
+  readFileSync,
+  renameSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from 'node:fs';
 import { join, resolve } from 'node:path';
 
 /** Every kind the matrix boots. Mirrors TEMPLATE_KINDS in @zenith/templates. @internal */
@@ -113,7 +122,10 @@ function packWorkspace(rootDir, packDir) {
     const { name } = JSON.parse(readFileSync(manifest, 'utf8'));
     if (typeof name !== 'string' || !name) continue;
     // `npm pack` prints the tarball filename — never assume the naming rule.
-    const printed = run('npm', ['pack', '--pack-destination', packDir], pkgDir).trim().split('\n').pop();
+    const printed = run('npm', ['pack', '--pack-destination', packDir], pkgDir)
+      .trim()
+      .split('\n')
+      .pop();
     mapping[name] = join(packDir, printed);
   }
   return mapping;
@@ -142,7 +154,9 @@ async function snapshotAndInstall(rootDir, job) {
   const { kind, projectDir, dest, name } = job;
   let failures = [...job.failures];
   try {
-    const engine = await import(new URL('../packages/templates/dist/index.js', import.meta.url).href);
+    const engine = await import(
+      new URL('../packages/templates/dist/index.js', import.meta.url).href
+    );
     const manifest = engine.getTemplateManifest(name, kind);
     const actual = listFilesRecursive(projectDir);
     failures.push(...snapshotDiff(actual, manifest).map((f) => `snapshot ${f}`));
@@ -158,7 +172,8 @@ async function snapshotAndInstall(rootDir, job) {
     failures.push(`rename failed: ${error.message}`);
     return { kind, failures };
   }
-  if (job.skipInstall) return { kind, dest, failures, installed: false, built: false, tarballs: [] };
+  if (job.skipInstall)
+    return { kind, dest, failures, installed: false, built: false, tarballs: [] };
   // Rewrite @zenith/* to this-SHA file: tarballs, then install + build.
   try {
     const pkgPath = join(dest, 'package.json');

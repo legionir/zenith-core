@@ -102,7 +102,12 @@ describe('@zenith/service-worker options validation (#52)', () => {
     const release = setHostPrinter((_severity, { title }) => messages.push(title));
     const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue({ ok: true } as Response);
     try {
-      const mutation = { url: 'https://example.test/queue', method: 'POST', timestamp: Date.now(), retryCount: 0 };
+      const mutation = {
+        url: 'https://example.test/queue',
+        method: 'POST',
+        timestamp: Date.now(),
+        retryCount: 0,
+      };
       await expect(retryWithBackoff(mutation, { maxRetries: 0 })).resolves.toBe(true);
       expect(messages.some((message) => message.includes('ZEN-DEPR-067'))).toBe(false);
       await expect(retryWithBackoff(mutation, 0)).resolves.toBe(true);

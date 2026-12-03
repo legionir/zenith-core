@@ -6,7 +6,12 @@ import { createCache, type Cache } from '@zenith/cache';
 import type { ResourceState, ResourceConfig, CrudResult } from './types';
 import type { ResourceScope } from './scope';
 import { request } from './request';
-import { resetResource, disposeResource, registerDOMCleanup, unregisterDOMCleanup } from './lifecycle';
+import {
+  resetResource,
+  disposeResource,
+  registerDOMCleanup,
+  unregisterDOMCleanup,
+} from './lifecycle';
 import { captureSnapshot, finalizeSnapshot, rollbackSnapshot, processQueue } from './mutations';
 /** A reactive endpoint owner; helpers retain its state and request generations. @public */
 export class Resource<T = unknown> implements Disposable {
@@ -14,7 +19,8 @@ export class Resource<T = unknown> implements Disposable {
   private _config: Required<ResourceConfig>;
   private _dedupeCache: Cache<Promise<CrudResult<unknown>>>;
   private _refreshTimer: ReturnType<typeof setInterval> | null = null;
-  private _mutationQueue: Array<{ op: () => Promise<CrudResult<unknown>>; rollback?: () => void }> = [];
+  private _mutationQueue: Array<{ op: () => Promise<CrudResult<unknown>>; rollback?: () => void }> =
+    [];
   private _optimisticSnapshots: Map<number, T | null> = new Map();
   private _optimisticVersion = 0;
   private _disposing = false;
@@ -194,13 +200,17 @@ export class Resource<T = unknown> implements Disposable {
    *
    * @param cb A cleanup function that removes DOM references.
    */
-  registerDOMCleanup(cb: () => void): () => void { return registerDOMCleanup(this.helperScope, cb); }
+  registerDOMCleanup(cb: () => void): () => void {
+    return registerDOMCleanup(this.helperScope, cb);
+  }
 
   /**
    * BUG-RES-04 (v1.3.0): Unregister a DOM cleanup function.
    * Called automatically when the element's zen:detach event fires.
    */
-  unregisterDOMCleanup(cb: () => void): void { unregisterDOMCleanup(this.helperScope, cb); }
+  unregisterDOMCleanup(cb: () => void): void {
+    unregisterDOMCleanup(this.helperScope, cb);
+  }
 
   /**
    * @deprecated #116 — نام قدیمی چرخهٔ عمر؛ از `dispose()` استفاده کن
@@ -254,13 +264,23 @@ export class Resource<T = unknown> implements Disposable {
     // Optimistic: add to list immediately
     const snapshot = this._optimisticSnapshots.get(version);
     if (Array.isArray(snapshot)) {
-      this.setData((old) => [...(old as unknown as Record<string, unknown>[]), { ...body, id: tempId, _optimistic: true }] as unknown as T);
+      this.setData(
+        (old) =>
+          [
+            ...(old as unknown as Record<string, unknown>[]),
+            { ...body, id: tempId, _optimistic: true },
+          ] as unknown as T,
+      );
     }
 
     // Actual request
-    const pending = this.create(body); const generation = this._requestGeneration;
+    const pending = this.create(body);
+    const generation = this._requestGeneration;
     const result = await pending;
-    if (generation !== this._requestGeneration || this._destroyed) { this._finalizeSnapshot(version); return { success: false, error: 'aborted' }; }
+    if (generation !== this._requestGeneration || this._destroyed) {
+      this._finalizeSnapshot(version);
+      return { success: false, error: 'aborted' };
+    }
     if (!result.success) {
       // BUG-RES-02: versioned rollback — only reverted if no newer update saved.
       this._rollbackSnapshot(version);
@@ -268,14 +288,22 @@ export class Resource<T = unknown> implements Disposable {
       this._finalizeSnapshot(version);
       // Replace temp item with real one
       this.setData(
-        (old) => (old as unknown as Record<string, unknown>[]).map((item) => (item.id === tempId ? result.data : item)) as unknown as T,
+        (old) =>
+          (old as unknown as Record<string, unknown>[]).map((item) =>
+            item.id === tempId ? result.data : item,
+          ) as unknown as T,
       );
     } else if (Array.isArray(this._signal.get().data) && result.data === undefined) {
       this._finalizeSnapshot(version);
       // FIX (v1.2.3): سرور ۲۰۴ (No Content) برگردانده — یعنی آیتم ساخته شد ولی
       // body ندارد. قبلاً در این حالت tempId در UI باقی می‌ماند. حالا tempId را
       // از لیست فیلتر می‌کنیم (به‌جای map کردن).
-      this.setData((old) => (old as unknown as Record<string, unknown>[]).filter((item) => item.id !== tempId) as unknown as T);
+      this.setData(
+        (old) =>
+          (old as unknown as Record<string, unknown>[]).filter(
+            (item) => item.id !== tempId,
+          ) as unknown as T,
+      );
     } else {
       this._finalizeSnapshot(version);
     }
@@ -285,7 +313,10 @@ export class Resource<T = unknown> implements Disposable {
   /**
    * Optimistic update: آیتم را فوراً آپدیت کن، اگر خطا داد rollback کن.
    */
-  async updateOptimistic(id: string | number, body: Record<string, unknown>): Promise<CrudResult<T>> {
+  async updateOptimistic(
+    id: string | number,
+    body: Record<string, unknown>,
+  ): Promise<CrudResult<T>> {
     // BUG-RES-02 (v1.3.0): versioned snapshot to prevent cross-update corruption.
     const version = this._captureSnapshot();
 
@@ -300,9 +331,13 @@ export class Resource<T = unknown> implements Disposable {
       );
     }
 
-    const pending = this.update(id, body); const generation = this._requestGeneration;
+    const pending = this.update(id, body);
+    const generation = this._requestGeneration;
     const result = await pending;
-    if (generation !== this._requestGeneration || this._destroyed) { this._finalizeSnapshot(version); return { success: false, error: 'aborted' }; }
+    if (generation !== this._requestGeneration || this._destroyed) {
+      this._finalizeSnapshot(version);
+      return { success: false, error: 'aborted' };
+    }
     if (!result.success) {
       // BUG-RES-02: versioned rollback
       this._rollbackSnapshot(version);
@@ -322,12 +357,21 @@ export class Resource<T = unknown> implements Disposable {
     // Optimistic: remove immediately
     const snapshot = this._optimisticSnapshots.get(version);
     if (Array.isArray(snapshot)) {
-      this.setData((old) => (old as unknown as Record<string, unknown>[]).filter((item) => String(item.id) !== String(id)) as unknown as T);
+      this.setData(
+        (old) =>
+          (old as unknown as Record<string, unknown>[]).filter(
+            (item) => String(item.id) !== String(id),
+          ) as unknown as T,
+      );
     }
 
-    const pending = this.delete(id); const generation = this._requestGeneration;
+    const pending = this.delete(id);
+    const generation = this._requestGeneration;
     const result = await pending;
-    if (generation !== this._requestGeneration || this._destroyed) { this._finalizeSnapshot(version); return { success: false, error: 'aborted' }; }
+    if (generation !== this._requestGeneration || this._destroyed) {
+      this._finalizeSnapshot(version);
+      return { success: false, error: 'aborted' };
+    }
     if (!result.success) {
       // BUG-RES-02: versioned rollback
       this._rollbackSnapshot(version);
@@ -356,19 +400,36 @@ export class Resource<T = unknown> implements Disposable {
   private _processing = false;
 
   /** Reset state and cancellation generations; revive a disposed signal. */
-  reset(): void { resetResource(this.helperScope); }
+  reset(): void {
+    resetResource(this.helperScope);
+  }
   /** Release DOM callbacks, requests and registration tokens, once. */
-  dispose(): void { disposeResource(this.helperScope); }
-  private _captureSnapshot(): number { return captureSnapshot(this.helperScope); }
-  private _finalizeSnapshot(version: number): void { finalizeSnapshot(this.helperScope, version); }
-  private _rollbackSnapshot(version: number): void { rollbackSnapshot(this.helperScope, version); }
-  private _processQueue(): Promise<void> { return processQueue(this.helperScope); }
-  private _request(method: string, id: string | number | null, body?: unknown, force = false): Promise<CrudResult<T>> {
+  dispose(): void {
+    disposeResource(this.helperScope);
+  }
+  private _captureSnapshot(): number {
+    return captureSnapshot(this.helperScope);
+  }
+  private _finalizeSnapshot(version: number): void {
+    finalizeSnapshot(this.helperScope, version);
+  }
+  private _rollbackSnapshot(version: number): void {
+    rollbackSnapshot(this.helperScope, version);
+  }
+  private _processQueue(): Promise<void> {
+    return processQueue(this.helperScope);
+  }
+  private _request(
+    method: string,
+    id: string | number | null,
+    body?: unknown,
+    force = false,
+  ): Promise<CrudResult<T>> {
     return request(this.helperScope, { method, id, body, force });
   }
   private _helperScope?: ResourceScope<T>;
   private get helperScope(): ResourceScope<T> {
-    return this._helperScope ??= this._createHelperScope(this);
+    return (this._helperScope ??= this._createHelperScope(this));
   }
 
   /**
@@ -379,24 +440,110 @@ export class Resource<T = unknown> implements Disposable {
   private _createHelperScope(engine: Resource<T>): ResourceScope<T> {
     return {
       owner: engine,
-      get _signal() { return engine._signal; }, set _signal(value) { engine._signal = value; },
-      get _config() { return engine._config; }, set _config(value) { engine._config = value; },
-      get _dedupeCache() { return engine._dedupeCache; }, set _dedupeCache(value) { engine._dedupeCache = value; },
-      get _refreshTimer() { return engine._refreshTimer; }, set _refreshTimer(value) { engine._refreshTimer = value; },
-      get _mutationQueue() { return engine._mutationQueue; }, set _mutationQueue(value) { engine._mutationQueue = value; },
-      get _optimisticSnapshots() { return engine._optimisticSnapshots; }, set _optimisticSnapshots(value) { engine._optimisticSnapshots = value; },
-      get _optimisticVersion() { return engine._optimisticVersion; }, set _optimisticVersion(value) { engine._optimisticVersion = value; },
-      get _disposing() { return engine._disposing; }, set _disposing(value) { engine._disposing = value; },
-      get _domCleanups() { return engine._domCleanups; }, set _domCleanups(value) { engine._domCleanups = value; },
-      get _abortController() { return engine._abortController; }, set _abortController(value) { engine._abortController = value; },
-      get _currentRequestController() { return engine._currentRequestController; }, set _currentRequestController(value) { engine._currentRequestController = value; },
-      get _requestGeneration() { return engine._requestGeneration; }, set _requestGeneration(value) { engine._requestGeneration = value; },
-      get _lifecycleGeneration() { return engine._lifecycleGeneration; }, set _lifecycleGeneration(value) { engine._lifecycleGeneration = value; },
-      get _lastReadCacheKey() { return engine._lastReadCacheKey; }, set _lastReadCacheKey(value) { engine._lastReadCacheKey = value; },
-      get _destroyed() { return engine._destroyed; }, set _destroyed(value) { engine._destroyed = value; },
-      get _destroyStack() { return engine._destroyStack; }, set _destroyStack(value) { engine._destroyStack = value; },
-      get _processing() { return engine._processing; }, set _processing(value) { engine._processing = value; },
-      setData: updater => engine.setData(updater), stopAutoRefresh: () => engine.stopAutoRefresh(),
+      get _signal() {
+        return engine._signal;
+      },
+      set _signal(value) {
+        engine._signal = value;
+      },
+      get _config() {
+        return engine._config;
+      },
+      set _config(value) {
+        engine._config = value;
+      },
+      get _dedupeCache() {
+        return engine._dedupeCache;
+      },
+      set _dedupeCache(value) {
+        engine._dedupeCache = value;
+      },
+      get _refreshTimer() {
+        return engine._refreshTimer;
+      },
+      set _refreshTimer(value) {
+        engine._refreshTimer = value;
+      },
+      get _mutationQueue() {
+        return engine._mutationQueue;
+      },
+      set _mutationQueue(value) {
+        engine._mutationQueue = value;
+      },
+      get _optimisticSnapshots() {
+        return engine._optimisticSnapshots;
+      },
+      set _optimisticSnapshots(value) {
+        engine._optimisticSnapshots = value;
+      },
+      get _optimisticVersion() {
+        return engine._optimisticVersion;
+      },
+      set _optimisticVersion(value) {
+        engine._optimisticVersion = value;
+      },
+      get _disposing() {
+        return engine._disposing;
+      },
+      set _disposing(value) {
+        engine._disposing = value;
+      },
+      get _domCleanups() {
+        return engine._domCleanups;
+      },
+      set _domCleanups(value) {
+        engine._domCleanups = value;
+      },
+      get _abortController() {
+        return engine._abortController;
+      },
+      set _abortController(value) {
+        engine._abortController = value;
+      },
+      get _currentRequestController() {
+        return engine._currentRequestController;
+      },
+      set _currentRequestController(value) {
+        engine._currentRequestController = value;
+      },
+      get _requestGeneration() {
+        return engine._requestGeneration;
+      },
+      set _requestGeneration(value) {
+        engine._requestGeneration = value;
+      },
+      get _lifecycleGeneration() {
+        return engine._lifecycleGeneration;
+      },
+      set _lifecycleGeneration(value) {
+        engine._lifecycleGeneration = value;
+      },
+      get _lastReadCacheKey() {
+        return engine._lastReadCacheKey;
+      },
+      set _lastReadCacheKey(value) {
+        engine._lastReadCacheKey = value;
+      },
+      get _destroyed() {
+        return engine._destroyed;
+      },
+      set _destroyed(value) {
+        engine._destroyed = value;
+      },
+      get _destroyStack() {
+        return engine._destroyStack;
+      },
+      set _destroyStack(value) {
+        engine._destroyStack = value;
+      },
+      get _processing() {
+        return engine._processing;
+      },
+      set _processing(value) {
+        engine._processing = value;
+      },
+      setData: (updater) => engine.setData(updater),
+      stopAutoRefresh: () => engine.stopAutoRefresh(),
     };
   }
 }
