@@ -29,7 +29,12 @@ export function findScrollContainer(startEl: HTMLElement | null): HTMLElement | 
     }
     node = node.parentElement;
   }
-  // Fallback: the document's scrollingElement (usually <html>).
+  // Fallback: the document body is the page scroller for virtual lists
+  // (document.scrollingElement is usually <html>, which is not the
+  // element callers scroll or measure against).
+  if (typeof document !== 'undefined' && document.body) {
+    return document.body;
+  }
   if (typeof document !== 'undefined' && document.scrollingElement) {
     return document.scrollingElement as HTMLElement;
   }
@@ -37,9 +42,15 @@ export function findScrollContainer(startEl: HTMLElement | null): HTMLElement | 
 }
 
 /** Virtual list scaffold dimensions are controlled by the caller. @internal */
-export interface VirtualLayoutInput { parent: HTMLElement; isTableMode: boolean; }
+export interface VirtualLayoutInput {
+  parent: HTMLElement;
+  isTableMode: boolean;
+}
 /** Build table spacers or a generic wrapper in the original mutation order. @internal */
-export function buildVirtualLayout(el: HTMLElement, input: VirtualLayoutInput): { topSpacer: HTMLElement; bottomSpacer: HTMLElement; contentContainer: HTMLElement } {
+export function buildVirtualLayout(
+  el: HTMLElement,
+  input: VirtualLayoutInput,
+): { topSpacer: HTMLElement; bottomSpacer: HTMLElement; contentContainer: HTMLElement } {
   const { parent, isTableMode } = input;
   let topSpacer: HTMLElement;
   let bottomSpacer: HTMLElement;
@@ -48,9 +59,11 @@ export function buildVirtualLayout(el: HTMLElement, input: VirtualLayoutInput): 
   if (isTableMode) {
     // Table mode: keep the original <tr> as the template for cloning.
     // Insert two spacer <tr> elements: one before, one after.
+    const cellCount = Math.max(1, el.querySelectorAll('td, th').length);
     topSpacer = document.createElement('tr');
     topSpacer.setAttribute('data-zenith-virtual-spacer', 'top');
     const topTd = document.createElement('td');
+    topTd.colSpan = cellCount;
     topTd.style.padding = '0';
     topTd.style.border = '0';
     topSpacer.appendChild(topTd);
@@ -58,6 +71,7 @@ export function buildVirtualLayout(el: HTMLElement, input: VirtualLayoutInput): 
     bottomSpacer = document.createElement('tr');
     bottomSpacer.setAttribute('data-zenith-virtual-spacer', 'bottom');
     const bottomTd = document.createElement('td');
+    bottomTd.colSpan = cellCount;
     bottomTd.style.padding = '0';
     bottomTd.style.border = '0';
     bottomSpacer.appendChild(bottomTd);
@@ -68,15 +82,15 @@ export function buildVirtualLayout(el: HTMLElement, input: VirtualLayoutInput): 
     } else {
       parent.appendChild(bottomSpacer);
     }
-    // The original <tr> itself becomes the content container — but we
-    // remove it from the DOM since we'll re-create visible rows from its
-    // template. We keep a deep clone as the template.
-    contentContainer = el as HTMLElement;
+    // The template row is detached (visible rows are re-created from its
+    // clone); rendered rows go straight into the tbody between the
+    // spacers, so the tbody itself is the content container.
+    contentContainer = parent;
     parent.removeChild(el);
   } else {
     // Generic mode: wrap the element inside a container with spacer divs.
     const wrapper = document.createElement('div');
-    wrapper.setAttribute('data-zenith-virtual-wrapper', '');
+    wrapper.setAttribute('data-zen-virtual-container', 'true');
     wrapper.style.position = 'relative';
 
     topSpacer = document.createElement('div');
@@ -90,7 +104,7 @@ export function buildVirtualLayout(el: HTMLElement, input: VirtualLayoutInput): 
     bottomSpacer.style.margin = '0';
 
     contentContainer = document.createElement('div');
-    contentContainer.setAttribute('data-zenith-virtual-content', '');
+    contentContainer.setAttribute('data-zen-virtual-content', 'true');
 
     parent.replaceChild(wrapper, el);
     wrapper.appendChild(topSpacer);

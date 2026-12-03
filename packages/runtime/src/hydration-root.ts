@@ -1,6 +1,14 @@
 import type { DisposeFn, Hydrator } from './hydration-types';
 import { buildContext } from './hydration-context';
-import { hydrateText, hydrateHtmlTrusted, hydrateHtml, hydrateShow, hydrateIf, hydrateModel, hydrateBind } from './hydration-values';
+import {
+  hydrateText,
+  hydrateHtmlTrusted,
+  hydrateHtml,
+  hydrateShow,
+  hydrateIf,
+  hydrateModel,
+  hydrateBind,
+} from './hydration-values';
 
 /** Existing root-level hydration and SSR marker behavior. @public */
 export function createHydrator(root: HTMLElement, state: Record<string, unknown>): Hydrator {

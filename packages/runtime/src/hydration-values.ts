@@ -111,7 +111,11 @@ export function hydrateShowExpr(
 }
 
 /** Attach the existing hydrateIf binding without rebuilding the subtree. @public */
-export function hydrateIf(el: HTMLElement, expr: string, context: Record<string, unknown>): DisposeFn {
+export function hydrateIf(
+  el: HTMLElement,
+  expr: string,
+  context: Record<string, unknown>,
+): DisposeFn {
   const evalFn = compileExpression(expr);
   return effect(() => {
     let value: unknown;

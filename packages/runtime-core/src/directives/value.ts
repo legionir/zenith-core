@@ -4,7 +4,13 @@ import { sanitizeHTMLInDocument } from '@zenith/security';
 import { defineDirective } from '../scope';
 import { handleAppError } from '../errors';
 import type { DirectiveDefinition } from '../types';
-import { createEvalContext, evalExpr, resolveRawTarget, applyAttributeBinding, type MemoMarkedElement } from './shared';
+import {
+  createEvalContext,
+  evalExpr,
+  resolveRawTarget,
+  applyAttributeBinding,
+  type MemoMarkedElement,
+} from './shared';
 
 export function buildValueDirectives(): DirectiveDefinition[] {
   const zenMemo = defineDirective({
@@ -38,13 +44,25 @@ export function buildValueDirectives(): DirectiveDefinition[] {
       const target = resolveRawTarget(targetName, ctx.state, ctx.context);
       if (isWritable(target)) {
         Reflect.apply(target.set, target, [el]);
-        return () => { Reflect.apply(target.set, target, [null]); };
+        return () => {
+          Reflect.apply(target.set, target, [null]);
+        };
       }
       const current = ctx.state.refs;
-      const refs = current && typeof current === 'object' ? current as Record<string, unknown> : Object.create(null) as Record<string, unknown>;
+      const refs =
+        current && typeof current === 'object'
+          ? (current as Record<string, unknown>)
+          : (Object.create(null) as Record<string, unknown>);
       if (refs !== current) ctx.state.refs = refs;
-      Object.defineProperty(refs, targetName, { value: el, configurable: true, enumerable: true, writable: true });
-      return () => { if (ctx.state.refs === refs && refs[targetName] === el) delete refs[targetName]; };
+      Object.defineProperty(refs, targetName, {
+        value: el,
+        configurable: true,
+        enumerable: true,
+        writable: true,
+      });
+      return () => {
+        if (ctx.state.refs === refs && refs[targetName] === el) delete refs[targetName];
+      };
     },
   });
 

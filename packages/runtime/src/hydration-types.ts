@@ -19,4 +19,3 @@ export interface Hydrator {
   /** Dispose every effect created by this hydrator. */
   dispose(): void;
 }
-

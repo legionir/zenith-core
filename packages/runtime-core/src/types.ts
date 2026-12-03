@@ -159,4 +159,3 @@ export interface App extends Disposable {
   nextId(): string;
   dispose(): void;
 }
-

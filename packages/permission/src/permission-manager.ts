@@ -7,7 +7,6 @@ import { signal, computed, type Signal, type ReadonlySignal } from '@zenith/stat
 import { logger } from '@zenith/logger';
 import { deepFreeze, type PermissionState } from './permission-foundation';
 
-
 /**
  * کلاس Permission — مدیریت authorization.
  */

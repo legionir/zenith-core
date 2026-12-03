@@ -5,7 +5,15 @@ import { flushSync } from '@zenith/scheduler';
 import type { App, AppOptions, ResolvedAppOptions, DirectiveDefinition, Plugin } from './types';
 import { appOptions } from './options';
 import { createAppRegistries } from './registry';
-import { installRegistryOwnerProvider, registryOwners, runWithApp, getCurrentScope, runInScope, flushMountCallbacks, type ScopeFrame } from './scope';
+import {
+  installRegistryOwnerProvider,
+  registryOwners,
+  runWithApp,
+  getCurrentScope,
+  runInScope,
+  flushMountCallbacks,
+  type ScopeFrame,
+} from './scope';
 import { buildStructuralDirectives } from './directives/structural';
 import { buildValueDirectives } from './directives/value';
 import { createWalker } from './walker';
@@ -41,7 +49,8 @@ export function createApp(options?: AppOptions): App {
 
   const registries = Object.freeze(createAppRegistries());
   const { directives, plugins: installedPlugins, actions } = registries;
-  for (const d of [...buildStructuralDirectives(), ...buildValueDirectives()]) directives.register(d.name, d);
+  for (const d of [...buildStructuralDirectives(), ...buildValueDirectives()])
+    directives.register(d.name, d);
 
   const appProvides = new Map<string | symbol, unknown>();
   const mountedRoots = new Map<HTMLElement, Disposer>();
@@ -97,7 +106,10 @@ export function createApp(options?: AppOptions): App {
       const attrKey = def.name.startsWith('zen-') ? def.name : `zen-${def.name}`;
       const releaseName = directives.register(def.name, def);
       const releaseAttribute = attrKey === def.name ? () => {} : directives.register(attrKey, def);
-      return () => { releaseName(); releaseAttribute(); };
+      return () => {
+        releaseName();
+        releaseAttribute();
+      };
     },
 
     provide<T>(key: string | symbol, value: T): App {
@@ -182,7 +194,11 @@ export function createApp(options?: AppOptions): App {
         flushSync();
       } catch (error) {
         if (mountedRoots.get(root) === rootDisposer) mountedRoots.delete(root);
-        try { rootDisposer.dispose(); } catch { /* retain the bind failure */ }
+        try {
+          rootDisposer.dispose();
+        } catch {
+          /* retain the bind failure */
+        }
         throw error;
       }
 
@@ -223,17 +239,25 @@ export function createApp(options?: AppOptions): App {
   const { walkElement, dispose: disposeWalker } = createWalker(app, directives);
   appDisposer.add(disposeWalker);
   installRegistryOwnerProvider();
-  registryOwners.set(app, { registries, addCleanup: cleanup => { if (disposed) cleanup(); else appDisposer.add(cleanup); } });
-
+  registryOwners.set(app, {
+    registries,
+    addCleanup: (cleanup) => {
+      if (disposed) cleanup();
+      else appDisposer.add(cleanup);
+    },
+  });
 
   // نصب پلاگین‌های اولیه در options.plugins
   try {
     for (const entry of resolvedConfig.plugins) app.use(entry);
   } catch (error) {
-    try { app.dispose(); } catch { /* preserve the installation error */ }
+    try {
+      app.dispose();
+    } catch {
+      /* preserve the installation error */
+    }
     throw error;
   }
 
   return app;
 }
-

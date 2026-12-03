@@ -5,7 +5,6 @@
 
 import { routeSignal } from './route-state';
 
-
 /**
  * Route definition interface.
  */

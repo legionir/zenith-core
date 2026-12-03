@@ -13,23 +13,42 @@ function ownerFor(app: App): AuthRegistryOwner {
   const owner: AuthRegistryOwner = {
     registry: app.registries.auth,
     onDispose(cleanup) {
-      if (disposed) { cleanup(); return () => {}; }
+      if (disposed) {
+        cleanup();
+        return () => {};
+      }
       callbacks.add(cleanup);
-      return () => { callbacks.delete(cleanup); };
+      return () => {
+        callbacks.delete(cleanup);
+      };
     },
   };
-  app.use({ name: 'zenith:legacy-auth-owner', install() {
-    installed = true;
-    return () => {
-      if (disposed) return;
-      disposed = true;
-      const pending = [...callbacks]; callbacks.clear();
-      const errors: unknown[] = [];
-      for (const cleanup of pending) { try { cleanup(); } catch (error) { errors.push(error); } }
-      if (errors.length) throw new AggregateError(errors, 'Legacy authentication owner cleanup failed.');
-    };
-  } });
-  invariant(installed, 'Cannot attach legacy authentication to a disposed or conflicting App owner.');
+  app.use({
+    name: 'zenith:legacy-auth-owner',
+    install() {
+      installed = true;
+      return () => {
+        if (disposed) return;
+        disposed = true;
+        const pending = [...callbacks];
+        callbacks.clear();
+        const errors: unknown[] = [];
+        for (const cleanup of pending) {
+          try {
+            cleanup();
+          } catch (error) {
+            errors.push(error);
+          }
+        }
+        if (errors.length)
+          throw new AggregateError(errors, 'Legacy authentication owner cleanup failed.');
+      };
+    },
+  });
+  invariant(
+    installed,
+    'Cannot attach legacy authentication to a disposed or conflicting App owner.',
+  );
   owners.set(app, owner);
   return owner;
 }

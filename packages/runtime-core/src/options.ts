@@ -50,9 +50,14 @@ export const appOptions = defineOptions<AppOptions>(
         'Logger',
       ),
     ),
-    errorHandler: s.optional(s.custom<(err: ZenithError) => void>(value => typeof value === 'function', 'function')),
+    errorHandler: s.optional(
+      s.custom<(err: ZenithError) => void>((value) => typeof value === 'function', 'function'),
+    ),
     warnHandler: s.optional(
-      s.custom<(msg: string, ctx?: Record<string, unknown>) => void>(value => typeof value === 'function', 'function'),
+      s.custom<(msg: string, ctx?: Record<string, unknown>) => void>(
+        (value) => typeof value === 'function',
+        'function',
+      ),
     ),
     idPrefix: s.default(s.string({ min: 1 }), 'zen'),
     ssr: s.default(
@@ -71,4 +76,3 @@ export const APP_OPTIONS_DEFAULTS = appOptions.DEFAULTS;
 export const appOptionsSchema = appOptions.schema;
 /** @public */
 export const resolveAppOptions = (opts?: unknown): AppOptions => appOptions.resolve(opts);
-

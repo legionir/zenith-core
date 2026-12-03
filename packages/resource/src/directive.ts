@@ -14,33 +14,113 @@ export interface ResourceBindContext {
 /** Bind owned Resource and children through the uniform context contract. @public */
 export function processResource(el: HTMLElement, ctx: ResourceBindContext): Cleanup;
 /** @deprecated Pass (element, BindContext); positional support is transitional. */
-export function processResource(el: HTMLElement, expr: string, context: Record<string, unknown>, processChildren: (node: HTMLElement, context: Record<string, unknown>, disposes: Cleanup[]) => void, disposes: Cleanup[]): Cleanup;
-export function processResource(el: HTMLElement, input: string | ResourceBindContext, context?: Record<string, unknown>, legacyChildren?: (node: HTMLElement, context: Record<string, unknown>, disposes: Cleanup[]) => void, legacyDisposes?: Cleanup[]): Cleanup {
+export function processResource(
+  el: HTMLElement,
+  expr: string,
+  context: Record<string, unknown>,
+  processChildren: (
+    node: HTMLElement,
+    context: Record<string, unknown>,
+    disposes: Cleanup[],
+  ) => void,
+  disposes: Cleanup[],
+): Cleanup;
+export function processResource(
+  el: HTMLElement,
+  input: string | ResourceBindContext,
+  context?: Record<string, unknown>,
+  legacyChildren?: (
+    node: HTMLElement,
+    context: Record<string, unknown>,
+    disposes: Cleanup[],
+  ) => void,
+  legacyDisposes?: Cleanup[],
+): Cleanup {
   const owned = createDisposer();
   let ctx: ResourceBindContext;
   if (typeof input === 'string') {
-    if (!context || !legacyChildren || !legacyDisposes) throw createReservedError('ZEN-1001', { details: { expected: 'Resource BindContext' } });
-    const process = legacyChildren; const outer = legacyDisposes;
-    ctx = { expr: input, context, disposes: { add: cleanup => { outer.push(cleanup); } }, processChildren(node, extra = {}) {
-      const children: Cleanup[] = []; const cleanup = createDisposer();
-      try { process(node, extra, children); } finally { for (const release of children) cleanup.add(release); owned.add(cleanup); }
-      return cleanup.dispose;
-    } };
+    if (!context || !legacyChildren || !legacyDisposes)
+      throw createReservedError('ZEN-1001', { details: { expected: 'Resource BindContext' } });
+    const process = legacyChildren;
+    const outer = legacyDisposes;
+    ctx = {
+      expr: input,
+      context,
+      disposes: {
+        add: (cleanup) => {
+          outer.push(cleanup);
+        },
+      },
+      processChildren(node, extra = {}) {
+        const children: Cleanup[] = [];
+        const cleanup = createDisposer();
+        try {
+          process(node, extra, children);
+        } finally {
+          for (const release of children) cleanup.add(release);
+          owned.add(cleanup);
+        }
+        return cleanup.dispose;
+      },
+    };
   } else ctx = input;
   if (ctx.disposes.isDisposed?.()) return () => {};
+  // Expression failures are reported, never thrown: a bad expression must
+  // not crash the tree walk (`walk-tree.ts` calls this without try/catch).
+  // The raw exception is never logged — it may carry the expression
+  // context values — so the failure is narrowed to a generic ZEN-1001.
+  let url: string;
   try {
-    const url: unknown = compileExpression(ctx.expr)(createBindingContext(ctx.state ?? {}, ctx.context));
-    if (typeof url !== 'string' || !url.trim()) throw createReservedError('ZEN-1001', { details: { expected: 'a nonempty resource URL string' } });
-    const value = new Resource<unknown>({ url }); owned.add(value); ctx.disposes.add(owned.dispose);
+    const evaluated: unknown = compileExpression(ctx.expr)(
+      createBindingContext(ctx.state ?? {}, ctx.context),
+    );
+    if (typeof evaluated !== 'string' || !evaluated.trim())
+      throw createReservedError('ZEN-1001', {
+        details: { expected: 'a nonempty resource URL string' },
+      });
+    url = evaluated;
+  } catch {
+    logger.error(
+      createReservedError('ZEN-1001', {
+        details: { expected: 'a resource expression that resolves to a nonempty URL string' },
+      }),
+    );
+    return owned.dispose;
+  }
+  try {
+    const value = new Resource<unknown>({ url });
+    owned.add(value);
+    ctx.disposes.add(owned.dispose);
     const local = Object.create(ctx.context) as Record<string, unknown>;
-    Object.defineProperty(local, `$${el.getAttribute('zen-state') || 'data'}`, { get: () => value.signal.get(), enumerable: true, configurable: true });
+    Object.defineProperty(local, `$${el.getAttribute('zen-state') || 'data'}`, {
+      get: () => value.signal.get(),
+      enumerable: true,
+      configurable: true,
+    });
     for (const child of Array.from(el.children)) {
-      if (owned.isDisposed?.() || ctx.disposes.isDisposed?.()) { owned.dispose(); break; }
+      if (owned.isDisposed?.() || ctx.disposes.isDisposed?.()) {
+        owned.dispose();
+        break;
+      }
       const cleanup = ctx.processChildren(child as HTMLElement, local);
-      if (cleanup) { if (owned.isDisposed?.()) cleanup(); else owned.add(cleanup); }
+      if (cleanup) {
+        if (owned.isDisposed?.()) cleanup();
+        else owned.add(cleanup);
+      }
     }
     if (owned.isDisposed?.()) return owned.dispose;
-    void value.list().catch(() => { logger.error(createReservedError('ZEN-1001', { details: { expected: 'a successful Resource request' } })); });
+    void value.list().catch(() => {
+      logger.error(
+        createReservedError('ZEN-1001', { details: { expected: 'a successful Resource request' } }),
+      );
+    });
     return owned.dispose;
-  } catch (error) { try { owned.dispose(); } catch { /* preserve bind failure */ } throw error; }
+  } catch (error) {
+    try {
+      owned.dispose();
+    } catch {
+      /* preserve bind failure */
+    }
+    throw error;
+  }
 }

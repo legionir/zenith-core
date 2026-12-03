@@ -20,4 +20,3 @@ export function resetDefaultAppForTesting(): void {
 
 // Keep the published bundle's default App reachable by resetForTesting too.
 onGlobalReset(resetDefaultAppForTesting);
-

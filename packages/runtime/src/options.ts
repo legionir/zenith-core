@@ -24,7 +24,9 @@ export const zenStartOptions = /* @__PURE__ */ defineOptions<ZenStartOptions>(
       }),
       { preloadState: true, validateHydration: false },
     ),
-    onError: /* @__PURE__ */ s.optional(/* @__PURE__ */ s.custom<ErrorHandler>(value => typeof value === 'function', 'function')),
+    onError: /* @__PURE__ */ s.optional(
+      /* @__PURE__ */ s.custom<ErrorHandler>((value) => typeof value === 'function', 'function'),
+    ),
     strictParity: /* @__PURE__ */ s.default(/* @__PURE__ */ s.boolean(), false),
   }),
 );
@@ -40,4 +42,3 @@ export const zenStartOptionsSchema = /* @__PURE__ */ (() => zenStartOptions.sche
 /** Runtime startup configuration. @public */
 export const resolveZenStartOptions = (opts?: unknown): ZenStartOptions =>
   zenStartOptions.resolve(opts);
-

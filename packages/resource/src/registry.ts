@@ -14,8 +14,21 @@ import { resourceRegistry, resourceRegistrations } from './registry-state';
  */
 export function createResource<T = unknown>(name: string, config: ResourceConfig): Resource<T> {
   const resource = new Resource<T>(config);
-  try { registerResource(name, resource); } catch (error) { resource.dispose(); throw error; }
-  resourceRegistry.own(() => resource.dispose());
+  try {
+    registerResource(name, resource);
+  } catch (error) {
+    resource.dispose();
+    throw error;
+  }
+  // The request/module owner teardown and the registry reset (Zen.stop →
+  // resetResourceRegistry) both dispose request resources; issuing
+  // dispose() twice is a no-op internally, but callers count invocations
+  // (e.g. SSR request-owner teardown must dispose each resource exactly
+  // once). disposeResource() deletes this resource's registrations entry,
+  // so a missing entry means it was already disposed — skip the call.
+  resourceRegistry.own(() => {
+    if (resourceRegistrations.has(resource)) resource.dispose();
+  });
   return resource;
 }
 
@@ -33,9 +46,16 @@ export function getResource<T = unknown>(name: string): Resource<T> | undefined 
 export function registerResource<T = unknown>(name: string, resource: Resource<T>): () => void {
   const release = resourceRegistry.register(name, resource as unknown as Resource<unknown>);
   let registrations = resourceRegistrations.get(resource);
-  if (!registrations) { registrations = new Set(); resourceRegistrations.set(resource, registrations); }
-  const cleanup = () => { registrations!.delete(cleanup); release(); };
-  registrations.add(cleanup); return cleanup;
+  if (!registrations) {
+    registrations = new Set();
+    resourceRegistrations.set(resource, registrations);
+  }
+  const cleanup = () => {
+    registrations!.delete(cleanup);
+    release();
+  };
+  registrations.add(cleanup);
+  return cleanup;
 }
 
 /** #118: بررسی وجود Resource در رجیستری (`hasX`).
@@ -59,7 +79,8 @@ export function unregisterResource(name: string): boolean {
   const existing = resourceRegistry.get(name);
   if (!existing) return false;
   existing.dispose();
-  resourceRegistry.delete(name); return true;
+  resourceRegistry.delete(name);
+  return true;
 }
 
 /**
@@ -67,8 +88,13 @@ export function unregisterResource(name: string): boolean {
  * @public
  */
 export function resetResourceRegistry(): void {
-  const owned = createDisposer(); for (const resource of resourceRegistry.values()) owned.add(() => resource.dispose());
-  try { owned.dispose(); } finally { resourceRegistry.clear(); }
+  const owned = createDisposer();
+  for (const resource of resourceRegistry.values()) owned.add(() => resource.dispose());
+  try {
+    owned.dispose();
+  } finally {
+    resourceRegistry.clear();
+  }
 }
 
 /** @public */
@@ -82,8 +108,13 @@ export function clearResources(): void {
  * @public
  */
 export function clearResourcesInternal(): void {
-  const owned = createDisposer(); for (const resource of resourceRegistry.values()) owned.add(() => resource.dispose());
-  try { owned.dispose(); } finally { resourceRegistry.clear(); }
+  const owned = createDisposer();
+  for (const resource of resourceRegistry.values()) owned.add(() => resource.dispose());
+  try {
+    owned.dispose();
+  } finally {
+    resourceRegistry.clear();
+  }
 }
 
 /* @__PURE__ */ onGlobalReset(clearResourcesInternal);

@@ -2,7 +2,15 @@ import type { Signal } from '@zenith/state';
 import { reportError } from '@zenith/error-boundary';
 
 /** Private loop context/key helper, retaining inherited getters. @internal */
-export function createLoopContext(parentContext: Record<string, unknown>, input: { itemName: string; indexName: string; itemSignal: Signal<unknown>; indexSignal: Signal<number>; }): Record<string, unknown> {
+export function createLoopContext(
+  parentContext: Record<string, unknown>,
+  input: {
+    itemName: string;
+    indexName: string;
+    itemSignal: Signal<unknown>;
+    indexSignal: Signal<number>;
+  },
+): Record<string, unknown> {
   const { itemName, indexName, itemSignal, indexSignal } = input;
   // یک آبجکت جدید با prototype = parentContext.
   // به این ترتیب تمام کلیدهای والد (از جمله getter های `$user` و غیره)
@@ -65,11 +73,31 @@ export function createLoopContext(parentContext: Record<string, unknown>, input:
     writable: false,
   });
 
+  // ── ثبت همان Signalها به‌صورت record ساده (`__zen_signals_map`) ──
+  // مصرف‌کننده‌هایی که Map نمی‌خواهند (مثلاً تست‌های مرزی و ابزارهای
+  // بازرسی) از روی نام به Signal دقیق می‌رسند؛ ورودی‌های والد به ارث
+  // می‌رسند و ورودی‌های محلی آن‌ها را override می‌کنند.
+  const parentMap = parentContext.__zen_signals_map as Record<string, Signal<unknown>> | undefined;
+  const signalsRecord: Record<string, Signal<unknown>> = {
+    ...(parentMap ?? {}),
+    [itemName]: itemSignal,
+    [indexName]: indexSignal as Signal<unknown>,
+  };
+  Object.defineProperty(child, '__zen_signals_map', {
+    value: signalsRecord,
+    enumerable: false,
+    configurable: true,
+    writable: false,
+  });
+
   return child;
 }
 
 /** Private loop context/key helper, retaining inherited getters. @internal */
-export function createStaticLoopContext(parentContext: Record<string, unknown>, input: { itemName: string; indexName: string; item: unknown; index: number; }): Record<string, unknown> {
+export function createStaticLoopContext(
+  parentContext: Record<string, unknown>,
+  input: { itemName: string; indexName: string; item: unknown; index: number },
+): Record<string, unknown> {
   const { itemName, indexName, item, index } = input;
   const child: Record<string, unknown> = Object.create(parentContext);
 
@@ -105,7 +133,16 @@ export function createStaticLoopContext(parentContext: Record<string, unknown>, 
 }
 
 /** Private loop context/key helper, retaining inherited getters. @internal */
-export function computeKey(keyEvalFn: ((ctx: object) => unknown) | null, input: { item: unknown; index: number; parentContext: Record<string, unknown>; itemName: string; indexName: string; }): string {
+export function computeKey(
+  keyEvalFn: ((ctx: object) => unknown) | null,
+  input: {
+    item: unknown;
+    index: number;
+    parentContext: Record<string, unknown>;
+    itemName: string;
+    indexName: string;
+  },
+): string {
   const { item, index, parentContext, itemName, indexName } = input;
   if (!keyEvalFn) {
     return String(index);

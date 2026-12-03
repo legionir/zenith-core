@@ -9,10 +9,27 @@ export interface RealtimeClient<T = unknown> extends Realtime<T> {
 }
 /** @deprecated Import from @zenith/realtime. Raw string send behavior is preserved. @public */
 export function createRealtime<T = unknown>(options: RealtimeOptions<T>): RealtimeClient<T> {
-  const client = createClient<T>({ ...options, parse: options.parse ?? 'text', serialize: options.serialize ?? (data => typeof data === 'string' ? data : JSON.stringify(data)) });
-  return Object.assign(client, { receiveMockMessage: (data: T, topic = '*') => injectRealtimeMessage(client, data, topic) });
+  const client = createClient<T>({
+    ...options,
+    parse: options.parse ?? 'text',
+    serialize:
+      options.serialize ?? ((data) => (typeof data === 'string' ? data : JSON.stringify(data))),
+  });
+  return Object.assign(client, {
+    receiveMockMessage: (data: T, topic = '*') => injectRealtimeMessage(client, data, topic),
+  });
 }
 /** @deprecated Import from @zenith/realtime. @public */
-export function createWebSocket<T = unknown>(url: string, options: Omit<RealtimeOptions<T>, 'url' | 'transport'> = {}): RealtimeClient<T> { return createRealtime({ ...options, url, transport: 'ws' }); }
+export function createWebSocket<T = unknown>(
+  url: string,
+  options: Omit<RealtimeOptions<T>, 'url' | 'transport'> = {},
+): RealtimeClient<T> {
+  return createRealtime({ ...options, url, transport: 'ws' });
+}
 /** @deprecated Import from @zenith/realtime. @public */
-export function createSSE<T = unknown>(url: string, options: Omit<RealtimeOptions<T>, 'url' | 'transport'> = {}): RealtimeClient<T> { return createRealtime({ ...options, url, transport: 'sse' }); }
+export function createSSE<T = unknown>(
+  url: string,
+  options: Omit<RealtimeOptions<T>, 'url' | 'transport'> = {},
+): RealtimeClient<T> {
+  return createRealtime({ ...options, url, transport: 'sse' });
+}

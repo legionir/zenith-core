@@ -10,7 +10,10 @@ function ensureOwner(): void {
 
 /** Pure wrapper creation; ownership is attached only when the API is invoked. */
 function owned<A extends unknown[], R>(operation: (...args: A) => R): (...args: A) => R {
-  return (...args) => { ensureOwner(); return operation(...args); };
+  return (...args) => {
+    ensureOwner();
+    return operation(...args);
+  };
 }
 
 /** @public */
@@ -43,19 +46,56 @@ export const canActivateRoute = /* @__PURE__ */ owned(standalone.canActivateRout
 /** Legacy runtime facade; state getters also opt into the default-App owner. */
 /** @public */
 export const auth: typeof standalone.auth = {
-  get user() { ensureOwner(); return standalone.auth.user; },
-  get tokens() { ensureOwner(); return standalone.auth.tokens; },
-  get isLoading() { ensureOwner(); return standalone.auth.isLoading; },
-  get error() { ensureOwner(); return standalone.auth.error; },
-  get isAuthenticated() { ensureOwner(); return standalone.auth.isAuthenticated; },
-  get roles() { ensureOwner(); return standalone.auth.roles; },
-  get permissions() { ensureOwner(); return standalone.auth.permissions; },
-  login, logout, register, refreshToken, fetchUser: fetchCurrentUser,
-  hasRole, hasAnyRole, hasAllRoles, hasPermission, hasAnyPermission, canActivateRoute,
-  configure: configureAuth, init: initAuth,
+  get user() {
+    ensureOwner();
+    return standalone.auth.user;
+  },
+  get tokens() {
+    ensureOwner();
+    return standalone.auth.tokens;
+  },
+  get isLoading() {
+    ensureOwner();
+    return standalone.auth.isLoading;
+  },
+  get error() {
+    ensureOwner();
+    return standalone.auth.error;
+  },
+  get isAuthenticated() {
+    ensureOwner();
+    return standalone.auth.isAuthenticated;
+  },
+  get roles() {
+    ensureOwner();
+    return standalone.auth.roles;
+  },
+  get permissions() {
+    ensureOwner();
+    return standalone.auth.permissions;
+  },
+  login,
+  logout,
+  register,
+  refreshToken,
+  fetchUser: fetchCurrentUser,
+  hasRole,
+  hasAnyRole,
+  hasAllRoles,
+  hasPermission,
+  hasAnyPermission,
+  canActivateRoute,
+  configure: configureAuth,
+  init: initAuth,
 };
 
 /** @public */
 export type {
-  User, AuthTokens, FunctionalAuthState, LoginCredentials, RegisterData, FunctionalAuthConfig, RouteGuard,
+  User,
+  AuthTokens,
+  FunctionalAuthState,
+  LoginCredentials,
+  RegisterData,
+  FunctionalAuthConfig,
+  RouteGuard,
 } from '@zenith/auth';

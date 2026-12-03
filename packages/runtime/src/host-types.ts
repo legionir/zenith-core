@@ -16,4 +16,3 @@ export interface ZenithDevtoolsGlobal {
   __ZENITH__?: { root?: unknown };
   __ZENITH_DEV__?: boolean;
 }
-

@@ -8,7 +8,8 @@ export function buildContext(state: Record<string, unknown>): Record<string, unk
     // Expose a `$key` getter that unwraps Signals.
     Object.defineProperty(ctx, `$${key}`, {
       get() {
-        if (value && typeof (value as { get?: unknown }).get === 'function') return (value as { get(): unknown }).get();
+        if (value && typeof (value as { get?: unknown }).get === 'function')
+          return (value as { get(): unknown }).get();
         return value;
       },
       configurable: true,

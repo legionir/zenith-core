@@ -3,7 +3,17 @@ import { createTreeWalker } from './walk-tree';
 import { reportError } from '@zenith/errors';
 import { logger } from '@zenith/logger';
 import type { ZenithRootElement } from './host-types';
-export { registerCustomDirective, unregisterCustomDirective, clearCustomDirectives, clearCustomDirectivesInternal, getCustomDirective, hasCustomDirective, listCustomDirectives, type CustomDirectiveHandler, type CustomDirectiveOptions } from './custom-directives';
+export {
+  registerCustomDirective,
+  unregisterCustomDirective,
+  clearCustomDirectives,
+  clearCustomDirectivesInternal,
+  getCustomDirective,
+  hasCustomDirective,
+  listCustomDirectives,
+  type CustomDirectiveHandler,
+  type CustomDirectiveOptions,
+} from './custom-directives';
 export { clearLazyDirectivesInternal } from './directives/lazy';
 const walk = createTreeWalker();
 

@@ -1,5 +1,10 @@
 import { installDiagnosticLogger } from '@zenith/logger';
-import { registerRegistryOwnerProvider, type RegistryOwner, type Cleanup, type Disposer } from '@zenith/shared';
+import {
+  registerRegistryOwnerProvider,
+  type RegistryOwner,
+  type Cleanup,
+  type Disposer,
+} from '@zenith/shared';
 import { createReservedError } from '@zenith/errors';
 import { defineDirectiveMeta } from '@zenith/schema';
 import type { App, DirectiveDefinition, Plugin } from './types';
@@ -22,10 +27,13 @@ export function installRegistryOwnerProvider(): void {
   if (registryOwnerProviderInstalled) return;
   registryOwnerProviderInstalled = true;
   installDiagnosticLogger();
-  registerRegistryOwnerProvider(() => {
-    const app = currentActiveApp ?? currentScope?.app;
-    return app ? registryOwners.get(app) ?? null : null;
-  }, { priority: 100 });
+  registerRegistryOwnerProvider(
+    () => {
+      const app = currentActiveApp ?? currentScope?.app;
+      return app ? (registryOwners.get(app) ?? null) : null;
+    },
+    { priority: 100 },
+  );
 }
 
 export function runInScope<T>(frame: ScopeFrame, fn: () => T): T {
@@ -49,7 +57,8 @@ export function flushMountCallbacks(frame: ScopeFrame): void {
       const cleanup = runInScope(frame, cb);
       if (typeof cleanup === 'function') {
         const release = () => runInScope(frame, cleanup);
-        if (frame.disposes.isDisposed?.()) release(); else frame.disposes.add(release);
+        if (frame.disposes.isDisposed?.()) release();
+        else frame.disposes.add(release);
       }
     } catch (err) {
       handleAppError(frame.app, err);
@@ -95,8 +104,10 @@ export function onUnmount(fn: () => void): void {
   if (!currentScope) {
     throw createReservedError('ZEN-2301', { details: { hook: 'onUnmount' } });
   }
-  const frame = currentScope; const release = () => runInScope(frame, fn);
-  if (frame.disposes.isDisposed?.()) release(); else frame.disposes.add(release);
+  const frame = currentScope;
+  const release = () => runInScope(frame, fn);
+  if (frame.disposes.isDisposed?.()) release();
+  else frame.disposes.add(release);
 }
 
 /**
@@ -224,18 +235,30 @@ export function assertCompatible(versions: Record<string, string> = {}): void {
   }
 }
 
-
 /** @internal */
-export function getCurrentScope(): ScopeFrame | null { return currentScope; }
+export function getCurrentScope(): ScopeFrame | null {
+  return currentScope;
+}
 /** @internal Synchronous only; never retain an ambient scope across await. */
 export function runWithApp<T>(app: App, callback: () => T): T {
-  const previous = currentActiveApp; const previousScope = currentScope; currentActiveApp = app;
+  const previous = currentActiveApp;
+  const previousScope = currentScope;
+  currentActiveApp = app;
   if (currentScope?.app !== app) currentScope = null;
-  try { return callback(); } finally { currentActiveApp = previous; currentScope = previousScope; }
+  try {
+    return callback();
+  } finally {
+    currentActiveApp = previous;
+    currentScope = previousScope;
+  }
 }
 
 /** @internal Own resources created by helpers that create (not borrow) an App. */
-export function ownAppCleanup(app: App, cleanup: Cleanup): void { registryOwners.get(app)?.addCleanup(cleanup); }
+export function ownAppCleanup(app: App, cleanup: Cleanup): void {
+  registryOwners.get(app)?.addCleanup(cleanup);
+}
 
 /** @internal Includes App.run without requiring an element frame. */
-export function getCurrentApp(): App | undefined { return currentActiveApp ?? currentScope?.app; }
+export function getCurrentApp(): App | undefined {
+  return currentActiveApp ?? currentScope?.app;
+}

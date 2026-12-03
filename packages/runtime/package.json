@@ -1,7 +1,7 @@
 {
   "name": "@zenith/runtime",
   "version": "1.4.0",
-  "description": "Zenith framework \u2014 DOM Runtime and directives (Phase 6). Connects Phase 1 (State), Phase 2 (Expressions), Phase 4 (Events & Actions), Phase 5 (Lists) and Phase 6 (Components) to the browser DOM.",
+  "description": "Zenith framework — DOM Runtime and directives (Phase 6). Connects Phase 1 (State), Phase 2 (Expressions), Phase 4 (Events & Actions), Phase 5 (Lists) and Phase 6 (Components) to the browser DOM.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -50,13 +50,17 @@
   "engines": {
     "node": ">=18.19"
   },
-  "sideEffects": false,
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/index.cjs"
+  ],
   "publishConfig": {
     "access": "public",
     "provenance": true
   },
   "dependencies": {
     "@zenith/actions": "1.4.0",
+    "@zenith/a11y": "1.5.0",
     "@zenith/analytics": "1.5.0",
     "@zenith/auth": "1.4.0",
     "@zenith/components": "1.4.0",
@@ -66,7 +70,6 @@
     "@zenith/errors": "1.4.0",
     "@zenith/events": "1.4.0",
     "@zenith/expressions": "1.4.0",
-    "@zenith/jalali": "1.5.0",
     "@zenith/logger": "1.5.0",
     "@zenith/notifications": "1.4.0",
     "@zenith/resource": "1.4.0",

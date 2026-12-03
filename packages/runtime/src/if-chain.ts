@@ -2,7 +2,12 @@ import { effect } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import type { Walk } from './walk-types';
 /** Branch-chain operands share the caller's live context and traversal. @internal */
-export interface IfChainInput { expression: string; context: Record<string, unknown>; state: Record<string, unknown>; walk: Walk; }
+export interface IfChainInput {
+  expression: string;
+  context: Record<string, unknown>;
+  state: Record<string, unknown>;
+  walk: Walk;
+}
 /** Mount only the first matching branch, preserving placeholder and cleanup order. @internal */
 export function processIfChain(ifEl: HTMLElement, input: IfChainInput): () => void {
   const { expression: ifExpr, context, state, walk } = input;

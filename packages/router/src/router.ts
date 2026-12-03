@@ -28,7 +28,6 @@
 //     const html = await renderToString(...);
 //   });
 
-
 export { browserRouteSignal, routeSignal, type RouteState } from './route-state';
 
 export * from './router-types';
