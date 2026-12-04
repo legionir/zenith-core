@@ -35,7 +35,7 @@ test('default mode: local storage works and the SW registers', async ({ page }) 
 });
 
 test('blocked SW never blocks boot', async ({ page }) => {
-  await page.route('**/degradation-sw.js', (route) => route.abort('blockedbyclient'));
+  await page.context().route('**/degradation-sw.js', (route) => route.abort('blockedbyclient'));
   const { diags, report } = await loadFixture(page, '/e2e/degradation-fixture.html');
   expect(report.sw?.startsWith('failed:')).toBe(true);
   expect(report.storage.default.readOk).toBe(true);

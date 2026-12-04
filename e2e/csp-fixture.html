@@ -189,7 +189,7 @@
       createTrustedTypesPolicy();
       const beforeRender = window.__ZENITH_CSP_EXEC_COUNT__;
       setSafeInnerHTML(document.getElementById('app'), {
-        html: '<p>Hello <b>CSP</b></p><img src="x" onerror="window.__ZENITH_CSP_EXEC__()"><script>window.__ZENITH_CSP_EXEC__()</script>',
+        html: '<p>Hello <b>CSP</b></p><img src="x" onerror="window.__ZENITH_CSP_EXEC__()"><script>window.__ZENITH_CSP_EXEC__()<\/script>',
       });
       await new Promise((r) => setTimeout(r, 50));
       const appHTML = document.getElementById('app').innerHTML;
