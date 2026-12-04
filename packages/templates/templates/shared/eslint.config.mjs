@@ -6,6 +6,8 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   { ignores: ['dist/**', 'node_modules/**'] },
+  // Parser only (no rules): without it ESLint's default espree parser chokes on TS syntax.
+  { ...tseslint.configs.base, files: ['**/*.ts', '**/*.tsx', '**/*.mts', '**/*.cts'] },
   ...zenith.configs.recommended,
   ...zenith.configs.library,
   ...zenith.configs.template,
