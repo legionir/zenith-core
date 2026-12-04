@@ -36,7 +36,7 @@ for (const major of majors) {
       root: fixture,
       configFile: false,
       logLevel: 'error',
-      plugins: [zenithPlugin({ compile: { enabled: true, strict: true } })],
+      plugins: [zenithPlugin({ compile: { enabled: true, strict: true, mode: 'render' } })],
       build: { write: false, minify: false },
     });
     assert.ok(!Array.isArray(output) && 'output' in output, 'Expected Rollup output');
@@ -48,6 +48,27 @@ for (const major of majors) {
     assert.ok(
       chunks.some((chunk) => chunk.code.includes('Compiled template executed:')),
       'Virtual compiled module must be bundled',
+    );
+    // Default (hydrate): the authored DOM survives intact (one body, the
+    // directive kept for the runtime) and only a bootstrap module is added.
+    const hydrated = await build({
+      root: fixture,
+      configFile: false,
+      logLevel: 'error',
+      plugins: [zenithPlugin({ compile: { enabled: true, strict: true } })],
+      build: { write: false, minify: false },
+    });
+    assert.ok(!Array.isArray(hydrated) && 'output' in hydrated, 'Expected Rollup output');
+    const hydratedHtml = String(
+      hydrated.output.find((entry) => entry.fileName === 'index.html')?.source ?? '',
+    );
+    assert.match(hydratedHtml, /zen-text="\$title"/);
+    assert.equal(hydratedHtml.match(/<body/g)?.length, 1);
+    assert.ok(
+      hydrated.output.some(
+        (entry) => entry.type === 'chunk' && entry.code.includes('Failed to hydrate compiled page'),
+      ),
+      'Hydrate bootstrap module must be bundled',
     );
     // Rollup's own import lists are the authority on what stayed unresolved.
     // A text scan of chunk code false-positives on documentation: the bundled

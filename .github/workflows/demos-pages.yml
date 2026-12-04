@@ -1,4 +1,4 @@
-name: Deploy demo site to Pages
+name: Deploy site (demos + API reference) to Pages
 
 # #114 — production demo site (demos/*, ecommerce-demo, dashboard) deployed
 # after merge to main. This is a SEPARATE product from the versioned library
@@ -47,6 +47,17 @@ jobs:
       # Any failure (broken link/import, missing dist, smoke 404) stops the deploy.
       - name: Stage and smoke every demo in the manifest
         run: node scripts/build-demos.mjs --smoke --stage demo-dist
+
+      # One Pages site holds both: demos at the root, TypeDoc under /api/.
+      # (Two workflows deploying separately overwrote each other; the API-only
+      # artifact had no root index.html, so the site root returned 404.)
+      - name: Build API reference (TypeDoc) into /api/
+        run: |
+          npm run docs:reference
+          rm -rf demo-dist/api
+          cp -r docs-site/api demo-dist/api
+          test -f demo-dist/index.html
+          test -f demo-dist/api/index.html
 
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v3
