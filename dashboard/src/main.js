@@ -152,7 +152,7 @@ Zen.action('deleteUser', ({ element }) => {
   if (id) void dashboard.deleteUser(id);
 });
 
-const mainEl = typeof document !== 'undefined' ? document.querySelector('main') : null;
-if (mainEl) {
-  Zen.start(mainEl, { dashboard });
+const rootEl = typeof document !== 'undefined' ? document.body : null;
+if (rootEl) {
+  Zen.start(rootEl, { dashboard });
 }
