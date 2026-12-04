@@ -120,9 +120,9 @@
             <td zen-text="$user.email"></td>
             <td zen-text="$user.role"></td>
             <td>
-              <button zen-action="deleteUser"
-                      zen-bind:data-user-id="$user.id"
-                      zen-permission="users:delete">حذف</button>
+              <button zen-if="$dashboard.state.canDelete"
+                      zen-action="deleteUser"
+                      zen-bind:data-user-id="$user.id">حذف</button>
             </td>
           </tr>
         </tbody>

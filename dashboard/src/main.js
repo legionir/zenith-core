@@ -73,6 +73,11 @@ const useDashboard = defineStore('dashboard', {
     users: [],
     stats: null,
     error: null,
+    // zen-permission is not processed by the runtime walker (it is wired
+    // manually by crud/demos), and a one-shot wiring would miss rows that
+    // zen-for renders later. The UI gates on this flag instead; it is derived
+    // from the same PermissionManager on every session change.
+    canDelete: false,
   }),
   actions: {
     async refreshUsers() {
@@ -91,6 +96,7 @@ const useDashboard = defineStore('dashboard', {
         return false;
       }
       applySession(body.user, body.token);
+      this.state.canDelete = permissionManager.checkPermission('users:delete');
       this.state.user = body.user;
       this.state.token = body.token;
       this.state.error = null;
@@ -101,6 +107,7 @@ const useDashboard = defineStore('dashboard', {
     async logout() {
       await api('/api/auth/logout', this.state.token, { method: 'POST' }).catch(() => {});
       applySession(null, null);
+      this.state.canDelete = false;
       this.state.user = null;
       this.state.token = null;
       this.state.users = [];
@@ -131,6 +138,7 @@ if (dashboard.state.user && dashboard.state.token) {
     [dashboard.state.user.role],
     permissionsForRole(dashboard.state.user.role),
   );
+  dashboard.state.canDelete = permissionManager.checkPermission('users:delete');
   void dashboard.refreshUsers();
   void dashboard.refreshStats();
 } else {
