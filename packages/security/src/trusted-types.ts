@@ -2,6 +2,7 @@ import { deprecate } from '@zenith/errors';
 import { defineOptions, s } from '@zenith/schema';
 import { sanitizeHTML } from './html';
 import { sanitizeHTMLTrusted } from './trusted-html';
+import { setInertParseWrapper } from './parse-inert';
 
 /** Browser policy capability; outputs may be opaque native TrustedHTML/TrustedScriptURL. @public */
 export interface TrustedTypePolicy {
@@ -37,9 +38,12 @@ export function createTrustedTypesPolicy(): TrustedTypePolicy | null {
     return cachedTrustedTypesPolicy;
   }
 
+  // True only while the sanitizer itself hands a string to DOMParser (see
+  // parse-inert.ts); every other createHTML call sanitizes.
+  let inertParse = false;
   try {
     cachedTrustedTypesPolicy = window.trustedTypes.createPolicy('zenith', {
-      createHTML: (html: string) => sanitizeHTML(html),
+      createHTML: (html: string) => (inertParse ? html : sanitizeHTML(html)),
       createScriptURL: (url: string) => {
         // Only allow same-origin URLs for scripts
         if (url.startsWith('/') || url.startsWith('./') || url.startsWith('../')) {
@@ -56,6 +60,19 @@ export function createTrustedTypesPolicy(): TrustedTypePolicy | null {
         return '';
       },
     });
+    const policy = cachedTrustedTypesPolicy;
+    // Only a native Trusted Types implementation enforces the DOMParser sink;
+    // polyfills and test doubles keep the plain-string parse.
+    const nativeTT = typeof (globalThis as { TrustedHTML?: unknown }).TrustedHTML === 'function';
+    if (nativeTT)
+      setInertParseWrapper((html) => {
+        inertParse = true;
+        try {
+          return policy.createHTML(html);
+        } finally {
+          inertParse = false;
+        }
+      });
     return cachedTrustedTypesPolicy;
   } catch {
     return cachedTrustedTypesPolicy;
@@ -65,6 +82,7 @@ export function createTrustedTypesPolicy(): TrustedTypePolicy | null {
 /** @public */
 export function resetTrustedTypesPolicyCache(): void {
   cachedTrustedTypesPolicy = null;
+  setInertParseWrapper(null);
 }
 
 /** HTML sink configuration, separate from the Element operand. @public */

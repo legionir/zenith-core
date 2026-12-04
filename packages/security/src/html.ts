@@ -1,5 +1,6 @@
 import { FORBIDDEN_TAGS, ALLOWED_TAGS } from './html-policy';
 import { isAttributeDangerous } from './html-attributes';
+import { parseInertHTML } from './parse-inert';
 
 /** @public */
 export function sanitizeHTML(dirty: string): string {
@@ -8,8 +9,7 @@ export function sanitizeHTML(dirty: string): string {
   // BUG-SEC-02 FIX: SSR fallback - try DOMParser first, fallback to regex-based sanitization
   if (typeof DOMParser !== 'undefined') {
     // Browser environment - use DOMParser
-    const parser = new DOMParser();
-    const doc = parser.parseFromString(dirty, 'text/html');
+    const doc = parseInertHTML(dirty);
 
     // BUG-10 FIX (v1.2.2): doc.body می‌تواند null باشد وقتی HTML شامل <frameset>
     // است (که <body> را با <frameset> جایگزین می‌کند). قبلاً cleanNode(doc.body)
@@ -83,8 +83,7 @@ export function sanitizeHTMLWithOptions(dirty: string, options: SanitizeOptions 
     }
   }
 
-  const parser = new DOMParser();
-  const doc = parser.parseFromString(dirty, 'text/html');
+  const doc = parseInertHTML(dirty);
 
   // BUG-10 FIX (v1.2.2): doc.body null-check for frameset crash.
   const root = doc.body || doc.documentElement;
