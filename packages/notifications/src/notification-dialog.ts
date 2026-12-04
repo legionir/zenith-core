@@ -80,9 +80,25 @@ export function openDialog(
   if (enabled) trap.activate();
 
   let closed = false;
+  // Built-in buttons and Escape close the dialog. Listeners the caller adds to
+  // the buttons after `openDialog` returns still run (same click event).
+  const onButtonClick = () => handle.close();
+  const onKeydown = (event: KeyboardEvent) => {
+    if (event.key !== 'Escape') return;
+    event.preventDefault();
+    handle.close();
+  };
+  const buttons = element.querySelectorAll<HTMLButtonElement>(
+    '[data-zen-dialog-confirm], [data-zen-dialog-cancel]',
+  );
+  for (const button of buttons) button.addEventListener('click', onButtonClick);
+  element.addEventListener('keydown', onKeydown);
+
   const dispose = () => {
     if (closed) return;
     closed = true;
+    for (const button of buttons) button.removeEventListener('click', onButtonClick);
+    element.removeEventListener('keydown', onKeydown);
     openDialogs.delete(handle);
     trap.dispose();
     element.remove();

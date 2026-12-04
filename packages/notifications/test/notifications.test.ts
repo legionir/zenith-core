@@ -333,6 +333,26 @@ describe('#132 — focus trap دیالوگ تأیید', () => {
     expect(dialog.trap.isActive()).toBe(false);
   });
 
+  it('openDialog: دکمه‌های تأیید/انصراف و Escape دیالوگ را می‌بندند', () => {
+    const cancel = openDialog({ message: 'x', kind: 'confirm', cancelText: 'نه' });
+    cancel.element.querySelector<HTMLButtonElement>('[data-zen-dialog-cancel]')!.click();
+    expect(document.body.contains(cancel.element)).toBe(false);
+    expect(cancel.trap.isActive()).toBe(false);
+
+    const confirm = openDialog({ message: 'x', kind: 'confirm' });
+    let callerSawClick = false;
+    confirm.element
+      .querySelector('[data-zen-dialog-confirm]')!
+      .addEventListener('click', () => (callerSawClick = true));
+    confirm.element.querySelector<HTMLButtonElement>('[data-zen-dialog-confirm]')!.click();
+    expect(callerSawClick).toBe(true);
+    expect(document.body.contains(confirm.element)).toBe(false);
+
+    const alert = openDialog({ message: 'x', kind: 'alert' });
+    alert.element.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
+    expect(document.body.contains(alert.element)).toBe(false);
+  });
+
   it('resetNotificationsInternal دیالوگ‌های باز را می‌بندد (#118 بدون نشت بین تست‌ها)', () => {
     const dialog = openDialog({ message: 'x', kind: 'alert' });
     expect(document.body.contains(dialog.element)).toBe(true);

@@ -102,6 +102,52 @@ it('uses document title and data-zen-main, preserving authored tabindex on relea
   callback('/late');
   expect(document.querySelector('[role="status"]')).toBeNull();
 });
+it('keeps a temporary tabindex on main while focused and removes it on blur or release', () => {
+  const main = root('Main');
+  main.setAttribute('data-zen-main', '');
+  let callback!: Parameters<RouteAnnouncerOptions['router']['afterEach']>[0];
+  const release = installRouteAnnouncer({
+    router: {
+      afterEach(fn) {
+        callback = fn;
+        return () => {};
+      },
+    },
+    clearAfter: 0,
+  });
+  releases.push(release);
+  callback('/next');
+  expect(document.activeElement).toBe(main);
+  expect(main.getAttribute('tabindex')).toBe('-1');
+  main.blur();
+  expect(main.hasAttribute('tabindex')).toBe(false);
+  callback('/again');
+  expect(document.activeElement).toBe(main);
+  release();
+  expect(main.hasAttribute('tabindex')).toBe(false);
+});
+it('default main selector prefers [data-zen-main] over an enclosing <main>', () => {
+  const outer = document.createElement('main');
+  const inner = document.createElement('section');
+  inner.setAttribute('data-zen-main', '');
+  outer.appendChild(inner);
+  document.body.appendChild(outer);
+  let callback!: Parameters<RouteAnnouncerOptions['router']['afterEach']>[0];
+  const release = installRouteAnnouncer({
+    router: {
+      afterEach(fn) {
+        callback = fn;
+        return () => {};
+      },
+    },
+    clearAfter: 0,
+  });
+  releases.push(release);
+  callback('/next');
+  expect(document.activeElement).toBe(inner);
+  release();
+  outer.remove();
+});
 it('unwinds a live region when router subscription throws and validates selectors before subscribing', () => {
   const subscribe = vi.fn(() => {
     throw new Error('hook failed');

@@ -97,11 +97,13 @@ export interface RouteAnnouncerOptions extends LiveRegionOptions {
   message?: (title: string) => string;
   focusMain?: boolean;
 }
+const DEFAULT_MAIN_SELECTOR = '[data-zen-main], main';
+
 /** Install once per router owner and release the hook/region on unmount. @public */
 export function installRouteAnnouncer(options: RouteAnnouncerOptions): Cleanup {
   const doc = clientDocument(options.doc);
   if (!doc) return () => {};
-  const selector = options.mainSelector ?? '[data-zen-main], main';
+  const selector = options.mainSelector ?? DEFAULT_MAIN_SELECTOR;
   try {
     doc.querySelector(selector);
   } catch {
@@ -113,7 +115,8 @@ export function installRouteAnnouncer(options: RouteAnnouncerOptions): Cleanup {
   if (region.element && !doc.getElementById('zen-route-announcer'))
     region.element.id = 'zen-route-announcer';
   let active = true,
-    off: Cleanup = () => {};
+    off: Cleanup = () => {},
+    releaseTemporaryTabindex: () => void = () => {};
   try {
     off = options.router.afterEach((route) => {
       if (!active) return;
@@ -124,15 +127,33 @@ export function installRouteAnnouncer(options: RouteAnnouncerOptions): Cleanup {
       const message = options.message?.(title) ?? `رفتید به ${title}`;
       if (!active) return;
       region.announce(message);
-      const main = options.focusMain === false ? null : doc.querySelector<HTMLElement>(selector);
+      // The default prefers an explicit `[data-zen-main]` over an enclosing
+      // `<main>`: a plain `querySelector('[data-zen-main], main')` returns
+      // whichever comes first in document order, i.e. the app's outer <main>.
+      const main =
+        options.focusMain === false
+          ? null
+          : selector === DEFAULT_MAIN_SELECTOR
+            ? (doc.querySelector<HTMLElement>('[data-zen-main]') ??
+              doc.querySelector<HTMLElement>('main'))
+            : doc.querySelector<HTMLElement>(selector);
       if (main) {
-        const before = main.getAttribute('tabindex');
-        try {
-          main.tabIndex = -1;
+        releaseTemporaryTabindex();
+        if (main.hasAttribute('tabindex')) {
           main.focus({ preventScroll: true });
-        } finally {
-          if (before === null) main.removeAttribute('tabindex');
-          else main.setAttribute('tabindex', before);
+        } else {
+          // Removing the temporary tabindex while the element is focused makes
+          // browsers blur it (focus fixup), so it stays until focus leaves.
+          main.setAttribute('tabindex', '-1');
+          const restore = () => {
+            main.removeEventListener('blur', restore);
+            if (main.getAttribute('tabindex') === '-1') main.removeAttribute('tabindex');
+            if (releaseTemporaryTabindex === restore) releaseTemporaryTabindex = () => {};
+          };
+          releaseTemporaryTabindex = restore;
+          main.addEventListener('blur', restore);
+          main.focus({ preventScroll: true });
+          if (main.ownerDocument.activeElement !== main) restore();
         }
       }
     });
@@ -147,6 +168,7 @@ export function installRouteAnnouncer(options: RouteAnnouncerOptions): Cleanup {
     try {
       off();
     } finally {
+      releaseTemporaryTabindex();
       region.dispose();
     }
   };
