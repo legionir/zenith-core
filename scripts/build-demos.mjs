@@ -253,6 +253,55 @@ export function checkDistFiles(rootDir, references) {
   return missing;
 }
 
+/**
+ * Every bare `@zenith/*` specifier reachable from a staged page's module
+ * scripts (transitively through the mapped dist files) must be in that page's
+ * importmap; a missing entry is a TypeError at module-graph link time and the
+ * whole page stays inert. Returns `page: specifier (imported by file)` lines.
+ * @internal
+ */
+export function checkImportClosure(outDir, stagedRels) {
+  const problems = [];
+  const specifierRe =
+    /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](@zenith\/[\w./-]+|\.\.?\/[\w./-]+\.js)["']/g;
+  for (const rel of stagedRels) {
+    if (!rel.endsWith('.html')) continue;
+    const pagePath = join(outDir, rel);
+    const html = readFileSync(pagePath, 'utf8');
+    const mapMatch = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
+    if (!mapMatch) continue;
+    const imports = JSON.parse(mapMatch[1]).imports ?? {};
+    const pageDir = dirname(pagePath);
+    const resolveSpecifier = (spec) => {
+      if (imports[spec]) return resolve(pageDir, imports[spec]);
+      const prefix = Object.keys(imports).find((k) => k.endsWith('/') && spec.startsWith(k));
+      return prefix ? resolve(pageDir, imports[prefix] + spec.slice(prefix.length)) : undefined;
+    };
+    const queue = [...html.matchAll(/<script type="module"[^>]*>([\s\S]*?)<\/script>/g)].map(
+      (m) => ({ code: m[1], from: rel, dir: pageDir }),
+    );
+    const seen = new Set();
+    while (queue.length > 0) {
+      const { code, from, dir } = queue.pop();
+      for (const [, spec] of code.matchAll(specifierRe)) {
+        const target = spec.startsWith('.') ? resolve(dir, spec) : resolveSpecifier(spec);
+        if (!target) {
+          problems.push(`${rel}: ${spec} (imported by ${from})`);
+          continue;
+        }
+        if (seen.has(target) || !existsSync(target)) continue;
+        seen.add(target);
+        queue.push({
+          code: readFileSync(target, 'utf8'),
+          from: relative(outDir, target),
+          dir: dirname(target),
+        });
+      }
+    }
+  }
+  return [...new Set(problems)].sort();
+}
+
 /** Relative prefix from a staged file back to the stage root (`''`, `../`, …). @internal */
 export function relToRoot(stagedRel) {
   const depth = stagedRel.split('/').length - 1;
@@ -280,6 +329,84 @@ function zenithVersion(rootDir) {
 }
 
 /**
+ * The complete browser importmap for every built workspace package, generated
+ * from each package.json `exports` (root and subpaths, ESM `import` targets).
+ * Hand-written demo maps drift as packages gain dependencies (a missing
+ * `@zenith/a11y` or `@zenith/errors/internal` blanks the whole page), so the
+ * stage merges this in and the page's own entries only add to or override it.
+ * @internal
+ */
+export function workspaceImportMap(rootDir) {
+  const imports = {};
+  const pkgRoot = join(rootDir, 'packages');
+  for (const dir of readdirSync(pkgRoot).sort()) {
+    const pkgPath = join(pkgRoot, dir, 'package.json');
+    if (!existsSync(pkgPath)) continue;
+    const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
+    if (typeof pkg.name !== 'string' || !pkg.name.startsWith('@zenith/')) continue;
+    const exportsField = pkg.exports ?? { '.': pkg.module ?? pkg.main };
+    for (const [subpath, target] of Object.entries(exportsField)) {
+      if (subpath.includes('*') || subpath.endsWith('.json')) continue;
+      let file = target;
+      while (file && typeof file === 'object') file = file.import ?? file.browser ?? file.default;
+      if (typeof file !== 'string' || !/\.m?js$/.test(file)) continue;
+      const rel = file.replace(/^\.\//, '');
+      if (!rel.startsWith('dist/') || !existsSync(join(pkgRoot, dir, rel))) continue;
+      const key = subpath === '.' ? pkg.name : `${pkg.name}/${subpath.replace(/^\.\//, '')}`;
+      imports[key] = `/packages/${dir}/${rel}`;
+    }
+  }
+  return imports;
+}
+
+/**
+ * Package dirs whose dist the demo pages can actually load: every
+ * `@zenith/*` specifier reachable from the pages' module scripts through
+ * `map`, followed transitively (Node-only packages never get staged).
+ * @internal
+ */
+export function reachablePackageDirs(rootDir, map) {
+  const dirs = new Set();
+  const seen = new Set();
+  const specifierRe =
+    /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](@zenith\/[\w./-]+|\.\.?\/[\w./-]+\.js)["']/g;
+  const queue = [];
+  for (const dir of ['demos', 'dashboard', 'ecommerce-demo']) {
+    for (const file of listFilesRecursive(join(rootDir, dir))) {
+      if (!file.endsWith('.html') && !/\.m?js$/.test(file)) continue;
+      const abs = join(rootDir, dir, file);
+      queue.push({ code: readFileSync(abs, 'utf8'), dir: dirname(abs) });
+    }
+  }
+  while (queue.length > 0) {
+    const { code, dir } = queue.pop();
+    for (const [, spec] of code.matchAll(specifierRe)) {
+      let target;
+      if (spec.startsWith('.')) target = resolve(dir, spec);
+      else if (map[spec]) target = join(rootDir, map[spec]);
+      if (!target || seen.has(target) || !existsSync(target)) continue;
+      seen.add(target);
+      const relParts = relative(rootDir, target).split(sep);
+      if (relParts[0] === 'packages') dirs.add(relParts[1]);
+      queue.push({ code: readFileSync(target, 'utf8'), dir: dirname(target) });
+    }
+  }
+  return dirs;
+}
+
+/** Merge the generated workspace map into a page's importmap (page entries win). @internal */
+export function completeImportMap(html, generated) {
+  return html.replace(
+    /(<script type="importmap">)([\s\S]*?)(<\/script>)/,
+    (whole, open, body, close) => {
+      const own = JSON.parse(body).imports ?? {};
+      const merged = { imports: { ...generated, ...own } };
+      return `${open}\n${JSON.stringify(merged, null, 2)}\n${close}`;
+    },
+  );
+}
+
+/**
  * Copy the site subset and relativize it. Returns `{ staged, rewrites }`.
  * Throws listing missing dist files (fail-closed).
  */
@@ -293,7 +420,11 @@ export function stageDemos(rootDir, outDir, references) {
   rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
   const manifest = loadManifest(rootDir);
-  const neededSlugs = new Set(references.map((ref) => ref.split('/')[1]));
+  const generatedMap = workspaceImportMap(rootDir);
+  const neededSlugs = new Set([
+    ...references.map((ref) => ref.split('/')[1]),
+    ...reachablePackageDirs(rootDir, generatedMap),
+  ]);
   const staged = [];
   const copyInto = (srcRel, destRel = srcRel) => {
     const src = join(rootDir, srcRel);
@@ -308,6 +439,13 @@ export function stageDemos(rootDir, outDir, references) {
       const rel = `${dir}/${file}`;
       copyInto(rel);
       staged.push(rel);
+      if (rel.endsWith('.html')) {
+        const abs = join(outDir, rel);
+        const html = readFileSync(abs, 'utf8');
+        if (html.includes('<script type="importmap">')) {
+          writeFileSync(abs, completeImportMap(html, generatedMap));
+        }
+      }
     }
   }
   for (const slug of [...neededSlugs].sort()) {
@@ -366,6 +504,12 @@ export function stageDemos(rootDir, outDir, references) {
   }
   if (leftovers.length > 0) {
     throw new Error(`staged output still has root-absolute refs in:\n  ${leftovers.join('\n  ')}`);
+  }
+  const unmapped = checkImportClosure(outDir, staged);
+  if (unmapped.length > 0) {
+    throw new Error(
+      `staged demos import packages their importmap does not map (blank page at runtime):\n  ${unmapped.join('\n  ')}`,
+    );
   }
   return { staged: staged.sort(), rewrites };
 }
