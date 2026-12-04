@@ -165,6 +165,16 @@ export async function runLifecycle(
     child.once('error', (error) => {
       spawnFailed = error;
     });
+    // On Windows, taskkill can leave a grandchild (npm -> cmd -> script) that
+    // inherited our stdout/stderr pipes; 'close' would then wait on it forever.
+    // Once the direct child has exited after a stop, release the pipes.
+    child.once('exit', () => {
+      if (!interrupted || process.platform !== 'win32') return;
+      setTimeout(() => {
+        child.stdout?.destroy();
+        child.stderr?.destroy();
+      }, 500).unref();
+    });
     child.once('close', (code, signal) => {
       if (interrupted && process.platform !== 'win32') kill('SIGKILL');
       clearTimeout(deadline);
