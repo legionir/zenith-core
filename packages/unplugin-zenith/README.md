@@ -42,6 +42,7 @@ Each adapter accepts the same `ZenithUnpluginOptions` (resolved by
 | `exclude` | `string[]` | `['node_modules/**']` | Globs never compiled. |
 | `strict` | `boolean` | `false` | Turn compile warnings into errors. |
 | `compile` | `CompileOptions` | (nested defaults) | Nested compile options (kept for `vite-plugin` parity). |
+| `compile.mode` | `'hydrate' \| 'render'` | `'hydrate'` | `hydrate` keeps the authored DOM and binds it in place (directives are validated at build time); a page with its own module script keeps calling `Zen.start(root, state)` itself. `render` replaces the body with a generated render module and is ignored, with a warning, on pages that load their own module script. |
 | `meta` | `boolean \| { file }` | `false` | Emit a per-build JSON manifest of compiled modules. |
 | `watchPatterns` | `string[]` | `[]` | Vite dev HMR watch globs (Vite only). |
 | `autoInjectDevtools` | `boolean` | `true` | Vite dev DevTools injection (Vite only). |

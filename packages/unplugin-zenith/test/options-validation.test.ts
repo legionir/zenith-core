@@ -41,6 +41,7 @@ describe('@zenith/unplugin-zenith options validation (#52, unified in #164)', ()
       include: ['**/*.html'],
       exclude: ['node_modules/**'],
       strict: false,
+      mode: 'hydrate',
     });
 
     expect(resolveUnpluginOptions()).toEqual({
@@ -52,6 +53,7 @@ describe('@zenith/unplugin-zenith options validation (#52, unified in #164)', ()
         include: ['**/*.html'],
         exclude: ['node_modules/**'],
         strict: false,
+        mode: 'hydrate',
       },
       meta: false,
       watchPatterns: [],

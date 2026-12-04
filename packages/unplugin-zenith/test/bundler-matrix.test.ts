@@ -56,8 +56,31 @@ describe('@zenith/unplugin-zenith bundler matrix (#164)', () => {
       '<div><h1 zen-text="$title">hello</h1></div>',
       'src/pages/index.html',
     );
+    // Hydrate (default): the authored DOM is kept and bound in place.
     expect(out?.code).toContain('.zenith.js');
+    expect(out?.code).toContain('zen-text="$title"');
+  });
+
+  it('render mode owns the body: directives compiled away, markup not duplicated', async () => {
+    const plugin = zenithVite({ compile: { mode: 'render' } }) as any;
+    const out = await plugin.transform(
+      '<html><body class="x"><div><h1 zen-text="$title">hello</h1></div></body></html>',
+      'src/pages/render.html',
+    );
+    expect(out?.code).toContain('.zenith.js');
+    expect(out?.code).toContain('<body class="x">');
     expect(out?.code).not.toContain('zen-text');
+    expect(out?.code).not.toContain('<h1');
+  });
+
+  it('leaves a page that runs its own app module untouched (it owns Zen.start)', async () => {
+    const plugin = zenithVite({ compile: { mode: 'render' } }) as any;
+    const html =
+      '<html><body><div id="app"><span zen-text="$count"></span></div>' +
+      '<script type="module" src="/src/main.ts"></script></body></html>';
+    const out = await plugin.transform(html, 'src/pages/app.html');
+    // No compiled module, no stripping, no second <body> — the app binds its own state.
+    expect(out).toBeUndefined();
   });
 
   it('compiles through the rollup adapter hooks (no bundler needed)', async () => {
@@ -89,8 +112,10 @@ describe('@zenith/unplugin-zenith bundler matrix (#164)', () => {
         build: { outDir: 'dist', emptyOutDir: true, write: true },
       });
       const outHtml = readFileSync(join(tmp, 'dist', 'index.html'), 'utf8');
-      expect(outHtml).not.toContain('zen-text');
-      expect(outHtml).toContain('.zenith.js');
+      // Hydrate keeps the directive and the single authored body.
+      expect(outHtml).toContain('zen-text');
+      expect(outHtml.match(/<body/g)).toHaveLength(1);
+      expect(outHtml).toMatch(/<script type="module"[^>]*src="[^"]*\.js"/);
       const assets = readdirSync(join(tmp, 'dist'));
       expect(assets.some((f) => f.endsWith('.zenith.js') || f.endsWith('.js'))).toBe(true);
     } finally {

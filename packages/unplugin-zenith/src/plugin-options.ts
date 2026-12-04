@@ -50,6 +50,7 @@ export const zenithPluginOptions = defineOptions<ZenithPluginOptions>(
       include: ['**/*.html'],
       exclude: ['node_modules/**'],
       strict: false,
+      mode: 'hydrate',
     }),
   }),
 );

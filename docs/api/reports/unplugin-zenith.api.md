@@ -144,6 +144,7 @@ export interface VitePluginCompileOptions {
     enabled?: boolean;
     exclude?: string[];
     include?: string[];
+    mode?: 'hydrate' | 'render';
     strict?: boolean;
 }
 

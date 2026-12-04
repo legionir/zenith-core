@@ -79,6 +79,7 @@ export const unpluginOptions = defineOptions<Required<ZenithUnpluginOptions>>(
       include: ['**/*.html'],
       exclude: ['node_modules/**'],
       strict: false,
+      mode: 'hydrate',
     }),
     meta: s.default(
       s.union([s.boolean(), s.object({ file: s.optional(s.string({ min: 1 })) })]),

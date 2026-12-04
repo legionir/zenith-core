@@ -27,6 +27,24 @@ export interface VitePluginCompileOptions {
    * آیا خطاهای warning در build به error تبدیل شوند؟
    */
   strict?: boolean;
+
+  /**
+   * How compiled output takes over the page.
+   *
+   * - `'hydrate'` (default): the authored DOM is kept exactly as written and
+   *   bound in place. Directives are validated at build time (expression
+   *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page
+   *   that loads its own module script owns the runtime (`Zen.start(root,
+   *   state)`) and gets no extra module; a page without one gets a small
+   *   bootstrap that starts Zenith on `document.body` with
+   *   `window.__ZENITH_STATE__`.
+   * - `'render'`: the compiler owns the page. The body markup is replaced by a
+   *   generated render module. Only for pages that load no module script of
+   *   their own; such a page falls back to `'hydrate'` with a warning.
+   *
+   * @default 'hydrate'
+   */
+  mode?: 'hydrate' | 'render';
 }
 
 /**
@@ -47,6 +65,7 @@ export const compileOptions = defineOptions<Required<CompileOptions>>(
     include: s.default(s.array(s.string({ min: 1 })), ['**/*.html']),
     exclude: s.default(s.array(s.string({ min: 1 })), ['node_modules/**']),
     strict: s.default(s.boolean(), false),
+    mode: s.default(s.enum(['hydrate', 'render']), 'hydrate'),
   }),
 );
 

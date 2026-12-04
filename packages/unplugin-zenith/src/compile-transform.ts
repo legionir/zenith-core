@@ -128,7 +128,7 @@ export async function transformHtml(
   // #15 FIX: کش کامل نتیجهٔ transformHtml با LRU سقف‌دار
   // #111 — اثر stateTypes در کلید کش (schema متفاوت = نتیجهٔ متفاوت).
   const stateTypesKey = stateTypes === undefined ? '' : stableStateTypesKey(stateTypes);
-  const cacheKey = `${htmlPath}::${resolvedOptions.strict ? 1 : 0}::${stateTypesKey}::${html}`;
+  const cacheKey = `${htmlPath}::${resolvedOptions.strict ? 1 : 0}::${resolvedOptions.mode}::${stateTypesKey}::${html}`;
   const cachedResult = lookupTransformCache(cacheKey);
   if (cachedResult !== undefined) {
     return cachedResult;
@@ -226,6 +226,41 @@ export async function transformHtml(
     warnings.push(w);
   }
 
+  // ── Hydrate mode (default) ──
+  // The authored DOM stays exactly as written: the runtime binds it in place,
+  // so nothing is duplicated and an app that calls `Zen.start(root, state)`
+  // itself sees every directive with its own state. Compilation above still
+  // validates every expression (and `stateTypes`/`strict`) at build time.
+  const appOwnsRuntime = hasOwnModuleScript(html);
+  let mode = resolvedOptions.mode;
+  if (mode === 'render' && appOwnsRuntime) {
+    warnings.push(
+      `compile.mode 'render' ignored for ${htmlPath}: the page loads its own module script, ` +
+        `which owns the runtime. Falling back to 'hydrate' (the DOM is kept and bound in place).`,
+    );
+    mode = 'hydrate';
+  }
+  if (mode === 'hydrate') {
+    const moduleName = getModuleName(htmlPath);
+    let hydratedHtml = html;
+    let js: string | null = null;
+    if (!appOwnsRuntime) {
+      js = generateHydrateModule(moduleName, directives.length);
+      hydratedHtml = injectModuleScript(html, moduleName);
+    }
+    const hydrateResult: TransformResult = {
+      html: hydratedHtml,
+      map: htmlSourceMap(html, { generated: hydratedHtml, source: htmlPath, moduleName }),
+      js,
+      moduleName,
+      directiveCount: directives.length,
+      warnings,
+    };
+    storeTransformCache(cacheKey, hydrateResult);
+    return hydrateResult;
+  }
+
+  // ── Render mode: the compiler owns the page ──
   // ── تولید HTML با directiveهای compile‌شده حذف‌شده ──
   //
   // برای directiveهای قابل compile (zen-text, zen-if, zen-show, zen-bind, zen-html, zen-model):
@@ -242,7 +277,7 @@ export async function transformHtml(
     // data-zenith-runtime="true" جایگزین می‌کنیم تا runtime walker
     // بتواند آن‌ها را پیدا کند. این مشکل را برطرف می‌کند که querySelectorAll
     // runtime عناصر را پیدا نمی‌کرد چون data-zenith-runtime هرگز تنظیم نمی‌شد.
-    if (runtimeDirectiveNames.has(d.fullMatch.trim())) {
+    if (runtimeDirectiveNames.has(d.name)) {
       const runtimeAttr = ` data-zenith-runtime="true" data-zenith-directive="${d.name}"`;
       strippedHtml = replaceAll(strippedHtml, d.fullMatch, runtimeAttr);
       continue;
@@ -263,15 +298,9 @@ export async function transformHtml(
   const jsCode = generateModule(compiled, moduleName);
 
   // ── اضافه کردن script tag به HTML ──
-  // script را به body اضافه می‌کنیم (اگر body وجود دارد).
-  const scriptTag = `<script type="module" src="/${moduleName}"></script>`;
-  if (strippedHtml.includes('</body>')) {
-    strippedHtml = strippedHtml.replace('</body>', `  ${scriptTag}\n</body>`);
-  } else if (strippedHtml.includes('</html>')) {
-    strippedHtml = strippedHtml.replace('</html>', `  ${scriptTag}\n</html>`);
-  } else {
-    strippedHtml += `\n${scriptTag}`;
-  }
+  // render() rebuilds the whole body from the template, so the static copy of
+  // the body markup must not stay in the document (it would be duplicated).
+  strippedHtml = injectModuleScript(emptyBody(strippedHtml), moduleName);
 
   const finalResult: TransformResult = {
     html: strippedHtml,
@@ -283,6 +312,59 @@ export async function transformHtml(
   };
   storeTransformCache(cacheKey, finalResult);
   return finalResult;
+}
+
+/** A `<script type="module">` (src or inline) means the page runs its own app code. */
+function hasOwnModuleScript(html: string): boolean {
+  return /<script\b[^>]*\btype\s*=\s*["']?module\b/i.test(html);
+}
+
+/** Inject the compiled module's script tag before `</body>` (or `</html>`). */
+function injectModuleScript(html: string, moduleName: string): string {
+  const scriptTag = `<script type="module" src="/${moduleName}"></script>`;
+  if (html.includes('</body>')) return html.replace('</body>', `  ${scriptTag}\n</body>`);
+  if (html.includes('</html>')) return html.replace('</html>', `  ${scriptTag}\n</html>`);
+  return `${html}\n${scriptTag}`;
+}
+
+/** Keep `<body …>` and its attributes, drop its content (render mode re-creates it). */
+function emptyBody(html: string): string {
+  const open = /<body\b[^>]*>/i.exec(html);
+  const close = html.toLowerCase().lastIndexOf('</body>');
+  if (!open || close < open.index) return html;
+  const start = open.index + open[0].length;
+  return `${html.slice(0, start)}\n${html.slice(close)}`;
+}
+
+/**
+ * Hydrate-mode bootstrap for a page with no app script: bind the authored DOM
+ * in place with `Zen.start` (no re-render, no second copy of the body).
+ */
+function generateHydrateModule(moduleName: string, directiveCount: number): string {
+  return [
+    `// Auto-generated by @zenith/vite-plugin (compile, hydrate mode)`,
+    `// Module: ${moduleName}`,
+    `// Directives validated at build time: ${String(directiveCount)}`,
+    ``,
+    `import { logger } from '@zenith/logger';`,
+    `import { Zen } from '@zenith/runtime';`,
+    ``,
+    `function run() {`,
+    `  try {`,
+    `    Zen.start(document.body, window.__ZENITH_STATE__ || window.__ZENITH_CONTEXT__ || {});`,
+    `  } catch (e) {`,
+    `    logger.error('[Zenith] Failed to hydrate compiled page:', e);`,
+    `  }`,
+    `}`,
+    ``,
+    `if (document.readyState === 'loading') {`,
+    `  document.addEventListener('DOMContentLoaded', run);`,
+    `} else {`,
+    `  run();`,
+    `}`,
+    ``,
+    `export default run;`,
+  ].join('\n');
 }
 
 /**
