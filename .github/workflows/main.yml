@@ -399,7 +399,7 @@ jobs:
 
   e2e:
     name: Browser e2e (Chromium, Firefox, WebKit)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # TEMP: Playwright 1.56.1 has no chromium build for ubuntu 26.04
     needs: build
     steps:
       - uses: actions/checkout@v6
@@ -501,7 +501,7 @@ jobs:
 
   templates-e2e:
     name: Template fixtures + e2e (#33)
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04 # TEMP: Playwright 1.56.1 has no chromium build for ubuntu 26.04
     needs: build
     steps:
       - uses: actions/checkout@v6
