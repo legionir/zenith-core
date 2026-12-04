@@ -93,7 +93,7 @@ const OBSERVED = [
   'dir',
 ];
 const STYLE =
-  '.zen-date-picker{display:inline-block;font-family:inherit}.zen-date-picker__header{display:flex;justify-content:space-between;align-items:center}.zen-date-picker__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.zen-date-picker__day,.zen-date-picker__weekday,.zen-date-picker__blank{display:inline-flex;align-items:center;justify-content:center;min-width:2em;min-height:2em}.zen-date-picker__day--selected{outline:2px solid currentColor}.zen-date-picker__day--range{background:Highlight;color:HighlightText}';
+  '.zen-date-picker{display:inline-block;font-family:inherit}.zen-date-picker__header{display:flex;justify-content:space-between;align-items:center}.zen-date-picker__grid{display:grid;grid-template-columns:repeat(7,1fr);gap:2px}.zen-date-picker__day,.zen-date-picker__weekday,.zen-date-picker__blank{display:inline-flex;align-items:center;justify-content:center;min-width:2em;min-height:2em}.zen-date-picker__day--selected{outline:2px solid currentColor}.zen-date-picker__day--range{background:var(--zen-date-picker-range-bg,#1d4ed8);color:var(--zen-date-picker-range-fg,#fff)}@media (forced-colors:active){.zen-date-picker__day--range{background:Highlight;color:HighlightText}}';
 
 function createPickerClass(Base: typeof HTMLElement): DatePickerConstructor {
   return class Picker extends Base {

@@ -1,9 +1,36 @@
 import { test, expect, expectNoConsoleErrors } from '../packages/testing-e2e/src/index';
+import type { Page } from '@playwright/test';
+
+// @zenith/mock ships a module Service Worker. Engines without module SW
+// support (Playwright's Firefox build predates it) cannot run these tests;
+// probe the engine rather than hard-coding a browser list.
+async function supportsModuleServiceWorker(page: Page): Promise<boolean> {
+  return page.evaluate(async () => {
+    try {
+      const registration = await navigator.serviceWorker.register('/e2e/module-sw-probe.js', {
+        type: 'module',
+        scope: '/e2e/__module-sw-probe/',
+      });
+      await registration.unregister();
+      return true;
+    } catch {
+      return false;
+    }
+  });
+}
+
+async function requireModuleServiceWorker(page: Page): Promise<void> {
+  await page.goto('/e2e/app-harness.html');
+  test.skip(
+    !(await supportsModuleServiceWorker(page)),
+    'engine does not support module Service Workers',
+  );
+}
 
 test('a real module Service Worker intercepts native fetch without patching page fetch', async ({
   page,
 }) => {
-  await page.goto('/e2e/app-harness.html');
+  await requireModuleServiceWorker(page);
   const result = await page.evaluate(async () => {
     const moduleURL = '/packages/mock/dist/index.js';
     const mock = (await import(moduleURL)) as typeof import('../packages/mock/src');
@@ -33,7 +60,7 @@ test('a real module Service Worker intercepts native fetch without patching page
 test('nested worker leases preserve the remaining server and never patch native fetch', async ({
   page,
 }) => {
-  await page.goto('/e2e/app-harness.html');
+  await requireModuleServiceWorker(page);
   const result = await page.evaluate(async () => {
     const moduleURL = '/packages/mock/dist/index.js',
       mock = (await import(moduleURL)) as typeof import('../packages/mock/src'),
@@ -64,7 +91,7 @@ test('nested worker leases preserve the remaining server and never patch native 
 });
 
 test('worker faithfully transports HEAD and null-body status responses', async ({ page }) => {
-  await page.goto('/e2e/app-harness.html');
+  await requireModuleServiceWorker(page);
   const result = await page.evaluate(async () => {
     const moduleURL = '/packages/mock/dist/index.js',
       mock = (await import(moduleURL)) as typeof import('../packages/mock/src');

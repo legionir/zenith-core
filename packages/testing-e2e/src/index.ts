@@ -176,7 +176,11 @@ export async function expectNoA11yViolations(
   options: E2eOptions['a11y'] = {},
 ): Promise<void> {
   assertE2eOptions({ a11y: options });
-  let axe = new AxeBuilder({ page });
+  // `preload: false`: axe's CSSOM preload re-creates every <style> it finds
+  // (shadow roots included) without the nonce, which a strict style-src CSP
+  // reports as a console error the page never caused. Only the
+  // css-orientation-lock rule needs the preloaded CSSOM.
+  let axe = new AxeBuilder({ page }).options({ preload: false });
   if (options.rules?.length) axe = axe.withRules(options.rules);
   for (const selector of options.exclude ?? []) axe = axe.exclude(selector);
   const report = await axe.analyze();

@@ -55,6 +55,15 @@
     }
   }
   </script>
+  <style>
+    /* Both session branches share one grid cell, so the header keeps its
+       height when the runtime drops the false zen-if branch (no CLS). */
+    .session { display: grid; }
+    .session > * { grid-area: 1 / 1; }
+    /* main has nothing below it: keeping it out of layout until the runtime
+       has resolved its zen-if branches makes its first paint the final one. */
+    main[zen-cloak] { display: none; }
+  </style>
   <script type="module" src="/dashboard/src/main.js"></script>
 </head>
 <body>
@@ -66,6 +75,7 @@
       <a zen-link="/orders">سفارش‌ها</a>
       <a zen-link="/stats">آمار</a>
     </nav>
+    <div class="session">
     <div zen-if="$dashboard.state.user">
       مدیر: <span zen-text="$dashboard.state.user.name"></span>
       (<span zen-text="$dashboard.state.user.role"></span>)
@@ -74,9 +84,10 @@
     <div zen-if="!$dashboard.state.user">
       <a zen-link="#auth">ورود</a>
     </div>
+    </div>
   </header>
 
-  <main>
+  <main zen-cloak>
     <section id="auth">
       <h2>ورود</h2>
       <div zen-if="!$dashboard.state.user">
