@@ -34,7 +34,7 @@ describe('#95 — degradation matrix contract', () => {
     const spec = read('e2e/degradation.spec.ts');
     for (const marker of [
       'javaScriptEnabled: false', // js-off
-      '**/degradation-sw.js', // sw-blocked
+      "serviceWorkers: 'block'", // sw-blocked (route() cannot see the SW script fetch)
       'indexedDB', // no-idb capability block
       'localStorage', // no-webstorage + quota stubs
       'QuotaExceededError', // write-time quota path

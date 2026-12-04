@@ -34,13 +34,20 @@ test('default mode: local storage works and the SW registers', async ({ page }) 
   expect(diags.pageErrors).toEqual([]);
 });
 
-test('blocked SW never blocks boot', async ({ page }) => {
-  await page.context().route('**/degradation-sw.js', (route) => route.abort('blockedbyclient'));
-  const { diags, report } = await loadFixture(page, '/e2e/degradation-fixture.html');
-  expect(report.sw?.startsWith('failed:')).toBe(true);
-  expect(report.storage.default.readOk).toBe(true);
-  expect(await page.locator('#app').textContent()).toContain('boot ok');
-  expect(diags.pageErrors).toEqual([]);
+test.describe('blocked SW', () => {
+  // Request interception (page.route / context.route) does not see the
+  // service-worker script fetch in Chromium, so registration still succeeded.
+  // Playwright's context-level block makes register() reject, which is the
+  // "blocked SW" condition this spec asserts boot survives.
+  test.use({ serviceWorkers: 'block' });
+
+  test('blocked SW never blocks boot', async ({ page }) => {
+    const { diags, report } = await loadFixture(page, '/e2e/degradation-fixture.html');
+    expect(report.sw?.startsWith('failed:')).toBe(true);
+    expect(report.storage.default.readOk).toBe(true);
+    expect(await page.locator('#app').textContent()).toContain('boot ok');
+    expect(diags.pageErrors).toEqual([]);
+  });
 });
 
 test('missing IndexedDB falls back to memory storage', async ({ page }) => {
