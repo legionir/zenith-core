@@ -20,6 +20,7 @@ import { createRequire } from 'node:module';
 import { join } from 'node:path';
 import { spawnNode } from './lib/proc.mjs';
 import { extractDocExamples, moduleNameFor } from './lib/docs-examples.mjs';
+import { SRC_PATHS } from './lib/src-paths.mjs';
 
 const requireFromHere = createRequire(import.meta.url);
 const TSC_PATH = requireFromHere.resolve('typescript/bin/tsc');
@@ -40,12 +41,8 @@ export function examplesTsconfig() {
       resolveJsonModule: true,
       types: ['node'],
       paths: {
-        '@zenith/*': ['../packages/*/src/index.ts'],
-        '@zenith/service-worker/sw': ['../packages/service-worker/src/sw.ts'],
-        '@zenith/schema/zod': ['../packages/schema/src/zod.ts'],
-        '@zenith/schema/json-schema': ['../packages/schema/src/json-schema.ts'],
-        '@zenith/schema/attr': ['../packages/schema/src/attr.ts'],
-        '@zenith/storage/signal': ['../packages/storage/src/signal.ts'],
+        // Same @zenith/* + subpath map as typecheck-all (CI 2026-12-04: missing subpaths → TS2307).
+        ...SRC_PATHS,
         zenith: ['../packages/zenith/src/index.ts'],
         'zenith/core': ['../packages/zenith/src/core.ts'],
         'zenith/ssr': ['../packages/zenith/src/ssr.ts'],

@@ -179,6 +179,14 @@ async function snapshotAndInstall(rootDir, job) {
     const pkgPath = join(dest, 'package.json');
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
     const { rewritten, tarballs } = rewriteZenithDeps(pkg, (dep) => job.tarballs[dep]);
+    // Transitive @zenith/* deps (e.g. runtime → expressions) must also come from
+    // this checkout's tarballs, never the registry (CI 2026-12-04: E404 for 1.4.0).
+    rewritten.overrides = {
+      ...(pkg.overrides ?? {}),
+      ...Object.fromEntries(
+        Object.entries(job.tarballs).map(([name, tarball]) => [name, `file:${tarball}`]),
+      ),
+    };
     writeFileSync(pkgPath, JSON.stringify(rewritten, null, 2) + '\n');
     run('npm', ['install', '--no-audit', '--no-fund'], dest);
     if (!job.skipBuild) run('npm', ['run', 'build'], dest);
