@@ -1,4 +1,4 @@
-import { effect } from '@zenith/state';
+import { effect, getOwner, setOwner } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import type { Walk } from './walk-types';
 /** Branch-chain operands share the caller's live context and traversal. @internal */
@@ -62,7 +62,15 @@ export function processIfChain(ifEl: HTMLElement, input: IfChainInput): () => vo
     c.el.removeAttribute('data-zenith-else-handled');
     // walk این branch — disposes تازه در branchDisposes[i] ذخیره می‌شوند
     const disposes: (() => void)[] = [];
-    walk(c.el, context, state, disposes);
+    // Detached from the chain effect's owner: branchDisposes owns these, and a
+    // re-run that keeps the same branch must not dispose them (see if.ts).
+    const previousOwner = getOwner();
+    setOwner(null);
+    try {
+      walk(c.el, context, state, disposes);
+    } finally {
+      setOwner(previousOwner);
+    }
     branchDisposes[i] = disposes;
   }
 

@@ -22,7 +22,7 @@
 //   تنظیم شده‌اند باید dispose شوند. walker این کار را با
 //   callback manageChildren انجام می‌دهد.
 
-import { effect } from '@zenith/state';
+import { effect, getOwner, setOwner } from '@zenith/state';
 // FEATURE (v1.0.0): compileExpression — compile-once برای Hot Path.
 import { compileExpression } from '@zenith/expressions';
 import { reportError } from '@zenith/error-boundary';
@@ -188,7 +188,19 @@ export function processIf(
 
       parent.insertBefore(el, placeholder.nextSibling);
       isMounted = true;
-      childDisposes = manageChildren();
+      // Children are disposed explicitly through childDisposes. They must not
+      // be owned by this effect: every re-run of an effect disposes the
+      // previous run's child scopes, so a re-run that keeps the branch mounted
+      // (the condition read a store/version signal that changed for another
+      // key) would silently kill nested zen-if/zen-text effects. Same pattern
+      // as bindRowChildren in for.ts.
+      const previousOwner = getOwner();
+      setOwner(null);
+      try {
+        childDisposes = manageChildren();
+      } finally {
+        setOwner(previousOwner);
+      }
 
       if (transitionName && controller) {
         controller.enter(el);

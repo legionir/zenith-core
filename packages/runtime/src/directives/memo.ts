@@ -30,7 +30,7 @@
 //     `@zenith/expressions` respectively; both are safe to import on the
 //     server (the directive itself only runs in a walker context).
 
-import { effect } from '@zenith/state';
+import { effect, getOwner, setOwner } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { logger } from '@zenith/logger';
 import { reportError } from '@zenith/error-boundary';
@@ -117,6 +117,10 @@ export function processMemo(
     // will retry the (now-failing) re-process until it succeeds.
 
     // Re-process the element's subtree with the same context.
+    // Detached from this effect's owner: childDisposes owns the subtree, and a
+    // re-run with an unchanged value (skipped above) must not dispose it.
+    const previousOwner = getOwner();
+    setOwner(null);
     try {
       processChildren(el, context, childDisposes);
       // FIX (v1.2.8): P1-6 — only commit lastValue after processChildren
@@ -147,6 +151,8 @@ export function processMemo(
         expression: memoExpr,
         element: el,
       });
+    } finally {
+      setOwner(previousOwner);
     }
   });
 

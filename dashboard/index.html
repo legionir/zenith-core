@@ -66,12 +66,12 @@
       <a zen-link="/orders">سفارش‌ها</a>
       <a zen-link="/stats">آمار</a>
     </nav>
-    <div zen-if="$dashboard.user">
-      مدیر: <span zen-text="$dashboard.user.name"></span>
-      (<span zen-text="$dashboard.user.role"></span>)
+    <div zen-if="$dashboard.state.user">
+      مدیر: <span zen-text="$dashboard.state.user.name"></span>
+      (<span zen-text="$dashboard.state.user.role"></span>)
       <button zen-action="authLogout">خروج</button>
     </div>
-    <div zen-if="!$dashboard.user">
+    <div zen-if="!$dashboard.state.user">
       <a zen-link="#auth">ورود</a>
     </div>
   </header>
@@ -79,26 +79,26 @@
   <main>
     <section id="auth">
       <h2>ورود</h2>
-      <div zen-if="!$dashboard.user">
+      <div zen-if="!$dashboard.state.user">
         <label>نام کاربری <input id="login-username" type="text" autocomplete="username" /></label>
         <label>رمز <input id="login-password" type="password" autocomplete="current-password" /></label>
         <button zen-action="login">ورود</button>
-        <p zen-if="$dashboard.error" zen-text="$dashboard.error"></p>
+        <p zen-if="$dashboard.state.error" zen-text="$dashboard.state.error"></p>
         <p>حساب‌های نمایشی (mock، فقط همین دمو): admin/admin123 (مدیر)، editor/editor123 (ویراستار)، viewer/viewer123 (بیننده).</p>
       </div>
-      <div zen-if="$dashboard.user">
-        <p>وارد شده‌اید به‌عنوان <span zen-text="$dashboard.user.name"></span>.</p>
+      <div zen-if="$dashboard.state.user">
+        <p>وارد شده‌اید به‌عنوان <span zen-text="$dashboard.state.user.name"></span>.</p>
       </div>
     </section>
 
     <section id="stats">
       <h2>آمار سیستم</h2>
-      <div zen-if="$dashboard.stats">
-        <p>کاربران: <span zen-text="$dashboard.stats.users"></span></p>
-        <p>سفارش‌ها: <span zen-text="$dashboard.stats.orders"></span></p>
-        <p>درآمد: <span zen-text="$dashboard.stats.revenue"></span> تومان</p>
+      <div zen-if="$dashboard.state.stats">
+        <p>کاربران: <span zen-text="$dashboard.state.stats.users"></span></p>
+        <p>سفارش‌ها: <span zen-text="$dashboard.state.stats.orders"></span></p>
+        <p>درآمد: <span zen-text="$dashboard.state.stats.revenue"></span> تومان</p>
       </div>
-      <div zen-if="!$dashboard.stats">
+      <div zen-if="!$dashboard.state.stats">
         <p>آمار فقط برای نقش‌های مجاز نمایش داده می‌شود (ویراستار و مدیر).</p>
       </div>
     </section>
@@ -115,7 +115,7 @@
           </tr>
         </thead>
         <tbody>
-          <tr zen-for="user in $dashboard.users" zen-key="user.id">
+          <tr zen-for="user in $dashboard.state.users" zen-key="user.id">
             <td zen-text="$user.name"></td>
             <td zen-text="$user.email"></td>
             <td zen-text="$user.role"></td>
