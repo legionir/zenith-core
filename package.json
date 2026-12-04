@@ -45,7 +45,7 @@
     "make:sbom": "node scripts/generate-sbom.mjs",
     "license:check": "node scripts/check-licenses.mjs",
     "docs:api": "node scripts/generate-api-docs.mjs",
-    "docs:reference": "typedoc",
+    "docs:reference": "node scripts/typedoc-reference.mjs",
     "docs:options-reference": "node scripts/check-defaults-tsdoc.mjs --write",
     "check:doc-links": "node scripts/check-doc-links.mjs",
     "check:defaults-tsdoc": "node scripts/check-defaults-tsdoc.mjs",

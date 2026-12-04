@@ -439,7 +439,18 @@ jobs:
           set +e
           ZENITH_E2E_NO_SERVER=1 npm run test:e2e > "$RUNNER_TEMP/e2e.out" 2>&1
           code=$?
+          # Full Playwright output in the job log: the annotation below is capped
+          # (~8 KB) and used to hide every failure past the 25th line.
+          echo "::group::Playwright output (full)"
+          sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' "$RUNNER_TEMP/e2e.out"
+          echo "::endgroup::"
           if [ $code -ne 0 ]; then
+            {
+              echo "### Browser e2e: failed tests"
+              echo '```'
+              sed 's/\x1b\[[0-9;]*[a-zA-Z]//g' "$RUNNER_TEMP/e2e.out" | grep -E "^\s+\[(chromium|firefox|webkit)\] › " | sort -u
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
             # یک annotation چندخطی واحد (%0A) — خلاصهٔ کاملِ شکست + پروب سرور زنده
             {
               echo "== playwright exit=$code | سرور: $(curl -s -o /dev/null -w '%{http_code}' --max-time 3 http://127.0.0.1:8089/e2e/fixture.html) =="

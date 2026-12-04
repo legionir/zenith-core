@@ -108,7 +108,10 @@ test('deliberate violation trips the gate (negative control)', async ({ page, re
     // Under enforcement even the positive control cannot run raw.
     expect(results.controlFired).toBe(false);
   } else if (!results.ttEnforced) {
-    expect(results.controlFired).toBe(true);
+    // Without TT the raw sink accepts the string; the inline onerror handler
+    // is still blocked by script-src (no 'unsafe-inline'), so the control
+    // cannot fire here either — assert the sink behaviour, not the handler.
+    expect(results.ttBlockedRawSink).toBe(false);
   }
   // The sanitized product path still renders without executing the payload.
   expect(results.sanitizedRendered).toBe(true);
