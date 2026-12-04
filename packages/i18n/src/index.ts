@@ -1,86 +1,119 @@
-const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
+// @zenith/i18n — Persian/RTL helpers (Phase 5) + v1.0.1 enhancements.
+//
+// #146 — توابع تقویم جلالی به @zenith/jalali (L0، SPEC §۲.۶) منتقل شدند.
+// این فایل alias سازگاری نگه می‌دارد:
+//   • رفتار legacy حفظ شده: رشته با ارقام فارسی، ورودی نامعتبر ⇒ ''/null،
+//     تاریخ‌های ۶۲۲..۹۹۹ میلادی همان مسیر legacy (warn و '')؛
+//   • از سال جلالی ≥۱۰۰۰ (بازهٔ پشتیبانی‌شدهٔ SPEC) به الگوریتم Borkowski
+//     (jalali) واگذار می‌شود — دقیق‌تر و Intl-_verified؛
+//   • هر alias یک‌بار ZEN-DEPR-006..015 هشدار می‌دهد (DEC-019/#58؛ حذف در 2.0).
 
-export function toPersianNums(val: unknown): string {
-  if (val === null || val === undefined) return '';
-  return String(val).replace(/[0-9]/g, (d) => PERSIAN_DIGITS[Number(d)] ?? d);
-}
+import { detectFromSources } from './core';
+import { resolveI18nOptions as resolveI18nOptionsForDetect } from './options';
+import type { I18nOptions as I18nOptionsDetect } from './types';
 
-export function gregorianToJalali(gy: number, gm: number, gd: number): [number, number, number] {
-  const gdm = [0, 31, 59, 90, 120, 151, 181, 212, 243, 273, 304, 334];
-  const gy2 = gm > 2 ? gy + 1 : gy;
-  let days =
-    355666 +
-    365 * gy +
-    Math.floor((gy2 + 3) / 4) -
-    Math.floor((gy2 + 99) / 100) +
-    Math.floor((gy2 + 399) / 400) +
-    gd +
-    gdm[gm - 1];
-
-  let jy = -1595 + 33 * Math.floor(days / 12053);
-  days %= 12053;
-  jy += 4 * Math.floor(days / 1461);
-  days %= 1461;
-
-  if (days > 365) {
-    jy += Math.floor((days - 1) / 365);
-    days = (days - 1) % 365;
-  }
-
-  const jm = days < 186 ? 1 + Math.floor(days / 31) : 7 + Math.floor((days - 186) / 30);
-  const jd = 1 + (days < 186 ? days % 31 : (days - 186) % 30);
-  return [jy, jm, jd];
-}
-
-export function toJalali(date: Date | string | number = new Date(), separator = '/'): string {
-  const d = date instanceof Date ? date : new Date(date);
-  if (Number.isNaN(d.getTime())) return '';
-
-  const isUtcMidnight =
-    d.getUTCHours() === 0 &&
-    d.getUTCMinutes() === 0 &&
-    d.getUTCSeconds() === 0 &&
-    d.getUTCMilliseconds() === 0;
-
-  const gy = isUtcMidnight ? d.getUTCFullYear() : d.getFullYear();
-  const gm = (isUtcMidnight ? d.getUTCMonth() : d.getMonth()) + 1;
-  const gd = isUtcMidnight ? d.getUTCDate() : d.getDate();
-
-  const [jy, jm, jd] = gregorianToJalali(gy, gm, gd);
-  const formatted = `${jy}${separator}${String(jm).padStart(2, '0')}${separator}${String(jd).padStart(2, '0')}`;
-  return toPersianNums(formatted);
-}
-
-export function formatNumber(n: unknown, separator = '٬'): string {
-  const num = typeof n === 'number' ? n : Number(n);
-  if (Number.isNaN(num)) return toPersianNums(String(n ?? ''));
-  const negative = num < 0;
-  const absStr = Math.abs(num).toString();
-  const [intPart, decPart] = absStr.split('.');
-  const withSep = intPart.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
-  const joined = decPart !== undefined ? `${withSep}.${decPart}` : withSep;
-  return (negative ? '−' : '') + toPersianNums(joined);
-}
-
-export function formatPrice(n: unknown, currency = 'تومان'): string {
-  return `${formatNumber(n)} ${currency}`;
-}
-
-export function t(key: string, params?: Record<string, unknown>): string {
-  let result = String(key);
-  if (params) {
-    for (const [k, v] of Object.entries(params)) {
-      result = result.replace(new RegExp(`\\{\\{\\s*${k}\\s*\\}\\}`, 'g'), String(v));
-    }
-  }
-  return result;
-}
-
-export default {
+/** @public */
+export {
   toPersianNums,
+  toArabicNums,
   toJalali,
-  gregorianToJalali,
+  jalaliNow,
   formatNumber,
   formatPrice,
-  t,
-};
+  isRTL,
+  parseJalaliParts,
+  fromJalali,
+  compareJalali,
+  addDaysJalali,
+  isJalaliLeap,
+  jalaliMonthDays,
+  formatJalali,
+  jalaliMonthName,
+} from './jalali-compat';
+/** @public */
+export {
+  RTL_LOCALES,
+  detectTextDirection,
+  getDirection,
+  applyDocumentDirection,
+  isolateBidi,
+  resolveHorizontalStep,
+  LOGICAL_CSS_MAP,
+  toLogicalCss,
+} from './direction';
+
+/** @public */
+export { DEFAULTS } from './defaults';
+/** @public */
+export {
+  formatLocaleNumber,
+  formatCurrency,
+  formatRelativeTime,
+  formatDateTime,
+  formatList,
+} from './formatters';
+/** @public */
+export type { LocaleFormatOptions, CurrencyFormatOptions } from './formatters';
+// ═══════════════════════════════════════════════════════════════════════════
+// #150 — Reactive I18n Engine (createI18n، ICU-subset، plugin، useI18n، detect)
+// ═══════════════════════════════════════════════════════════════════════════
+//
+// پیاده‌سازی موتور در ماژول‌های جدا: icu.ts (قالب), core.ts (createI18n و
+// plugin و detectFromSources), options.ts (schema پیش‌فرض‌ها), types.ts
+// (رسوم API). این بخش فقط آن‌ها را با نام‌های عمومی spec بازصادر می‌کند.
+
+/** @public */
+export {
+  createI18n,
+  i18nPlugin,
+  useI18n,
+  bindI18nToApp,
+  readSsrI18nData,
+  clearSsrI18nData,
+} from './core';
+
+/** @public */
+export {
+  i18nOptionsSchema,
+  resolveI18nOptions,
+  I18N_DEFAULTS,
+  languageOf,
+  regionOf,
+  type ResolvedI18nOptions,
+} from './options';
+/** @public */
+export { formatTemplate, icuInvalid } from './icu';
+/** @public */
+export type { FormatHooks } from './icu';
+/** @public */
+export { createI18nDirectives, i18nStateGlobals, escapeHtmlStrict } from './directives';
+/** @public */
+export type {
+  I18nDirectiveDefinition,
+  I18nDirectiveBindContext,
+  I18nDirectiveOptions,
+} from './directives';
+/** @public */
+export type {
+  I18n,
+  I18nOptions,
+  I18nParams,
+  I18nSignal,
+  I18nReadonlySignal,
+  Messages,
+  SsrI18nData,
+  MissingStrategy,
+  DetectSource,
+  CalendarName,
+  NumberingSystem,
+  DetectContext,
+  TCallOptions,
+} from './types';
+/** detectLocale آزاد SPEC §۳.۱: (opts, ctx?) ⇒ locale یا undefined. @public */
+export function detectLocale(
+  opts: I18nOptionsDetect = {},
+  ctx?: import('./types').DetectContext,
+): string | undefined {
+  const resolved = resolveI18nOptionsForDetect(opts);
+  return detectFromSources(resolved, ctx);
+}

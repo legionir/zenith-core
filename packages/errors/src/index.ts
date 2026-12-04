@@ -1,51 +1,26 @@
-export enum ErrorCode {
-  INTERNAL_DEVELOPER_ERROR = 'ZEN_001',
-  RUNTIME_COMPONENT_NOT_FOUND = 'ZEN_101',
-  RESOURCE_DESTROYED = 'ZEN_102',
-  INVALID_ARGUMENT = 'ZEN_103',
-  UNAUTHORIZED = 'ZEN_104',
-}
+// packages/errors/src/index.ts
+//
+// barrel عمومی @zenith/errors (#115/DEC-031):
+//   - ./core  → کلاس ZenithError + کاتالوگ کدها (بدون import داخلی)
+//   - ./hub   → مسیر واحد انتشار خطا (onError/emitError/reportError/…)
+//
+// مصرف‌کننده‌ها فقط از این barrel import می‌کنند.
 
-export class ZenithError extends Error {
-  code: string;
-  details?: any;
-  constructor(message: string, code: string = 'ZEN_001', details?: any) {
-    super(message);
-    this.name = 'ZenithError';
-    this.code = code;
-    this.details = details;
-  }
-}
+export * from './core';
+export {
+  onError,
+  emitError,
+  reportError,
+  getErrorHistory,
+  clearErrorHistory,
+  clearErrorHandlers,
+  setErrorLogger,
+  setDevMode,
+  isDevMode,
+  type ErrorHandler,
+  type ErrorLogSink,
+  type EmitErrorInput,
+} from './hub';
 
-export function isZenithError(val: unknown): val is ZenithError {
-  return val instanceof Error && (val as any).name === 'ZenithError';
-}
-
-export function developerError(message: string, code?: any, details?: any): ZenithError {
-  return new ZenithError(message, typeof code === 'string' ? code : 'ZEN_001', details);
-}
-
-export function createReservedError(code: any, message: string, details?: any): ZenithError {
-  return new ZenithError(message, typeof code === 'string' ? code : 'ZEN_001', details);
-}
-
-export function deprecate(message: string, _code?: any): void {
-  // no-op in production
-}
-
-export function onGlobalReset(_fn: () => void): () => void {
-  return () => {};
-}
-
-export function resetDeprecationWarnings(): void {}
-
-export default {
-  ErrorCode,
-  ZenithError,
-  developerError,
-  createReservedError,
-  deprecate,
-  isZenithError,
-  onGlobalReset,
-  resetDeprecationWarnings,
-};
+// ریست سراسری (#118): رجیستری هوک‌های پاک‌سازی وضعیت ماژولی
+export { onGlobalReset, runGlobalResets, type GlobalResetHook } from './global-reset';
