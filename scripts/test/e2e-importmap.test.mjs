@@ -35,7 +35,7 @@ describe('#120 — e2e fixtures resolve every transitive @zenith import', () => 
     const problems = [];
     for (const fixture of fixtures) {
       const text = readFileSync(join(E2E, fixture), 'utf8');
-      const match = /<script type="importmap">\s*(\{[\s\S]*?\})\s*<\/script>/.exec(text);
+      const match = /<script type="importmap"[^>]*>\s*(\{[\s\S]*?\})\s*<\/script>/.exec(text);
       if (!match) continue;
       const map = JSON.parse(match[1]);
       const imports = Object.keys(map.imports ?? {});

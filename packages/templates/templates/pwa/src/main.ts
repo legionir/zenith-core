@@ -60,12 +60,12 @@ const state = {
       : false,
 };
 
-Zen.action('increment', ({ state: s }) => {
-  s.count.set(s.count.get() + 1);
+Zen.action('increment', () => {
+  state.count.set(state.count.get() + 1);
 });
 
-Zen.action('decrement', ({ state: s }) => {
-  s.count.set(Math.max(0, s.count.get() - 1));
+Zen.action('decrement', () => {
+  state.count.set(Math.max(0, state.count.get() - 1));
 });
 
 Zen.start(document.getElementById('app')!, state);

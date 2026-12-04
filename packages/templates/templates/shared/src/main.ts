@@ -8,11 +8,13 @@ const state = {
 };
 
 // 2. ثبت Action ها
-Zen.action('increment', ({ state }) => {
+// ctx.state در ActionContext از نوع Record<string, unknown> است؛ برای نوع‌دار ماندن
+// از همان شیء state بالا استفاده می‌کنیم (همان شیئی که به Zen.start داده می‌شود).
+Zen.action('increment', () => {
   state.count.set(state.count.get() + 1);
 });
 
-Zen.action('decrement', ({ state }) => {
+Zen.action('decrement', () => {
   state.count.set(Math.max(0, state.count.get() - 1));
 });
 

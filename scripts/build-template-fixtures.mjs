@@ -192,7 +192,14 @@ async function snapshotAndInstall(rootDir, job) {
     if (!job.skipBuild) run('npm', ['run', 'build'], dest);
     return { kind, dest, failures, installed: true, built: !job.skipBuild, tarballs };
   } catch (error) {
-    failures.push(`install/build failed: ${error.message}`);
+    // Surface the child's own output: execFileSync's message alone is just
+    // "Command failed: npm run build" (CI 2026-12-04), which hides the cause.
+    const output = `${error.stdout ?? ''}\n${error.stderr ?? ''}`
+      .trim()
+      .split('\n')
+      .slice(-40)
+      .join('\n');
+    failures.push(`install/build failed: ${error.message}${output ? `\n${output}` : ''}`);
     return { kind, dest, failures, installed: false, built: false, tarballs: [] };
   }
 }
