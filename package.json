@@ -4,11 +4,11 @@
   "version": "1.4.0",
   "type": "module",
   "workspaces": [
-    "packages/*",
-    "tools/*"
+    "packages/*"
   ],
   "scripts": {
-    "build": "npm run build:libraries && npm run build:tools",
+    "dev": "vite --host 0.0.0.0 --port 3000",
+    "build": "vite build",
     "build:types": "node scripts/build-types.mjs",
     "build:browser": "node scripts/build-browser-bundle.mjs",
     "test": "vitest run",

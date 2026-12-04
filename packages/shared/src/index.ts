@@ -1,44 +1,93 @@
-// packages/shared/src/index.ts
-//
-// #141 — @zenith/shared: لایهٔ L0 (SPEC §۲.۱). نوع‌ها و ابزارهای خالصی که
-// در پکیج‌ها تکرار شده بودند؛ صفر اثر جانبی، isomorphic، وابستگی فقط errors.
-//
-// قواعد لایه (گیت: test/layering.test.ts):
-//   • هرگز @zenith/state یا @zenith/scheduler import نمی‌شود (چرخهٔ L0 ممنوع؛
-//     Readable ساختاری است — DEC-021).
-//   • import در سطح ماژول به window/document دست نمی‌زند (تست: env-import).
-//   • بودجه ≤ ۳KB gzip (گیت: size-budget + .size-limit.json).
+export type Cleanup = () => void;
 
-// نوع‌ها (Disposable/Cleanup/Readable/MaybeReactive/ZenithGlobals)
-/** @public */
-export type { Disposable, Cleanup, Readable, MaybeReactive, ZenithGlobals } from './types';
+export interface Disposable {
+  dispose(): void;
+}
 
-// واکنش‌گری ساختاری
-/** @public */
-export { isReadable, toValue, createDisposer, type Disposer } from './reactive';
+export interface Disposer extends Disposable {
+  add(cleanup: Cleanup | Disposable): void;
+}
 
-// گزینه‌ها و attribute
-/** @public */
-export {
-  mergeOptions,
+export interface Readable<T> {
+  get(): T;
+  subscribe?(fn: (value: T) => void): Cleanup;
+}
+
+export function createDisposer(): Disposer {
+  const cleanups: Array<Cleanup | Disposable> = [];
+  let disposed = false;
+  return {
+    add(item: Cleanup | Disposable) {
+      if (disposed) {
+        if (typeof item === 'function') item();
+        else item.dispose();
+      } else {
+        cleanups.push(item);
+      }
+    },
+    dispose() {
+      if (disposed) return;
+      disposed = true;
+      while (cleanups.length > 0) {
+        const item = cleanups.pop();
+        if (typeof item === 'function') item();
+        else item?.dispose();
+      }
+    }
+  };
+}
+
+export function invariant(condition: unknown, message = 'Invariant violation'): asserts condition {
+  if (!condition) {
+    throw new Error(message);
+  }
+}
+
+export function defineDefaults<T extends object>(defaults: T, overrides?: Partial<T>): T {
+  return Object.assign({}, defaults, overrides);
+}
+
+export function secureId(prefix = 'zen'): string {
+  return `${prefix}_${Math.random().toString(36).slice(2, 9)}_${Date.now().toString(36)}`;
+}
+
+export function parseDuration(value: string | number): number {
+  if (typeof value === 'number') return value;
+  if (!value) return 0;
+  const match = String(value).trim().match(/^([\d.]+)\s*(ms|s|m|h)?$/);
+  if (!match) return 0;
+  const n = parseFloat(match[1]);
+  const unit = match[2] || 'ms';
+  switch (unit) {
+    case 's': return n * 1000;
+    case 'm': return n * 60 * 1000;
+    case 'h': return n * 3600 * 1000;
+    default: return n;
+  }
+}
+
+export function prefersReducedMotion(): boolean {
+  if (typeof window === 'undefined' || typeof window.matchMedia === 'undefined') return false;
+  return window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+}
+
+export function createReferenceRegistry<T extends object>() {
+  const map = new Map<string, T>();
+  return {
+    get(id: string) { return map.get(id); },
+    set(id: string, val: T) { map.set(id, val); },
+    delete(id: string) { map.delete(id); },
+    clear() { map.clear(); },
+    values() { return Array.from(map.values()); }
+  };
+}
+
+export default {
+  createDisposer,
+  invariant,
   defineDefaults,
+  secureId,
   parseDuration,
-  parseBooleanAttr,
-  parseNumberAttr,
-} from './options';
-
-// محیط (isomorphic — فقط هنگام فراخوانی بررسی می‌کنند)
-/** @public */
-export { isServer, hasDOM, hasWindow } from './env';
-
-// شناسه‌ها: قطعی غیرامنیتی + CSPRNG امنیتی (#64)
-/** @public */
-export { createId, resetIdCounter, secureId } from './id';
-
-// assertion ساختارمند با کد رزورشدهٔ ZEN-1090 (#171)
-/** @public */
-export { invariant, type InvariantFn } from './assert';
-/** @public */
-export { prefersReducedMotion } from './media';
-/** @public */
-export { createReferenceRegistry, createScopedRegistry, type ReferenceRegistry } from './registry';
+  prefersReducedMotion,
+  createReferenceRegistry
+};

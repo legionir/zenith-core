@@ -1,50 +1,47 @@
-// #146 — @zenith/jalali (SPEC §۲.۶): تقویم جلالی خالص L0 — استخراج از i18n.
-//
-// قوانین لایه (گیت: test/layering.test.ts):
-//   • وابستگی فقط errors + shared؛ بدون DOM/timer در import-time (env-import).
-//   • الگوریتم Borkowski (چرخهٔ حسابی ۳۳‌ساله) — همان اصول ICU در بازهٔ
-//     ۱۲۰۱..۱۵۰۰؛ ۱۲۰٬۰۰۰ تاریخ تصادفی با Intl مقایسه می‌شود (jalali.test.ts).
-//   • خروجی deterministic در SSR: پیش‌فرض timeZone='utc' (DEC-028).
-//   • خارج از بازه ⇒ ZEN-1301 throw (رفتار SPEC؛ legacy i18n هشدار و '' می‌داد).
-
-/** @public */
-export type { JalaliParts, JalaliOptions, JalaliNameStyle, JalaliTimeZone } from './types';
-/** @public */
 export {
-  DEFAULTS,
-  MONTH_NAMES_FA,
-  MONTH_NAMES_EN,
-  WEEKDAY_NAMES_FA,
-  WEEKDAY_NAMES_EN,
-  WEEKDAY_SHORT_FA,
-  WEEKDAY_SHORT_EN,
-} from './types';
-
-/** @public */
-export {
-  toJalaliParts,
-  fromJalaliParts,
-  jalaliToGregorian,
+  toPersianNums,
+  toJalali,
   gregorianToJalali,
-  compareJalali,
-  isValidJalali,
-  isLeap,
-  monthDays,
-  diffDays,
-  addDays,
-  addMonths,
-  addYears,
-  jalaliNow,
-} from './calendar';
+  formatNumber,
+  formatPrice,
+} from '@zenith/i18n';
 
-/** @public */
-export {
-  formatJalali,
-  parseJalali,
-  monthName,
-  weekdayName,
-  weekdayIndexFromJdn,
-  toPersianDigits,
-  toArabicDigits,
-  toLatinDigits,
-} from './format';
+import {
+  toPersianNums,
+  toJalali,
+  gregorianToJalali,
+  formatNumber,
+  formatPrice,
+} from '@zenith/i18n';
+
+export const JALALI_MONTHS = [
+  'فروردین',
+  'اردیبهشت',
+  'خرداد',
+  'تیر',
+  'مرداد',
+  'شهریور',
+  'مهر',
+  'آبان',
+  'آذر',
+  'دی',
+  'بهمن',
+  'اسفند',
+] as const;
+
+export function formatJalaliLong(date: Date | string | number = new Date()): string {
+  const d = date instanceof Date ? date : new Date(date);
+  if (Number.isNaN(d.getTime())) return '';
+  const [jy, jm, jd] = gregorianToJalali(d.getFullYear(), d.getMonth() + 1, d.getDate());
+  return toPersianNums(`${jd} ${JALALI_MONTHS[jm - 1] ?? ''} ${jy}`);
+}
+
+export default {
+  toPersianNums,
+  toJalali,
+  gregorianToJalali,
+  formatNumber,
+  formatPrice,
+  formatJalaliLong,
+  JALALI_MONTHS,
+};

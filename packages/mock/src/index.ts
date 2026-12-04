@@ -1,342 +1,238 @@
-import { createReservedError, developerError } from '@zenith/errors';
-import { logger } from '@zenith/logger';
-import { createDisposer, type Cleanup, type Disposable } from '@zenith/shared';
-import {
-  delay,
-  PASSTHROUGH,
-  matchURL,
-  resolveRequest,
-  raceAbort,
-  type MockClock,
-  type RestHandler,
-} from './http';
-import { patch } from './patch';
-import { socketPatch, type SocketHandler } from './socket';
-import { mockOptions } from './options';
-export { DEFAULTS, mockOptions, mockOptionsSchema } from './options';
-import { installWorker, type MockWorkerOptions } from './worker-client';
-export type { MockWorkerOptions } from './worker-client';
-export {
-  rest,
-  respond,
-  passthrough,
-  delay,
-  PASSTHROUGH,
-  type MockResolver,
-  type MockRequestContext,
-  type MockResponseOptions,
-  type RestHandler,
-  type MockClock,
-} from './http';
-export { ws, type SocketHandler, type MockSocketClient } from './socket';
-/** @public */
-export type MockHandler = RestHandler | SocketHandler;
-/** @public */
-export interface MockOptions {
-  onUnhandledRequest?: 'error' | 'warn' | 'bypass';
+export interface MockContext {
+  request: Request;
+  params: Record<string, string>;
+  signal: AbortSignal;
+}
+
+export type MockHandlerFn = (ctx: MockContext) => Response | Promise<Response>;
+
+export interface MockHandler {
+  method: string;
+  path: string;
+  handler: MockHandlerFn;
+}
+
+export interface RespondOptions {
+  status?: number;
+  json?: unknown;
+  body?: BodyInit | null;
+  headers?: Record<string, string>;
+}
+
+export function respond(dataOrOptions: RespondOptions | unknown, status = 200): Response {
+  let opts: RespondOptions;
+  if (
+    dataOrOptions &&
+    typeof dataOrOptions === 'object' &&
+    ('json' in (dataOrOptions as object) ||
+      'status' in (dataOrOptions as object) ||
+      'body' in (dataOrOptions as object) ||
+      'headers' in (dataOrOptions as object))
+  ) {
+    opts = dataOrOptions as RespondOptions;
+  } else {
+    opts = { json: dataOrOptions, status };
+  }
+
+  const finalStatus = opts.status ?? status ?? 200;
+  const headers = new Headers(opts.headers);
+  let body: BodyInit | null = opts.body ?? null;
+
+  if (opts.json !== undefined) {
+    body = JSON.stringify(opts.json);
+    if (!headers.has('content-type')) {
+      headers.set('content-type', 'application/json');
+    }
+  }
+
+  return new Response(body, {
+    status: finalStatus,
+    headers,
+  });
+}
+
+function makeRoute(method: string, path: string, handler: MockHandlerFn): MockHandler {
+  return { method: method.toUpperCase(), path, handler };
+}
+
+export const rest = {
+  get: (path: string, handler: MockHandlerFn) => makeRoute('GET', path, handler),
+  post: (path: string, handler: MockHandlerFn) => makeRoute('POST', path, handler),
+  put: (path: string, handler: MockHandlerFn) => makeRoute('PUT', path, handler),
+  patch: (path: string, handler: MockHandlerFn) => makeRoute('PATCH', path, handler),
+  delete: (path: string, handler: MockHandlerFn) => makeRoute('DELETE', path, handler),
+  head: (path: string, handler: MockHandlerFn) => makeRoute('HEAD', path, handler),
+  options: (path: string, handler: MockHandlerFn) => makeRoute('OPTIONS', path, handler),
+  all: (path: string, handler: MockHandlerFn) => makeRoute('*', path, handler),
+};
+
+export interface MockServerOptions {
   baseURL?: string;
-  latency?: number | readonly [number, number];
+  latency?: number;
+  onUnhandledRequest?: 'bypass' | 'error' | 'warn';
   record?: boolean;
-  maxCalls?: number;
-  random?: () => number;
-  clock?: MockClock;
-  onWarning?: (message: string) => void;
 }
-/** Request recording never contains headers, query strings, params, bodies or response payloads. @public */
-export interface MockCall {
-  readonly method: string;
-  readonly route: string;
-  readonly status?: number;
+
+function matchPath(pattern: string, pathname: string): Record<string, string> | null {
+  if (pattern === '*') return {};
+  const cleanPattern = pattern.split('?')[0];
+  const cleanPath = pathname.split('?')[0];
+
+  const patternParts = cleanPattern.split('/').filter(Boolean);
+  const pathParts = cleanPath.split('/').filter(Boolean);
+
+  if (patternParts.length !== pathParts.length) return null;
+
+  const params: Record<string, string> = {};
+  for (let i = 0; i < patternParts.length; i++) {
+    const pp = patternParts[i];
+    const ap = pathParts[i];
+    if (pp.startsWith(':')) {
+      params[pp.slice(1)] = decodeURIComponent(ap);
+    } else if (pp === '*') {
+      continue;
+    } else if (pp !== ap) {
+      return null;
+    }
+  }
+  return params;
 }
-/** @public */
-export interface MockServer extends Disposable {
-  readonly baseURL: string;
-  listen(): Cleanup;
-  close(): void;
-  use(...handlers: MockHandler[]): void;
-  reset(): void;
-  readonly calls: readonly MockCall[];
-  dispatch(request: Request): Promise<Response | typeof PASSTHROUGH>;
-  handle(request: Request, fallback?: typeof fetch): Promise<Response>;
-  installSockets(target?: typeof globalThis): Cleanup;
-}
-/** @public */
+
 export function createMockServer(
-  initial: readonly MockHandler[] = [],
-  rawOptions: MockOptions = {},
-): MockServer {
-  const options = mockOptions.resolve(rawOptions);
-  const mode = options.onUnhandledRequest ?? 'error';
-  const baseURL = options.baseURL ?? 'http://localhost';
-  new URL(baseURL);
-  if (
-    !['error', 'warn', 'bypass'].includes(mode) ||
-    !Number.isInteger(options.maxCalls ?? 1000) ||
-    (options.maxCalls ?? 1000) < 1
-  )
-    throw new TypeError('Invalid mock options.');
-  const latency = options.latency ?? 0;
-  const range = typeof latency === 'number' ? [latency, latency] : latency;
-  if (
-    range.length !== 2 ||
-    range.some((value) => !Number.isFinite(value) || value < 0) ||
-    range[1]! < range[0]!
-  )
-    throw new TypeError('Invalid mock latency.');
-  let handlers = [...initial];
-  const records: MockCall[] = [];
-  const sockets = new Set<() => void>();
-  const pending = new Set<AbortController>();
-  const leases = new Set<Cleanup>();
-  let listening: Cleanup | undefined;
-  let closed = false;
-  let epoch = 0;
-  const record = (request: Request, handler: RestHandler | undefined, response?: Response) => {
-    if (!options.record) return;
-    records.push(
-      Object.freeze({
-        method: request.method,
-        route:
-          typeof handler?.url === 'string'
-            ? handler.url.replace(/\?.*$/, '').replace(/^(https?:\/\/)[^/]+/, '$1[origin]')
-            : handler
-              ? '[pattern]'
-              : '[unhandled]',
-        status: response?.status,
-      }),
-    );
-    if (records.length > (options.maxCalls ?? 1000)) records.shift();
+  initialHandlers: MockHandler[] = [],
+  options: MockServerOptions = {},
+) {
+  let handlers = [...initialHandlers];
+  const records: Array<{ method: string; url: string; status: number }> = [];
+  let originalFetch: typeof globalThis.fetch | null = null;
+  let active = false;
+
+  const baseURL = options.baseURL ?? (typeof globalThis.location !== 'undefined' ? globalThis.location.origin : 'http://localhost');
+
+  const handleRequest = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response | null> => {
+    let request: Request;
+    if (input instanceof Request) {
+      request = input;
+    } else {
+      const resolvedUrl = new URL(String(input), baseURL).toString();
+      request = new Request(resolvedUrl, init);
+    }
+
+    const url = new URL(request.url, baseURL);
+    const method = request.method.toUpperCase();
+    const pathname = url.pathname;
+
+    let matched: { handler: MockHandler; params: Record<string, string> } | null = null;
+    for (const h of handlers) {
+      if (h.method !== '*' && h.method !== method) continue;
+      const params = matchPath(h.path, pathname);
+      if (params !== null) {
+        matched = { handler: h, params };
+        break;
+      }
+    }
+
+    if (!matched) {
+      return null;
+    }
+
+    const controller = new AbortController();
+    const upstreamSignal = init?.signal ?? request.signal;
+    if (upstreamSignal) {
+      if (upstreamSignal.aborted) {
+        controller.abort(upstreamSignal.reason);
+      } else {
+        upstreamSignal.addEventListener('abort', () => controller.abort(upstreamSignal.reason), { once: true });
+      }
+    }
+
+    const latency = options.latency ?? 0;
+    if (latency > 0) {
+      await new Promise<void>((resolve, reject) => {
+        if (controller.signal.aborted) {
+          reject(controller.signal.reason ?? new DOMException('Aborted', 'AbortError'));
+          return;
+        }
+        const timer = setTimeout(() => resolve(), latency);
+        controller.signal.addEventListener(
+          'abort',
+          () => {
+            clearTimeout(timer);
+            reject(controller.signal.reason ?? new DOMException('Aborted', 'AbortError'));
+          },
+          { once: true },
+        );
+      });
+    }
+
+    const response = await matched.handler.handler({
+      request,
+      params: matched.params,
+      signal: controller.signal,
+    });
+
+    if (options.record) {
+      records.push({ method, url: request.url, status: response.status });
+    }
+
+    return response;
   };
-  const server: MockServer = {
-    baseURL,
+
+  const server = {
     listen() {
-      if (listening) return listening;
-      closed = false;
-      const owner = createDisposer();
-      try {
-        owner.add(installFetchMock(server));
-        owner.add(server.installSockets());
-      } catch (error) {
-        try {
-          owner.dispose();
-        } catch {}
-        throw error;
-      }
-      const cleanup = () => {
-        if (listening !== cleanup) return;
-        listening = undefined;
-        try {
-          owner.dispose();
-        } finally {
-          server.close();
+      if (active) return;
+      originalFetch = globalThis.fetch.bind(globalThis);
+      active = true;
+
+      globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit): Promise<Response> => {
+        const res = await handleRequest(input, init);
+        if (res) return res;
+
+        const mode = options.onUnhandledRequest ?? 'bypass';
+        if (mode === 'error') {
+          throw new Error(`Unhandled request: ${typeof input === 'string' ? input : input instanceof Request ? input.url : String(input)}`);
         }
+        if (mode === 'warn') {
+          console.warn('[mock] Unhandled request:', input);
+        }
+        if (originalFetch) {
+          return originalFetch(input, init);
+        }
+        return respond({ status: 404, json: { error: 'Not Found' } });
       };
-      listening = cleanup;
-      return cleanup;
     },
-    close() {
-      closed = true;
-      epoch++;
-      for (const controller of pending) controller.abort();
-      const errors: unknown[] = [];
-      for (const cleanup of [...leases]) {
-        try {
-          cleanup();
-        } catch (error) {
-          errors.push(error);
-        }
-      }
-      for (const close of [...sockets]) {
-        try {
-          close();
-        } catch (error) {
-          errors.push(error);
-        }
-      }
-      listening = undefined;
-      if (errors.length) throw new AggregateError(errors, 'Mock cleanup failed.');
+    async handle(input: RequestInfo | URL, init?: RequestInit): Promise<Response> {
+      const res = await handleRequest(input, init);
+      if (res) return res;
+      return respond({ status: 404, json: { error: 'Not found' } });
     },
-    dispose() {
-      server.close();
-    },
-    use(...next) {
-      handlers.unshift(...next);
+    use(...extra: MockHandler[]) {
+      handlers = [...extra, ...handlers];
     },
     reset() {
-      epoch++;
-      for (const controller of pending) controller.abort();
-      handlers = [...initial];
+      handlers = [...initialHandlers];
       records.length = 0;
-      const errors: unknown[] = [];
-      for (const close of [...sockets]) {
-        try {
-          close();
-        } catch (error) {
-          errors.push(error);
-        }
+    },
+    dispose() {
+      if (active && originalFetch) {
+        globalThis.fetch = originalFetch;
+        originalFetch = null;
       }
-      if (errors.length) throw new AggregateError(errors, 'Mock socket reset failed.');
+      active = false;
     },
-    get calls() {
-      return Object.freeze([...records]);
+    close() {
+      this.dispose();
     },
-    async dispatch(request) {
-      if (closed) throw new DOMException('Mock server is closed.', 'AbortError');
-      const current = epoch;
-      const controller = new AbortController();
-      const abort = () => controller.abort();
-      request.signal.addEventListener('abort', abort, { once: true });
-      if (request.signal.aborted) abort();
-      pending.add(controller);
-      try {
-        if (controller.signal.aborted) {
-          const error = new Error('Aborted');
-          error.name = 'AbortError';
-          throw error;
-        }
-        const url = new URL(request.url, baseURL);
-        let found: RestHandler | undefined;
-        let params: Record<string, string> | undefined;
-        for (const handler of handlers)
-          if (
-            handler.kind === 'rest' &&
-            (handler.method === '*' || handler.method === request.method)
-          ) {
-            const match = matchURL(handler.url, url);
-            if (match !== undefined) {
-              found = handler;
-              params = match;
-              break;
-            }
-          }
-        if (!found) {
-          record(request, undefined);
-          if (mode === 'error') throw createReservedError('ZEN-2530');
-          if (mode === 'warn') {
-            try {
-              if (options.onWarning) options.onWarning('Unhandled mock request.');
-              else logger.warn('Unhandled mock request.');
-            } catch {}
-          }
-          return PASSTHROUGH;
-        }
-        // eslint-disable-next-line no-restricted-syntax -- latency jitter only; not an id/token/nonce (#64).
-        const draw = range[0] === range[1] ? 0 : (options.random ?? Math.random)();
-        const random = Number.isFinite(draw) ? Math.max(0, Math.min(1, draw)) : 0.5;
-        const latency = range[0]! + random * (range[1]! - range[0]!);
-        if (latency > 0) await delay(latency, { signal: controller.signal, clock: options.clock });
-        const result = await resolveRequest(found, request, params!, controller.signal);
-        if (controller.signal.aborted || current !== epoch)
-          throw new DOMException('Mock request was cancelled.', 'AbortError');
-        record(request, found, result === PASSTHROUGH ? undefined : result);
-        return result;
-      } finally {
-        request.signal.removeEventListener('abort', abort);
-        pending.delete(controller);
-      }
-    },
-    async handle(request, fallback) {
-      if (closed) throw new DOMException('Mock server is closed.', 'AbortError');
-      const controller = new AbortController(),
-        current = epoch,
-        abort = () => controller.abort();
-      request.signal.addEventListener('abort', abort, { once: true });
-      if (request.signal.aborted) abort();
-      pending.add(controller);
-      try {
-        const forwarded = new Request(request, { signal: controller.signal });
-        // A resolver may inspect a POST body before opting into passthrough.
-        const response = await server.dispatch(forwarded.clone());
-        if (controller.signal.aborted || current !== epoch)
-          throw new DOMException('Mock request was cancelled.', 'AbortError');
-        if (response !== PASSTHROUGH) return response;
-        if (!fallback) throw developerError('Passthrough requires an original fetch.');
-        return await raceAbort(Promise.resolve(fallback(forwarded)), controller.signal);
-      } finally {
-        request.signal.removeEventListener('abort', abort);
-        pending.delete(controller);
-      }
-    },
-    installSockets(target) {
-      const release = socketPatch(
-        () => handlers.filter((handler): handler is SocketHandler => handler.kind === 'ws'),
-        sockets,
-        () => mode,
-        target,
-        () => {
-          if (options.onWarning) options.onWarning('Unhandled mock WebSocket.');
-          else logger.warn('Unhandled mock WebSocket.');
-        },
-      );
-      let active = true;
-      const cleanup = () => {
-        if (!active) return;
-        active = false;
-        leases.delete(cleanup);
-        release();
-      };
-      if (closed) cleanup();
-      else leases.add(cleanup);
-      return cleanup;
+    get history() {
+      return [...records];
     },
   };
-  // This private lease registration keeps manual installFetchMock calls owner-safe too.
-  fetchOwners.set(server, (cleanup) => {
-    if (closed) {
-      cleanup();
-      return () => {};
-    }
-    leases.add(cleanup);
-    return () => {
-      leases.delete(cleanup);
-    };
-  });
+
   return server;
 }
-const fetchOwners = new WeakMap<MockServer, (cleanup: Cleanup) => Cleanup>();
-/** Nested/out-of-order installations never clobber an unrelated global fetch. @public */
-/** @public */
-export type FetchMockOnRequest = (
-  request: Request,
-  options: { input: RequestInfo | URL; init?: RequestInit },
-) => void;
-/** @public */
-export interface FetchMockOptions {
-  target?: typeof globalThis;
-  onRequest?: FetchMockOnRequest;
-}
-/** @public */
-export function installFetchMock(server: MockServer, options: FetchMockOptions = {}): Cleanup {
-  const target = options.target ?? globalThis;
-  const release = patch(target, 'fetch', (original) => {
-    const fallback: typeof fetch = (input, init) =>
-      Reflect.apply(original as typeof fetch, target, [input, init]);
-    return (input: RequestInfo | URL, init?: RequestInit) => {
-      const request = new Request(
-        typeof input === 'string' || input instanceof URL
-          ? new URL(String(input), server.baseURL)
-          : input,
-        init,
-      );
-      options.onRequest?.(request, { input, init });
-      return server.handle(request, fallback);
-    };
-  });
-  let active = true;
-  let detach: Cleanup = () => {};
-  const cleanup = () => {
-    if (!active) return;
-    active = false;
-    detach();
-    release();
-  };
-  detach = fetchOwners.get(server)?.(cleanup) ?? detach;
-  return cleanup;
-}
-/** Real module Service Worker transport; copy dist/worker.js to a same-origin public URL. @public */
-export function setupWorker(server: MockServer, options: MockWorkerOptions = {}): Promise<Cleanup> {
-  return installWorker(server, {
-    ...options,
-    register: (cleanup) => fetchOwners.get(server)?.(cleanup) ?? (() => {}),
-  });
-}
+
+export default {
+  createMockServer,
+  rest,
+  respond,
+};
