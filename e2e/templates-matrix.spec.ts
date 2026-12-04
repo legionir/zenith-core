@@ -171,8 +171,10 @@ test('pwa template boots offline from cache and applies an sw update', async ({
   // browser installs it (old caches are purged on activate by the worker).
   const swPath = join(fixtureDir('pwa'), 'dist', 'sw.js');
   const before = readFileSync(swPath, 'utf8');
-  expect(before).toContain("CACHE_VERSION = 'v1'");
-  writeFileSync(swPath, before.replace("CACHE_VERSION = 'v1'", "CACHE_VERSION = 'v2'"));
+  // The built worker is minified, so CACHE_VERSION is inlined into each
+  // cache name (`zenith-static-v1`, ...); bump every one of them.
+  expect(before).toMatch(/zenith-static-v1/);
+  writeFileSync(swPath, before.replace(/\b(zenith-[a-z]+-)v1\b/g, '$1v2'));
   await page.reload();
   await page.waitForFunction(async () => (await caches.keys()).some((k) => k.includes('-v2')), {
     timeout: 30_000,

@@ -110,6 +110,8 @@ describe('#140 .d.ts ↔ ESM ↔ CJS export parity', () => {
       expect(checkedPackages).toBeGreaterThanOrEqual(34);
       expect(mismatches).toEqual([]);
     },
-    120_000,
+    // Imports every built entry (ESM + CJS) of 34+ packages; under the
+    // coverage job's parallel load this took 120-133s on CI.
+    300_000,
   );
 });
