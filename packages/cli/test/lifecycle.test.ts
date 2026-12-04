@@ -40,7 +40,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   for (const directory of directories.splice(0))
     // Windows can hold a just-killed child's cwd briefly (EBUSY).
-    rmSync(directory, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 });
+    rmSync(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
 });
 
 describe('CLI contract and JSON isolation', () => {

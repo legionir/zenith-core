@@ -94,6 +94,20 @@ export function runnerInvocation(
     ],
   };
 }
+/**
+ * PowerShell that force-stops every live descendant of `rootPid`, including
+ * orphans whose parent already exited (Win32_Process keeps ParentProcessId).
+ * @internal
+ */
+function windowsTreeSweep(rootPid: number): string {
+  return [
+    `$all = Get-CimInstance Win32_Process | Select-Object ProcessId, ParentProcessId`,
+    `$queue = [System.Collections.Generic.Queue[int]]::new(); $queue.Enqueue(${String(rootPid)})`,
+    `$seen = @{}`,
+    `while ($queue.Count -gt 0) { $p = $queue.Dequeue(); foreach ($c in $all) { if ($c.ParentProcessId -eq $p -and -not $seen.ContainsKey($c.ProcessId)) { $seen[$c.ProcessId] = 1; $queue.Enqueue($c.ProcessId) } } }`,
+    `foreach ($id in $seen.Keys) { Stop-Process -Id $id -Force -ErrorAction SilentlyContinue }`,
+  ].join('; ');
+}
 /** Forward interruption to the whole POSIX process group, then force-kill at a deadline. */
 export async function runLifecycle(
   command: 'dev' | 'build' | 'test',
@@ -165,15 +179,31 @@ export async function runLifecycle(
     child.once('error', (error) => {
       spawnFailed = error;
     });
-    // On Windows, taskkill can leave a grandchild (npm -> cmd -> script) that
-    // inherited our stdout/stderr pipes; 'close' would then wait on it forever.
-    // Once the direct child has exited after a stop, release the pipes.
+    // On Windows, `taskkill /T` only sees the tree as it is at that instant. A
+    // script still starting (npm -> cmd -> node) can spawn after the snapshot,
+    // survive as an orphan, keep our stdout/stderr pipes (so 'close' never
+    // fires) and lock the project directory. Once the direct child has exited
+    // after a stop, sweep every remaining descendant by ParentProcessId (which
+    // Windows keeps for orphans), then release the pipes.
     child.once('exit', () => {
-      if (!interrupted || process.platform !== 'win32') return;
-      setTimeout(() => {
+      if (!interrupted || process.platform !== 'win32' || !child.pid) return;
+      const release = () => {
         child.stdout?.destroy();
         child.stderr?.destroy();
-      }, 500).unref();
+      };
+      const sweeper = spawn(
+        'powershell.exe',
+        ['-NoProfile', '-NonInteractive', '-Command', windowsTreeSweep(child.pid)],
+        { shell: false, stdio: 'ignore', windowsHide: true },
+      );
+      const fallback = setTimeout(release, 5000);
+      fallback.unref();
+      const finish = () => {
+        clearTimeout(fallback);
+        setTimeout(release, 200).unref();
+      };
+      sweeper.once('error', finish);
+      sweeper.once('exit', finish);
     });
     child.once('close', (code, signal) => {
       if (interrupted && process.platform !== 'win32') kill('SIGKILL');
