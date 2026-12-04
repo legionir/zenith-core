@@ -11,7 +11,7 @@ type CspResults = {
   ttSupported: boolean;
   ttBlockedRawSink: boolean | null;
   ttEnforced: boolean;
-  controlFired: boolean;
+  controlFired: boolean | null;
   sanitizedRendered: boolean;
   xssBlocked: boolean;
   scriptNonce: string | null;
@@ -64,18 +64,11 @@ test('strict page renders with zero CSP violations', async ({ page, request }) =
   // No in-page violation event fired.
   expect(results.violationCount).toBe(0);
 
-  // Trusted Types capability is reported explicitly: Chromium enforces the
-  // raw-sink block, other engines record lack of support instead of faking it.
+  // Trusted Types capability is reported explicitly. The raw-sink probes run
+  // only in the negative-control mode (they are violations by design).
   expect(typeof results.ttSupported).toBe('boolean');
-  if (test.info().project.name === 'chromium') {
-    expect(results.ttSupported).toBe(true);
-    expect(results.ttEnforced).toBe(true);
-    // Under enforcement even the positive control cannot run raw — recorded,
-    // not hidden: the sanitized path above is the enforced-mode proof.
-    expect(results.controlFired).toBe(false);
-  } else {
-    expect(results.controlFired).toBe(true);
-  }
+  expect(results.ttBlockedRawSink).toBeNull();
+  expect(results.controlFired).toBeNull();
 
   // Negative assertions need a settle window so a LATE violation/report would
   // still be caught instead of racing the assertion.
@@ -102,6 +95,24 @@ test('deliberate violation trips the gate (negative control)', async ({ page, re
           .__ZENITH_CSP_FORCED_VIOLATION__,
     ),
   ).toBeUndefined();
+
+  // Raw-sink probes run in this mode: Chromium enforces the block, other
+  // engines record lack of enforcement instead of faking it.
+  const results = await page.evaluate(
+    () => (window as unknown as { __ZENITH_CSP_RESULTS__: CspResults }).__ZENITH_CSP_RESULTS__,
+  );
+  expect(typeof results.ttSupported).toBe('boolean');
+  if (test.info().project.name === 'chromium') {
+    expect(results.ttSupported).toBe(true);
+    expect(results.ttEnforced).toBe(true);
+    // Under enforcement even the positive control cannot run raw.
+    expect(results.controlFired).toBe(false);
+  } else if (!results.ttEnforced) {
+    expect(results.controlFired).toBe(true);
+  }
+  // The sanitized product path still renders without executing the payload.
+  expect(results.sanitizedRendered).toBe(true);
+  expect(results.xssBlocked).toBe(true);
 
   // …and the violation must be observable in-page…
   await expect

@@ -155,8 +155,13 @@
       // report capability explicitly instead of failing or faking support).
       const tt = window.trustedTypes;
       const ttSupported = typeof tt?.createPolicy === 'function';
+      // Raw-sink probes deliberately hit a Trusted Types sink. Under
+      // enforcement that is itself a CSP violation (in-page event, console
+      // error and report-uri report), so they run only in the negative-control
+      // mode (?violate=1); the strict run must stay violation-free.
+      const probeRawSinks = new URLSearchParams(location.search).get('violate') === '1';
       let ttBlockedRawSink = null;
-      {
+      if (probeRawSinks) {
         const probe = document.createElement('div');
         try {
           probe.innerHTML = '<img src="x" onerror="window.__ZENITH_CSP_EXEC__()">';
@@ -171,17 +176,20 @@
       // execute — otherwise the harness itself is broken and the test is
       // vacuous. Under enforcement the raw assignment throws and the control
       // stays unfired (recorded honestly via ttEnforced).
-      let controlFired = false;
-      try {
-        const control = document.createElement('div');
-        document.getElementById('sink').appendChild(control);
-        const before = window.__ZENITH_CSP_EXEC_COUNT__;
-        control.innerHTML = '<img src="x" onerror="window.__ZENITH_CSP_EXEC__()">';
-        await new Promise((r) => setTimeout(r, 50));
-        controlFired = window.__ZENITH_CSP_EXEC_COUNT__ > before;
-        control.remove();
-      } catch {
+      let controlFired = null;
+      if (probeRawSinks) {
         controlFired = false;
+        try {
+          const control = document.createElement('div');
+          document.getElementById('sink').appendChild(control);
+          const before = window.__ZENITH_CSP_EXEC_COUNT__;
+          control.innerHTML = '<img src="x" onerror="window.__ZENITH_CSP_EXEC__()">';
+          await new Promise((r) => setTimeout(r, 50));
+          controlFired = window.__ZENITH_CSP_EXEC_COUNT__ > before;
+          control.remove();
+        } catch {
+          controlFired = false;
+        }
       }
 
       // The real product path: policy-backed sanitized render. The XSS payload
