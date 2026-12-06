@@ -111,6 +111,9 @@ export function auditSrcAnyTotals(rootDir = process.cwd()) {
   let grandTotal = 0;
   for (const d of readdirSync(packagesDir, { withFileTypes: true })) {
     if (!d.isDirectory()) continue;
+    // tmp-* = scratch packages created (and removed) by the scaffold test while
+    // suites run in parallel; their transient src/ must not enter the ratchet.
+    if (d.name.startsWith('tmp-')) continue;
     const srcDir = join(packagesDir, d.name, 'src');
     if (!existsSync(srcDir)) continue;
     let n = 0;

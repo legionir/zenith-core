@@ -13,6 +13,10 @@ import { conditionTarget } from './exports-shape.mjs';
 export function declarationEntries(root) {
   const entries = [];
   for (const dir of readdirSync(join(root, 'packages')).sort()) {
+    // tmp-* = scratch packages created (and removed) by the scaffold test while
+    // suites run in parallel (scripts/test/new-package.test.mjs); a transient
+    // package.json here must never enter the published-API audit scope.
+    if (dir.startsWith('tmp-')) continue;
     const path = join(root, 'packages', dir, 'package.json');
     if (!existsSync(path)) continue;
     const manifest = JSON.parse(readFileSync(path, 'utf8'));
