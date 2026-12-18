@@ -85,7 +85,7 @@
     "@playwright/test": "^1.66.0",
     "@preact/signals-core": "^1.15.0",
     "@size-limit/file": "^11.2.0",
-    "@types/node": "^22.0.0",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^4.1.11",
     "@vue/reactivity": "^3.5.47",
     "ajv": "^8.20.0",
