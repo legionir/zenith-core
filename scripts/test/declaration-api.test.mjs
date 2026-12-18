@@ -101,6 +101,10 @@ describe('declaration-based public API bootstrap (#38/#56/#57)', () => {
         },
       }),
       'packages/private/package.json': JSON.stringify({ name: 'private', private: true }),
+      'packages/tmp-scaffold-verify/package.json': JSON.stringify({
+        name: '@zenith/tmp-scaffold-verify',
+        exports: { '.': { types: './dist/index.d.ts' } },
+      }),
     });
     expect(declarationEntries(root).map((e) => e.subpath)).toEqual(['.', '.', './extra']);
   });
