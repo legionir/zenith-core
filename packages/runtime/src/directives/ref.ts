@@ -1,7 +1,8 @@
 // packages/runtime/src/directives/ref.ts
 
 import { logger } from '@zenith/logger';
-//
+import type { BindContext } from '@zenith/runtime-core';
+
 // FEATURE (v0.5.0): zen-ref — bind کردن یک عنصر DOM به یک Signal در State.
 //
 // کاربرد:
@@ -38,63 +39,47 @@ import { logger } from '@zenith/logger';
 //   استفاده از Signal به‌جای یک plain reference دو مزیت دارد:
 //     1) Reactive: Effectهایی که به این Signal دسترسی دارند، وقتی عنصر
 //        mount/unmount می‌شود، دوباره اجرا می‌شوند.
-//     2) Consistent API: Signal با بقیه‌ی فریم‌ورک یکپارچه است (می‌توان
-//        computed بر اساس آن ساخت، در devtools دید، و غیره).
-//
-// ── Memory Leak Prevention ──
-//
-//   وقتی عنصر از DOM حذف می‌شود (مثلاً zen-if=false)، walker تابع dispose
-//   را صدا می‌زند و signal.set(null) اجرا می‌شود. اگر این کار را نکنیم،
-//   Signal همچنان به عنصر detach شده اشاره می‌کند و garbage collector
-//   نمی‌تواند آن را پاک کند.
-//
-// ── تفاوت با zen-bind ──
-//
-//   zen-bind:value داده‌ی عنصر را به Signal وصل می‌کند.
-//   zen-ref خودِ عنصر DOM را به Signal وصل می‌کند (نه داده‌اش را).
+//     2) Consistent API: Signal با بقیه فریم‌ورک سازگار است.
 
 /**
  * پردازش دایرکتیو zen-ref روی یک عنصر.
  *
- * @param el      عنصر HTML (که باید zen-ref داشته باشد).
- * @param refName نام ref. می‌تواند با $ شروع شود یا نکند.
- *                مثلاً "myButton" یا "$myButton" — هر دو به key "myButton" تبدیل می‌شوند.
- * @param context آبجکت Context یا State که Signal در آن lookup می‌شود.
- *                این تابع هم context[key] و هم context['$' + key] را چک می‌کند.
- * @returns تابع Dispose برای پاکسازی (signal.set(null)).
- 
+ * @param el عنصر HTML (حاوی zen-ref).
+ * @param ctx BindContext (expr نام ref است، context شامل state/سیگنالها).
+ * @returns تابع Dispose — در صدا زدن، signal.set(null) را اجرا می‌کند.
+ *
  * @public
  */
-export function processRef(
-  el: HTMLElement,
-  refName: string,
-  context: Record<string, unknown> = {},
-): () => void {
-  // FEATURE (v0.5.0): zen-ref — bind DOM element to a state Signal.
+export function processRef(el: HTMLElement, ctx: BindContext): () => void {
+  const { context } = ctx;
+  const refName = ctx.expr;
 
-  // ── ۱. strip leading $ ──
-  let key = refName;
-  if (key.startsWith('$')) {
-    key = key.slice(1);
-  }
-  if (!key) {
-    return () => {}; // no-op dispose if key is empty
+  // leading $ را strip می‌کنیم تا key نهایی به‌دست بیاید.
+  const key = refName.startsWith('$') ? refName.slice(1) : refName;
+
+  // در context به دنبال یک Signal با آن key می‌گردیم.
+  // هم context[key] و هم context['$' + key] را چک می‌کنیم.
+  let target: { set: (v: unknown) => void } | undefined;
+
+  try {
+    const direct = context[key];
+    if (direct && typeof (direct as { set?: unknown }).set === 'function') {
+      target = direct as { set: (v: unknown) => void };
+    } else {
+      const dollarKey = '$' + key;
+      const dollarVal = context[dollarKey];
+      if (dollarVal && typeof (dollarVal as { set?: unknown }).set === 'function') {
+        target = dollarVal as { set: (v: unknown) => void };
+      }
+    }
+  } catch (err) {
+    logger.error(
+      `[Zenith zen-ref] Failed to read ref "${refName}": ${err instanceof Error ? err.message : String(err)}`,
+    );
+    return () => {};
   }
 
-  // ─ـ ۲. lookup Signal در context ──
-  // context می‌تواند state (با key بدون $) یا context wrapper (با key با $) باشد.
-  // ما هر دو را چک می‌کنیم تا با هر دو حالت کار کند.
-  // نکته: اگر context[key] یک getter باشد که Signal.get() را برمی‌گرداند،
-  // آن مقدار خودش Signal نیست. اما در state واقعی، state[key] خود Signal است.
-  let signal: unknown = context[key];
-  if (signal == null) {
-    // fallback: امتحان با $ prefix
-    signal = context['$' + key];
-  }
-
-  // ── ۳. اگر Signal بود، set(el) ──
-  if (signal != null && typeof (signal as { set?: unknown }).set === 'function') {
-    const target = signal as { set(value: unknown): void };
+  if (target) {
     try {
       target.set(el);
     } catch (err) {
@@ -103,8 +88,7 @@ export function processRef(
       );
     }
 
-    // ─ـ ۴. dispose: signal.set(null) ──
-    // برای جلوگیری از memory leak (reference به عنصر detach شده).
+    // dispose: signal.set(null) برای جلوگیری از memory leak.
     return () => {
       try {
         target.set(null);
@@ -117,7 +101,6 @@ export function processRef(
   }
 
   // اگر Signal پیدا نشد، no-op dispose.
-  // #39: گاید سراسری logger — console guard لازم نیست.
   logger.warn(
     `[Zenith zen-ref] No Signal found for ref "${refName}". ` +
       `Make sure state has a Signal at key "${key}" (with a .set method).`,

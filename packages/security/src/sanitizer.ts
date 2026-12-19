@@ -1,6 +1,6 @@
 /** Stable sanitizer facade: single policy cache and original entry identities. */
 export {
-  sanitizeHTML,
+  sanitizeHTMLUnsafe,
   sanitizeHTMLInDocument,
   sanitizeHTMLWithOptions,
   type SanitizeOptions,

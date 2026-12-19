@@ -22,7 +22,7 @@
 //   1) کاربر در CSS خود می‌نویسد:
 //        [zen-cloak] { display: none; }
 //   2) هر عنصری که نباید قبل از hydration دیده شود، zen-cloak می‌گیرد.
-//   3) وقتی walker به عنصر می‌رسد و دایرکتیوهای آن را پردازش کرد،
+//   3) وقتی walker به عنصر می‌رسد و دایرکتیوهای آن را پردازش کرد,
 //      processCloak صدا می‌خورد و zen-cloak attribute را پاک می‌کند.
 //      با حذف attribute، selector CSS دیگر match نمی‌کند و عنصر visible
 //      می‌شود.
@@ -41,9 +41,11 @@
 // ── Dispose ──
 //
 //   این دایرکتیو Effect ایجاد نمی‌کند — فقط یک attribute را حذف می‌کند.
-//   بنابراین dispose یک no-op است. اما برای یکنواختی با سایر دایرکتیوها،
+//   بنابراین dispose یک no-op است. اما برای یکنواختی با سایر دایرکتیوها,
 //   یک تابع خالی برمی‌گردانیم تا walker بتواند آن را در آرایه‌ی disposes
 //   قرار دهد بدون اینکه type-check شکست بخورد.
+
+import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-cloak روی یک عنصر.
@@ -52,11 +54,12 @@
  * دیگر اعمال نشود و عنصر visible شود.
  *
  * @param el عنصر HTML (که باید zen-cloak داشته باشد).
+ * @param ctx BindContext (فقط el استفاده می‌شود؛ ctx برای یکنواختی امضا).
  * @returns تابع Dispose (no-op — این دایرکتیو Effect ندارد).
- 
+ *
  * @public
  */
-export function processCloak(el: HTMLElement): () => void {
+export function processCloak(el: HTMLElement, _ctx: BindContext): () => void {
   // FEATURE (v0.5.0): zen-cloak — حذف attribute برای visible شدن عنصر.
   el.removeAttribute('zen-cloak');
 

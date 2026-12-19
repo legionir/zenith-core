@@ -37,8 +37,8 @@ export const Zen: ZenApi = /* @__PURE__ */ (() => ({
 
   notify: notificationsAPI.notify,
   toasts: notificationsAPI.toasts,
-  alert: notificationsAPI.alert,
-  confirm: notificationsAPI.confirm,
+  alert: notificationsAPI.showAlert,
+  confirm: notificationsAPI.showConfirm,
   auth,
   start(root: HTMLElement, state: Record<string, unknown> = {}, options?: ZenStartOptions): void {
     startRuntime(Zen, { root, state, options });

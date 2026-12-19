@@ -3,7 +3,7 @@ import { isAttributeDangerous } from './html-attributes';
 import { parseInertHTML } from './parse-inert';
 
 /** @public */
-export function sanitizeHTML(dirty: string): string {
+export function sanitizeHTMLUnsafe(dirty: string): string {
   if (!dirty || typeof dirty !== 'string') return '';
 
   // BUG-SEC-02 FIX: SSR fallback - try DOMParser first, fallback to regex-based sanitization
@@ -45,7 +45,10 @@ export interface SanitizeOptions {
 }
 
 /** @public */
-export function sanitizeHTMLWithOptions(dirty: string, options: SanitizeOptions = {}): string {
+export function sanitizeHTMLWithOptions(
+  dirty: string,
+  options: SanitizeOptions = {},
+): string {
   // BUG-SEC-03: اصلاح sanitizeHTMLWithOptions — ورودی خالی یا غیررشته‌ای امن
   // برمی‌گردد و policy (تگ‌ها و attributeهای مجاز) پیش از خروجی اعمال می‌شود.
   if (!dirty || typeof dirty !== 'string') return '';

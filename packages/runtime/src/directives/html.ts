@@ -31,8 +31,9 @@
 import { effect } from '@zenith/state';
 // FEATURE (v1.0.0): compileExpression — compile-once برای Hot Path.
 import { compileExpression } from '@zenith/expressions';
-import { sanitizeHTML } from '@zenith/security';
+import { sanitizeHTMLUnsafe } from '@zenith/security';
 import { reportError } from '@zenith/error-boundary';
+import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-html روی یک عنصر.
@@ -43,53 +44,37 @@ import { reportError } from '@zenith/error-boundary';
  *   3) رشته را با Sanitizer پاکسازی می‌کند.
  *   4) HTML پاکسازی‌شده را در innerHTML عنصر قرار می‌دهد.
  *
- * هر بار که مقدار Expression تغییر کند، این فرآیند دوباره انجام می‌شود.
+ * هر بار که مقدار تغییر کند، این مراحل تکرار می‌شود.
  *
- * @param el      عنصر HTML.
- * @param expr    رشته‌ی Expression.
- * @param context آبجکت Context (برای Expression Engine).
+ * @param el عنصر HTML.
+ * @param ctx BindContext (expr و context از ctx گرفته می‌شوند).
  * @returns تابع Dispose برای پاکسازی Effect.
+ *
+ * @public
  */
-export function processHtml(
-  el: HTMLElement,
-  expr: string,
-  context: Record<string, unknown>,
-): () => void {
+export function processHtml(el: HTMLElement, ctx: BindContext): () => void {
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse می‌شود.
-  const evalFn = compileExpression(expr);
+  const evalFn = compileExpression(ctx.expr);
   // FEATURE (v1.0.0): Property Diffing — اگر مقدار با قبلی برابر است، skip کن.
-  // این کار از sanitizeHTML و innerHTML غیرضروری جلوگیری می‌کند.
   let prevValue: unknown = undefined;
   let isFirstRun = true;
 
   const dispose = effect(() => {
     let value: unknown;
     try {
-      value = evalFn(context);
+      value = evalFn(ctx.context);
     } catch (err) {
-      reportError(err as Error, 'expression', { expression: expr, element: el });
+      reportError(err as Error, 'expression', { expression: ctx.expr, element: el });
       return;
     }
 
-    // FEATURE (v1.0.0): Property Diffing
+    // اگر مقدار با قبلی برابر است و این اولین اجرا نیست، skip کن.
     if (!isFirstRun && prevValue === value) return;
     prevValue = value;
     isFirstRun = false;
 
-    // null و undefined به رشته‌ی خالی تبدیل می‌شوند.
-    if (value === null || value === undefined) {
-      el.innerHTML = '';
-      return;
-    }
-
-    // تبدیل به رشته.
-    const dirtyHtml = String(value);
-
-    // ── پاکسازی توسط Security Layer ──
-    const cleanHtml = sanitizeHTML(dirtyHtml);
-
-    // ── تزریق ایمن به DOM ──
-    el.innerHTML = cleanHtml;
+    const html = value === null || value === undefined ? '' : String(value);
+    el.innerHTML = sanitizeHTMLUnsafe(html);
   });
 
   return dispose;

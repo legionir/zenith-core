@@ -25,6 +25,29 @@ import { processRouter } from '@zenith/router';
 import { processSuspense } from '@zenith/suspense';
 import { processErrorBoundary } from '@zenith/error-boundary';
 import { isComponent, processComponent } from '@zenith/components';
+import type { BindContext } from '@zenith/runtime-core';
+
+function buildBindContext(
+  context: Record<string, unknown>,
+  state: Record<string, unknown>,
+  disposes: (() => void)[],
+  expr: string,
+): BindContext {
+  return {
+    expr,
+    attrName: '',
+    modifiers: [],
+    context,
+    app: undefined as unknown as import('@zenith/runtime-core').App,
+    processChildren: () => () => {},
+    disposes,
+    state,
+    option: () => null,
+    config: () => ({} as any),
+    notifyUpdate: () => {},
+  };
+}
+
 function walk(
   node: Node,
   context: Record<string, unknown>,
@@ -61,11 +84,10 @@ function walk(
     const invoke = (module: Record<string, unknown>): (() => void) =>
       (module as { processVirtualRepeat: typeof processVirtualRepeat }).processVirtualRepeat(
         el,
-        forExpr,
-        context,
+        buildBindContext(context, state, disposes, forExpr),
         processChildren,
       );
-    if (cached) disposes.push(invoke(cached));
+    if (cached) disposes.add(invoke(cached));
     else processLazyDirective('zen-virtual', el, disposes, invoke);
     return; // بقیه دایرکتیوها (از جمله zen-for) روی این عنصر پردازش نمی‌شوند.
   }
@@ -96,7 +118,7 @@ function walk(
       }
     };
 
-    disposes.push(processFor(el, forExpr, context, processChildren));
+    disposes.push(processFor(el, buildBindContext(context, state, disposes, forExpr), processChildren));
     return; // بقیه دایرکتیوها روی خود el پردازش نمی‌شوند.
   }
 
@@ -141,7 +163,7 @@ function walk(
       return childDisposes;
     };
 
-    disposes.push(processIf(el, expr, context, manageChildren));
+    disposes.push(processIf(el, buildBindContext(context, state, disposes, expr), manageChildren));
     return;
   }
 
@@ -193,7 +215,6 @@ function walk(
   if (el.tagName.toLowerCase() === 'zen-suspense') {
     processSuspense(
       el,
-      // processChildren callback:
       (childNode, childContext, childDisposes) => {
         walk(childNode, childContext, state, childDisposes);
       },
@@ -219,7 +240,7 @@ function walk(
   if (el.hasAttribute('zen-memo')) {
     const memoExpr = el.getAttribute('zen-memo')!;
     disposes.push(
-      processMemo(el, memoExpr, context, (nodeEl, nodeCtx, nodeDisposes) => {
+      processMemo(el, buildBindContext(context, state, disposes, memoExpr), (nodeEl, nodeCtx, nodeDisposes) => {
         processNodeDirectives(nodeEl, { context: nodeCtx, state, disposes: nodeDisposes });
         for (const child of Array.from(nodeEl.children)) {
           walk(child, nodeCtx, state, nodeDisposes);
@@ -235,7 +256,7 @@ function walk(
     const cached = getLoadedProcessor('zen-date-picker');
     const invoke = (module: Record<string, unknown>): (() => void) =>
       (module as { processDatePicker: typeof processDatePicker }).processDatePicker(el, context);
-    if (cached) disposes.push(invoke(cached));
+    if (cached) disposes.add(invoke(cached));
     else processLazyDirective('zen-date-picker', el, disposes, invoke);
     // نیازی به return نیست؛ فرزندان (در صورت وجود) به‌صورت عادی walk می‌شوند.
   }
@@ -270,20 +291,14 @@ function walk(
   if (el.hasAttribute('zen-island')) {
     const hydrateMode = el.getAttribute('zen-island') || 'load';
     disposes.push(
-      processIsland(el, hydrateMode, context, (nodeEl, nodeCtx, nodeDisposes) => {
-        processNodeDirectives(nodeEl, { context: nodeCtx, state, disposes: nodeDisposes });
-        for (const child of Array.from(nodeEl.children)) {
-          walk(child, nodeCtx, state, nodeDisposes);
-        }
-      }),
+      processIsland(el, buildBindContext(context, state, disposes, hydrateMode)),
     );
     return;
   }
 
   if (el.hasAttribute('zen-button')) {
     const actionName = el.getAttribute('zen-button') || '';
-    const loadingText = el.getAttribute('data-loading-text');
-    disposes.push(processStatefulButton(el, actionName, loadingText, context));
+    disposes.push(processStatefulButton(el, buildBindContext(context, state, disposes, actionName)));
     return;
   }
 
@@ -298,12 +313,7 @@ function walk(
     const resourceExpr = el.getAttribute('zen-resource')!;
     processResource(
       el,
-      resourceExpr,
-      context,
-      (childNode, childContext, childDisposes) => {
-        walk(childNode, childContext, state, childDisposes);
-      },
-      disposes,
+      buildBindContext(context, state, disposes, resourceExpr),
     );
     return;
   }
@@ -312,8 +322,7 @@ function walk(
     const fetchExpr = el.getAttribute('zen-fetch')!;
     processFetch(
       el,
-      fetchExpr,
-      context,
+      buildBindContext(context, state, disposes, fetchExpr),
       // processChildren callback:
       // فرزندان با Context محلی (شامل $<stateName>) walk می‌شوند.
       // نکته: از walk روی خود childNode استفاده می‌کنیم (نه فقط فرزندانش)
@@ -328,7 +337,7 @@ function walk(
 
   if (el.hasAttribute('zen-show')) {
     const showExpr = el.getAttribute('zen-show')!;
-    disposes.push(processShow(el, showExpr, context));
+    disposes.push(processShow(el, buildBindContext(context, state, disposes, showExpr)));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'show', expression: showExpr });
   }

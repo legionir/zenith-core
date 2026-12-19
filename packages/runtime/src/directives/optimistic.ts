@@ -8,9 +8,9 @@
 // so they can perform arbitrary state mutations.
 //
 // Usage:
-//   <button zen-optimistic="$count.set($count.get() + 1)"
-//            data-rollback="$count.set($count.get() - 1)"
-//            data-action="increment">+1</button>
+//   <button zen-optimistic=\"$count.set($count.get() + 1)\"
+//            data-rollback=\"$count.set($count.get() - 1)\"
+//            data-action=\"increment\">+1</button>
 //
 // Implementation notes:
 //   - On click, `optimisticExpr` is evaluated (this should mutate state).
@@ -26,39 +26,42 @@
 
 import { compileExpression } from '@zenith/expressions';
 import { getAction } from '@zenith/actions';
+import { logger } from '@zenith/logger';
 import { reportError } from '@zenith/error-boundary';
+import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * Process the `zen-optimistic` directive.
  *
  * @param el             Element carrying `zen-optimistic`.
- * @param optimisticExpr Expression to apply optimistically on click.
+ * @param ctx            BindContext (expr = optimisticExpr, context = reactive context).
  * @param rollbackExpr   Expression to apply on action failure.
- * @param context        The current reactive context.
- * @param state          The original state object (passed to the action).
  * @returns Dispose function — removes the click listener.
- 
+ *
  * @public
  */
 export function processOptimistic(
   el: HTMLElement,
-  optimisticExpr: string,
-  rollbackExpr: string | null,
-  context: Record<string, unknown>,
-  state: Record<string, unknown>,
+  ctx: BindContext,
+  rollbackExpr?: string,
 ): () => void {
+  const { context, state } = ctx;
+  const optimisticExpr = ctx.expr;
+
+  // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse می‌شود.
   const optimisticFn = compileExpression(optimisticExpr);
-  const rollbackFn = rollbackExpr ? compileExpression(rollbackExpr) : null;
+  const rollbackFn = rollbackExpr ? compileExpression(rollbackExpr) : undefined;
 
-  el.removeAttribute('zen-optimistic');
-  if (rollbackExpr) {
-    el.removeAttribute('data-rollback');
-  }
+  // Previously, a hung action (network stall, deadlock, never-resolving
+  // promise) would leave the optimistic state applied forever and the
+  // button stuck in "loading". Now we wrap the action in Promise.race
+  // against a 10s timeout — on timeout we treat it as an error: rollback
+  // the optimistic state and report a TimeoutError so the developer sees
+  // the failure in the error boundary.
+  const ACTION_TIMEOUT_MS = 10_000;
 
-  // The action name is read from `data-action` at click time (not at bind
-  // time) so that dynamically-registered actions work too.
-  const onClick = async (event: Event): Promise<void> => {
-    // 1) Apply the optimistic update.
+  const onClick = async (event: Event) => {
+    // 1) Apply optimistic update.
     try {
       optimisticFn(context);
     } catch (err) {
@@ -69,42 +72,27 @@ export function processOptimistic(
       return;
     }
 
-    // 2) Resolve the action by name.
+    // 2) Read action name from data-action attribute.
     const actionName = el.getAttribute('data-action');
     if (!actionName) {
-      // No action to await — treat as success.
+      logger.warn(
+        `[zen-optimistic] No data-action attribute on element; cannot await action.`,
+      );
       return;
     }
+
+    // 3) Get the registered action.
     const action = getAction(actionName);
     if (!action) {
       reportError(
         new Error(`[zen-optimistic] Action "${actionName}" is not registered.`),
-        'directive',
+        'action',
         { element: el },
       );
-      // Rollback since the action cannot run.
-      if (rollbackFn) {
-        try {
-          rollbackFn(context);
-        } catch (err) {
-          reportError(err as Error, 'expression', {
-            expression: rollbackExpr || '',
-            element: el,
-          });
-        }
-      }
       return;
     }
 
-    // 3) Await the action with the proper ActionContext.
-    // FIX (v1.2.8): P1-7 — Race the action against a 10-second timeout.
-    // Previously, a hung action (network stall, deadlock, never-resolving
-    // promise) would leave the optimistic state applied forever and the
-    // button stuck in "loading". Now we wrap the action in Promise.race
-    // against a 10s timeout — on timeout we treat it as an error: rollback
-    // the optimistic state and report a TimeoutError so the developer sees
-    // the failure in the error boundary.
-    const ACTION_TIMEOUT_MS = 10_000;
+    // 4) Await the action with timeout.
     let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
     const timeoutPromise = new Promise<never>((_, reject) => {
       timeoutHandle = setTimeout(() => {
@@ -117,11 +105,14 @@ export function processOptimistic(
       }, ACTION_TIMEOUT_MS);
     });
     try {
-      await Promise.race([Promise.resolve(action({ state, event, element: el })), timeoutPromise]);
+      await Promise.race([
+        Promise.resolve(action({ state, event, element: el })),
+        timeoutPromise,
+      ]);
       // Success: keep the optimistic state.
     } catch (err) {
       reportError(err as Error, 'action', { element: el });
-      // 4) Rollback on error (covers both action rejection AND timeout).
+      // Rollback on error (covers both action rejection AND timeout).
       if (rollbackFn) {
         try {
           rollbackFn(context);
@@ -133,9 +124,6 @@ export function processOptimistic(
         }
       }
     } finally {
-      // Always clear the timeout so the timer doesn't keep running if the
-      // action resolved quickly. (If the timeout already fired, this is a
-      // no-op.)
       if (timeoutHandle !== null) {
         clearTimeout(timeoutHandle);
         timeoutHandle = null;

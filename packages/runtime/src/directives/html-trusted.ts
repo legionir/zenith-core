@@ -24,24 +24,20 @@ import { effect } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { sanitizeHTMLTrusted } from '@zenith/security';
 import { reportError } from '@zenith/error-boundary';
+import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-html-trusted روی یک عنصر.
  *
  * @param el      عنصر HTML.
- * @param expr    رشته‌ی Expression.
- * @param context آبجکت Context (برای Expression Engine).
+ * @param ctx     BindContext (expr و context از ctx گرفته می‌شوند).
  * @returns تابع Dispose برای پاکسازی Effect.
- 
+ *
  * @public
  */
-export function processHtmlTrusted(
-  el: HTMLElement,
-  expr: string,
-  context: Record<string, unknown>,
-): () => void {
+export function processHtmlTrusted(el: HTMLElement, ctx: BindContext): () => void {
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse می‌شود.
-  const evalFn = compileExpression(expr);
+  const evalFn = compileExpression(ctx.expr);
   // FEATURE (v1.0.0): Property Diffing — اگر مقدار با قبلی برابر است، skip کن.
   let prevValue: unknown = undefined;
   let isFirstRun = true;
@@ -49,24 +45,18 @@ export function processHtmlTrusted(
   const dispose = effect(() => {
     let value: unknown;
     try {
-      value = evalFn(context);
+      value = evalFn(ctx.context);
     } catch (err) {
-      reportError(err as Error, 'expression', { expression: expr, element: el });
+      reportError(err as Error, 'expression', { expression: ctx.expr, element: el });
       return;
     }
 
-    // FEATURE (v1.0.0): Property Diffing
     if (!isFirstRun && prevValue === value) return;
     prevValue = value;
     isFirstRun = false;
 
-    if (value === null || value === undefined) {
-      el.innerHTML = '';
-      return;
-    }
-    const rawHtml = String(value);
-    const trustedHtml = sanitizeHTMLTrusted(rawHtml);
-    el.innerHTML = trustedHtml;
+    const html = value === null || value === undefined ? '' : String(value);
+    el.innerHTML = sanitizeHTMLTrusted(html);
   });
 
   return dispose;

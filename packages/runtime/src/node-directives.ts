@@ -1,3 +1,6 @@
+// packages/runtime/src/node-directives.ts
+// دایرکتیوهای سطح-node (non-structural) — dispatch و ساخت BindContext مشترک.
+
 import { processText } from './directives/text';
 import { processHtml } from './directives/html';
 import { processHtmlTrusted } from './directives/html-trusted';
@@ -11,17 +14,36 @@ import { processCloak } from './directives/cloak';
 import { processOptimistic } from './directives/optimistic';
 import { processTrack } from './directives/track';
 import { trackDirective } from './walker-telemetry';
+import type { BindContext } from '@zenith/runtime-core';
+
 /** Value-directive dispatch operands. @internal */
 export interface NodeDirectiveInput {
   context: Record<string, unknown>;
   state: Record<string, unknown>;
   disposes: (() => void)[];
 }
+
 /** Preserve directive priority, tracking and mutable attribute iteration order. @internal */
 // #116: قرارداد processNodeDirectives آرایهٔ disposes ورودی است (void)، نه
 // Cleanup برگشتی؛ در PROCESS_NAME_ALLOWLIST گیت cleanup-hygiene ثبت شده است.
 export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput): void {
   const { context, state, disposes } = input;
+
+  // ── Build a shared BindContext for all directives ──
+  const bindCtx: BindContext = {
+    expr: '',
+    attrName: '',
+    modifiers: [],
+    context,
+    app: undefined as unknown as import('@zenith/runtime-core').App,
+    processChildren: () => () => {},
+    disposes: () => {},
+    state,
+    option: () => null,
+    config: () => ({} as any),
+    notifyUpdate: () => {},
+  };
+
   // ── zen-html-trusted / zen-html / zen-text (فاز ۹ + v0.4.0: فقط یکی از آنها) ──
   // یک عنصر نمی‌تواند همزمان چند دایرکتیو text/html داشته باشد.
   // اولویت: zen-html-trusted > zen-html > zen-text.
@@ -32,17 +54,20 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // FEATURE (v0.4.0): zen-html-trusted registered in walker dispatch.
   if (el.hasAttribute('zen-html-trusted')) {
     const expr = el.getAttribute('zen-html-trusted')!;
-    disposes.push(processHtmlTrusted(el, expr, context));
+    bindCtx.expr = expr;
+    disposes.push(processHtmlTrusted(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'html-trusted', expression: expr });
   } else if (el.hasAttribute('zen-html')) {
     const expr = el.getAttribute('zen-html')!;
-    disposes.push(processHtml(el, expr, context));
+    bindCtx.expr = expr;
+    disposes.push(processHtml(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'html', expression: expr });
   } else if (el.hasAttribute('zen-text')) {
     const expr = el.getAttribute('zen-text')!;
-    disposes.push(processText(el, expr, context));
+    bindCtx.expr = expr;
+    disposes.push(processText(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'text', expression: expr });
   }
@@ -53,7 +78,9 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   for (const attr of Array.from(el.attributes)) {
     if (attr.name.startsWith('zen-bind:')) {
       const attrName = attr.name.slice('zen-bind:'.length);
-      disposes.push(processBind(el, attrName, attr.value, context));
+      bindCtx.expr = attr.value;
+      bindCtx.attrName = attr.name;
+      disposes.push(processBind(el, bindCtx));
       // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
       trackDirective(el, { directiveType: `bind:${attrName}`, expression: attr.value });
     }
@@ -62,7 +89,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // ── zen-model: Two-way binding ──
   if (el.hasAttribute('zen-model')) {
     const expr = el.getAttribute('zen-model')!;
-    disposes.push(processModel(el, expr, context, state));
+    bindCtx.expr = expr;
+    disposes.push(processModel(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'model', expression: expr });
   }
@@ -72,7 +100,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // پس از model ثبت شود (منبع مقدار: خود el؛ وابستگی به ترتیب نداریم).
   if (el.hasAttribute('zen-persist')) {
     const persistKey = el.getAttribute('zen-persist')!;
-    disposes.push(processPersist(el, persistKey, context, state));
+    bindCtx.expr = persistKey;
+    disposes.push(processPersist(el, bindCtx));
     trackDirective(el, { directiveType: 'persist', expression: persistKey });
   }
 
@@ -87,6 +116,7 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // dispose: عنصر را به محل اصلی‌اش برمی‌گرداند.
   if (el.hasAttribute('zen-portal')) {
     const targetSelector = el.getAttribute('zen-portal')!;
+    bindCtx.expr = targetSelector;
     disposes.push(processPortal(el, targetSelector, context));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'portal', expression: targetSelector });
@@ -99,7 +129,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // SSR-safe: اگر IntersectionObserver تعریف نشده باشد، no-op می‌شود.
   if (el.hasAttribute('zen-intersection')) {
     const callbackExpr = el.getAttribute('zen-intersection')!;
-    disposes.push(processIntersection(el, callbackExpr, context));
+    bindCtx.expr = callbackExpr;
+    disposes.push(processIntersection(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'intersection', expression: callbackExpr });
   }
@@ -110,9 +141,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // dispose: signal.set(null) برای جلوگیری از memory leak.
   if (el.hasAttribute('zen-ref')) {
     const refName = el.getAttribute('zen-ref')!;
-    // نکته: state پاس داده می‌شود چون Signalها در state ذخیره می‌شوند
-    // (در context فقط getterهای آنها دیده می‌شود، نه خود Signal).
-    disposes.push(processRef(el, refName, state));
+    bindCtx.expr = refName;
+    disposes.push(processRef(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'ref', expression: refName });
   }
@@ -123,7 +153,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // اگر زودتر اجرا شود، کاربر برای یک لحظه محتوای پردازش‌نشده می‌بیند.
   // CSS: `[zen-cloak] { display: none; }`
   if (el.hasAttribute('zen-cloak')) {
-    disposes.push(processCloak(el));
+    bindCtx.expr = '';
+    disposes.push(processCloak(el, bindCtx));
     // FEATURE (v0.4.0): ثبت در گراف DevTools (zero-cost وقتی غیرفعال).
     trackDirective(el, { directiveType: 'cloak', expression: '' });
   }
@@ -138,7 +169,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   if (el.hasAttribute('zen-optimistic')) {
     const optimisticExpr = el.getAttribute('zen-optimistic')!;
     const rollbackExpr = el.getAttribute('data-rollback');
-    disposes.push(processOptimistic(el, optimisticExpr, rollbackExpr, context, state));
+    bindCtx.expr = optimisticExpr;
+    disposes.push(processOptimistic(el, bindCtx, rollbackExpr));
     trackDirective(el, { directiveType: 'optimistic', expression: optimisticExpr });
   }
 
@@ -146,7 +178,8 @@ export function processNodeDirectives(el: HTMLElement, input: NodeDirectiveInput
   // عنصر را به یک رویداد analytics (click یا visible) وصل می‌کند.
   if (el.hasAttribute('zen-track')) {
     const trackAttr = el.getAttribute('zen-track')!;
-    disposes.push(processTrack(el, trackAttr, context));
+    bindCtx.expr = trackAttr;
+    disposes.push(processTrack(el, bindCtx));
     trackDirective(el, { directiveType: 'track', expression: trackAttr });
   }
 }

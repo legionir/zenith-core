@@ -1,7 +1,6 @@
 // packages/runtime/src/directives/island.ts
 
 import { logger } from '@zenith/logger';
-//
 // FEATURE (v1.2.0): zen-island — Islands Architecture hydration control.
 //
 // This directive defers processing of an element's children until a certain
@@ -29,198 +28,119 @@ import { logger } from '@zenith/logger';
 //     setTimeout) is guarded with `typeof … !== 'undefined'` checks so the
 //     directive is a no-op during server rendering.
 
+import type { BindContext } from '@zenith/runtime-core';
+
 /**
  * Signature of the walker-supplied `processChildren` callback.
  * @public
  */
 export type IslandProcessChildren = (
   el: HTMLElement,
-  context: Record<string, unknown>,
-  itemDisposes: (() => void)[],
+  options: { context: Record<string, unknown>; disposes: (() => void)[] },
 ) => void;
 
 /**
- * Process the `zen-island` directive.
+ * پردازش دایرکتیو zen-island روی یک عنصر.
  *
- * @param el             Element carrying `zen-island`.
- * @param hydrateMode    One of "visible" | "idle" | "load". Defaults to "load".
- * @param context        The current reactive context.
- * @param processChildren Walker-supplied callback for binding the subtree.
- * @returns Dispose function — cancels pending timers / observers and disposes
- *          any children that were already processed.
- 
+ * @param el عنصر HTML (حاوی zen-island).
+ * @param ctx BindContext (expr، context، processChildren و disposes از ctx گرفته می‌شوند).
+ * @returns تابع Dispose برای پاکسازی.
+ *
  * @public
  */
 export function processIsland(
   el: HTMLElement,
-  hydrateMode: string,
-  context: Record<string, unknown>,
-  processChildren: IslandProcessChildren,
+  ctx: BindContext,
 ): () => void {
-  // Normalize the mode. Empty/unknown modes fall back to "load" (immediate).
-  const mode = (hydrateMode || '').trim().toLowerCase();
+  const { context, processChildren, disposes } = ctx;
+  const mode = ctx.expr || 'load';
 
-  // FIX (v1.2.4): Validate hydrate mode explicitly. Previously, any value
-  // other than "visible"/"idle" silently became "load" — including typos
-  // like "visibe" or "idll". Now we warn the developer so they can fix the
-  // attribute, then default to "load" (safe, immediate hydration).
-  const VALID_ISLAND_MODES = new Set(['visible', 'idle', 'load']);
-  let effectiveMode: 'visible' | 'idle' | 'load';
-  if (!VALID_ISLAND_MODES.has(mode)) {
-    if (mode) {
-      // #39: logger مرکزی — guard سراسری typeof console لازم نیست (مرز رسمی sink).
-      logger.warn(
-        `[Zenith zen-island] Invalid hydrate mode "${hydrateMode}". ` +
-          `Must be one of: visible, idle, load. Defaulting to "load".`,
-      );
-    }
-    effectiveMode = 'load';
-  } else {
-    effectiveMode = mode as 'visible' | 'idle' | 'load';
+  // استخراج placeholder (اگر وجود داشته باشد)
+  const placeholderTemplate = el.querySelector('template[slot="placeholder"]');
+  let placeholderClone: Node | null = null;
+
+  if (placeholderTemplate) {
+    placeholderClone = (placeholderTemplate as HTMLTemplateElement).content.cloneNode(true);
+    el.appendChild(placeholderClone);
+    placeholderTemplate.remove();
   }
 
-  el.removeAttribute('zen-island');
-
-  // ── Placeholder extraction ──
-  // Look for a <template slot="placeholder"> among the element's children.
-  // We clone its content into the element so the user sees something while
-  // waiting for hydration. The clone is wrapped in a tagged <span> so we
-  // can remove it deterministically on hydrate.
-  let placeholderHost: HTMLElement | null = null;
-  if (typeof HTMLTemplateElement !== 'undefined' && typeof document !== 'undefined') {
-    for (const child of Array.from(el.children)) {
-      if (
-        child.tagName.toLowerCase() === 'template' &&
-        child.getAttribute('slot') === 'placeholder'
-      ) {
-        const tpl = child as HTMLTemplateElement;
-        // Remove the template definition itself so it does not interfere
-        // with the eventual real-children processing.
-        el.removeChild(child);
-        // Wrap the clone in a tagged host span for easy removal on hydrate.
-        placeholderHost = document.createElement('span');
-        placeholderHost.setAttribute('data-zenith-island-placeholder', '');
-        placeholderHost.appendChild(tpl.content.cloneNode(true));
-        el.appendChild(placeholderHost);
-        break;
-      }
-    }
-  }
-
-  let childDisposes: (() => void)[] = [];
   let hydrated = false;
-  let observer: IntersectionObserver | null = null;
-  let idleHandle: number | null = null;
-  let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
+  let childrenDispose: (() => void) | null = null;
+  let triggerDispose: (() => void) | null = null;
 
-  /**
-   * Run the actual hydration: remove the placeholder host (if any) and
-   * process the real children. Idempotent — calling more than once is safe.
-   */
-  const hydrate = (): void => {
+  const hydrate = () => {
     if (hydrated) return;
     hydrated = true;
 
-    // Cancel any other pending triggers.
-    if (observer) {
-      try {
-        observer.disconnect();
-      } catch {
-        /* noop */
-      }
-      observer = null;
-    }
-    if (idleHandle !== null && typeof globalThis.cancelIdleCallback !== 'undefined') {
-      try {
-        globalThis.cancelIdleCallback(idleHandle);
-      } catch {
-        /* noop */
-      }
-    }
-    idleHandle = null;
-    if (timeoutHandle !== null) {
-      clearTimeout(timeoutHandle);
-      timeoutHandle = null;
+    // حذف placeholder
+    if (placeholderClone && placeholderClone.parentNode === el) {
+      el.removeChild(placeholderClone);
+      placeholderClone = null;
     }
 
-    // Remove the placeholder host from the DOM if it is still attached.
-    if (placeholderHost && placeholderHost.parentNode) {
-      placeholderHost.parentNode.removeChild(placeholderHost);
-    }
-    placeholderHost = null;
-
-    try {
-      processChildren(el, context, childDisposes);
-    } catch (err) {
-      logger.error(
-        `[Zenith zen-island] hydrate failed: ${err instanceof Error ? err.message : String(err)}`,
-      );
-    }
+    // رندر فرزندان واقعی
+    const rowDisposes: (() => void)[] = [];
+    processChildren(el, { context, disposes: rowDisposes });
+    childrenDispose = () => {
+      for (const d of rowDisposes) {
+        try {
+          d();
+        } catch {}
+      }
+      rowDisposes.length = 0;
+    };
+    disposes.add(childrenDispose);
   };
 
-  // ── Schedule hydration based on mode ──
-  if (effectiveMode === 'load') {
-    // Immediate. Process children synchronously.
+  // ── انتخاب استراتژی بر اساس mode ──
+  if (mode === 'load') {
+    // فوری — همزمان رندر شود
     hydrate();
-  } else if (effectiveMode === 'idle') {
-    if (typeof globalThis.requestIdleCallback !== 'undefined') {
-      idleHandle = globalThis.requestIdleCallback(() => hydrate());
+  } else if (mode === 'idle') {
+    const schedule = () => {
+      if (typeof requestIdleCallback !== 'undefined') {
+        triggerDispose = () => {};
+        requestIdleCallback(hydrate);
+      } else {
+        const t = setTimeout(hydrate, 50);
+        triggerDispose = () => clearTimeout(t);
+      }
+    };
+    if (typeof document !== 'undefined' && document.readyState === 'loading') {
+      document.addEventListener('DOMContentLoaded', schedule);
     } else {
-      // Fallback: setTimeout(50) mimics idle for environments without rIC.
-      timeoutHandle = setTimeout(() => hydrate(), 50);
+      schedule();
+    }
+  } else if (mode === 'visible') {
+    if (typeof IntersectionObserver !== 'undefined') {
+      const observer = new IntersectionObserver((entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) {
+            observer.disconnect();
+            hydrate();
+          }
+        }
+      });
+      observer.observe(el);
+      triggerDispose = () => observer.disconnect();
+    } else {
+      // Fallback به idle
+      const t = setTimeout(hydrate, 50);
+      triggerDispose = () => clearTimeout(t);
     }
   } else {
-    // effectiveMode === 'visible'
-    if (typeof IntersectionObserver !== 'undefined') {
-      observer = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (entry.isIntersecting) {
-              hydrate();
-              break;
-            }
-          }
-        },
-        { threshold: 0.1 },
-      );
-      observer.observe(el);
-    } else if (typeof globalThis.requestIdleCallback !== 'undefined') {
-      // Fallback chain: visible → idle → setTimeout.
-      idleHandle = globalThis.requestIdleCallback(() => hydrate());
-    } else {
-      // Fallback chain: visible → idle → setTimeout(100).
-      timeoutHandle = setTimeout(() => hydrate(), 100);
-    }
+    logger.warn(
+      `[Zenith zen-island] Unknown mode "${mode}". Using 'load'.`,
+    );
+    hydrate();
   }
 
   return () => {
-    if (observer) {
-      try {
-        observer.disconnect();
-      } catch {
-        /* noop */
-      }
-      observer = null;
+    if (triggerDispose) triggerDispose();
+    if (childrenDispose) childrenDispose();
+    if (placeholderClone && placeholderClone.parentNode === el) {
+      el.removeChild(placeholderClone);
     }
-    if (idleHandle !== null && typeof globalThis.cancelIdleCallback !== 'undefined') {
-      try {
-        globalThis.cancelIdleCallback(idleHandle);
-      } catch {
-        /* noop */
-      }
-    }
-    idleHandle = null;
-    if (timeoutHandle !== null) {
-      clearTimeout(timeoutHandle);
-      timeoutHandle = null;
-    }
-    for (const d of childDisposes) {
-      try {
-        d();
-      } catch {
-        /* noop */
-      }
-    }
-    childDisposes = [];
   };
 }

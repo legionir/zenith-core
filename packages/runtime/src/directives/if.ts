@@ -3,8 +3,8 @@
 // دایرکتیو zen-if: شرطی کردن نمایش یک عنصر.
 //
 // کاربرد:
-//   <div zen-if="$isLoggedIn">Welcome, $user.name</div>
-//   <span zen-if="$count > 0">$count items</span>
+//   <div zen-if=\"$isLoggedIn\">Welcome, $user.name</div>
+//   <span zen-if=\"$count > 0\">$count items</span>
 //
 // چالش اصلی:
 //   اگر فقط `display: none` کنیم:
@@ -31,23 +31,27 @@ import { logger } from '@zenith/logger';
 // leaveTransition تنها wrapperهای deprecated برای کاربر نهایی‌اند و مصرف
 // آن‌ها در فریم‌ورک، هشدار ZEN-DEPR را برای برنامهٔ کاربر تولید می‌کرد.
 import { createTransition, type TransitionController } from '@zenith/transition';
+import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-if روی یک عنصر.
  *
  * @param el عنصر HTML (که باید zen-if داشته باشد).
- * @param expr رشته‌ی Expression شرط.
- * @param context آبجکت Context.
+ * @param ctx BindContext (expr = رشته‌ی Expression شرط، context = آبجکت Context).
  * @param manageChildren تابعی برای mount/unmount فرزندان.
  *        این تابع یک آرایه از dispose functions برمی‌گرداند.
  * @returns تابع Dispose برای پاکسازی خود دایرکتیو.
+ *
+ * @public
  */
 export function processIf(
   el: HTMLElement,
-  expr: string,
-  context: Record<string, unknown>,
+  ctx: BindContext,
   manageChildren: () => (() => void)[],
 ): () => void {
+  const { context } = ctx;
+  const expr = ctx.expr;
+
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse می‌شود.
   const evalFn = compileExpression(expr);
 
@@ -77,10 +81,13 @@ export function processIf(
   if (hasForChild) {
     // #39: logger مرکزی — scope=zen:directive.
     logger.warn(
-      '[Zenith] ⚠️ zen-if on parent of zen-for may cause context loss on re-mount.\n' +
-        '  Problem: <div zen-if="$show"><li zen-for="...">  ← مشکل‌ساز\n' +
-        '  Fix 1:   <div zen-bind:class="{hidden: !$show}"><li zen-for="...">  ← توصیه‌شده\n' +
-        '  Fix 2:   <li zen-for="..." zen-if="$show && condition">  ← اگر شرط روی هر آیتم است',
+      '[Zenith] ⚠️ zen-if on parent of zen-for may cause context loss on re-mount.\
+' +
+        '  Problem: <div zen-if=\"$show\"><li zen-for=\"...\">  ← مشکل‌ساز\
+' +
+        '  Fix 1:   <div zen-bind:class=\"{hidden: !$show}\"><li zen-for=\"...\">  ← توصیه‌شده\
+' +
+        '  Fix 2:   <li zen-for=\"...\" zen-if=\"$show && condition\">  ← اگر شرط روی هر آیتم است',
     );
     // BUG FIX (BUG-02): fallback به display:none برای جلوگیری از context loss
     // روی zen-for. mount/remount باعث می‌شود فرزندان zen-for دوباره ساخته شوند
@@ -175,7 +182,7 @@ export function processIf(
       }
 
       // کلاس‌های zen-enter-from و zen-enter-active را **قبل** از اضافه
-      // شدن به DOM ست می‌کنیم (این‌طور اولین paint مرورگر حالت "from" است).
+      // شدن به DOM ست می‌کنیم (این‌طور اولین paint مرورگر حالت \"from\" است).
       // #47: موتور مبنا (createTransition) این کلاس‌ها را idempotent خودش
       // ست و در دو rAF به enter-to سوییچ می‌کند؛ پیش‌ست‌کردن اینجا فقط
       // برای حذف پرش بین insert و اولین rAF است.

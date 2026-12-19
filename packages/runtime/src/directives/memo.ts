@@ -34,141 +34,99 @@ import { effect, getOwner, setOwner } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { logger } from '@zenith/logger';
 import { reportError } from '@zenith/error-boundary';
+import type { BindContext } from '@zenith/runtime-core';
 
 /**
- * Signature of the `processChildren` callback supplied by the walker.
- *
- * It is responsible for walking the element's children (and the element's own
- * node directives) with the given context, pushing dispose functions into the
- * supplied `itemDisposes` array.
+ * Signature of the walker-supplied `processChildren` callback.
  * @public
  */
 export type MemoProcessChildren = (
   el: HTMLElement,
   context: Record<string, unknown>,
-  itemDisposes: (() => void)[],
+  disposes: (() => void)[],
 ) => void;
 
 /**
- * Process the `zen-memo` directive.
+ * پردازش دایرکتیو zen-memo روی یک عنصر.
  *
- * @param el            The element carrying `zen-memo`.
- * @param memoExpr      Expression whose value is tracked for changes.
- * @param context       The current reactive context.
- * @param processChildren Walker-supplied callback for binding the subtree.
- * @returns Dispose function — disposes both the effect and any children.
- 
+ * @param el عنصر HTML (حاوی zen-memo).
+ * @param ctx BindContext (expr و context از ctx گرفته می‌شوند).
+ * @param processChildren تابعی برای رندر فرزندان (فراخوانی می‌شود وقتی مقدار متغیر شود).
+ * @returns تابع Dispose برای پاکسازی.
+ *
  * @public
  */
 export function processMemo(
   el: HTMLElement,
-  memoExpr: string,
-  context: Record<string, unknown>,
+  ctx: BindContext,
   processChildren: MemoProcessChildren,
 ): () => void {
-  // FEATURE (v1.0.0): compile-once — memoExpr is parsed only once.
-  const evalFn = compileExpression(memoExpr);
+  const { context, disposes } = ctx;
+  const evalFn = compileExpression(ctx.expr);
 
-  // Remove the attribute so a re-walk does not re-enter this directive.
-  el.removeAttribute('zen-memo');
+  let prevMemo: unknown = undefined;
+  let isFirstRun = true;
+  let childrenDispose: (() => void) | null = null;
 
-  // Track the most recently seen memo value. Initialize with a sentinel
-  // that is guaranteed to be unique so the first run always processes.
-  let lastValue: unknown = ZenithMemoSentinel;
-  let childDisposes: (() => void)[] = [];
-
-  const dispose = effect(() => {
-    // Read the memo value inside the effect so we subscribe to it.
-    let value: unknown;
+  const disposeEffect = effect(() => {
+    let memoValue: unknown;
     try {
-      value = evalFn(context);
+      memoValue = evalFn(context);
     } catch (err) {
-      reportError(err as Error, 'expression', {
-        expression: memoExpr,
-        element: el,
-      });
+      reportError(err as Error, 'expression', { expression: ctx.expr, element: el });
       return;
     }
 
-    // Object.is equality check (handles NaN, +0/-0, referential equality).
-    if (Object.is(value, lastValue)) {
-      // No change — skip re-processing.
-      return;
-    }
+    // اگر مقدار با قبلی برابر است (Object.is)، فرزندان را دوباره رندر نکن.
+    if (!isFirstRun && Object.is(memoValue, prevMemo)) return;
+    prevMemo = memoValue;
+    isFirstRun = false;
 
-    // Value changed: dispose old children and re-process.
-    for (const d of childDisposes) {
+    // dispose فرزندان قبلی (اگر وجود داشته باشد)
+    if (childrenDispose) {
       try {
-        d();
-      } catch (e) {
+        childrenDispose();
+      } catch (err) {
         logger.error(
-          `[Zenith zen-memo] child dispose failed: ${e instanceof Error ? e.message : String(e)}`,
+          `[zen-memo] Failed to dispose previous children: ${err instanceof Error ? err.message : String(err)}`,
         );
       }
+      childrenDispose = null;
     }
-    childDisposes = [];
 
-    // FIX (v1.2.8): P1-6 — Move `lastValue = value` to AFTER processChildren
-    // succeeds. Previously lastValue was set BEFORE processChildren, so if
-    // processChildren threw, the next effect run would see the new value
-    // already in lastValue, compare it as equal, and SKIP re-processing —
-    // leaving the subtree in a broken half-rendered state forever. By
-    // updating lastValue only after processChildren succeeds, the next run
-    // will retry the (now-failing) re-process until it succeeds.
-
-    // Re-process the element's subtree with the same context.
-    // Detached from this effect's owner: childDisposes owns the subtree, and a
-    // re-run with an unchanged value (skipped above) must not dispose it.
+    // رندر فرزندان جدید با context جدید
+    const rowDisposes: (() => void)[] = [];
     const previousOwner = getOwner();
     setOwner(null);
     try {
-      processChildren(el, context, childDisposes);
-      // FIX (v1.2.8): P1-6 — only commit lastValue after processChildren
-      // has returned without throwing. This ensures that a failed
-      // processChildren call will be retried on the next effect run
-      // (since lastValue still holds the previous successful value and
-      // Object.is(value, lastValue) will be false).
-      lastValue = value;
-    } catch (err) {
-      // FIX (v1.2.4): Clear childDisposes on throw. If `processChildren`
-      // threw partway through, the array may contain a partial set of
-      // dispose functions for children that were only half-set-up. Calling
-      // them later (on next effect run or on directive dispose) could
-      // itself throw or operate on a DOM subtree in an inconsistent state.
-      // Clearing here means the next successful run starts clean, and the
-      // outer dispose only invokes disposes from a fully-successful
-      // processChildren call. (The DOM mutations already made by the
-      // partial processChildren remain — they will be repaired on the next
-      // successful re-process, or stay as-is if no re-process happens.)
-      //
-      // FIX (v1.2.8): P1-6 — Do NOT update lastValue here. The next effect
-      // run will see Object.is(value, lastValue) === false and retry
-      // processChildren. Without this, a transient failure (e.g. a Signal
-      // that briefly returned undefined) would permanently corrupt the
-      // subtree.
-      childDisposes = [];
-      reportError(err as Error, 'directive', {
-        expression: memoExpr,
-        element: el,
-      });
+      processChildren(el, context, rowDisposes);
     } finally {
       setOwner(previousOwner);
     }
+
+    childrenDispose = () => {
+      for (const d of rowDisposes) {
+        try {
+          d();
+        } catch {}
+      }
+      rowDisposes.length = 0;
+    };
+
+    // ثبت disposal در آرایه‌ی walker برای unmount
+    disposes.add(childrenDispose);
   });
 
+  // حذف attribute zen-memo تا walker دوباره پردازش نکند.
+  el.removeAttribute('zen-memo');
+
   return () => {
-    for (const d of childDisposes) {
+    disposeEffect();
+    if (childrenDispose) {
       try {
-        d();
-      } catch {
-        // best-effort
-      }
+        childrenDispose();
+      } catch {}
+      childrenDispose = null;
     }
-    childDisposes = [];
-    dispose();
   };
 }
-
-// Unique sentinel for "no previous value seen yet". Using a private symbol
-// guarantees Object.is equality never matches a real value.
-const ZenithMemoSentinel: unique symbol = Symbol('zenith-memo-sentinel');
