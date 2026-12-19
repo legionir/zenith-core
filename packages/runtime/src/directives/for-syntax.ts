@@ -7,10 +7,6 @@ export interface ParsedForSyntax {
   indexName: string;
   /** Expression ارزیابی‌شده برای گرفتن آرایه (مثلاً "$items"). */
   listExpr: string;
-  /** Expression کلید (مثلاً "$item.id") یا null. */
-  keyExpr: string | null;
-  /** آیا لیست استاتیک است (بدون key). */
-  isStatic: boolean;
 }
 
 /** Preserve supported legacy list syntax. @internal */
@@ -26,7 +22,5 @@ export function parseForSyntax(expr: string): ParsedForSyntax {
     itemName: match[1]!,
     indexName: match[2] || 'index',
     listExpr: match[3]!.trim(),
-    keyExpr: null,
-    isStatic: false,
   };
 }

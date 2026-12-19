@@ -76,8 +76,8 @@ export { processFetch, type FetchState } from '@zenith/data';
  * Re-export Security API (فاز ۹).
  */
 export {
-  sanitizeHTMLUnsafe,
-  sanitizeHTMLWithOptionsUnsafe,
+  sanitizeHTML,
+  sanitizeHTMLWithOptions,
   sanitizeHTMLTrusted,
   type SanitizeOptions,
 } from '@zenith/security';
@@ -311,9 +311,9 @@ export {
   auth,
   configureAuth,
   initAuth,
-  authLogin,
-  authLogout,
-  authRegister,
+  login,
+  logout,
+  register,
   refreshToken,
   fetchCurrentUser,
   hasRole,
@@ -393,4 +393,4 @@ export {
   type AnalyticsProvider,
   type AnalyticsOptions,
   type AnalyticsInstance,
-} from '@zenith/analytics';
+} from './directives/track';

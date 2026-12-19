@@ -17,37 +17,39 @@ import { effect } from '@zenith/state';
 // می‌شود. در هر re-runِ Effect، فقط evaluate(ast, ctx) اجرا می‌شود (بدون cache.has/get/delete/set).
 import { compileExpression } from '@zenith/expressions';
 import { reportError } from '@zenith/error-boundary';
-import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-text روی یک عنصر.
  *
  * @param el عنصر HTML.
- * @param ctx BindContext (expr و context از ctx گرفته می‌شوند).
+ * @param expr رشته‌ی Expression.
+ * @param context آبجکت Context (برای Expression Engine).
  * @returns تابع Dispose برای پاکسازی.
- *
- * @public
  */
-export function processText(el: HTMLElement, ctx: BindContext): () => void {
+export function processText(
+  el: HTMLElement,
+  expr: string,
+  context: Record<string, unknown>,
+): () => void {
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse/validate می‌شود.
   // closure evalFn فقط evaluate(ast, context) را اجرا می‌کند که در Hot Path (Effect
   // re-runs) صفر Map operation دارد.
-  const evalFn = compileExpression(ctx.expr);
+  const evalFn = compileExpression(expr);
   const dispose = effect(() => {
     try {
-      const value = evalFn(ctx.context);
+      const value = evalFn(context);
       el.textContent = value === null || value === undefined ? '' : String(value);
     } catch (err) {
       // Report to error boundary (IMPROVE 12).
-      const available = Object.keys(ctx.context)
+      const available = Object.keys(context)
         .filter((k) => k.startsWith('$'))
         .join(', ');
       reportError(
         new Error(
-          `[zen-text] Expression "${ctx.expr}" failed\n  Element: <${el.tagName.toLowerCase()}>\n  Reason: ${(err as Error).message}\n\n  Available state: ${available || 'none'}`,
+          `[zen-text] Expression "${expr}" failed\n  Element: <${el.tagName.toLowerCase()}>\n  Reason: ${(err as Error).message}\n  Available state: ${available || 'none'}`,
         ),
         'expression',
-        { expression: ctx.expr, element: el },
+        { expression: expr, element: el },
       );
       el.textContent = '';
     }

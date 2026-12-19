@@ -31,9 +31,8 @@
 import { effect } from '@zenith/state';
 // FEATURE (v1.0.0): compileExpression — compile-once برای Hot Path.
 import { compileExpression } from '@zenith/expressions';
-import { sanitizeHTMLUnsafe } from '@zenith/security';
+import { sanitizeHTML } from '@zenith/security';
 import { reportError } from '@zenith/error-boundary';
-import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-html روی یک عنصر.
@@ -44,37 +43,53 @@ import type { BindContext } from '@zenith/runtime-core';
  *   3) رشته را با Sanitizer پاکسازی می‌کند.
  *   4) HTML پاکسازی‌شده را در innerHTML عنصر قرار می‌دهد.
  *
- * هر بار که مقدار تغییر کند، این مراحل تکرار می‌شود.
+ * هر بار که مقدار Expression تغییر کند، این فرآیند دوباره انجام می‌شود.
  *
- * @param el عنصر HTML.
- * @param ctx BindContext (expr و context از ctx گرفته می‌شوند).
+ * @param el      عنصر HTML.
+ * @param expr    رشته‌ی Expression.
+ * @param context آبجکت Context (برای Expression Engine).
  * @returns تابع Dispose برای پاکسازی Effect.
- *
- * @public
  */
-export function processHtml(el: HTMLElement, ctx: BindContext): () => void {
+export function processHtml(
+  el: HTMLElement,
+  expr: string,
+  context: Record<string, unknown>,
+): () => void {
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse می‌شود.
-  const evalFn = compileExpression(ctx.expr);
+  const evalFn = compileExpression(expr);
   // FEATURE (v1.0.0): Property Diffing — اگر مقدار با قبلی برابر است، skip کن.
+  // این کار از sanitizeHTML و innerHTML غیرضروری جلوگیری می‌کند.
   let prevValue: unknown = undefined;
   let isFirstRun = true;
 
   const dispose = effect(() => {
     let value: unknown;
     try {
-      value = evalFn(ctx.context);
+      value = evalFn(context);
     } catch (err) {
-      reportError(err as Error, 'expression', { expression: ctx.expr, element: el });
+      reportError(err as Error, 'expression', { expression: expr, element: el });
       return;
     }
 
-    // اگر مقدار با قبلی برابر است و این اولین اجرا نیست، skip کن.
+    // FEATURE (v1.0.0): Property Diffing
     if (!isFirstRun && prevValue === value) return;
     prevValue = value;
     isFirstRun = false;
 
-    const html = value === null || value === undefined ? '' : String(value);
-    el.innerHTML = sanitizeHTMLUnsafe(html);
+    // null و undefined به رشته‌ی خالی تبدیل می‌شوند.
+    if (value === null || value === undefined) {
+      el.innerHTML = '';
+      return;
+    }
+
+    // تبدیل به رشته.
+    const dirtyHtml = String(value);
+
+    // ── پاکسازی توسط Security Layer ──
+    const cleanHtml = sanitizeHTML(dirtyHtml);
+
+    // ── تزریق ایمن به DOM ──
+    el.innerHTML = cleanHtml;
   });
 
   return dispose;

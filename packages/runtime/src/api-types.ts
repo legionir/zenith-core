@@ -121,8 +121,8 @@ export interface ZenApi {
   reportError: (message: string, options?: Partial<ZenithError>) => void;
   notify: typeof notificationsAPI.notify;
   toasts: typeof notificationsAPI.toasts;
-  alert: typeof notificationsAPI.showAlert;
-  confirm: typeof notificationsAPI.showConfirm;
+  alert: typeof notificationsAPI.alert;
+  confirm: typeof notificationsAPI.confirm;
   auth: typeof auth;
   start(root: HTMLElement, state?: Record<string, unknown>, options?: ZenStartOptions): void;
   // #116/DEC-032: `stop` فعل خاموش‌کردن کامل اپ است (teardown سند + فراخوانی

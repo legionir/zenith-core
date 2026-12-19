@@ -24,20 +24,24 @@ import { effect } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { sanitizeHTMLTrusted } from '@zenith/security';
 import { reportError } from '@zenith/error-boundary';
-import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-html-trusted روی یک عنصر.
  *
  * @param el      عنصر HTML.
- * @param ctx     BindContext (expr و context از ctx گرفته می‌شوند).
+ * @param expr    رشته‌ی Expression.
+ * @param context آبجکت Context (برای Expression Engine).
  * @returns تابع Dispose برای پاکسازی Effect.
- *
+ 
  * @public
  */
-export function processHtmlTrusted(el: HTMLElement, ctx: BindContext): () => void {
+export function processHtmlTrusted(
+  el: HTMLElement,
+  expr: string,
+  context: Record<string, unknown>,
+): () => void {
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse می‌شود.
-  const evalFn = compileExpression(ctx.expr);
+  const evalFn = compileExpression(expr);
   // FEATURE (v1.0.0): Property Diffing — اگر مقدار با قبلی برابر است، skip کن.
   let prevValue: unknown = undefined;
   let isFirstRun = true;
@@ -45,18 +49,24 @@ export function processHtmlTrusted(el: HTMLElement, ctx: BindContext): () => voi
   const dispose = effect(() => {
     let value: unknown;
     try {
-      value = evalFn(ctx.context);
+      value = evalFn(context);
     } catch (err) {
-      reportError(err as Error, 'expression', { expression: ctx.expr, element: el });
+      reportError(err as Error, 'expression', { expression: expr, element: el });
       return;
     }
 
+    // FEATURE (v1.0.0): Property Diffing
     if (!isFirstRun && prevValue === value) return;
     prevValue = value;
     isFirstRun = false;
 
-    const html = value === null || value === undefined ? '' : String(value);
-    el.innerHTML = sanitizeHTMLTrusted(html);
+    if (value === null || value === undefined) {
+      el.innerHTML = '';
+      return;
+    }
+    const rawHtml = String(value);
+    const trustedHtml = sanitizeHTMLTrusted(rawHtml);
+    el.innerHTML = trustedHtml;
   });
 
   return dispose;

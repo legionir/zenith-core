@@ -12,6 +12,7 @@ import type {
 } from './http-types';
 import { httpRequestOptions } from './http-options';
 import { createCache, type Cache } from '@zenith/cache';
+import { deprecate } from '@zenith/errors';
 
 // ============================================================
 // Internal State
@@ -49,6 +50,17 @@ export function clearHttpCache(tags?: string[]): void {
   // سازگاری با قرارداد قدیمی http: کلیدهایی که خودشان `__tag:<x>` داشتند
   // (حالا tags واقعی هم پشتیبانی می‌شوند).
   httpCache.invalidate((key) => tags.some((tag) => key.includes(`__tag:${tag}`)));
+}
+
+/**
+ * @deprecated از `clearHttpCache` استفاده کنید (ZEN-DEPR-005، #144 — رفع
+ * نام تکراری cross-package). این alias در ۲.۰ حذف می‌شود (DEC-026).
+ 
+ * @public
+ */
+export function clearCache(tags?: string[]): void {
+  deprecate('ZEN-DEPR-005', 'clearCache (http)', 'clearHttpCache');
+  clearHttpCache(tags);
 }
 
 /**

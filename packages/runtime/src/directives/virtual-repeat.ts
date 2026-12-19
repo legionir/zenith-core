@@ -36,7 +36,6 @@ import { signal, effect, type Signal } from '@zenith/state';
 import { compileExpression } from '@zenith/expressions';
 import { reportError } from '@zenith/error-boundary';
 import { findScrollContainer, buildVirtualLayout } from './virtual-layout';
-import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * Signature of the walker-supplied `processChildren` callback. It receives
@@ -62,20 +61,20 @@ interface VisibleRow {
  * Process the `zen-virtual` directive.
  *
  * @param el              The element carrying `zen-virtual`.
- * @param ctx             BindContext (expr = forExpr, context = reactive context).
+ * @param forExpr         Expression in the same form as `zen-for`
+ *                        (e.g. "item in $items").
+ * @param context         The current reactive context.
  * @param processChildren Walker-supplied callback for binding each cloned row.
  * @returns Dispose function — disposes the effect, signals, and observers.
- *
+ 
  * @public
  */
 export function processVirtualRepeat(
   el: HTMLElement,
-  ctx: BindContext,
+  forExpr: string,
+  context: Record<string, unknown>,
   processChildren: VirtualProcessChildren,
 ): () => void {
-  const { context } = ctx;
-  const forExpr = ctx.expr;
-
   // Parse the for expression: "<itemName> in <listExpr>".
   const match = forExpr.match(/^\s*([\w$]+)\s+in\s+(.+)\s*$/);
   if (!match) {
@@ -99,7 +98,6 @@ export function processVirtualRepeat(
   // is present, the value is only a fallback for unmeasured rows.
   const itemHeightAttr = parseInt(el.getAttribute('data-item-height') || '32', 10);
   const itemHeight = Number.isFinite(itemHeightAttr) && itemHeightAttr > 0 ? itemHeightAttr : 32;
-
   const useDynamicHeights = el.hasAttribute('zen-dynamic-heights');
   el.removeAttribute('zen-dynamic-heights');
 
@@ -200,7 +198,6 @@ export function processVirtualRepeat(
     for (let i = start; i < realEnd; i++) {
       const item = items[i];
       const clone = template.cloneNode(true) as HTMLElement;
-
       clone.removeAttribute('zen-virtual');
       clone.setAttribute('data-zenith-virtual-index', String(i));
 

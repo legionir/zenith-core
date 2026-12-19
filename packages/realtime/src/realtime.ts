@@ -129,7 +129,7 @@ export function createRealtime<T = unknown>(options: RealtimeOptions<T>): Realti
   const cancel = (timer: unknown) => {
     if (timers.delete(timer)) clock.clearTimeout(timer);
   };
-  const scheduleEffect = (callback: () => void, delay: number) => {
+  const schedule = (callback: () => void, delay: number) => {
     const timer = clock.setTimeout(() => {
       timers.delete(timer);
       callback();
@@ -188,7 +188,7 @@ export function createRealtime<T = unknown>(options: RealtimeOptions<T>): Realti
       backoff.maxDelay,
       Math.max(0, base * (1 + backoff.jitter * (2 * random - 1))),
     );
-    retryTimer = scheduleEffect(() => {
+    retryTimer = schedule(() => {
       retryTimer = undefined;
       if (wanted && !disposed) void connect();
     }, delay);
@@ -238,7 +238,7 @@ export function createRealtime<T = unknown>(options: RealtimeOptions<T>): Realti
     if (!options.heartbeat || disposed || status.get() !== 'open') return;
     const heartbeat = options.heartbeat;
     cancel(heartbeatTimer);
-    heartbeatTimer = scheduleEffect(() => {
+    heartbeatTimer = schedule(() => {
       if (disposed || status.get() !== 'open') return;
       const current = generation;
       try {
@@ -248,7 +248,7 @@ export function createRealtime<T = unknown>(options: RealtimeOptions<T>): Realti
         return;
       }
       heartbeatPending = true;
-      heartbeatTimer = scheduleEffect(() => disconnected('ZEN-1705'), heartbeat.timeout);
+      heartbeatTimer = schedule(() => disconnected('ZEN-1705'), heartbeat.timeout);
     }, heartbeat.interval);
   };
   const deliver = (data: T, topic: string, current = generation) => {

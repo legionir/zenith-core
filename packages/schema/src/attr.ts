@@ -124,31 +124,3 @@ export function parseJsonValue<T = unknown>(
 // یک نقطهٔ ورود برای «خواندن attribute» داشته باشند.
 /** @public */
 export { parseConfigAttr } from './validate';
-
-/**
- * #120 — خواندن پیکربندی دایرکتیو از یک attribute (تolerant).
- * این تابع یک نقطهٔ ورود مشترک برای همه‌ی binderهای دایرکتیو است.
- * attribute غایب/خالی ⇒ `fallback`؛ JSON خراب ⇒ ZEN-1003 به `onError` و `fallback`;
- * عدم تطابق schema ⇒ ZEN-1001 و `fallback`.
- *
- * @param el عنصری که attribute روی آن است.
- * @param options `{ attr, fallback, schema?, onError? }`.
- * @returns مقدار parse‌شده یا `fallback`.
- * @public
- */
-export function parseConfig<T>(
-  el: Element,
-  options: ParseJsonAttrOptions<T> & { attr: string },
-): T;
-/**
- * @deprecated Use parseConfig(el, { attr, ...options }) (removal in 2.0).
- * @public
- */
-export function parseConfig<T>(el: Element, attr: string, options: ParseJsonAttrOptions<T>): T;
-export function parseConfig<T>(
-  el: Element,
-  attrOrOptions: string | (ParseJsonAttrOptions<T> & { attr: string }),
-  legacyOptions?: ParseJsonAttrOptions<T>,
-): T {
-  return parseJsonAttr(el, attrOrOptions as any, legacyOptions as any);
-}

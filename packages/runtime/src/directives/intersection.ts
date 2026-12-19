@@ -1,37 +1,61 @@
 // packages/runtime/src/directives/intersection.ts
 //
-// FEATURE (v1.0.0): دایرکتیو zen-intersection — lazy-load با IntersectionObserver.
+// FEATURE (v0.5.0): zen-intersection — اجرای callback وقتی عنصر وارد viewport می‌شود.
 //
 // کاربرد:
-//   <div zen-intersection="$onVisible()">...</div>
-//   <img zen-intersection="$loadImage($src)" />
+//   <img zen-intersection="$loadImage" src="placeholder.jpg" />
+//   <div zen-intersection="$logImpression">Ad content</div>
+//   <section zen-intersection="$loadComments">Comments will load when you scroll here</section>
 //
-// این دایرکتیو یک IntersectionObserver می‌سازد و وقتی عنصر وارد viewport
-// شد، یک callback (که در context ارزیابی می‌شود) را فراخوانی می‌کند.
-// dispose: observer.disconnect().
-// SSR-safe: اگر IntersectionObserver تعریف نشده باشد، no-op می‌شود.
+// این دایرکتیو از IntersectionObserver بومی browser استفاده می‌کند تا
+// کارآمدترین راه ممکن برای lazy-loading و infinite scroll فراهم کند.
+// browser خودش تشخیص می‌دهد چه زمانی عنصر وارد viewport می‌شود (بدون
+// scroll event listener که performance بدی دارد).
+//
+// ── نحوه کار ──
+//
+//   1) یک IntersectionObserver با { threshold: 0.1 } می‌سازیم.
+//      threshold: 0.1 یعنی 10% از عنصر باید visible شود تا callback صدا بخورد.
+//   2) callbackExpr در context ارزیابی می‌شود. این expression باید به یک
+//      تابع (در State) ارجاع دهد. مثلاً $loadImage که state.loadImage یک
+//      تابع است.
+//   3) وقتی IntersectionObserver صدا می‌زند، اگر عنصر isIntersecting باشد،
+//      callback فراخوانی می‌شود. (نکته: callback فقط یک‌بار صدا می‌خورد —
+//      برای جلوگیری از spam، observer.disconnect() می‌کنیم.)
+//   4) observer.observe(el) را فراخوانی می‌کنیم.
+//
+// ── SSR Safety ──
+//
+//   اگر IntersectionObserver تعریف نشده باشد (مثلاً در SSR یا محیط‌های
+//   قدیمی)، این دایرکتیو no-op می‌شود و یک warning چاپ می‌کند. این
+//   تضمین می‌کند که کد در server-side rendering خراب نمی‌شود.
+//
+// ── Dispose ──
+//
+//   در teardown، observer.disconnect() را فراخوانی می‌کنیم تا تمام
+//   observationها از بین بروند و memory آزاد شود.
 
+// FEATURE (v1.0.0): compileExpression — compile-once برای Hot Path.
 import { compileExpression } from '@zenith/expressions';
 import { reportError } from '@zenith/error-boundary';
 import { logger } from '@zenith/logger';
-import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * پردازش دایرکتیو zen-intersection روی یک عنصر.
  *
- * @param el عنصر HTML (حاوی zen-intersection).
- * @param ctx BindContext (expr رشته‌ی callback است، context شامل state).
- * @returns تابع Dispose — observer.disconnect() را اجرا می‌کند.
- *
+ * @param el           عنصر HTML (که باید zen-intersection داشته باشد).
+ * @param callbackExpr Expression که به یک تابع در context ارجاع می‌دهد.
+ *                     مثلاً "$loadImage" که context.$loadImage یک تابع است.
+ * @param context      آبجکت Context.
+ * @returns تابع Dispose برای پاکسازی.
+ 
  * @public
  */
 export function processIntersection(
   el: HTMLElement,
-  ctx: BindContext,
+  callbackExpr: string,
+  context: Record<string, unknown>,
 ): () => void {
-  const { context } = ctx;
-  const callbackExpr = ctx.expr;
-
   // FEATURE (v1.0.0): compile-once — callbackExpr فقط یک‌بار parse می‌شود.
   const evalFn = compileExpression(callbackExpr);
 
@@ -74,27 +98,36 @@ export function processIntersection(
           // اگر callback تابع بود، فراخوانی کن.
           if (typeof callback === 'function') {
             try {
-              callback(entry);
+              callback(el);
             } catch (err) {
-              reportError(err as Error, 'callback', {
+              reportError(err as Error, 'directive', {
                 expression: callbackExpr,
                 element: el,
               });
             }
+          } else {
+            logger.warn(
+              `[Zenith zen-intersection] Expression "${callbackExpr}" did not resolve to a function (got ${typeof callback}).`,
+            );
           }
 
-          // فقط یک‌بار — observer را قطع کن.
-          observer?.disconnect();
-          observer = null;
-          break;
+          // فقط یک‌بار صدا بخور — observer را قطع کن.
+          if (observer) {
+            observer.disconnect();
+            observer = null;
+          }
+          break; // فقط اولین entry مهم است.
         }
       }
     },
     { threshold: 0.1 },
   );
 
+  // ── شروع observation ──
   observer.observe(el);
 
+  // ── Dispose ──
+  // observer.disconnect() تمام observationها را پاک می‌کند و memory آزاد می‌کند.
   return () => {
     if (observer) {
       observer.disconnect();

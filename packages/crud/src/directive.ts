@@ -1,7 +1,7 @@
 import { CrudEngine } from './engine';
 import type { CrudEngineConfig } from './types';
 import { logger } from '@zenith/logger';
-import { parseConfig } from '@zenith/schema/attr';
+import { parseJsonValue } from '@zenith/schema/attr';
 
 /**
  * پردازش دایرکتیو `zen-crud`.
@@ -48,8 +48,7 @@ export function processCrud(
   } else {
     // حالت JSON string — #120: از helper مشترک `@zenith/schema` استفاده می‌شود
     // (کد خطای ZEN-1003 در پیام؛ بدون `JSON.parse` مستقیم روی attribute).
-    const parsed = parseConfig<CrudEngineConfig>(el, 'zen-crud', {
-      fallback: null as unknown as CrudEngineConfig,
+    const parsed = parseJsonValue<CrudEngineConfig>(trimmed, {
       onError: (err) => logger.error(`[CrudEngine] ${err.message}`),
     });
     if (parsed === null || typeof parsed !== 'object') {

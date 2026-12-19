@@ -23,7 +23,6 @@ import { effect } from '@zenith/state';
 // می‌شود. در هر re-runِ Effect، فقط evaluate(ast, ctx) اجرا می‌شود (بدون cache.has/get/delete/set).
 import { compileExpression } from '@zenith/expressions';
 import { reportError } from '@zenith/error-boundary';
-import type { BindContext } from '@zenith/runtime-core';
 
 /**
  * لیست Attributeهایی که Boolean هستند (وجود یا عدم وجودشان مهم است، نه مقدارشان).
@@ -127,15 +126,19 @@ function setManagedClasses(el: HTMLElement, classes: string[]): void {
  * پردازش دایرکتیو zen-bind روی یک عنصر.
  *
  * @param el عنصر HTML.
- * @param ctx BindContext (expr، attrName، context و disposes از ctx گرفته می‌شوند).
+ * @param attrName نام Attribute (بدون پیشوند `zen-bind:`).
+ * @param expr رشته‌ی Expression.
+ * @param context آبجکت Context.
  * @returns تابع Dispose برای پاکسازی.
  */
 export function processBind(
   el: HTMLElement,
-  ctx: BindContext,
+  attrName: string,
+  expr: string,
+  context: Record<string, unknown>,
 ): () => void {
   // FEATURE (v1.0.0): compile-once — expr فقط یک‌بار parse/validate می‌شود.
-  const evalFn = compileExpression(ctx.expr);
+  const evalFn = compileExpression(expr);
 
   // FEATURE (v1.0.0): Property Diffing — مقدار قبلی را در closure ذخیره می‌کنیم.
   // اگر مقدار جدید با قبلی از نظر reference برابر باشد (===)، از mutation DOM
@@ -152,9 +155,9 @@ export function processBind(
   const dispose = effect(() => {
     let value: unknown;
     try {
-      value = evalFn(ctx.context);
+      value = evalFn(context);
     } catch (err) {
-      reportError(err as Error, 'expression', { expression: ctx.expr, element: el });
+      reportError(err as Error, 'expression', { expression: expr, element: el });
       return;
     }
 
@@ -174,7 +177,7 @@ export function processBind(
     //   zen-bind:class="['active', $hasError ? 'text-red' : '']"
     // This branch MUST run before the object-class check below so arrays are
     // not accidentally treated as plain objects.
-    if (ctx.attrName === 'class' && Array.isArray(value)) {
+    if (attrName === 'class' && Array.isArray(value)) {
       const managedClasses = new Set(getManagedClasses(el));
       const newSet = new Set(value.filter((c: unknown) => c).map((c: unknown) => String(c)));
       // Remove previously-managed classes that are no longer in the array.
@@ -193,7 +196,7 @@ export function processBind(
       return;
     }
 
-    if (ctx.attrName === 'class' && typeof value === 'object' && value !== null) {
+    if (attrName === 'class' && typeof value === 'object' && value !== null) {
       const managedClasses = new Set(getManagedClasses(el));
 
       // ابتدا کلاس‌های قبلی که دیگر true نیستند را حذف کن.
@@ -225,19 +228,19 @@ export function processBind(
     // Similarly, `.checked` is the canonical state for checkboxes/radios.
     // This branch runs before BOOLEAN_ATTRIBUTES so `checked` reaches the
     // property path rather than the boolean-attribute path.
-    if (ctx.attrName === 'value' || ctx.attrName === 'checked') {
+    if (attrName === 'value' || attrName === 'checked') {
       const tag = (el.tagName || '').toUpperCase();
       if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || tag === 'OPTION') {
-        (el as unknown as Record<string, unknown>)[ctx.attrName] = value == null ? '' : value;
+        (el as unknown as Record<string, unknown>)[attrName] = value == null ? '' : value;
         return;
       }
     }
 
-    if (BOOLEAN_ATTRIBUTES.has(ctx.attrName)) {
+    if (BOOLEAN_ATTRIBUTES.has(attrName)) {
       if (value) {
-        el.setAttribute(ctx.attrName, '');
+        el.setAttribute(attrName, '');
       } else {
-        el.removeAttribute(ctx.attrName);
+        el.removeAttribute(attrName);
       }
       return;
     }
@@ -245,18 +248,18 @@ export function processBind(
     // ── حالت ۳: سایر Attributeها ──
     // null/undefined/false → حذف Attribute
     if (value === null || value === undefined || value === false) {
-      el.removeAttribute(ctx.attrName);
+      el.removeAttribute(attrName);
     } else {
       // SEC FIX (v1.2.6): SEC-A2 — block dangerous URL protocols on URL-like
       // attributes. If the bound value is `javascript:alert(1)` (or vbscript:,
       // or data:text/html,...), we strip the attribute and bail instead of
       // passing it to setAttribute. This prevents zen-bind:href from being
       // weaponised into a click-to-XSS sink.
-      if (URL_ATTRS.has(ctx.attrName) && hasDangerousUrlProtocol(String(value))) {
-        el.removeAttribute(ctx.attrName);
+      if (URL_ATTRS.has(attrName) && hasDangerousUrlProtocol(String(value))) {
+        el.removeAttribute(attrName);
         return;
       }
-      el.setAttribute(ctx.attrName, String(value));
+      el.setAttribute(attrName, String(value));
     }
   });
 

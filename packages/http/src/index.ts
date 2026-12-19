@@ -13,6 +13,7 @@ export {
   addResponseInterceptor,
   addErrorInterceptor,
   clearHttpCache,
+  clearCache,
   cancelRequest,
   cancelAllRequests,
   mockHttp,
