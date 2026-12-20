@@ -30,15 +30,15 @@ describe('package.json fields (#70)', () => {
   it.each(dirs)('%s has repository with directory', (dir) => {
     const pkg = JSON.parse(readFileSync(join('packages', dir, 'package.json'), 'utf8'));
     expect(pkg.repository, `${dir}: repository`).toBeTypeOf('object');
-    expect(pkg.repository.url).toContain('github.com/legionir/zenith-v1.4.0');
+    expect(pkg.repository.url).toContain('github.com/legionir/zenith-core');
     expect(pkg.repository.directory).toBe(`packages/${dir}`);
   });
 
   it.each(dirs)('%s has homepage and bugs', (dir) => {
     const pkg = JSON.parse(readFileSync(join('packages', dir, 'package.json'), 'utf8'));
-    expect(pkg.homepage, `${dir}: homepage`).toContain('github.com/legionir/zenith-v1.4.0');
+    expect(pkg.homepage, `${dir}: homepage`).toContain('github.com/legionir/zenith-core');
     expect(pkg.bugs, `${dir}: bugs`).toBeTypeOf('object');
-    expect(pkg.bugs.url).toContain('github.com/legionir/zenith-v1.4.0');
+    expect(pkg.bugs.url).toContain('github.com/legionir/zenith-core');
   });
 
   it.each(dirs)('%s has publishConfig (public access; provenance except vscode)', (dir) => {

@@ -118,6 +118,19 @@ describe('explicit tools build/package (#51/#97)', () => {
     expect(readFileSync('vitest.config.ts', 'utf8')).toContain('tools/*/test/**/*.test.ts');
     expect(readFileSync('.github/workflows/main.yml', 'utf8')).toContain('npm run package:tools');
   });
+  it('keeps engines.vscode at or above the @types/vscode range (vsce packaging gate, #97)', () => {
+    const pkg = JSON.parse(
+      readFileSync(join(process.cwd(), 'tools/vscode-extension/package.json'), 'utf8'),
+    );
+    const num = (range) => {
+      const m = /(\d+)\.(\d+)\.(\d+)/.exec(range ?? '');
+      if (!m) throw new Error(`unparseable range: ${range}`);
+      return Number(m[1]) * 1_000_000 + Number(m[2]) * 1_000 + Number(m[3]);
+    };
+    // vsce refuses to package when the API types are newer than the declared engine.
+    expect(num(pkg.devDependencies['@types/vscode'])).toBeLessThanOrEqual(num(pkg.engines.vscode));
+  });
+
   it('no live file references the pre-#51 packages/ extension paths', () => {
     // The two extensions used to live under packages/; since the #51 move the
     // only legitimate mentions of the old paths are dated history snapshots

@@ -29,5 +29,5 @@
 |-------|------------|
 | **شروع سریع و آموزش** | [`docs/GETTING-STARTED.md`](./docs/GETTING-STARTED.md) و [`docs/COOKBOOK.md`](./docs/COOKBOOK.md) |
 | **مهاجرت بین نسخه‌ها** | [`docs/migration-guide.md`](./docs/migration-guide.md) |
-| **گزارش باگ یا درخواست ویژگی** | ثبت Issue در [GitHub Issues](https://github.com/legionir/zenith-v1.4.0/issues) طبق قالب‌های استاندارد |
+| **گزارش باگ یا درخواست ویژگی** | ثبت Issue در [GitHub Issues](https://github.com/legionir/zenith-core/issues) طبق قالب‌های استاندارد |
 | **گزارش آسیب‌پذیری امنیتی (CVE/XSS)** | **هرگز در Issue عمومی ثبت نکنید** — طبق [`SECURITY.md`](./SECURITY.md) و [`docs/security/threat-model.md`](./docs/security/threat-model.md) از طریق Private Vulnerability Reporting اقدام کنید (SLA پاسخ اولیه: ۴۸ ساعت). |

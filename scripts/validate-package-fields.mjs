@@ -8,7 +8,7 @@
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join } from 'node:path';
 
-const REQUIRED_REPOSITORY_URL = 'github.com/legionir/zenith-v1.4.0';
+const REQUIRED_REPOSITORY_URL = 'github.com/legionir/zenith-core';
 const packagesDir = './packages';
 
 const dirs = readdirSync(packagesDir, { withFileTypes: true })

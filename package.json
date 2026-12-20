@@ -146,7 +146,8 @@
       "ws": "$ws"
     },
     "@microsoft/api-extractor": {
-      "minimatch": "11.0.10"
+      "minimatch": "11.0.10",
+      "semver": "7.8.6"
     },
     "@typescript-eslint/typescript-estree": {
       "minimatch": "11.0.10"
@@ -156,6 +157,9 @@
     },
     "typedoc": {
       "minimatch": "11.0.10"
+    },
+    "@rushstack/node-core-library": {
+      "semver": "7.8.6"
     }
   }
 }

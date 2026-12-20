@@ -42,11 +42,11 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
     const files = readdirSync(DEC).filter((f) => /^DEC-\d{3}-/.test(f));
     const nums = files.map((f) => parseInt(f.slice(4, 7), 10));
     expect(new Set(nums).size).toBe(nums.length);
-    expect(Math.max(...nums)).toBe(41); // #57: DEC-041 subpath-per-environment, no export conditions
+    expect(Math.max(...nums)).toBe(43); // DEC-042 code-review standard; #118: DEC-043 plugin-registry public API
     // #13: DEC-040 secure development toolchain
     // #86: DEC-039 (روش‌شناسی بنچمارک + گیت بازتولیدپذیری); #67: DEC-038 (extension message schema + nonce CSP); #142/#120+#118: DEC-037 (public subpath table + global-reset placement); #55: DEC-036 (options-object/positional freeze); #119: DEC-035 (unique export names); #74: DEC-034 (exports shape); #94: DEC-033 (telemetry); #116: DEC-032 (cleanup protocol); #115: DEC-031; #145: DEC-030; #142: DEC-029
     // پوشه باید دقیقاً از ۱ تا max پیوسته باشد (شمارهٔ جاافتاده = تصمیم گم‌شده).
-    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 41 }, (_, i) => i + 1));
+    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 43 }, (_, i) => i + 1));
   });
 
   it('DEC-040 distinguishes secure development tools from the unchanged library floor', () => {
@@ -106,7 +106,7 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
   it('docs/decisions/README.md (DEC index) lists every decision — drift fails CI', () => {
     const { rows, stale } = generateDecIndex({ checkOnly: true });
     expect(stale).toBe(false);
-    expect(rows.length).toBeGreaterThanOrEqual(41);
+    expect(rows.length).toBeGreaterThanOrEqual(43);
     const index = readFileSync(join(DEC, 'README.md'), 'utf8');
     for (const row of rows) {
       expect(index).toContain(`[\`${row.file}\`](./${row.file})`);
@@ -116,6 +116,8 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
     expect(index).toContain('DEC-039');
     expect(index).toContain('DEC-040');
     expect(index).toContain('DEC-041');
+    expect(index).toContain('DEC-042');
+    expect(index).toContain('DEC-043');
   });
 
   it('DEC-036 appendix records the two owner-approved placements and links DEC-037', () => {

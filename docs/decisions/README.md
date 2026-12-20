@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-041** — تعداد تصمیم‌ها: **41** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-043** — تعداد تصمیم‌ها: **43** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -49,6 +49,8 @@
 | DEC-039 | [`DEC-039-benchmark-methodology-and-reproducibility-gate.md`](./DEC-039-benchmark-methodology-and-reproducibility-gate.md) | روش‌شناسی بنچمارک و گیت بازتولیدپذیری — «عددِ صادق» به‌جای «عددِ بزرگ» |
 | DEC-040 | [`DEC-040-secure-development-toolchain.md`](./DEC-040-secure-development-toolchain.md) | ابزارهای توسعهٔ رفع‌شده و تفکیک کف Node ابزارها از کتابخانه |
 | DEC-041 | [`DEC-041-subpath-per-environment-no-export-conditions.md`](./DEC-041-subpath-per-environment-no-export-conditions.md) | تفکیک محیط با زیرمسیر، نه شرط‌های exports (conditions-by-design) |
+| DEC-042 | [`DEC-042-code-review-standard.md`](./DEC-042-code-review-standard.md) | استاندارد و فرایند بازبینی کد (Code Review) |
+| DEC-043 | [`DEC-043-plugin-registry-public-api.md`](./DEC-043-plugin-registry-public-api.md) | API عمومی رجیستری پلاگین (`getPlugin`/`hasPlugin`/`listPlugins`) |
 
 ## قواعد ثبت
 
