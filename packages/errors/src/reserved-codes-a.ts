@@ -270,18 +270,4 @@ export const RESERVED_ERROR_CODES_A: Readonly<Record<string, ReservedErrorMeta>>
     suggestion:
       'provider را بررسی یا موقتاً غیرفعال کنید؛ دادهٔ رویداد و خطای اصلی برای حفظ حریم خصوصی گزارش نمی‌شوند.',
   },
-  // scheduler (ZEN-0200..0299) — کدهای پیش‌رو از core.ts (قبل از بازه‌های SPEC)
-  'ZEN-0201': {
-    domain: 'scheduler',
-    category: 'Runtime',
-    message: 'چند نمونه از @zenith/scheduler در یک رانتایم شناسایی شد.',
-    suggestion: 'نسخه‌های تکراری را حذف کنید؛ فقط یک نمونه مجاز است.',
-  },
-  // state (ZEN-0300..0399) — کدهای پیش‌رو از core.ts (قبل از بازه‌های SPEC)
-  'ZEN-0301': {
-    domain: 'state',
-    category: 'Runtime',
-    message: 'چند نمونه از @zenith/state در یک فرآیند شناسایی شد.',
-    suggestion: 'نسخه‌های تکراری را حذف کنید؛ فقط یک نمونه مجاز است.',
-  },
 };

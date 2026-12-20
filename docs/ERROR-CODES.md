@@ -58,8 +58,6 @@ createReservedError('ZEN-1821'); // ← پیام به زبان انتخاب‌ش
 | `ZEN-1821` | adapters | Runtime | مسیر در SSG رندر نشد. | Route failed to render during SSG. | path در routes/paths پیکربندی وجود دارد و prerender سبز شد را بررسی کنید. | [صفحه](./errors/ZEN-1821.md) |
 | `ZEN-1822` | adapters | Runtime | داده در زمان build در دسترس نیست. | Data unavailable at build time. | منبع داده را در build stage در دسترس کنید یا مسیر را CSR/ISR کنید. | [صفحه](./errors/ZEN-1822.md) |
 | `ZEN-1901` | analytics | Runtime | ارائه‌دهندهٔ آنالیتیکس شکست خورد (خطا بلعیده نمی‌شود؛ جدا از برنامه گزارش شد). | Analytics provider failed (error not swallowed; reported separately). | provider را بررسی یا موقتاً غیرفعال کنید؛ دادهٔ رویداد و خطای اصلی برای حفظ حریم خصوصی گزارش نمی‌شوند. | [صفحه](./errors/ZEN-1901.md) |
-| `ZEN-0201` | scheduler | Runtime | چند نمونه از @zenith/scheduler در یک رانتایم شناسایی شد. | Multiple instances of @zenith/scheduler detected. | نسخه‌های تکراری را حذف کنید؛ فقط یک نمونه مجاز است. | [صفحه](./errors/ZEN-0201.md) |
-| `ZEN-0301` | state | Runtime | چند نمونه از @zenith/state در یک فرآیند شناسایی شد. | Multiple instances of @zenith/state detected. | نسخه‌های تکراری را حذف کنید؛ فقط یک نمونه مجاز است. | [صفحه](./errors/ZEN-0301.md) |
 | `ZEN-1902` | analytics | Security | رضایت کاربر لازم است. | User consent required. | قبل از track، consent manager را فعال کنید (GDPR). | [صفحه](./errors/ZEN-1902.md) |
 | `ZEN-2001` | theme | Validation | token تم نامعتبر. | Invalid theme token. | نام token در تعریف theme وجود دارد و مقدار CSS-valid است. | [صفحه](./errors/ZEN-2001.md) |
 | `ZEN-2002` | theme | Runtime | ذخیره‌گاه تم در دسترس نیست. | Theme storage unavailable. | storage تم را memory یا جایگزین قرار دهید. | [صفحه](./errors/ZEN-2002.md) |

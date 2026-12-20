@@ -80,16 +80,6 @@ registerSignal('id');`,
 compileTemplate('<div zen-if=""></div>');`,
   cli: `# ❌ اجرای \`zenith check\` با قانون نقض‌شده (کدهای ZEN-90NN)
 npx zenith check --strict   # rule violation`,
-  scheduler: `import { registerSchedulerInstance } from '@zenith/scheduler';
-
-// ❌ بیش از یک نمونه از scheduler در یک رانتایم ثبت شده است
-registerSchedulerInstance();
-registerSchedulerInstance({}); // ❌ ZEN-0201`,
-  state: `import { registerStateInstance } from '@zenith/state';
-
-// ❌ بیش از یک نمونه از state در یک فرآیند ثبت شده است
-registerStateInstance();
-registerStateInstance({}); // ❌ ZEN-0301`,
 };
 
 /** نمونهٔ دقیق برای کدهای پرکاربرد (override قالب دامنه). */
