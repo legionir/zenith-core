@@ -17,11 +17,11 @@ import { parseJsonValue } from '@zenith/schema/attr';
  
  * @public
  */
-export async function processCrud(
+export function processCrud(
   el: HTMLElement,
   configAttr: string,
   context: Record<string, unknown>,
-): Promise<() => void> {
+): () => void {
   // SSR safety
   if (typeof document === 'undefined') {
     return () => {};
@@ -63,9 +63,6 @@ export async function processCrud(
     logger.error(`[CrudEngine] Invalid config: missing "resource" property.`);
     return () => {};
   }
-
-  // ── Lazy load CrudEngine ──
-  const { CrudEngine } = await import('./engine');
 
   // ── Create engine and render ──
   let engine: CrudEngine;

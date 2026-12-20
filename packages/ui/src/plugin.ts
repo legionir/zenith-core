@@ -5,6 +5,8 @@ import { toValue, type Cleanup } from '@zenith/shared';
 import { cleanupScope } from './internal';
 import { createReservedError } from '@zenith/errors';
 import { UI_TARGET } from './surface-options';
+import { DATE_PICKER_META } from './date-options';
+import { processDatePicker } from './date-picker';
 import { createDialog } from './dialog';
 import { createPopover } from './popover';
 import { createTooltip } from './tooltip';
@@ -58,13 +60,13 @@ export function uiPlugin() {
       const register = (
         name: string,
         create: (el: HTMLElement, context: UIBindContext) => { dispose(): void },
-        options: { tag?: string; meta?: DirectiveMeta } = {},
+        options: { tag?: string } = {},
       ) =>
         cleanup.add(
           app.directive({
             name,
             tag: options.tag,
-            meta: options.meta ?? UI_METAS.get(name),
+            meta: name === 'date-picker' ? DATE_PICKER_META : UI_METAS.get(name),
             bind(el, context) {
               if (
                 disposed ||
@@ -90,52 +92,8 @@ export function uiPlugin() {
           }),
         );
       try {
-        // date-picker is lazy-loaded: its heavy module (jalali calendar,
-        // date-calendar, date-options) is only imported when the directive
-        // is first bound to an element, not when @zenith/ui is imported.
-        register('date-picker', (el) => {
-          let disposed = false;
-          let realDispose: (() => void) | null = null;
-          const loading = import('./date-picker').then((mod) => {
-            if (disposed) return;
-            const ctrl = mod.processDatePicker(el, {});
-            realDispose = ctrl.dispose;
-          });
-          return {
-            dispose: () => {
-              disposed = true;
-              void loading.then(() => {
-                realDispose?.();
-              });
-            },
-          };
-        }, {
+        register('date-picker', (el) => ({ dispose: processDatePicker(el, {}) }), {
           tag: 'zen-date-picker',
-          meta: {
-            name: 'zen-date-picker',
-            description:
-              'Owner-realm Jalali/Gregorian calendar with bounded selection, range and form validation.',
-            syntax:
-              '<zen-date-picker calendar="gregorian" value="2024-02-29" format="YYYY-MM-DD" name="date"></zen-date-picker>',
-            attributes: [
-              'value',
-              'calendar',
-              'locale',
-              'min',
-              'max',
-              'first-day',
-              'format',
-              'disabled',
-              'readonly',
-              'required',
-              'name',
-              'form',
-              'range',
-              'disabled-dates',
-              'nonce',
-              'dir',
-            ],
-          } as DirectiveMeta,
         });
         register('dialog', (el, context) => {
           const scope = cleanupScope(),

@@ -3,7 +3,7 @@
 // @zenith/crud — CRUD UI Components (Phase 3).
 //
 // این پکیج Action های آماده برای CRUD operations فراهم می‌کند که با
-// @zenith/resource و @zenith/form کار می‌کند.
+// @zenith/resource و @zenith/form کار می‌کنند.
 //
 // ── سینتکس ──
 //
@@ -41,7 +41,7 @@ import { Zen } from '@zenith/runtime';
 // قبلاً optimistic rollback با resource.setData(() => snapshot) انجام
 // می‌شد که snapshot را به‌طور کامل جایگزین می‌کرد. اگر بین حذف و rollback
 // داده‌ها تغییر می‌کردند (مثلاً آیتم جدید اضافه شده بود)، آن تغییرات از
-// دست می‌رفت.
+// دست می‌رفتند.
 //
 // rollbackWithMerge snapshot را با داده‌های فعلی merge می‌کند:
 // - آیتم‌های snapshot را برمی‌گرداند (آیتم‌های حذف‌شده restore می‌شوند).
@@ -126,266 +126,265 @@ function collectFormData(formEl: HTMLFormElement): Record<string, unknown> {
 }
 
 /**
+ * Action: crudList — Refresh یک Resource.
+ *
+ * HTML:
+ *   <button zen-action="crudList" zen-bind:data-resource="users">Refresh</button>
+ */
+Zen.action('crudList', ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  if (!resourceName) {
+    logger.error('[crudList] data-resource required');
+    return;
+  }
+
+  const resource = getResource(resourceName);
+  if (!resource) {
+    logger.error(`[crudList] Resource "${resourceName}" not found`);
+    return;
+  }
+
+  void resource.list(true);
+});
+
+/**
+ * Action: crudCreate — ایجاد آیتم جدید از فرم.
+ *
+ * HTML:
+ *   <form zen-action:submit.prevent="crudCreate" zen-bind:data-resource="users">
+ *     <input name="name">
+ *     <input name="email">
+ *     <button type="submit">Create</button>
+ *   </form>
+ */
+Zen.action('crudCreate', async ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  if (!resourceName) {
+    logger.error('[crudCreate] data-resource required');
+    return;
+  }
+
+  const resource = getResource(resourceName);
+  if (!resource) {
+    logger.error(`[crudCreate] Resource "${resourceName}" not found`);
+    return;
+  }
+
+  // BUG-CRD-02 (v1.3.0): از collectFormData استفاده کن که nested keys
+  // مانند "user[0].name" یا "address.city" را به‌درستی parse می‌کند.
+  const form = element.tagName === 'FORM' ? element : element.closest('form');
+  if (!form) {
+    logger.error('[crudCreate] No form found');
+    return;
+  }
+
+  const body = collectFormData(form as HTMLFormElement);
+
+  const result = await resource.create(body);
+  if (result.success) {
+    (form as HTMLFormElement).reset();
+
+    // BUG-CRD-03 (v1.3.0): data-auto-refresh را چک کن.
+    // اگر "false" باشد، لیست refresh نمی‌شود (کاربر می‌خواهد خودش
+    // مدیریت کند).
+    const autoRefresh =
+      element.getAttribute('data-auto-refresh') ?? form.getAttribute('data-auto-refresh') ?? 'true';
+    if (autoRefresh !== 'false') {
+      void resource.list(true);
+    }
+  }
+});
+
+/**
+ * Action: crudUpdate — به‌روزرسانی آیتم.
+ *
+ * HTML:
+ *   <button zen-action="crudUpdate"
+ *           zen-bind:data-resource="users"
+ *           zen-bind:data-id="$user.id"
+ *           zen-bind:data-body="$user">Update</button>
+ */
+Zen.action('crudUpdate', async ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  const id = element.getAttribute('data-id');
+  const bodyAttr = element.getAttribute('data-body');
+
+  if (!resourceName || !id) {
+    logger.error('[crudUpdate] data-resource and data-id required');
+    return;
+  }
+
+  const resource = getResource(resourceName);
+  if (!resource) {
+    logger.error(`[crudUpdate] Resource "${resourceName}" not found`);
+    return;
+  }
+
+  // body می‌تواند از data-body attribute خوانده شود (#120: helper مشترک schema،
+  // tolerant — JSON خراب ⇒ همان رشته با گزارش ZEN-1003).
+  const body: unknown = parseJsonAttr<unknown>(element, 'data-body', {
+    fallback: bodyAttr,
+    onError: (err) => logger.warn(err.message),
+  });
+
+  const result = await resource.update(id, body);
+  if (result.success) {
+    void resource.list(true);
+  }
+});
+
+/**
+ * Action: crudDelete — حذف آیتم.
+ *
+ * HTML:
+ *   <button zen-action="crudDelete"
+ *           zen-bind:data-resource="users"
+ *           zen-bind:data-id="$user.id">Delete</button>
+ */
+Zen.action('crudDelete', async ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  const id = element.getAttribute('data-id');
+
+  if (!resourceName || !id) {
+    logger.error('[crudDelete] data-resource and data-id required');
+    return;
+  }
+
+  const resource = getResource(resourceName);
+  if (!resource) {
+    logger.error(`[crudDelete] Resource "${resourceName}" not found`);
+    return;
+  }
+
+  // Optimistic delete با snapshot برای rollback.
+  let snapshot: Array<Record<string, unknown>> | null = null;
+  if (resource.data && Array.isArray(resource.data)) {
+    snapshot = [...resource.data];
+    resource.setData((old) =>
+      (old as Array<Record<string, unknown>>).filter((item) => String(item.id) !== String(id)),
+    );
+  }
+
+  const result = await resource.delete(id);
+  if (!result.success && snapshot) {
+    // BUG-CRD-01 (v1.3.0): به‌جای replace کامل snapshot، از
+    // rollbackWithMerge استفاده کن تا آیتم‌هایی که بین حذف و
+    // rollback اضافه شده‌اند حفظ شوند.
+    const current = resource.data;
+    if (Array.isArray(current)) {
+      resource.setData(() => rollbackWithMerge(current, snapshot));
+    } else {
+      resource.setData(() => snapshot);
+    }
+  }
+  // FIX (v1.2.7): after a successful delete, refresh the resource so the
+  // list re-syncs with the server (the optimistic filter above only hides
+  // the row locally; a refresh picks up server-side side-effects such as
+  // reordering, computed columns, or cascade deletes).
+  if (result.success) {
+    void resource.list(true);
+  }
+});
+
+/**
+ * Action: crudRefresh — Refresh یک Resource (alias برای crudList).
+ */
+Zen.action('crudRefresh', ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  if (!resourceName) return;
+  const resource = getResource(resourceName);
+  if (resource) void resource.list(true);
+});
+
+/**
+ * IMP-CRD-01 (v1.3.0): Bulk Delete — حذف هم‌زمان چند آیتم.
+ *
+ * این action یک آرایه از IDها را دریافت کرده و همه را با هم حذف می‌کند.
+ * مفید برای حذف گروهی آیتم‌های انتخاب شده توسط کاربر.
+ *
+ * HTML:
+ *   <button zen-action="crudBulkDelete"
+ *           zen-bind:data-resource="users"
+ *           data-ids='["1","2","3"]'>Delete Selected</button>
+ *
+ * نکته: data-ids باید یک JSON array از string IDها باشد.
+ */
+Zen.action('crudBulkDelete', async ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  const idsAttr = element.getAttribute('data-ids');
+
+  if (!resourceName || !idsAttr) {
+    logger.error('[crudBulkDelete] data-resource and data-ids required');
+    return;
+  }
+
+  const resource = getResource(resourceName);
+  if (!resource) {
+    logger.error(`[crudBulkDelete] Resource "${resourceName}" not found`);
+    return;
+  }
+
+  // #120: attribute از مسیر مشترک schema خوانده می‌شود (کنترل شکل با Array.isArray).
+  const ids = parseJsonAttr<unknown>(element, 'data-ids', {
+    fallback: null,
+    onError: () => logger.error('[crudBulkDelete] data-ids must be a valid JSON array'),
+  });
+  if (ids === null) return;
+  if (!Array.isArray(ids) || ids.length === 0) {
+    logger.error('[crudBulkDelete] data-ids must be a non-empty array');
+    return;
+  }
+
+  await Promise.all(ids.map((id: string) => resource.delete(id)));
+  void resource.list(true);
+});
+
+/**
+ * IMP-CRD-02 (v1.3.0): Smart Delete with Pagination Awareness
+ *
+ * وقتی کاربر آخرین آیتم یک صفحه را حذف می‌کند، crud-engine به‌صورت
+ * خودکار صفحه را به صفحه‌ی قبل برمی‌گرداند (currentViewPage computed
+ * در crud-engine.ts این کار را انجام می‌دهد).
+ *
+ * این action مشابه crudDelete است اما پس از حذف موفق، refresh انجام
+ * می‌دهد تا crud-engine صفحه را تصحیح کند.
+ *
+ * HTML:
+ *   <button zen-action="crudSmartDelete"
+ *           zen-bind:data-resource="users"
+ *           zen-bind:data-id="$user.id">Delete</button>
+ */
+Zen.action('crudSmartDelete', async ({ element }) => {
+  const resourceName = element.getAttribute('data-resource');
+  const id = element.getAttribute('data-id');
+
+  if (!resourceName || !id) {
+    logger.error('[crudSmartDelete] data-resource and data-id required');
+    return;
+  }
+
+  const resource = getResource(resourceName);
+  if (!resource) {
+    logger.error(`[crudSmartDelete] Resource "${resourceName}" not found`);
+    return;
+  }
+
+  const result = await resource.delete(id);
+  if (result.success) {
+    // Refresh triggers the crud-engine's computed to auto-correct
+    // the page if the current page is now empty.
+    void resource.list(true);
+  }
+});
+
+/**
  * ثبت همه‌ی CRUD actions.
  * این تابع باید در زمان init صدا زده شود.
- *
- * Actions are registered lazily here (not at module load) so that importing
- * @zenith/crud does not register any actions until the consumer explicitly
- * calls registerCrudActions().
  */
 /** @public */
 export function registerCrudActions(): void {
-  /**
-   * Action: crudList — Refresh یک Resource.
-   *
-   * HTML:
-   *   <button zen-action="crudList" zen-bind:data-resource="users">Refresh</button>
-   */
-  Zen.action('crudList', ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    if (!resourceName) {
-      logger.error('[crudList] data-resource required');
-      return;
-    }
-
-    const resource = getResource(resourceName);
-    if (!resource) {
-      logger.error(`[crudList] Resource "${resourceName}" not found`);
-      return;
-    }
-
-    void resource.list(true);
-  });
-
-  /**
-   * Action: crudCreate — ایجاد آیتم جدید از فرم.
-   *
-   * HTML:
-   *   <form zen-action:submit.prevent="crudCreate" zen-bind:data-resource="users">
-   *     <input name="name">
-   *     <input name="email">
-   *     <button type="submit">Create</button>
-   *   </form>
-   */
-  Zen.action('crudCreate', async ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    if (!resourceName) {
-      logger.error('[crudCreate] data-resource required');
-      return;
-    }
-
-    const resource = getResource(resourceName);
-    if (!resource) {
-      logger.error(`[crudCreate] Resource "${resourceName}" not found`);
-      return;
-    }
-
-    // BUG-CRD-02 (v1.3.0): از collectFormData استفاده کن که nested keys
-    // مانند "user[0].name" یا "address.city" را به‌درستی parse می‌کند.
-    const form = element.tagName === 'FORM' ? element : element.closest('form');
-    if (!form) {
-      logger.error('[crudCreate] No form found');
-      return;
-    }
-
-    const body = collectFormData(form as HTMLFormElement);
-
-    const result = await resource.create(body);
-    if (result.success) {
-      (form as HTMLFormElement).reset();
-
-      // BUG-CRD-03 (v1.3.0): data-auto-refresh را چک کن.
-      // اگر "false" باشد، لیست refresh نمی‌شود (کاربر می‌خواهد خودش
-      // مدیریت کند).
-      const autoRefresh =
-        element.getAttribute('data-auto-refresh') ?? form.getAttribute('data-auto-refresh') ?? 'true';
-      if (autoRefresh !== 'false') {
-        void resource.list(true);
-      }
-    }
-  });
-
-  /**
-   * Action: crudUpdate — به‌روزرسانی آیتم.
-   *
-   * HTML:
-   *   <button zen-action="crudUpdate"
-   *           zen-bind:data-resource="users"
-   *           zen-bind:data-id="$user.id"
-   *           zen-bind:data-body="$user">Update</button>
-   */
-  Zen.action('crudUpdate', async ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    const id = element.getAttribute('data-id');
-    const bodyAttr = element.getAttribute('data-body');
-
-    if (!resourceName || !id) {
-      logger.error('[crudUpdate] data-resource and data-id required');
-      return;
-    }
-
-    const resource = getResource(resourceName);
-    if (!resource) {
-      logger.error(`[crudUpdate] Resource "${resourceName}" not found`);
-      return;
-    }
-
-    // body می‌تواند از data-body attribute خوانده شود (#120: helper مشترک schema،
-    // tolerant — JSON خراب ⇒ همان رشته با گزارش ZEN-1003).
-    const body: unknown = parseJsonAttr<unknown>(element, 'data-body', {
-      fallback: bodyAttr,
-      onError: (err) => logger.warn(err.message),
-    });
-
-    const result = await resource.update(id, body);
-    if (result.success) {
-      void resource.list(true);
-    }
-  });
-
-  /**
-   * Action: crudDelete — حذف آیتم.
-   *
-   * HTML:
-   *   <button zen-action="crudDelete"
-   *           zen-bind:data-resource="users"
-   *           zen-bind:data-id="$user.id">Delete</button>
-   */
-  Zen.action('crudDelete', async ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    const id = element.getAttribute('data-id');
-
-    if (!resourceName || !id) {
-      logger.error('[crudDelete] data-resource and data-id required');
-      return;
-    }
-
-    const resource = getResource(resourceName);
-    if (!resource) {
-      logger.error(`[crudDelete] Resource "${resourceName}" not found`);
-      return;
-    }
-
-    // Optimistic delete با snapshot برای rollback.
-    let snapshot: Array<Record<string, unknown>> | null = null;
-    if (resource.data && Array.isArray(resource.data)) {
-      snapshot = [...resource.data];
-      resource.setData((old) =>
-        (old as Array<Record<string, unknown>>).filter((item) => String(item.id) !== String(id)),
-      );
-    }
-
-    const result = await resource.delete(id);
-    if (!result.success && snapshot) {
-      // BUG-CRD-01 (v1.3.0): به‌جای replace کامل snapshot، از
-      // rollbackWithMerge استفاده کن تا آیتم‌هایی که بین حذف و
-      // rollback اضافه شده‌اند حفظ شوند.
-      const current = resource.data;
-      if (Array.isArray(current)) {
-        resource.setData(() => rollbackWithMerge(current, snapshot));
-      } else {
-        resource.setData(() => snapshot);
-      }
-    }
-    // FIX (v1.2.7): after a successful delete, refresh the resource so the
-    // list re-syncs with the server (the optimistic filter above only hides
-    // the row locally; a refresh picks up server-side side-effects such as
-    // reordering, computed columns, or cascade deletes).
-    if (result.success) {
-      void resource.list(true);
-    }
-  });
-
-  /**
-   * Action: crudRefresh — Refresh یک Resource (alias برای crudList).
-   */
-  Zen.action('crudRefresh', ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    if (!resourceName) return;
-    const resource = getResource(resourceName);
-    if (resource) void resource.list(true);
-  });
-
-  /**
-   * IMP-CRD-01 (v1.3.0): Bulk Delete — حذف هم‌زمان چند آیتم.
-   *
-   * این action یک آرایه از IDها را دریافت کرده و همه را با هم حذف می‌کند.
-   * مفید برای حذف گروهی آیتم‌های انتخاب شده توسط کاربر.
-   *
-   * HTML:
-   *   <button zen-action="crudBulkDelete"
-   *           zen-bind:data-resource="users"
-   *           data-ids='["1","2","3"]'>Delete Selected</button>
-   *
-   * نکته: data-ids باید یک JSON array از string IDها باشد.
-   */
-  Zen.action('crudBulkDelete', async ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    const idsAttr = element.getAttribute('data-ids');
-
-    if (!resourceName || !idsAttr) {
-      logger.error('[crudBulkDelete] data-resource and data-ids required');
-      return;
-    }
-
-    const resource = getResource(resourceName);
-    if (!resource) {
-      logger.error(`[crudBulkDelete] Resource "${resourceName}" not found`);
-      return;
-    }
-
-    // #120: attribute از مسیر مشترک schema خوانده می‌شود (کنترل شکل با Array.isArray).
-    const ids = parseJsonAttr<unknown>(element, 'data-ids', {
-      fallback: null,
-      onError: () => logger.error('[crudBulkDelete] data-ids must be a valid JSON array'),
-    });
-    if (ids === null) return;
-    if (!Array.isArray(ids) || ids.length === 0) {
-      logger.error('[crudBulkDelete] data-ids must be a non-empty array');
-      return;
-    }
-
-    await Promise.all(ids.map((id: string) => resource.delete(id)));
-    void resource.list(true);
-  });
-
-  /**
-   * IMP-CRD-02 (v1.3.0): Smart Delete with Pagination Awareness
-   *
-   * وقتی کاربر آخرین آیتم یک صفحه را حذف می‌کند، crud-engine به‌صورت
-   * خودکار صفحه را به صفحه‌ی قبل برمی‌گرداند (currentViewPage computed
-   * در crud-engine.ts این کار را انجام می‌دهد).
-   *
-   * این action مشابه crudDelete است اما پس از حذف موفق، refresh انجام
-   * می‌دهد تا crud-engine صفحه را تصحیح کند.
-   *
-   * HTML:
-   *   <button zen-action="crudSmartDelete"
-   *           zen-bind:data-resource="users"
-   *           zen-bind:data-id="$user.id">Delete</button>
-   */
-  Zen.action('crudSmartDelete', async ({ element }) => {
-    const resourceName = element.getAttribute('data-resource');
-    const id = element.getAttribute('data-id');
-
-    if (!resourceName || !id) {
-      logger.error('[crudSmartDelete] data-resource and data-id required');
-      return;
-    }
-
-    const resource = getResource(resourceName);
-    if (!resource) {
-      logger.error(`[crudSmartDelete] Resource "${resourceName}" not found`);
-      return;
-    }
-
-    const result = await resource.delete(id);
-    if (result.success) {
-      // Refresh triggers the crud-engine's computed to auto-correct
-      // the page if the current page is now empty.
-      void resource.list(true);
-    }
-  });
+  // Actions قبلاً ثبت شده‌اند (در module load).
+  // این تابع برای API completeness وجود دارد.
 }
 
 export { getResource, type Resource };
