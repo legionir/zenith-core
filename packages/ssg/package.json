@@ -1,0 +1,51 @@
+{
+  "name": "@zenith/ssg",
+  "version": "1.5.0",
+  "description": "Static site generation: declarative prerender, link crawl, sitemap/robots and safe file output.",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "dist",
+    "README.md",
+    "LICENSE"
+  ],
+  "sideEffects": false,
+  "engines": {
+    "node": ">=18.19"
+  },
+  "scripts": {
+    "build": "node ../../scripts/build-package.mjs ssg",
+    "typecheck": "tsc --noEmit"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/legionir/zenith-core.git",
+    "directory": "packages/ssg"
+  },
+  "homepage": "https://github.com/legionir/zenith-core/tree/main/packages/ssg",
+  "bugs": {
+    "url": "https://github.com/legionir/zenith-core/issues"
+  },
+  "publishConfig": {
+    "access": "public",
+    "provenance": true
+  },
+  "dependencies": {
+    "@zenith/errors": "1.4.0",
+    "@zenith/ssr": "1.4.0"
+  },
+  "zenith": {
+    "target": "node"
+  }
+}

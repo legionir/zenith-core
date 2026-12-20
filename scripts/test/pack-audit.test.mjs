@@ -11,7 +11,7 @@ describe('Published package tarball & ATTW types resolution audit (#74)', () => 
     // 63 = every non-private package dir; the hardcoded count tracks package
     // growth (was 49 before the #160s packages landed) — auditPackages
     // enumerates the live workspace, so this must match its enumeration.
-    expect(res.checked).toBe(63);
+    expect(res.checked).toBe(64);
   });
 
   it('runs pack-audit --pack in the CI package-lint job', () => {

@@ -131,7 +131,7 @@ export async function buildBrowserBundles({
     outfile: join(versionDir, 'zenith.min.js'),
     format: 'iife',
     globalName: 'Zenith',
-    banner: { js: `/*! zenith v${version} | MIT | https://github.com/legionir/zenith-v1.4.0 */` },
+    banner: { js: `/*! zenith v${version} | MIT | https://github.com/legionir/zenith-core */` },
     // esbuild's IIFE assigns the module NAMESPACE to `var Zenith`, clobbering the frozen
     // `ZenithBrowser` that browser.ts installs on globalThis (so `Zenith.version` was undefined).
     footer: { js: 'Zenith=Zenith.ZenithBrowser;' },

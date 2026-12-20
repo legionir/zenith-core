@@ -325,6 +325,11 @@
     "limit": "12 kb"
   },
   {
+    "name": "@zenith/ssg",
+    "path": "packages/ssg/dist/index.js",
+    "limit": "10 kb"
+  },
+  {
     "name": "@zenith/create-zenith",
     "path": "packages/create-zenith/dist/index.js",
     "limit": "4 kb"

@@ -383,6 +383,13 @@ export { computePosition, type ComputePositionOptions } from '@zenith/ui/positio
 export { setActionRegistryStore } from '@zenith/actions';
 export { setComponentRegistryStore } from '@zenith/components';
 
+/**
+ * #118: Plugin Registry API با الگوی مشترکِ رجیستری‌ها (`getX`/`hasX`/`listX`).
+ * کلید، `plugin.name` است؛ ثبت از `Zen.use(plugin)` انجام می‌شود.
+ * @public
+ */
+export { getPlugin, hasPlugin, listPlugins } from './plugins';
+
 export {
   createAnalytics,
   consoleProvider,

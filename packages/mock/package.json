@@ -37,12 +37,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/legionir/zenith-v1.4.0.git",
+    "url": "git+https://github.com/legionir/zenith-core.git",
     "directory": "packages/mock"
   },
-  "homepage": "https://github.com/legionir/zenith-v1.4.0/tree/main/packages/mock",
+  "homepage": "https://github.com/legionir/zenith-core/tree/main/packages/mock",
   "bugs": {
-    "url": "https://github.com/legionir/zenith-v1.4.0/issues"
+    "url": "https://github.com/legionir/zenith-core/issues"
   },
   "publishConfig": {
     "access": "public",

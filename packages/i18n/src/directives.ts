@@ -184,9 +184,7 @@ export function createI18nDirectives(
           // هر رندر مجدد sanitize می‌شود (پذیرش spec: zen-t-html با sanitize).
           el.innerHTML = sanitize(i18n.t(key, params(), callOpts()));
         } catch (err) {
-          logger.warn(
-            `[zenith:i18n] zen-t-html: خطا در ترجمهٔ «${key}»: ${(err as Error).message}`,
-          );
+          logger.warn(`[zenith:i18n] zen-t-html: خطا در ترجمهٔ «${key}»: ${(err as Error).message}`);
           el.textContent = '';
         }
       });

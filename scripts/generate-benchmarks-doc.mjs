@@ -24,7 +24,7 @@ const DOC_PATH = join(ROOT, 'docs', 'BENCHMARKS.md');
 // مسیر سند در متن باید همیشه با «/» چاپ شود؛ `relative()` روی ویندوز «\» می‌دهد و
 // سند تولیدشده با فایل کامیت‌شده فرق می‌کرد (CI ویندوز قرمز می‌شد).
 const DOC_REL = 'docs/BENCHMARKS.md';
-const REPO_URL = 'https://github.com/legionir/zenith-v1.4.0';
+const REPO_URL = 'https://github.com/legionir/zenith-core';
 
 /** گروه‌ها به ترتیب نمایش، با عنوان و توضیح. */
 const GROUPS = [

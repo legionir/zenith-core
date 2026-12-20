@@ -24,7 +24,7 @@ the exact manual action.
 | #80 | ادمین مخزن | حفاظت `main` و محیط release، PR کنترل‌شدهٔ بدون review و با check قرمز باید قابل merge نباشد | نیازمند انسان؛ protection API=403، نه اثبات فعال/غیرفعال بودن |
 | #61 | مسئول امنیت/ممیز مستقل؛ تعیین توسط مالک | انتخاب ممیز، دامنه و SHA تحویل، گزارش امضاشده و پیگیری یافته‌ها؛ بستهٔ داخلی گواهی ممیزی نیست | نیازمند انسان؛ گزارش مستقل دریافت نشده |
 | #66 | مالک npm + ادمین GitHub | Trusted Publisher صحیح و محیط release دارای review؛ شاهد provenance فقط پس از انتشار مجاز توسط مالک | نیازمند انسان؛ workflow موجود، تنظیم واقعی تأییدنشده |
-| #97 | مجری افزونه سپس مالک حساب فروشگاه | ابتدا packaging/lint/Firefox ناقص تکمیل؛ سپس ثبت و لینک تأیید Chrome/AMO | ترکیبی؛ نه آمادهٔ ارسال، نه منتشرشده |
+| #97 | مجری افزونه سپس مالک حساب فروشگاه | بسته‌بندی آماده است (zip کروم/فایرفاکس + vsix)؛ ثبت در Chrome Web Store / AMO نیازمند حساب است | ترکیبی؛ بسته‌بندی تأییدشده، ثبت انجام نشده |
 
 تلاش ثبت درخواست در #77 با `Resource not accessible by integration` رد شد؛ **هیچ
 کامنت یا برچسبی ثبت نشده است**. متن آمادهٔ #61/#66/#77/#80/#107 در
@@ -77,7 +77,21 @@ the exact manual action.
 
 - [ ] ورک‌فلوی `.github/workflows/release.yml` با `id-token: write`، `environment: release` و پرچم `--provenance` ساخته شد.
 - [ ] در GitHub: Settings → Environments → یک محیط به نام **`release`** با Required reviewers (حداقل یک نگه‌دارنده از `MAINTAINERS.md`) بسازید و هرگونه Secret قدیمی `NPM_TOKEN` را حذف کنید.
-- [ ] در npmjs.com: در تنظیمات پکیج‌های `@zenith/*` و `zenith`، گزینهٔ **Trusted Publisher** را به مخزن `legionir/zenith-v1.4.0` و فایل ورک‌فلوی `release.yml` (محیط `release`) متصل کنید.
+- [ ] در npmjs.com: در تنظیمات پکیج‌های `@zenith/*` و `zenith`، گزینهٔ **Trusted Publisher** را به مخزن `legionir/zenith-core` و فایل ورک‌فلوی `release.yml` (محیط `release`) متصل کنید. (نام قدیمی `zenith-v1.4.0` فقط redirect است؛ OIDC و provenance با نام فعلی مخزن تطبیق داده می‌شوند و متادیتای `repository`/`homepage`/`bugs` همهٔ ۶۴ پکیج در همین نشست به `zenith-core` به‌روز شد.)
+
+## #97 — بسته‌بندی و انتشار افزونه‌ها (Chrome Web Store / AMO / VS Code Marketplace)
+
+- [x] بسته‌بندی خودکار: `node scripts/build-tools.mjs --only=devtools-extension --package`
+  → `artifacts/tools/zenith-devtools-chrome-<v>.zip` و `...-firefox-<v>.zip`
+  (مانیفست فایرفاکس با `background.scripts` و `browser_specific_settings.gecko` تولید می‌شود).
+- [x] بسته‌بندی VS Code: `node scripts/build-tools.mjs --only=vscode-extension --package`
+  → `artifacts/tools/zenith-vscode-<v>.vsix`. پیش‌شرط vsce: `@types/vscode` نباید از
+  `engines.vscode` بالاتر باشد (گیت: `scripts/test/tools-build.test.mjs`).
+- [ ] ثبت واقعی نیازمند حساب است: Chrome Web Store (۵ دلار) و AMO (حساب Mozilla) و
+  VS Code Marketplace (publisher `legionir` یا سازمان). هیچ‌کدام از این‌ها در مخزن
+  قابل اثبات نیست؛ لینک تأیید هر فروشگاه باید در issue ثبت شود.
+- [ ] در AMO برای بارگذاری، `PRIVACY.md` را به‌عنوان سیاست حریم خصوصی معرفی کنید
+  (همین فایل داخل بستهٔ افزونه هم هست).
 
 ## #80 — فعال‌سازی قوانین Branch Protection در تنظیمات GitHub
 
@@ -86,6 +100,20 @@ the exact manual action.
   - **Require a pull request before merging** + **Require review from Code Owners** (حداقل ۱ تأییدیه)
   - **Require status checks to pass before merging** (تمام چک‌های `.github/workflows/main.yml`)
   - **Require linear history** و مسدودسازی **Allow force pushes**
+  - **Dismiss stale pull request approvals when new commits are pushed** — طبق `docs/CODE-REVIEW.md` §۳، تأییدیه پس از commit جدید باطل است.
+  - **Require conversation resolution before merging** — هر یافتهٔ بازبینی (`🔴`/`🟡`) باید پاسخ/رفع داشته باشد.
+  - **حداقل تأییدیه‌ها** طبق `docs/CODE-REVIEW.md` §۳: باگ/مستندات ۱، قابلیت جدید ۲، تغییر API عمومی ۲ + DEC، مسیر امنیتی ۱ Code Owner + ۱ تأیید تیم امنیت.
+- [ ] برچسب‌های PR را در GitHub بسازید: `review:security`، `review:2`، `needs-changeset`، `hotfix`.
+- [ ] **جایگزین خودکار گام‌های بالا** (idempotent، نیازمند `gh auth` با دسترسی admin):
+
+  ```bash
+  node scripts/apply-branch-protection.mjs           # فقط نمایش payload و چک‌های اجباری
+  node scripts/apply-branch-protection.mjs --apply   # اعمال محافظت شاخه + ساخت برچسب‌ها
+  ```
+
+  فهرست چک‌های اجباری از `.github/workflows/main.yml` خوانده می‌شود؛ jobهای شرطی
+  (مثل `release` که فقط روی tag اجرا می‌شود) خودکار کنار گذاشته می‌شوند تا merge
+  قفل نشود. گیت این اسکریپت: `scripts/test/branch-protection.test.mjs`.
 
 
 

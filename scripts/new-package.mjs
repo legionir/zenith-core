@@ -171,12 +171,12 @@ export function scaffoldPackage(rawOptions) {
       : {}),
     repository: {
       type: 'git',
-      url: 'git+https://github.com/legionir/zenith-v1.4.0.git',
+      url: 'git+https://github.com/legionir/zenith-core.git',
       directory: `packages/${name}`,
     },
-    homepage: 'https://github.com/legionir/zenith-v1.4.0/tree/audit/consolidated-report#readme',
+    homepage: 'https://github.com/legionir/zenith-core/tree/audit/consolidated-report#readme',
     bugs: {
-      url: 'https://github.com/legionir/zenith-v1.4.0/issues',
+      url: 'https://github.com/legionir/zenith-core/issues',
     },
     publishConfig: {
       access: 'public',

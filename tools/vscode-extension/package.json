@@ -5,7 +5,7 @@
   "version": "1.4.0",
   "publisher": "zenith",
   "engines": {
-    "vscode": "^1.80.0",
+    "vscode": "^1.150.0",
     "node": ">=18.19"
   },
   "sideEffects": false,
@@ -104,18 +104,18 @@
     "typecheck": "tsc -p tsconfig.json --noEmit"
   },
   "devDependencies": {
-    "@types/vscode": "^1.80.0"
+    "@types/vscode": "^1.150.0"
   },
   "type": "commonjs",
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/legionir/zenith-v1.4.0.git",
+    "url": "git+https://github.com/legionir/zenith-core.git",
     "directory": "tools/vscode-extension"
   },
-  "homepage": "https://github.com/legionir/zenith-v1.4.0/tree/audit/consolidated-report#readme",
+  "homepage": "https://github.com/legionir/zenith-core/tree/audit/consolidated-report#readme",
   "bugs": {
-    "url": "https://github.com/legionir/zenith-v1.4.0/issues"
+    "url": "https://github.com/legionir/zenith-core/issues"
   },
   "dependencies": {},
   "zenith": {
