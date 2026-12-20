@@ -142,8 +142,6 @@ export function buildWebviewCsp(config: DevToolsWebviewConfig): string {
     `font-src ${config.cspSource}`,
     `script-src 'nonce-${config.nonce}'`,
     "connect-src 'none'",
-    "object-src 'none'",
-    "worker-src 'none'",
     "base-uri 'none'",
     "form-action 'none'",
   ].join('; ');
