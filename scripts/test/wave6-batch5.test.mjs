@@ -270,8 +270,8 @@ describe('#102: error i18n — EN catalog parity with RESERVED_ERROR_CODES', () 
     const resKeys = Object.keys(RESERVED_ERROR_CODES).sort();
     const enKeys = Object.keys(ERROR_MESSAGES_EN).sort();
     // نگهبان تعداد ثابت (رشد فقط با اختصاص دارایی range جدید در تست ranges).
-    expect(resKeys).toHaveLength(81);
-    expect(enKeys).toHaveLength(81);
+    expect(resKeys).toHaveLength(83);
+    expect(enKeys).toHaveLength(83);
     expect(enKeys).toEqual(resKeys);
     for (const code of resKeys) {
       expect(FOUR_DIGIT.test(code), `${code} باید چهاررقمی باشد`).toBe(true);

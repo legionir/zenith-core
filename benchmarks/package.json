@@ -5,7 +5,7 @@
   "description": "Zenith Framework — Benchmark Suite (delegates to the recorded #86 suite: npm run bench)",
   "type": "module",
   "scripts": {
-    "bench": "node ../scripts/bench.mjs"
+    "bench": "node run-all.js"
   },
   "license": "MIT"
 }
