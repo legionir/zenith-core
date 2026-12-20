@@ -2,7 +2,7 @@
 
 > این فایل **خودکار** از گراف واقعی importها تولید می‌شود (dependency-cruiser).
 > ویرایش دستی بی‌فایده است: گیت CI آن را کهنه تشخیص می‌دهد.
-> مقیاس فعلی: **63 پکیج** و **279 یال** یکتا (fold‌شده در سطح پکیج).
+> مقیاس فعلی: **64 پکیج** و **281 یال** یکتا (fold‌شده در سطح پکیج).
 
 ## نمودار (Mermaid)
 
@@ -72,6 +72,7 @@ graph LR
     devtools["devtools"]
     mock["mock"]
     service_worker["service-worker"]
+    ssg["ssg"]
     stateful["stateful"]
     testing["testing"]
   end
@@ -280,6 +281,8 @@ graph LR
   service_worker --> logger
   service_worker --> schema
   shared --> errors
+  ssg --> errors
+  ssg --> ssr
   ssr --> errors
   ssr --> head
   ssr --> logger

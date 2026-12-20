@@ -18,7 +18,7 @@ describe('Public API surface snapshot, TypeDoc reference, conditional exports & 
     // پس از #167 ده پکیج دیگر اضافه شده و شمار به ۶۳ رسیده است؛ مبنا فهرست
     // زندهٔ `packages/` است (buildApiSurfaceSnapshot همان‌ها را می‌شمارد و
     // هر ۶۳ پکیج README و صفحهٔ docs/api و بیش از صفر نماد دارند).
-    expect(keys.length - subpaths.length).toBe(63);
+    expect(keys.length - subpaths.length).toBe(64);
     expect(subpaths.length).toBe(
       Object.values(PUBLIC_SUBPATHS).reduce((sum, entries) => sum + entries.length, 0),
     );

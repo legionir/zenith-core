@@ -330,7 +330,7 @@ describe('#86 — baseline و سند تولیدشده', () => {
     }
     // هر عدد به اسکریپت + کامیت لینک خورده است.
     expect(doc).toContain(
-      `https://github.com/legionir/zenith-v1.4.0/blob/${baseline.commit}/benchmarks/suite.mjs`,
+      `https://github.com/legionir/zenith-core/blob/${baseline.commit}/benchmarks/suite.mjs`,
     );
     expect(doc).toContain('محدودیت‌ها');
   });

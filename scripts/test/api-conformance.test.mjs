@@ -85,6 +85,10 @@ import {
   getCustomDirective,
   hasCustomDirective,
   unregisterCustomDirective,
+  Zen,
+  getPlugin,
+  hasPlugin,
+  listPlugins,
 } from '../../packages/runtime/src/index.ts';
 import {
   registerDevtoolsCache,
@@ -237,6 +241,15 @@ describe('Wave 4 P1 Batch 8 — Registry Uniformity, Unambiguous Exports, Direct
     expect(getEventModifier('mymod')).toBe(mod);
     stopMod();
 
+    // @zenith/runtime (plugin registry — #118: key is `plugin.name`, no register/unregister)
+    const plugin = { name: 'reg-plugin', install: () => undefined };
+    Zen.use(plugin);
+    expect(hasPlugin('reg-plugin')).toBe(true);
+    expect(getPlugin('reg-plugin')).toBe(plugin);
+    expect(listPlugins()).toContain('reg-plugin');
+    expect(getPlugin('reg-plugin-missing')).toBeUndefined();
+    expect(hasPlugin('reg-plugin-missing')).toBe(false);
+
     // @zenith/runtime (custom directive)
     const handler = () => undefined;
     const stopDir = registerCustomDirective('zen-x', handler);
@@ -315,6 +328,7 @@ describe('Wave 4 P1 Batch 8 — Registry Uniformity, Unambiguous Exports, Direct
     defineRule('leak-rule', () => ({ valid: true, error: null }));
     defineAsyncRule('leak-arule', () => Promise.resolve({ valid: true, error: null }));
     registerCache('leak-cache2', { stats: () => ({ size: 0 }) });
+    Zen.use({ name: 'leak-plugin', install: () => undefined });
 
     expect(hasAction('leak-action')).toBe(true);
     expect(hasComponent('leak-comp')).toBe(true);
@@ -328,6 +342,7 @@ describe('Wave 4 P1 Batch 8 — Registry Uniformity, Unambiguous Exports, Direct
     expect(hasRule('leak-rule')).toBe(true);
     expect(hasAsyncRule('leak-arule')).toBe(true);
     expect(hasCache('leak-cache2')).toBe(true);
+    expect(hasPlugin('leak-plugin')).toBe(true);
 
     resetForTesting();
 
@@ -343,6 +358,7 @@ describe('Wave 4 P1 Batch 8 — Registry Uniformity, Unambiguous Exports, Direct
     expect(hasRule('leak-rule')).toBe(false);
     expect(hasAsyncRule('leak-arule')).toBe(false);
     expect(hasCache('leak-cache2')).toBe(false);
+    expect(hasPlugin('leak-plugin')).toBe(false);
   });
 
   it('runGlobalResets() keeps going when a hook throws and reports how many ran (#118)', () => {

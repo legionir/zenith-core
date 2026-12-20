@@ -30,12 +30,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/legionir/zenith-v1.4.0.git",
+    "url": "git+https://github.com/legionir/zenith-core.git",
     "directory": "packages/adapter-edge"
   },
-  "homepage": "https://github.com/legionir/zenith-v1.4.0/tree/main/packages/adapter-edge",
+  "homepage": "https://github.com/legionir/zenith-core/tree/main/packages/adapter-edge",
   "bugs": {
-    "url": "https://github.com/legionir/zenith-v1.4.0/issues"
+    "url": "https://github.com/legionir/zenith-core/issues"
   },
   "publishConfig": {
     "access": "public",

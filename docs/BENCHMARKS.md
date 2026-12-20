@@ -8,7 +8,7 @@
 > - گیت drift سند در CI: `npm run check:bench-doc`
 > - اعداد DOM در مرورگر واقعی: `npm run bench:browser` (نیازمند `npx playwright install chromium`)
 
-> ⚠️ **این سند تولیدشده است** — [`scripts/generate-benchmarks-doc.mjs`](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/scripts/generate-benchmarks-doc.mjs) از `benchmarks/results/baseline.json` (کامیت `c3b7241a`، تاریخ 2026-10-16).
+> ⚠️ **این سند تولیدشده است** — [`scripts/generate-benchmarks-doc.mjs`](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/scripts/generate-benchmarks-doc.mjs) از `benchmarks/results/baseline.json` (کامیت `c3b7241a`، تاریخ 2026-10-16).
 
 ## محیط ثبت‌شده
 
@@ -44,24 +44,24 @@
 
 | متریک | مقدار | نمونه | بازتولید مشاهده‌شده | آستانه | وضعیت | منبع (اسکریپت + کامیت) | بازتولید یک عدد |
 |---|---|---|---|---|---|---|---|
-| `reactive.harness.ceiling` | 165,899,386 | — | 96.51% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.harness.ceiling` |
-| `reactive.zenith.signal-write-batched-effect` | 760,991 | — | 90.02% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.signal-write-batched-effect` |
-| `reactive.zenith.signal-read` | 155,163,883 | — | 18.63% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.signal-read` |
-| `reactive.solid.signal-read` | 125,220,450 | — | 91.77% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.signal-read` |
-| `reactive.vue.signal-read` | 112,421,648 | — | 59.62% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.signal-read` |
-| `reactive.preact.signal-read` | 140,654,250 | — | 91.91% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.signal-read` |
-| `reactive.zenith.signal-write` | 4,601,598 | — | 99.15% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.signal-write` |
-| `reactive.solid.signal-write` | 91,435,480 | — | 97.3% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.signal-write` |
-| `reactive.vue.signal-write` | 34,071,391 | — | 18.1% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.signal-write` |
-| `reactive.preact.signal-write` | 37,477,167 | — | 60.78% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.signal-write` |
-| `reactive.zenith.computed-diamond` | 3,653,335 | — | 117.2% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.computed-diamond` |
-| `reactive.solid.computed-diamond` | 1,534,357 | — | 14.26% | 15% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.computed-diamond` |
-| `reactive.vue.computed-diamond` | 4,069,301 | — | 15.76% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.computed-diamond` |
-| `reactive.preact.computed-diamond` | 5,220,116 | — | 68.94% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.computed-diamond` |
-| `reactive.zenith.effect-runs-per-10k-writes` | 1 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.effect-runs-per-10k-writes` |
-| `reactive.solid.effect-runs-per-10k-writes` | 9,999 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.effect-runs-per-10k-writes` |
-| `reactive.vue.effect-runs-per-10k-writes` | 9,999 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.effect-runs-per-10k-writes` |
-| `reactive.preact.effect-runs-per-10k-writes` | 9,999 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.effect-runs-per-10k-writes` |
+| `reactive.harness.ceiling` | 165,899,386 | — | 96.51% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.harness.ceiling` |
+| `reactive.zenith.signal-write-batched-effect` | 760,991 | — | 90.02% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.signal-write-batched-effect` |
+| `reactive.zenith.signal-read` | 155,163,883 | — | 18.63% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.signal-read` |
+| `reactive.solid.signal-read` | 125,220,450 | — | 91.77% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.signal-read` |
+| `reactive.vue.signal-read` | 112,421,648 | — | 59.62% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.signal-read` |
+| `reactive.preact.signal-read` | 140,654,250 | — | 91.91% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.signal-read` |
+| `reactive.zenith.signal-write` | 4,601,598 | — | 99.15% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.signal-write` |
+| `reactive.solid.signal-write` | 91,435,480 | — | 97.3% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.signal-write` |
+| `reactive.vue.signal-write` | 34,071,391 | — | 18.1% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.signal-write` |
+| `reactive.preact.signal-write` | 37,477,167 | — | 60.78% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.signal-write` |
+| `reactive.zenith.computed-diamond` | 3,653,335 | — | 117.2% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.computed-diamond` |
+| `reactive.solid.computed-diamond` | 1,534,357 | — | 14.26% | 15% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.computed-diamond` |
+| `reactive.vue.computed-diamond` | 4,069,301 | — | 15.76% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.computed-diamond` |
+| `reactive.preact.computed-diamond` | 5,220,116 | — | 68.94% | 15% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.computed-diamond` |
+| `reactive.zenith.effect-runs-per-10k-writes` | 1 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.zenith.effect-runs-per-10k-writes` |
+| `reactive.solid.effect-runs-per-10k-writes` | 9,999 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.solid.effect-runs-per-10k-writes` |
+| `reactive.vue.effect-runs-per-10k-writes` | 9,999 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.vue.effect-runs-per-10k-writes` |
+| `reactive.preact.effect-runs-per-10k-writes` | 9,999 | — | 0% | 5% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only reactive.preact.effect-runs-per-10k-writes` |
 
 ## ۲. عملیات لیست js-framework-benchmark (jsdom)
 
@@ -69,15 +69,15 @@
 
 | متریک | زمان هر بار | نمونه | تکرار/نمونه | بازتولید مشاهده‌شده | آستانه | وضعیت | منبع (اسکریپت + کامیت) | بازتولید یک عدد |
 |---|---|---|---|---|---|---|---|---|
-| `dom.append-1k-to-10k` | 126.14 ms | 7 | x1 | 10.03% | 16% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.append-1k-to-10k` |
-| `dom.clear-1k` | 0.129 ms | 7 | x128 | 18.6% | 28% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.clear-1k` |
-| `dom.create-10k` | 1.92s | 5 | x1 | 15.16% | 23% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.create-10k` |
-| `dom.create-1k` | 143.895 ms | 7 | x1 | 45.17% | 45% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.create-1k` |
-| `dom.partial-update-1k` | 9.559 ms | 7 | x10 | 29.62% | 45% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.partial-update-1k` |
-| `dom.remove-row-1k` | 0.078 ms | 7 | x500 | 6.41% | 15% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.remove-row-1k` |
-| `dom.replace-all-1k` | 138.319 ms | 5 | x2 | 40.34% | 45% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.replace-all-1k` |
-| `dom.select-1k` | 0.093 ms | 7 | x500 | 12.9% | 20% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.select-1k` |
-| `dom.swap-rows-1k` | 0.419 ms | 7 | x100 | 18.14% | 28% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.swap-rows-1k` |
+| `dom.append-1k-to-10k` | 126.14 ms | 7 | x1 | 10.03% | 16% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.append-1k-to-10k` |
+| `dom.clear-1k` | 0.129 ms | 7 | x128 | 18.6% | 28% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.clear-1k` |
+| `dom.create-10k` | 1.92s | 5 | x1 | 15.16% | 23% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.create-10k` |
+| `dom.create-1k` | 143.895 ms | 7 | x1 | 45.17% | 45% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.create-1k` |
+| `dom.partial-update-1k` | 9.559 ms | 7 | x10 | 29.62% | 45% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.partial-update-1k` |
+| `dom.remove-row-1k` | 0.078 ms | 7 | x500 | 6.41% | 15% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.remove-row-1k` |
+| `dom.replace-all-1k` | 138.319 ms | 5 | x2 | 40.34% | 45% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.replace-all-1k` |
+| `dom.select-1k` | 0.093 ms | 7 | x500 | 12.9% | 20% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.select-1k` |
+| `dom.swap-rows-1k` | 0.419 ms | 7 | x100 | 18.14% | 28% | ⚠️ اطلاعاتی | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only dom.swap-rows-1k` |
 
 ## ۳. حافظه
 
@@ -85,7 +85,7 @@ delta هیپ جاوااسکریپت به‌ازای هر signal — تخمین �
 
 | متریک | مقدار | توضیح | بازتولید مشاهده‌شده | آستانه | وضعیت | منبع (اسکریپت + کامیت) | بازتولید یک عدد |
 |---|---|---|---|---|---|---|---|
-| `memory.bytes-per-signal` | 506 B | — | 17.98% | 27% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only memory.bytes-per-signal` |
+| `memory.bytes-per-signal` | 506 B | — | 17.98% | 27% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only memory.bytes-per-signal` |
 
 ## ۴. SSR (Node)
 
@@ -93,7 +93,7 @@ delta هیپ جاوااسکریپت به‌ازای هر signal — تخمین �
 
 | متریک | مقدار | توضیح | بازتولید مشاهده‌شده | آستانه | وضعیت | منبع (اسکریپت + کامیت) | بازتولید یک عدد |
 |---|---|---|---|---|---|---|---|
-| `ssr.pages-per-sec` | 165 | — | 13.79% | 15% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-v1.4.0/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only ssr.pages-per-sec` |
+| `ssr.pages-per-sec` | 165 | — | 13.79% | 15% | ✅ گیت‌شده | [benchmarks/suite.mjs@c3b7241a](https://github.com/legionir/zenith-core/blob/c3b7241a034607299d0864329a5e0c793c17f615/benchmarks/suite.mjs) | `npm run bench -- --only ssr.pages-per-sec` |
 
 ## بازتولیدپذیری — چه چیزی تضمین می‌شود؟
 

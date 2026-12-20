@@ -7608,6 +7608,12 @@
         "deprecated": false
       },
       {
+        "name": "getPlugin",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "gtagProvider",
         "kind": "function",
         "tag": "public",
@@ -7658,6 +7664,12 @@
       {
         "name": "hasPermission",
         "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "hasPlugin",
+        "kind": "function",
         "tag": "public",
         "deprecated": false
       },
@@ -7807,6 +7819,12 @@
       },
       {
         "name": "listLazyDirectives",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "listPlugins",
         "kind": "function",
         "tag": "public",
         "deprecated": false
@@ -9811,6 +9829,84 @@
         "name": "RegistryOwner",
         "kind": "interface",
         "tag": "internal",
+        "deprecated": false
+      }
+    ]
+  },
+  "@zenith/ssg": {
+    "slug": "ssg",
+    "target": "node",
+    "exports": [
+      {
+        "name": "DEFAULTS",
+        "kind": "const",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "defineStaticRoutes",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "generateRobotsTxt",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "generateSitemapXml",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "prerender",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "PrerenderArtifacts",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "PrerenderOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "PrerenderReport",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "RouterLikeRoute",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "SsgOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "StaticRouteDef",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "writePrerenderOutput",
+        "kind": "function",
+        "tag": "public",
         "deprecated": false
       }
     ]

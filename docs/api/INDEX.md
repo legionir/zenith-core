@@ -1,6 +1,6 @@
 # مرجع کامل API پکیج‌های Zenith (`#56`, `#103`)
 
-این فهرست به‌صورت خودکار از روی AST و TSDoc 63 پکیج TypeScript فریم‌ورک Zenith تولید شده است.
+این فهرست به‌صورت خودکار از روی AST و TSDoc 64 پکیج TypeScript فریم‌ورک Zenith تولید شده است.
 
 نقش این فهرست: موجودی نماد/نوع/release-tag سطح عمومی (گیت ضد-drift در `api:strict`).
 امضای کامل، generic، گزینه‌ها، default و مثال را در [مرجع وب TypeDoc](https://legionir.github.io/zenith-core/api/) ببینید.
@@ -47,13 +47,14 @@
 | `@zenith/realtime` | `universal` | 21 | [realtime.md](./realtime.md) |
 | `@zenith/resource` | `universal` | 17 | [resource.md](./resource.md) |
 | `@zenith/router` | `universal` | 32 | [router.md](./router.md) |
-| `@zenith/runtime` | `browser` | 194 | [runtime.md](./runtime.md) |
+| `@zenith/runtime` | `browser` | 197 | [runtime.md](./runtime.md) |
 | `@zenith/runtime-core` | `universal` | 39 | [runtime-core.md](./runtime-core.md) |
 | `@zenith/scheduler` | `universal` | 19 | [scheduler.md](./scheduler.md) |
 | `@zenith/schema` | `universal` | 33 | [schema.md](./schema.md) |
 | `@zenith/security` | `universal` | 16 | [security.md](./security.md) |
 | `@zenith/service-worker` | `worker` | 33 | [service-worker.md](./service-worker.md) |
 | `@zenith/shared` | `universal` | 26 | [shared.md](./shared.md) |
+| `@zenith/ssg` | `node` | 12 | [ssg.md](./ssg.md) |
 | `@zenith/ssr` | `node` | 74 | [ssr.md](./ssr.md) |
 | `@zenith/state` | `universal` | 65 | [state.md](./state.md) |
 | `@zenith/stateful` | `browser` | 5 | [stateful.md](./stateful.md) |

@@ -63,3 +63,4 @@ typecheck و تست‌ها عمداً در hook نیستند (سنگین‌ان�
    - ادغام (Merge) در شاخهٔ اصلی صرفاً زمانی مجاز است که **تمام چک‌های CI** (`lint`, `format`, `typecheck`, `unit`, `audit`, `secret-scan`, `deps`, `build`, `package-lint`, `peer-single-instance`, `size`, `e2e`) سبز باشند.
    - حداقل یک تأییدیه از مالکین کد ([`.github/CODEOWNERS`](.github/CODEOWNERS)) الزامی است و تغییرات در پکیج‌های امنیتی (`security`, `auth`, `permission`, `expressions`, `ssr`) نیازمند تأیید تیم امنیت است.
    - Force-push روی شاخهٔ اصلی مسدود است.
+4. **بازبینی کد**: هر PR طبق استاندارد [`docs/CODE-REVIEW.md`](docs/CODE-REVIEW.md) بازبینی می‌شود — چک‌لیست شش‌محوری، برچسب شدت (`🔴`/`🟡`/`💭`)، حداقل تأییدیه‌ها (بند ۳ سند)، SLA پاسخ و مسیرهای حساس. این سند مکمل گیت‌های CI است، نه جایگزین آن‌ها.

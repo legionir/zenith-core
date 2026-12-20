@@ -42,6 +42,7 @@
 | `@zenith/schema` | `ParseJsonAttrOptions`, `ValidateOptions`, `DefinedOptions` | `DEFAULTS` |
 | `@zenith/security` | `CSPOptions`, `SanitizeOptions`, `SafeInnerHTMLOptions` | `DEFAULTS` |
 | `@zenith/service-worker` | `CacheStrategyOptions`, `UnregisterSWOptions`, `RetryWithBackoffOptions`, `VersionedCacheNameOptions`, `RegisterSWOptions` | `SW_RUNTIME_CONFIG_DEFAULTS`, `ROUTE_CONFIG_DEFAULTS`, `SW_CONFIG_DEFAULTS`, `REGISTER_SW_OPTIONS_DEFAULTS` |
+| `@zenith/ssg` | `SsgOptions` | `DEFAULTS` |
 | `@zenith/ssr` | `EdgeRenderOptions`, `SSRAdapterOptions`, `RaceWithTimeoutOptions`, `RenderOptions`, `RenderSSRHeadOptions`, `StreamOptions`, `RequestStateOptions`, `PrerenderOptions` | `DEFAULTS` |
 | `@zenith/state` | `AsyncOptions`, `WatchOptions` | `DEFAULTS` |
 | `@zenith/storage` | `DriverByNameOptions`, `CreateStorageSignalOptions`, `CookieOptions`, `IDBOptions`, `SetOptions`, `StorageOptions`, `PersistOptions` | `DEFAULTS` |

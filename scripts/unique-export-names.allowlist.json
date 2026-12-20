@@ -204,6 +204,12 @@
       "packages": ["head", "ssr"],
       "reason": "هر دو ورودی head را به HeadManager می‌فرستند؛ نسخهٔ head مدیر را صریح می‌گیرد و نسخهٔ ssr آن را از context درخواست/ALS می‌گیرد. یک کار، دو سطح (صریح در برابر SSR-scoped).",
       "status": "layered"
+    },
+    {
+      "name": "prerender",
+      "packages": ["ssr", "ssg"],
+      "reason": "#163: هستهٔ fs-free در @zenith/ssr است و @zenith/ssg همان قرارداد را با افزودن crawl (کشف مسیر از لینک‌های داخلی) و sitemap/robots کامل پوشش می‌دهد؛ یک نام، یک معنا در دو لایه.",
+      "status": "layered"
     }
   ]
 }

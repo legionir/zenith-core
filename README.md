@@ -123,6 +123,7 @@ npm ci && npm run build && npm run build:browser
 | [`@zenith/testing`](packages/testing) | L4 | ابزار تست signal/effect/directive | [📄](packages/testing/README.md) |
 | [`@zenith/adapter-edge`](packages/adapter-edge) | L4 | SSR با Fetch برای Cloudflare Workers و Deno | [📄](packages/adapter-edge/README.md) |
 | [`@zenith/adapter-node`](packages/adapter-node) | L4 | سرور HTTP نود، assetهای استاتیک امن و SSR با مالکیت درخواست | [📄](packages/adapter-node/README.md) |
+| [`@zenith/ssg`](packages/ssg) | L4 | تولید سایت استاتیک: prerender، crawl لینک‌های داخلی، sitemap/robots و نوشتن امن خروجی | [📄](packages/ssg/README.md) |
 | [`@zenith/mock`](packages/mock) | L4 | موک REST و WebSocket برای تست‌های fetch و Service Worker | [📄](packages/mock/README.md) |
 | [`zenith`](packages/zenith) | L5 | پکیج چتر یکپارچه (`minimal`/`spa`/`full` + باندل مرورگر و SRI — #149) | [📄](packages/zenith/README.md) |
 | [`@zenith/compiler`](packages/compiler) | Tooling | پیش‌کامپایل قالب‌ها | [📄](packages/compiler/README.md) |

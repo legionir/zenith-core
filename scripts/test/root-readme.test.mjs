@@ -29,7 +29,7 @@ describe('root README.md (issue #69)', () => {
 
   it('lists all 46 package directories in the table', () => {
     // شمار ۵۱ کهنه است: روی دیسک ۶۳ دایرکتوری پکیج هست و جدول README هم هر ۶۳ را فهرست می‌کند.
-    expect(pkgDirs).toHaveLength(63);
+    expect(pkgDirs).toHaveLength(64);
     for (const d of pkgDirs) {
       expect(readme, `table row for packages/${d}`).toContain(`(packages/${d})`);
     }

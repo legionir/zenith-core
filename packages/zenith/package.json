@@ -70,12 +70,12 @@
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/legionir/zenith-v1.4.0.git",
+    "url": "git+https://github.com/legionir/zenith-core.git",
     "directory": "packages/zenith"
   },
-  "homepage": "https://github.com/legionir/zenith-v1.4.0/tree/main/packages/zenith#readme",
+  "homepage": "https://github.com/legionir/zenith-core/tree/main/packages/zenith#readme",
   "bugs": {
-    "url": "https://github.com/legionir/zenith-v1.4.0/issues"
+    "url": "https://github.com/legionir/zenith-core/issues"
   },
   "publishConfig": {
     "access": "public",

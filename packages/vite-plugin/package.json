@@ -40,12 +40,12 @@
   "license": "MIT",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/legionir/zenith-v1.4.0.git",
+    "url": "git+https://github.com/legionir/zenith-core.git",
     "directory": "packages/vite-plugin"
   },
-  "homepage": "https://github.com/legionir/zenith-v1.4.0/tree/audit/consolidated-report#readme",
+  "homepage": "https://github.com/legionir/zenith-core/tree/audit/consolidated-report#readme",
   "bugs": {
-    "url": "https://github.com/legionir/zenith-v1.4.0/issues"
+    "url": "https://github.com/legionir/zenith-core/issues"
   },
   "engines": {
     "node": ">=18.19"
