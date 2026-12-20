@@ -49,6 +49,8 @@
 | `ZEN-1821` | adapters | [ZEN-1821](./ZEN-1821.md) |
 | `ZEN-1822` | adapters | [ZEN-1822](./ZEN-1822.md) |
 | `ZEN-1901` | analytics | [ZEN-1901](./ZEN-1901.md) |
+| `ZEN-0201` | scheduler | [ZEN-0201](./ZEN-0201.md) |
+| `ZEN-0301` | state | [ZEN-0301](./ZEN-0301.md) |
 | `ZEN-1902` | analytics | [ZEN-1902](./ZEN-1902.md) |
 | `ZEN-2001` | theme | [ZEN-2001](./ZEN-2001.md) |
 | `ZEN-2002` | theme | [ZEN-2002](./ZEN-2002.md) |

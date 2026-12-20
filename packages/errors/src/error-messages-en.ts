@@ -346,4 +346,12 @@ export const ERROR_MESSAGES_EN: Readonly<Record<string, { message: string; sugge
       message: 'External link without rel=noopener.',
       suggestion: 'Add rel="noopener noreferrer" to target=_blank (replaces legacy Z820).',
     },
+    'ZEN-0201': {
+      message: 'Multiple instances of @zenith/scheduler detected.',
+      suggestion: 'Remove duplicate copies; only one instance is allowed.',
+    },
+    'ZEN-0301': {
+      message: 'Multiple instances of @zenith/state detected.',
+      suggestion: 'Remove duplicate copies; only one instance is allowed.',
+    },
   };
