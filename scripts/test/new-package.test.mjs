@@ -181,5 +181,5 @@ describe('new-package scaffold (#172, SPEC §6)', () => {
     const rootVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
     const peerViolations = checkPeerRule(join(ROOT, 'packages'), rootVersion);
     expect(peerViolations).toEqual([]);
-  });
+  }, 180_000); // real esbuild+tsc build of 6 packages; default 20s is too short on slow Windows runners
 });

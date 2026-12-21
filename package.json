@@ -82,11 +82,15 @@
     "@axe-core/playwright": "^4.14.1",
     "@eslint/js": "^9.39.5",
     "@hpcc-js/wasm-graphviz": "^1.32.1",
+    "@microsoft/api-extractor": "7.61.0",
     "@playwright/test": "^1.66.0",
     "@preact/signals-core": "^1.15.0",
+    "@rspack/core": "^2.3.7",
     "@size-limit/file": "^11.2.0",
     "@types/node": "^22.0.0",
+    "@types/ws": "^8.18.1",
     "@vitest/coverage-v8": "^4.1.11",
+    "@vscode/vsce": "4.1.1",
     "@vue/reactivity": "^3.5.47",
     "ajv": "^8.20.0",
     "dependency-cruiser": "^16.10.4",
@@ -94,6 +98,7 @@
     "eslint": "^9.39.4",
     "globals": "^15.15.0",
     "husky": "^9.1.7",
+    "jiti": "^2.6.1",
     "jsdom": "^29.1.0",
     "lint-staged": "^16.4.0",
     "prettier": "^3.10.3",
@@ -109,12 +114,7 @@
     "vite": "^7.3.8",
     "vitest": "^4.1.11",
     "webpack": "^5.113.0",
-    "@rspack/core": "^2.3.7",
-    "ws": "^8.23.2",
-    "@microsoft/api-extractor": "7.61.0",
-    "@vscode/vsce": "4.1.1",
-    "@types/ws": "^8.18.1",
-    "jiti": "^2.6.1"
+    "ws": "^8.23.2"
   },
   "engines": {
     "node": ">=18.19"
@@ -162,5 +162,8 @@
     "@rushstack/node-core-library": {
       "semver": "7.8.6"
     }
+  },
+  "dependencies": {
+    "@anthropic-ai/claude-code": "^2.1.353"
   }
 }

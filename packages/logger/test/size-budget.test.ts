@@ -3,7 +3,10 @@
 import { readFileSync, existsSync } from 'node:fs';
 import { gzipSync } from 'node:zlib';
 import { execFileSync } from 'node:child_process';
+import { join } from 'node:path';
 import { describe, it, expect } from 'vitest';
+
+const ESBUILD_BIN = join(process.cwd(), 'node_modules', 'esbuild', 'bin', 'esbuild');
 
 const sizeLimit = JSON.parse(readFileSync('.size-limit.json', 'utf8')) as Array<{
   name: string;
@@ -28,9 +31,9 @@ describe('@zenith/logger size budget (#143)', () => {
 
   it('source bundle gzips to ≤ 2.5KB with @zenith/* externalized', () => {
     const js = execFileSync(
-      'npx',
+      process.execPath,
       [
-        'esbuild',
+        ESBUILD_BIN,
         'packages/logger/src/index.ts',
         '--bundle',
         '--external:@zenith/*',
