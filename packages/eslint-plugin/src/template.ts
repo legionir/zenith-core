@@ -295,7 +295,7 @@ function ruleFor(ruleName: string): Rule.RuleModule {
           node.type === 'Literal' &&
           typeof node.value === 'string' &&
           node.parent?.type === 'ExportDefaultDeclaration' &&
-          context.filename.includes('.html/')
+          context.filename.split(String.fromCharCode(92)).join('/').includes('.html/')
         ) {
           html = node.value;
           offset = (index) => node.range![0] + encode(html.slice(0, index)).length - 1;
