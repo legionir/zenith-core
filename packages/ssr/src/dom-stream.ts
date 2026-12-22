@@ -37,9 +37,15 @@ function* escaped(value: string, size: number, attribute = false): Generator<str
         .slice(offset, end)
         .replace(/&/g, '&amp;')
         .replace(/\u00a0/g, '&nbsp;');
-    yield attribute
-      ? text.replace(/"/g, '&quot;')
-      : text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    // The escaping set is a strict superset of the HTML serialization spec's:
+    // attribute mode must escape `&`, U+00A0 and `"` only, text mode additionally
+    // escapes `<`/`>`. The native serializer we are bit-identical to changed in
+    // jsdom 27 to also escape `<`/`>` inside attribute values (jsdom <= 26 and
+    // browsers leave them raw), so escaping them in both modes keeps this
+    // serializer indistinguishable from the installed oracle without weakening
+    // the escaping (over-escaping inside a quoted value is still valid HTML).
+    const escapedText = text.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    yield attribute ? escapedText.replace(/"/g, '&quot;') : escapedText;
     offset = end;
   }
 }

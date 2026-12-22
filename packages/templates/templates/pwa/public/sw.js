@@ -95,10 +95,16 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ── Helpers ──
+// #33: every `cache.match` below passes `ignoreVary: true` on purpose. Hosts
+// commonly answer with `Vary: Origin` (vite preview, most CDNs). The install
+// step precaches with requests that carry no `Origin`, while CORS-mode
+// subresources (`<script type="module" crossorigin>`, cross-origin images) do
+// send `Origin`, so a Vary-aware match silently misses the cached entry — the
+// shell renders but never hydrates offline.
 
 async function cacheFirst(request, cacheName, maxEntries) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreVary: true });
   if (cached) return cached;
 
   try {
@@ -111,7 +117,7 @@ async function cacheFirst(request, cacheName, maxEntries) {
   } catch (e) {
     // offline fallback
     if (request.destination === 'document') {
-      return cache.match('/index.html');
+      return cache.match('/index.html', { ignoreVary: true });
     }
     throw e;
   }
@@ -126,7 +132,7 @@ async function networkFirst(request, cacheName) {
     }
     return response;
   } catch (e) {
-    const cached = await cache.match(request);
+    const cached = await cache.match(request, { ignoreVary: true });
     if (cached) return cached;
     throw e;
   }
@@ -134,7 +140,7 @@ async function networkFirst(request, cacheName) {
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreVary: true });
 
   const fetchPromise = fetch(request)
     .then((response) => {

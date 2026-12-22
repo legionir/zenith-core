@@ -60,13 +60,13 @@
     "@zenith/schema": "1.5.0"
   },
   "devDependencies": {
-    "jsdom": "^24.0.0"
+    "jsdom": "^29.1.0"
   },
   "zenith": {
     "target": "universal"
   },
   "peerDependencies": {
-    "jsdom": "^24.0.0"
+    "jsdom": "^24.0.0 || ^29.1.0"
   },
   "peerDependenciesMeta": {
     "jsdom": {
