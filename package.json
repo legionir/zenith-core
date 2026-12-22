@@ -137,6 +137,7 @@
     ]
   },
   "overrides": {
+    "typescript": "$typescript",
     "@arethetypeswrong/core": {
       "typescript": "$typescript"
     },
