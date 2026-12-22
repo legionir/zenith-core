@@ -27,7 +27,7 @@ Runs for the same branch supersede each other (cancel-in-progress), except on
 | Format         | `npm run format:check` (#36 Prettier)            | any file not Prettier-formatted                   | —                            |
 | Type-check     | `npm run typecheck`                              | any `tsc` error in any package                    | —                            |
 | Unit tests     | `npm run test:coverage` (#27 vitest)             | failing test **or** <70% core statement coverage  | `coverage/` (14 days)        |
-| Dependency audit | `npm audit --omit=dev --audit-level=high` + `npm audit --audit-level=low`      | any advisory in prod+dev (no non-blocking dev exception)     | —                            |
+| Dependency audit | `npm audit --omit=dev --audit-level=high` + `node scripts/audit-gate.mjs --mode full` (= `npm audit --audit-level=low`) | any advisory in prod+dev; dev-only exceptions only via the expiring `scripts/audit-allowlist.json` (#266), never reachable from prod | — |
 | Dependency graph | `npm run deps` (dependency-cruiser, #79 baseline; #49 extends) | static import cycle or src→devDep import | —                        |
 | Build          | `npm run build` + collect (Node 18 **and** 22)   | build or `.d.ts` emit error                       | `zenith-bundles-node18/22`   |
 | Package lint   | `npm run publint` (needs Build; #74 adds attw)   | publint **error** in any package's published shape| —                            |

@@ -20,6 +20,9 @@ describe('Dependabot, npm audit (prod+dev), and secret scanning (#65)', () => {
     const wf = readFileSync(join(ROOT, '.github/workflows/main.yml'), 'utf8');
     expect(wf).toContain('npm audit --omit=dev --audit-level=high');
     expect(wf).toContain('npm audit --audit-level=low');
+    // #266: گام dev-inclusive از گیت اسکریپتی با allowlist منقضی‌شونده رد می‌شود
+    expect(wf).toContain('node scripts/audit-gate.mjs --mode full');
+    expect(existsSync(join(ROOT, 'scripts/audit-allowlist.json'))).toBe(true);
     expect(wf).not.toContain('npm audit --audit-level=high || true');
     expect(wf).toContain('gitleaks/gitleaks-action@v2');
     expect(wf).toContain('node scripts/secret-scan.mjs');
