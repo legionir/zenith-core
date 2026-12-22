@@ -14,12 +14,39 @@ const API_CACHE = 'zenith-api-' + CACHE_VERSION;
 
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/app.svg'];
 
+// ── Precache manifest ──
+// vite-plugin-pwa injects the built, content-hashed assets (JS/CSS) here at
+// build time (`injectManifest.injectionPoint = 'self.__WB_MANIFEST'`).
+// #33: the app shell HTML alone is not enough — the shell only boots when the
+// hashed JS bundle is cached too, because the worker takes control of the
+// first page AFTER its subresources were already fetched.
+const PRECACHE_MANIFEST = self.__WB_MANIFEST || [];
+
+/** Every URL the install step precaches: app shell + injected build assets.
+ *  Entries are deduplicated by their resolved absolute URL, because the app
+ *  shell lists `/index.html` while the injected manifest lists `index.html`;
+ *  `Cache.addAll` rejects a list containing duplicate requests. */
+function precacheUrls() {
+  const resolved = new Map();
+  for (const entry of [...APP_SHELL, ...PRECACHE_MANIFEST]) {
+    const url = typeof entry === 'string' ? entry : entry && entry.url;
+    if (typeof url !== 'string' || !url) continue;
+    try {
+      const absolute = new URL(url, self.location.href).href;
+      if (!resolved.has(absolute)) resolved.set(absolute, url);
+    } catch {
+      // Ignore malformed manifest entries; a bad entry must not abort install.
+    }
+  }
+  return Array.from(resolved.values());
+}
+
 // ── Install: پیش‌cache کردن App Shell ──
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(precacheUrls()))
       .then(() => self.skipWaiting()),
   );
 });
@@ -68,10 +95,16 @@ self.addEventListener('fetch', (event) => {
 });
 
 // ── Helpers ──
+// #33: every `cache.match` below passes `ignoreVary: true` on purpose. Hosts
+// commonly answer with `Vary: Origin` (vite preview, most CDNs). The install
+// step precaches with requests that carry no `Origin`, while CORS-mode
+// subresources (`<script type="module" crossorigin>`, cross-origin images) do
+// send `Origin`, so a Vary-aware match silently misses the cached entry — the
+// shell renders but never hydrates offline.
 
 async function cacheFirst(request, cacheName, maxEntries) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreVary: true });
   if (cached) return cached;
 
   try {
@@ -84,7 +117,7 @@ async function cacheFirst(request, cacheName, maxEntries) {
   } catch (e) {
     // offline fallback
     if (request.destination === 'document') {
-      return cache.match('/index.html');
+      return cache.match('/index.html', { ignoreVary: true });
     }
     throw e;
   }
@@ -99,7 +132,7 @@ async function networkFirst(request, cacheName) {
     }
     return response;
   } catch (e) {
-    const cached = await cache.match(request);
+    const cached = await cache.match(request, { ignoreVary: true });
     if (cached) return cached;
     throw e;
   }
@@ -107,7 +140,7 @@ async function networkFirst(request, cacheName) {
 
 async function staleWhileRevalidate(request, cacheName) {
   const cache = await caches.open(cacheName);
-  const cached = await cache.match(request);
+  const cached = await cache.match(request, { ignoreVary: true });
 
   const fetchPromise = fetch(request)
     .then((response) => {

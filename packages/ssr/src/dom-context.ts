@@ -138,7 +138,14 @@ export function installDOMGlobalGetters(): void {
     Object.defineProperty(globalThis, key, {
       get() {
         const store = getDOMGlobals();
-        return store ? store[key as keyof DOMGlobals] : nativeValue;
+        // store درخواستی این کلیدها را با undefined نگه می‌دارد تا سند ساخته شود
+        // (render-ssr پیش از import('jsdom') مقدار Event را ندارد). برگرداندن
+        // undefined در آن بازه، global میزبان را مسموم می‌کند و هر کتابخانهٔ ثالثی
+        // که حین رندر global را می‌خواند — از جمله undici داخلی Node و jsdom
+        // نسخهٔ ۲۸ به بعد — با «Class extends value undefined» می‌شکند؛ پس تا
+        // وقتی store مقدار واقعی ندهد، مقدار بومی میزبان برگردانده می‌شود.
+        const value = store ? store[key as keyof DOMGlobals] : undefined;
+        return value === undefined ? nativeValue : value;
       },
       configurable: true,
       enumerable: true,
