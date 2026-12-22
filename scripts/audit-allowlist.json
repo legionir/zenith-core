@@ -1,0 +1,53 @@
+{
+  "$comment": "استثناهای موقت گیت audit (#13 / #65؛ پیگیری #266). هر ردیف با یک advisory مشخص (GHSA)، بستهٔ متأثر، scope، دلیل بازبینی و تاریخ انقضای `expires` (YYYY-MM-DD) ثبت می‌شود. قواعد سختی که scripts/audit-gate.mjs اعمال می‌کند: scope باید dev-only باشد؛ ردیف منقضی که advisory آن هنوز وجود دارد گیت را قرمز می‌کند؛ اگر همان GHSA در درخت production دیده شود گیت قرمز می‌شود (استثنا هرگز شامل prod نمی‌شود)؛ ردیف بی‌استفاده فقط هشدار (stale) می‌گیرد و باید برداشته شود. خالی‌بودن این فهرست یعنی گیت audit به‌طور کامل بدون استثنا اجرا می‌شود و وضعیت مطلوب همین است.",
+  "entries": [
+    {
+      "advisory": "GHSA-42h4-gpjh-8xhf",
+      "packages": ["domutils"],
+      "scope": "dev-only",
+      "chain": "packages/adapter-edge devDependencies: linkedom@0.18.15 → htmlparser2@10.1.0 → domutils@3.2.2",
+      "reason": "advisory تازهٔ domutils (منتشر ۲۰۲۶-۱۲-۲۲T18:50:56Z، patched در 4.1.0) که فقط از زنجیرهٔ dev-only پکیج adapter-edge می‌رسد؛ prod با `npm audit --omit=dev` صفر است. رفع تمیزی در دسترس نیست (htmlparser2@10 به domutils@^3.2.2 نیاز دارد و npm audit fix --force پیشنهاد بیمعنای linkedom@0.0.2 می‌دهد). رفع واقعی = جایگزینی linkedom (پیگیری #266).",
+      "expires": "2027-01-21"
+    },
+    {
+      "advisory": "GHSA-qx47-vpjg-465w",
+      "packages": ["domutils"],
+      "scope": "dev-only",
+      "chain": "packages/adapter-edge devDependencies: linkedom@0.18.15 → htmlparser2@10.1.0 → domutils@3.2.2",
+      "reason": "همان زنجیرهٔ dev-only و همان advisory امنیتی domutils (منتشر ۲۰۲۶-۱۲-۲۲T18:49:10Z، patched در 4.1.0)؛ بدون مسیر production. رفع واقعی = جایگزینی linkedom (پیگیری #266).",
+      "expires": "2027-01-21"
+    },
+    {
+      "advisory": "GHSA-f3vc-4w2g-4762",
+      "packages": ["domutils"],
+      "scope": "dev-only",
+      "chain": "packages/adapter-edge devDependencies: linkedom@0.18.15 → htmlparser2@10.1.0 → domutils@3.2.2",
+      "reason": "همان زنجیرهٔ dev-only و همان advisory امنیتی domutils (منتشر ۲۰۲۶-۱۲-۲۲T18:49:00Z، patched در 4.1.0)؛ بدون مسیر production. رفع واقعی = جایگزینی linkedom (پیگیری #266).",
+      "expires": "2027-01-21"
+    },
+    {
+      "advisory": "GHSA-5pwf-qwq7-cwxj",
+      "packages": ["domutils"],
+      "scope": "dev-only",
+      "chain": "packages/adapter-edge devDependencies: linkedom@0.18.15 → htmlparser2@10.1.0 → domutils@3.2.2",
+      "reason": "همان زنجیرهٔ dev-only و همان advisory امنیتی domutils (منتشر ۲۰۲۶-۱۲-۲۲T18:48:50Z، patched در 4.1.0)؛ بدون مسیر production. رفع واقعی = جایگزینی linkedom (پیگیری #266).",
+      "expires": "2027-01-21"
+    },
+    {
+      "advisory": "GHSA-pvqx-4ghw-x6gp",
+      "packages": ["domutils"],
+      "scope": "dev-only",
+      "chain": "packages/adapter-edge devDependencies: linkedom@0.18.15 → htmlparser2@10.1.0 → domutils@3.2.2",
+      "reason": "همان زنجیرهٔ dev-only و همان advisory امنیتی domutils (منتشر ۲۰۲۶-۱۲-۲۲T18:48:30Z، patched در 4.1.0)؛ بدون مسیر production. رفع واقعی = جایگزینی linkedom (پیگیری #266).",
+      "expires": "2027-01-21"
+    },
+    {
+      "advisory": "GHSA-67qx-9g9r-35qr",
+      "packages": ["domutils"],
+      "scope": "dev-only",
+      "chain": "packages/adapter-edge devDependencies: linkedom@0.18.15 → htmlparser2@10.1.0 → domutils@3.2.2",
+      "reason": "ششمین advisory همین batch (منتشر ۲۰۲۶-۱۲-۲۲T19:48:52Z، patched در 4.1.0) در همان زنجیرهٔ dev-only؛ گیت همین مورد را در بازبینی محلی ۲۰۲۶-۱۲-۲۲ گرفت، پس ردیف آن هم با همان انقضا ثبت شد. رفع واقعی = جایگزینی linkedom (پیگیری #266).",
+      "expires": "2027-01-21"
+    }
+  ]
+}

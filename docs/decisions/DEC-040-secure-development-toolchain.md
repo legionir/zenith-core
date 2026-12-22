@@ -2,7 +2,7 @@
 
 - **وضعیت:** پذیرفته‌شده برای remediation W1؛ بازبینی امنیت پیش از انتشار لازم است.
 - **تاریخ:** ۲۰۲۶-۱۰-۱۶
-- **مرتبط:** #13، #110، #14، DEC-007، DEC-034
+- **مرتبط:** #13، #110، #14، #266، DEC-007، DEC-034
 
 ## زمینه
 
@@ -48,3 +48,26 @@ candidate با مالک انتشار هماهنگ شود؛ این batch هیچ �
 ZIP/VSIX جداست و انتشار خودکار نمی‌کند. نام قدیمی workspace VS Code حفظ می‌شود.
 برای API، API Extractor روی declaration ساخته‌شده مرجع report امضادار است؛
 ممیزی TypeScript graph مکمل آن برای any عمومی است، نه جایگزین report رسمی.
+
+## پیوست ۲: استثنای موقت و منقضی‌شوندهٔ dev-only در گیت audit (#266)
+
+تصمیم اصلی در «تصمیم و دلیل» دست‌نخورده است: audit کامل، بدون `|| true` و با
+`--audit-level=low` گیت مسدودکننده می‌ماند و گیت production همان
+`npm audit --omit=dev --audit-level=high` بدون هیچ استثنایی است. آنچه در ۲۰۲۶-۱۲-۲۲
+اضافه شد، فقط یک مکانیزم استثنای باریک و قابل‌بازبینی است:
+
+- گام «npm audit (production + development)» در `.github/workflows/main.yml` از
+  `node scripts/audit-gate.mjs --mode full` رد می‌شود؛ معنا همان `--audit-level=low`
+  است، ولی به‌جای `|| true` یا فیلتر کردن خروجی متنی، گزارش JSON داوری می‌شود.
+- تنها مجازها ردیف‌های `scripts/audit-allowlist.json` با `scope: "dev-only"`، دلیل
+  بازبینی و `expires` (YYYY-MM-DD) هستند. در این batch شش advisory امنیتی `domutils`
+  از زنجیرهٔ dev-only پکیج `adapter-edge` (linkedom → htmlparser2 → domutils) با
+  انقضای **۲۰۲۷-۰۱-۲۱** ثبت شد و پیگیری #266 آن‌ها را برمی‌دارد.
+- گیت fail-closed است: advisory جدید، advisory بدون شناسهٔ GHSA، ردیف منقضی، ردیف با
+  `scope` غیر dev-only، و هر advisory که **در درخت production** دیده شود گیت را قرمز
+  می‌کند؛ ردیف بی‌استفاده فقط هشدار stale می‌گیرد. رفتار گیت در
+  `scripts/test/audit-gate.test.mjs` روی گزارش‌های ساختگی هم‌شکل `npm audit --json`
+  تست می‌شود.
+- این استثنا به‌معنای «صفر audit» نیست، ممیزی مستقل #61 را جایگزین نمی‌کند و override
+  روی `domutils` 4.1.0/4.1.2 را مجاز نمی‌کند. اگر بعد از انقضا زنجیره هنوز آسیب‌پذیر
+  باشد، گیت قرمز می‌ماند و ادامهٔ آن نیاز به تصمیم مستند جدید دارد (تمدید بی‌صدا ممنوع).

@@ -169,9 +169,13 @@ jobs:
       # #65: fail on high/critical advisories in production dependencies
       - name: npm audit (production, high)
         run: npm audit --omit=dev --audit-level=high
-      # #13: dev tooling is an attack surface too; any advisory blocks the gate
+      # #13: dev tooling is an attack surface too; any advisory blocks the gate.
+      # #266: همان سختگیری `npm audit --audit-level=low` روی کل درخت، از راه
+      # `node scripts/audit-gate.mjs --mode full` اعمال می‌شود؛ تنها استثنا،
+      # advisoryهای dev-onlyِ ثبت‌شده در scripts/audit-allowlist.json با تاریخ انقضا
+      # هستند (بدون `|| true`) و هر استثنایی که به درخت production برسد گیت را قرمز می‌کند.
       - name: npm audit (production + development)
-        run: npm audit --audit-level=low
+        run: node scripts/audit-gate.mjs --mode full
       # #65: secret scan across tracked repository files
       - name: Secret scan (gitleaks rules)
         run: node scripts/secret-scan.mjs
