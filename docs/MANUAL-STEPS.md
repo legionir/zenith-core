@@ -113,7 +113,11 @@ the exact manual action.
 
   فهرست چک‌های اجباری از `.github/workflows/main.yml` خوانده می‌شود؛ jobهای شرطی
   (مثل `release` که فقط روی tag اجرا می‌شود) خودکار کنار گذاشته می‌شوند تا merge
-  قفل نشود. گیت این اسکریپت: `scripts/test/branch-protection.test.mjs`.
+  قفل نشود. `contexts` از **نام چک**های گیت‌هاب ساخته می‌شود (نه کلید job در YAML)
+  و ارجاع‌های `${{ matrix.x }}` از `strategy.matrix` بسط می‌یابند؛ در حالت
+  `--apply` فهرست با check-runهای واقعی همان شاخه مقایسه می‌شود و اگر نامی
+  هم‌خوان نباشد اعمال انجام نمی‌شود (فرستادن کلید job همهٔ PRها را برای همیشه قفل
+  می‌کند). گیت این اسکریپت: `scripts/test/branch-protection.test.mjs`.
 
 
 
