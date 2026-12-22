@@ -14,12 +14,39 @@ const API_CACHE = 'zenith-api-' + CACHE_VERSION;
 
 const APP_SHELL = ['/', '/index.html', '/manifest.json', '/icons/app.svg'];
 
+// ── Precache manifest ──
+// vite-plugin-pwa injects the built, content-hashed assets (JS/CSS) here at
+// build time (`injectManifest.injectionPoint = 'self.__WB_MANIFEST'`).
+// #33: the app shell HTML alone is not enough — the shell only boots when the
+// hashed JS bundle is cached too, because the worker takes control of the
+// first page AFTER its subresources were already fetched.
+const PRECACHE_MANIFEST = self.__WB_MANIFEST || [];
+
+/** Every URL the install step precaches: app shell + injected build assets.
+ *  Entries are deduplicated by their resolved absolute URL, because the app
+ *  shell lists `/index.html` while the injected manifest lists `index.html`;
+ *  `Cache.addAll` rejects a list containing duplicate requests. */
+function precacheUrls() {
+  const resolved = new Map();
+  for (const entry of [...APP_SHELL, ...PRECACHE_MANIFEST]) {
+    const url = typeof entry === 'string' ? entry : entry && entry.url;
+    if (typeof url !== 'string' || !url) continue;
+    try {
+      const absolute = new URL(url, self.location.href).href;
+      if (!resolved.has(absolute)) resolved.set(absolute, url);
+    } catch {
+      // Ignore malformed manifest entries; a bad entry must not abort install.
+    }
+  }
+  return Array.from(resolved.values());
+}
+
 // ── Install: پیش‌cache کردن App Shell ──
 self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(STATIC_CACHE)
-      .then((cache) => cache.addAll(APP_SHELL))
+      .then((cache) => cache.addAll(precacheUrls()))
       .then(() => self.skipWaiting()),
   );
 });
