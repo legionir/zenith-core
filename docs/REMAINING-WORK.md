@@ -37,6 +37,10 @@
   (auth، runtime/index، crud-engine، walker، form) همه شکسته شده‌اند و #40 بسته است.
 - **Community profile 85%**: تنها فیلد `issue_template` در API مقدار `null` دارد، در
   حالی که سه قالب در `.github/ISSUE_TEMPLATE/` هست (قالب‌های `#85`).
+- **گیر زیرساختی نصب Playwright (۲۰۲۶-۱۲-۲۳)**: جاب `Browser e2e` در ران `main` (`23ae90f`)
+  یک بار ~۴۰ دقیقه روی `npx playwright install --with-deps …` بی‌پاسخ ماند؛ سیاست مثل macOS:
+  کنسل/rerun همان ران (attempt 2 سبز شد)، هرگز skip. اگر تکرار شد، `timeout-minutes` روی جاب
+  یا کش مرورگرها بررسی شود.
 - **صف macOS (DEC-051/DEC-052)**: جاب الزامی macOS روی pool مک arm64 (`macos-latest`) پس
   از ~۱۵ دقیقه صف بدون اجرای هیچ step با `cancelled` بسته می‌شد (annotation:
   «The job was not acquired by Runner of type hosted even after multiple attempts» +
