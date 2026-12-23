@@ -1,7 +1,7 @@
 {
   "name": "@zenith/components",
-  "version": "1.4.0",
-  "description": "Zenith framework \u2014 Component system (Phase 6). Light DOM custom components with props, slots, and prototype-based context inheritance.",
+  "version": "2.0.0",
+  "description": "Zenith framework — Component system (Phase 6). Light DOM custom components with props, slots, and prototype-based context inheritance.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -54,11 +54,11 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/cache": "1.5.0",
-    "@zenith/errors": "1.4.0",
-    "@zenith/expressions": "1.4.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/shared": "1.5.0"
+    "@zenith/cache": "2.0.0",
+    "@zenith/errors": "2.0.0",
+    "@zenith/expressions": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/shared": "2.0.0"
   },
   "zenith": {
     "target": "browser"

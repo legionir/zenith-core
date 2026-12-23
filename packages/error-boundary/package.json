@@ -1,6 +1,6 @@
 {
   "name": "@zenith/error-boundary",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Zenith framework — Error Boundary and Global Error Handler (Phase 11). Catches runtime errors in directives and expressions, shows fallback UI.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,12 +54,12 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@zenith/state": "^1.4.0"
+    "@zenith/state": "^2.0.0"
   },
   "dependencies": {
-    "@zenith/errors": "1.4.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/schema": "1.5.0"
+    "@zenith/errors": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/schema": "2.0.0"
   },
   "zenith": {
     "target": "browser"

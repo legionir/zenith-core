@@ -33,7 +33,7 @@ export type DependencyGraph = RuntimeGraph;
 export const DEVTOOLS_CORE_DEFAULTS: Readonly<Required<DevtoolsCoreOptions>>;
 
 // @public (undocumented)
-export const DEVTOOLS_HOOK_VERSION = "1.5.0";
+export const DEVTOOLS_HOOK_VERSION = "2.0.0";
 
 // @public (undocumented)
 export interface DevtoolsCoreOptions {

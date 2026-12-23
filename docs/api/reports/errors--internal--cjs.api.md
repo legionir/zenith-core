@@ -19,6 +19,9 @@ export type HostSeverity = 'devgroup' | 'info' | 'warning' | 'error';
 // @internal (undocumented)
 export function isErrorRouted(err: unknown): boolean;
 
+// @internal
+export function levenshteinDistance(a: string, b: string): number;
+
 // @internal (undocumented)
 export function markErrorRouted(err: unknown): void;
 

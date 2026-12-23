@@ -1,6 +1,6 @@
 {
   "name": "@zenith/codemod",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Zenith framework — AST codemods for the 1.x → 2.0 migration (nine separately-runnable transforms with dry/check/report).",
   "type": "module",
   "main": "./dist/index.cjs",

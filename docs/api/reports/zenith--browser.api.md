@@ -81,7 +81,7 @@ export type WatchSource<T> = Readable<T> | ReadonlySignal<T> | (() => T);
 
 // @public (undocumented)
 export const ZenithBrowser: Readonly<{
-    version: "1.5.0";
+    version: "2.0.0";
     createApp: typeof createApp;
     defineDirective: typeof defineDirective;
     definePlugin: typeof definePlugin;

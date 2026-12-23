@@ -122,8 +122,8 @@ version coherence) and `e2e/browser-bundle.spec.ts` (loads the bundle through
 
 ```html
 <script
-  src="https://cdn.jsdelivr.net/gh/legionir/zenith-v1.4.0@bundles/1.5.0/zenith.min.js"
-  integrity="sha384-…copy from 1.5.0/integrity.json…"
+  src="https://cdn.jsdelivr.net/gh/legionir/zenith-core@bundles/2.0.0/zenith.min.js"
+  integrity="sha384-…copy from 2.0.0/integrity.json…"
   crossorigin="anonymous"
 ></script>
 ```

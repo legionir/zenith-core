@@ -284,7 +284,7 @@ export function zenithVite(options: ZenithUnpluginOptions = {}): Plugin {
  * نسخه‌ی پلاگین (هم‌گام با نسخهٔ پکیج).
  * @public
  */
-export const PLUGIN_VERSION = '1.5.0';
+export const PLUGIN_VERSION = '2.0.0';
 
 // ── default export ──
 export default zenithVite;

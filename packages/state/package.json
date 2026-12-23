@@ -1,6 +1,6 @@
 {
   "name": "@zenith/state",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Zenith framework — Reactive state engine (Phase 1 + 7). DOM-free, environment-agnostic. Uses Microtask Scheduler for automatic batching.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -69,9 +69,9 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "1.4.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/scheduler": "1.4.0"
+    "@zenith/errors": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/scheduler": "2.0.0"
   },
   "zenith": {
     "target": "universal",

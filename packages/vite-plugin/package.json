@@ -1,7 +1,7 @@
 {
   "name": "@zenith/vite-plugin",
-  "version": "1.4.0",
-  "description": "Zenith framework \u2014 Vite Plugin for HMR and DevTools auto-injection (Phase 10).",
+  "version": "2.0.0",
+  "description": "Zenith framework — Vite Plugin for HMR and DevTools auto-injection (Phase 10).",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -59,7 +59,7 @@
     "vite": "^6.4.6 || ^7.3.8"
   },
   "dependencies": {
-    "@zenith/unplugin-zenith": "1.5.0"
+    "@zenith/unplugin-zenith": "2.0.0"
   },
   "devDependencies": {
     "vite": "^6.4.6"

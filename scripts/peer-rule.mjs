@@ -9,7 +9,8 @@
 // بررسی‌ها (برای هر دو پکیج هدف state و scheduler):
 //   1. در `dependencies` هیچ مصرف‌کننده‌ای آن را نداشته باشد (به‌جز state→scheduler).
 //   2. اگر در peerDependencies اعلام شده باشد، بازه باید caret هماهنگ با
-//      نسخهٔ فعلی repo (`^X.Y.Z`) باشد (نه pin دقیق، نه >=، نه *).
+//      نسخهٔ فعلی repo (`^X.Y.Z` — خوانده‌شده از package.json ریشه، DEC-044) باشد
+//      (نه pin دقیق، نه >=، نه *).
 //   3. لبهٔ مجاز state→scheduler باید همچنان به‌عنوان dependency باقی بماند.
 //
 // کد خروج 0 = رعایت قاعده؛ 1 = لیست نقض‌ها.
@@ -21,7 +22,16 @@ const TARGETS = ['@zenith/state', '@zenith/scheduler'];
 // استثنای هسته‌ای: state، scheduler را به‌عنوان dependency واقعی می‌گیرد.
 const ALLOWED_RUNTIME_EDGE = new Set(['@zenith/state>@zenith/scheduler']);
 
-export function checkPeerRule(packagesDir, currentVersion = '1.4.0') {
+/** نسخهٔ lockstep ورک‌اسپیس، خوانده‌شده از `package.json` ریشه (DEC-044 — منبع واحد). */
+export function lockstepVersion(packagesDir = './packages') {
+  try {
+    return JSON.parse(readFileSync(join(packagesDir, '..', 'package.json'), 'utf8')).version;
+  } catch {
+    return '0.0.0';
+  }
+}
+
+export function checkPeerRule(packagesDir, currentVersion = lockstepVersion(packagesDir)) {
   const violations = [];
   const dirs = readdirSync(packagesDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())

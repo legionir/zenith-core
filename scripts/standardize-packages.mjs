@@ -3,11 +3,23 @@ import { join } from 'node:path';
 import { entryFor, exportsFor, isDualEntry } from './lib/exports-shape.mjs';
 
 // #172 — Standardize workspace package.json manifests while respecting:
-// - DEC-026: lockstep 1.5.0 on born-1.5.0 packages (1.4.0 on legacy packages until release bump)
+// - DEC-026/DEC-044: one lockstep version for the whole workspace (no per-package carve-out)
 // - DEC-027: ESM-only exports on born-ESM packages; dual ESM+CJS on legacy/tooling packages
 // - #68: LICENSE included in files[]
 // - #70: repository, homepage, bugs, publishConfig, sideEffects, engines >=18.19
-export function standardizePackages(packagesDir = './packages', rootVersion = '1.4.0') {
+/** نسخهٔ lockstep ورک‌اسپیس، خوانده‌شده از `package.json` ریشه (DEC-044). */
+export function lockstepRootVersion(packagesDir = './packages') {
+  try {
+    return JSON.parse(readFileSync(join(packagesDir, '..', 'package.json'), 'utf8')).version;
+  } catch {
+    return '0.0.0';
+  }
+}
+
+export function standardizePackages(
+  packagesDir = './packages',
+  rootVersion = lockstepRootVersion(packagesDir),
+) {
   const pkgDirs = readdirSync(packagesDir, { withFileTypes: true })
     .filter((d) => d.isDirectory())
     .map((d) => d.name);
@@ -27,7 +39,8 @@ export function standardizePackages(packagesDir = './packages', rootVersion = '1
     if (!existsSync(pkgPath)) continue;
     const pkg = JSON.parse(readFileSync(pkgPath, 'utf8'));
 
-    pkg.version = pkg.version === '1.5.0' ? '1.5.0' : rootVersion;
+    // DEC-044: carve-out «متولدهای 1.5.0» (DEC-026) با انتشار 2.0.0 حذف شد.
+    pkg.version = rootVersion;
     pkg.type = 'module';
     pkg.license = pkg.license || 'MIT';
     pkg.engines = { node: '>=18.19' };

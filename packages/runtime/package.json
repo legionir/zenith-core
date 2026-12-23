@@ -1,6 +1,6 @@
 {
   "name": "@zenith/runtime",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Zenith framework — DOM Runtime and directives (Phase 6). Connects Phase 1 (State), Phase 2 (Expressions), Phase 4 (Events & Actions), Phase 5 (Lists) and Phase 6 (Components) to the browser DOM.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -64,37 +64,37 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/actions": "1.4.0",
-    "@zenith/a11y": "1.5.0",
-    "@zenith/analytics": "1.5.0",
-    "@zenith/auth": "1.4.0",
-    "@zenith/components": "1.4.0",
-    "@zenith/data": "1.4.0",
-    "@zenith/devtools": "1.4.0",
-    "@zenith/error-boundary": "1.4.0",
-    "@zenith/errors": "1.4.0",
-    "@zenith/events": "1.4.0",
-    "@zenith/expressions": "1.4.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/notifications": "1.4.0",
-    "@zenith/resource": "1.4.0",
-    "@zenith/router": "1.4.0",
-    "@zenith/runtime-core": "1.5.0",
-    "@zenith/schema": "1.5.0",
-    "@zenith/security": "1.4.0",
-    "@zenith/shared": "1.5.0",
-    "@zenith/storage": "1.5.0",
-    "@zenith/suspense": "1.4.0",
-    "@zenith/transition": "1.4.0",
-    "@zenith/ui": "1.5.0"
+    "@zenith/actions": "2.0.0",
+    "@zenith/a11y": "2.0.0",
+    "@zenith/analytics": "2.0.0",
+    "@zenith/auth": "2.0.0",
+    "@zenith/components": "2.0.0",
+    "@zenith/data": "2.0.0",
+    "@zenith/devtools": "2.0.0",
+    "@zenith/error-boundary": "2.0.0",
+    "@zenith/errors": "2.0.0",
+    "@zenith/events": "2.0.0",
+    "@zenith/expressions": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/notifications": "2.0.0",
+    "@zenith/resource": "2.0.0",
+    "@zenith/router": "2.0.0",
+    "@zenith/runtime-core": "2.0.0",
+    "@zenith/schema": "2.0.0",
+    "@zenith/security": "2.0.0",
+    "@zenith/shared": "2.0.0",
+    "@zenith/storage": "2.0.0",
+    "@zenith/suspense": "2.0.0",
+    "@zenith/transition": "2.0.0",
+    "@zenith/ui": "2.0.0"
   },
   "devDependencies": {
     "@types/jsdom": "^28.0.3",
     "jsdom": "^29.1.0"
   },
   "peerDependencies": {
-    "@zenith/state": "^1.4.0",
-    "@zenith/scheduler": "^1.4.0"
+    "@zenith/state": "^2.0.0",
+    "@zenith/scheduler": "^2.0.0"
   },
   "zenith": {
     "target": "browser"
