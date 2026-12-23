@@ -1,4 +1,5 @@
 ---
+'@zenith/unplugin-zenith': minor
 ---
 
 #110: HMR/sourcemap/Vite matrix — HTML sourcemaps (code-first, unrun).

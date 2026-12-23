@@ -13,12 +13,24 @@ import { fileURLToPath } from 'node:url';
 const BUMP_RANK = { patch: 1, minor: 2, major: 3 };
 
 export function parseChangesetFile(content, filename = 'changeset.md') {
-  const match = content.match(/^---\r?\n([\s\S]*?)\r?\n---\r?\n([\s\S]*)$/);
-  if (!match) {
-    throw new Error(`Invalid changeset frontmatter in ${filename}`);
+  // BOM-tolerant line scan. A changeset must open with a `---` fence; the fence
+  // body is the release list and may legitimately be *empty* (note-only entry,
+  // see `.changeset/README.md`), while the closing fence must exist.
+  const lines = content.replace(/^\uFEFF/, '').split(/\r?\n/);
+  if (lines[0]?.trim() !== '---') {
+    throw new Error(
+      `Invalid changeset frontmatter in ${filename}: the file must start with a "---" fence`,
+    );
   }
-  const frontmatter = match[1].trim();
-  const summary = match[2].trim();
+  const fenceEnd = lines.findIndex((line, index) => index > 0 && line.trim() === '---');
+  if (fenceEnd === -1) {
+    throw new Error(`Invalid changeset frontmatter in ${filename}: missing closing "---" fence`);
+  }
+  const frontmatter = lines.slice(1, fenceEnd).join('\n').trim();
+  const summary = lines.slice(fenceEnd + 1).join('\n').trim();
+  if (!summary) {
+    throw new Error(`Invalid changeset in ${filename}: empty summary`);
+  }
   const releases = [];
 
   for (const line of frontmatter.split(/\r?\n/)) {
@@ -31,7 +43,9 @@ export function parseChangesetFile(content, filename = 'changeset.md') {
     releases.push({ name: m[1].trim(), type: m[2] });
   }
 
-  return { filename, releases, summary };
+  // `releases` empty === note-only changeset: it documents a change that needs no
+  // publication (docs/infra) and contributes no bump to the lockstep plan.
+  return { filename, releases, summary, noteOnly: releases.length === 0 };
 }
 
 export function bumpSemver(version, bumpType) {

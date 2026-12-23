@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #157: edge independence — static closure gate for `ssr/edge` (code-first, unrun).

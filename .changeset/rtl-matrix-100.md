@@ -1,4 +1,5 @@
 ---
+'@zenith/data-table': patch
 ---
 
 #100: RTL matrix completion (code-first, unrun).

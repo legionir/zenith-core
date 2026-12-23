@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 R05/R07 report corrections — static parts (code-first, unrun).

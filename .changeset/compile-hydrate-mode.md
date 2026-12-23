@@ -1,4 +1,6 @@
 ---
+'@zenith/compiler': major
+'@zenith/unplugin-zenith': minor
 ---
 
 unplugin-zenith / vite-plugin: the HTML compiler hydrates by default.

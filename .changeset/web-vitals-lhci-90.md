@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #90: Web Vitals gate — LHCI config + Playwright INP spec + budgets (code-first, unrun).

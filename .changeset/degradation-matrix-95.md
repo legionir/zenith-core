@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #95: graceful-degradation matrix — fixture + spec + contract (code-first, unrun).

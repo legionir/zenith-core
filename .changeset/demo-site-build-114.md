@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #114: demo-site build/smoke/deploy contract (code-first, unrun).

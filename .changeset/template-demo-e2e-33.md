@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #33: real template install/build/boot e2e + demo flows (code-first, unrun).

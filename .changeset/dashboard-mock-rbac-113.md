@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #113: dashboard mock API + RBAC wiring (code-first, unrun).

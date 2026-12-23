@@ -1,4 +1,5 @@
 ---
+'@zenith/templates': minor
 ---
 
 #159: eslint-plugin adoption in scaffolded templates (code-first, unrun).
