@@ -37,12 +37,13 @@
   (auth، runtime/index، crud-engine، walker، form) همه شکسته شده‌اند و #40 بسته است.
 - **Community profile 85%**: تنها فیلد `issue_template` در API مقدار `null` دارد، در
   حالی که سه قالب در `.github/ISSUE_TEMPLATE/` هست (قالب‌های `#85`).
-- **فلِیک صف macOS (DEC-051)**: جاب الزامی «Unit tests (macos-latest)» گاهی ~۱۵ دقیقه در صف
-  می‌ماند و بدون اجرای هیچ step با `cancelled` بسته می‌شود؛ annotation رسمی:
+- **صف macOS (DEC-051/DEC-052)**: جاب الزامی macOS روی pool مک arm64 (`macos-latest`) پس
+  از ~۱۵ دقیقه صف بدون اجرای هیچ step با `cancelled` بسته می‌شد (annotation:
   «The job was not acquired by Runner of type hosted even after multiple attempts» +
-  «capacity constraints … macOS arm64 runners». ریشه زیرساخت GitHub است، نه کد/concurrency
-  (DEC-050). سیاست: rerun همان جاب تا سبز — هرگز skip/ضعیف‌کردن. اگر نرخ آن پایدار ماند،
-  تغییر هماهنگ label ماتریس + context protection (PR #265) بازبینی می‌شود.
+  «capacity constraints … macOS arm64 runners»). طبق **DEC-052** لِگ macOS به pool اینتل
+  (`macos-15-intel`) منتقل و context الزامی protection به `Unit tests (macos-15-intel)`
+  هم‌گام شد. **بدهی:** پوشش اختصاصی Apple Silicon/arm64 تا پایدارشدن pool arm64 در CI
+  نیست؛ پس از آن یک لِگ `macos-latest` کنار اینتل اضافه و context آن به protection افزوده شود.
 - **فاصله‌های ایندکس #186 (DEC-051)**: به ۸ ایشوی بدون «منبع» و ۵ ایشوی کشف‌شده با
   صریح‌سازی بازه‌های جدول بخش `## منبع` افزوده شد؛ ۱۰ ردیف بازه‌ای/«…» به شمارهٔ صریح
   تبدیل شدند؛ بازبینی برنامه‌ای: ۱۷۰ ایشوی ارجاع‌شده منبع دارند و ردیف مبهم نمانده؛ #186
@@ -56,4 +57,5 @@
 - [`DEC-047`](./decisions/DEC-047-branch-protection-contract.md) — قرارداد branch protection
 - [`DEC-050`](./decisions/DEC-050-ci-concurrency-never-cancels.md) — هم‌روندی CI (هیچ رانی کنسل نمی‌شود)
 - [`DEC-051`](./decisions/DEC-051-issue-186-gap-fill-and-macos-queue-flake.md) — فاصله‌های #186 و فلِیک صف macOS
+- [`DEC-052`](./decisions/DEC-052-macos-intel-pool-runner.md) — انتقال لِگ macOS به pool اینتل و هم‌گام‌سازی context protection
 - [`PRODUCTION-READINESS.md`](./reports/PRODUCTION-READINESS.md) — منبع معیار پذیرش اپیک‌ها

@@ -88,7 +88,7 @@ describe('Wave 6 P2 Batch 4 — repo/CI/docs quality (#42,#43,#44,#78,#81,#82,#8
 
   it('#81: CI ماتریس سیستم‌عامل (windows/macos) دارد که تست‌ها را اجرا می‌کند', () => {
     expect(wf).toContain('unit-os-matrix:');
-    expect(wf).toContain('os: [windows-latest, macos-latest]');
+    expect(wf).toContain('os: [windows-latest, macos-15-intel]');
     expect(wf).toContain('runs-on: ${{ matrix.os }}');
     expect(wf).toContain('npx vitest run scripts/test/');
   });

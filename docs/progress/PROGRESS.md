@@ -915,3 +915,5 @@ lint plugin واقعی → #159 و لینک CONTRIBUTING → #107 (هر دو م�
   - #186: بخش «منبع» به ۸ ایشوی بدون منبع (#6 #13 #56 #77 #80 #103 #107 #118) و ۵ ایشوی کشف‌شده از صریح‌سازی بازه‌ها (#33 #38 #39 #40 #61) اضافه شد؛ ۱۰ ردیف بازه‌ای/«…» به شمارهٔ صریح تبدیل شد؛ بازبینی برنامه‌ای: ۱۷۰ ایشوی ارجاع‌شده، `missing منبع=[]`؛ ایشو با شاهد بسته شد.
   - بدهی وابستگی: بازبینی زندهٔ npm registry تأیید کرد `linkedom@0.18.15` آخرین نسخه است و `htmlparser2@^10.1.0` دارد؛ رفع واقعی منتظر بالادست (#266، سقف allowlist ۲۰۲۷-۰۱-۲۱).
   - سقف آزمون DEC ۵۰→۵۱؛ فهرست DEC بازتولید شد.
+
+- **DEC-052 (لِگ macOS روی pool اینتل، ۲۰۲۶-۱۲-۲۳)**: صف مک arm64 گیت‌هاب در PR #273 دو attempt پیاپی را بدون اجرای step کنسل کرد (capacity)؛ `unit-os-matrix` به `os: [windows-latest, macos-15-intel]` منتقل شد، context الزامی branch protection از `Unit tests (macos-latest)` به `Unit tests (macos-15-intel)` هم‌زمان عوض شد (۲۳ context، strict/enforce_admins دست‌نخورده)، نگهبان‌های `branch-protection.test.mjs` و `wave6-batch4.test.mjs` و DEC index (سقف آزمون ۵۱→۵۲) هم‌گام شدند. بدهی: پوشش arm64 تا پایدارشدن pool arm64.

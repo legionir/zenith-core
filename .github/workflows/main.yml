@@ -110,7 +110,11 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [windows-latest, macos-latest]
+        # DEC-052: pool مک arm64 (`macos-latest`) به‌خاطر کمبود ظرفیت گیت‌هاب جاب را
+        # پس از ~۱۵ دقیقه صف بدون اجرای step کنسل می‌کرد؛ لِگ macOS به pool اینتل
+        # (`macos-15-intel`) منتقل شد و نام context الزامی protection هم‌زمان
+        # `Unit tests (macos-15-intel)` شد.
+        os: [windows-latest, macos-15-intel]
     steps:
       - uses: actions/checkout@v6
       - uses: actions/setup-node@v6
