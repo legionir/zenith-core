@@ -1,5 +1,5 @@
 import { describe, it, expect } from 'vitest';
-import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs';
+import { mkdtempSync, mkdirSync, writeFileSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { runRelease, parseReleaseArgs } from '../release.mjs';
@@ -155,6 +155,91 @@ describe('scripts/release.mjs safe release pipeline (#73)', () => {
       });
       expect(resumeRes.ok).toBe(true);
       expect(resumeRes.published).toEqual(['@zenith/state', '@zenith/runtime']);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('ناشر dist-tag را از نسخهٔ lockstep مشتق می‌کند و پیش‌انتشار را زیر latest نمی‌فرستد (#80/DEC-048)', () => {
+    const root = createMockWorkspace();
+    const publishCalls = [];
+    const env = {
+      GITHUB_ACTIONS: 'true',
+      GITHUB_EVENT_NAME: 'push',
+      GITHUB_REF_TYPE: 'tag',
+      GITHUB_REF: 'refs/tags/v1.4.0',
+      ACTIONS_ID_TOKEN_REQUEST_URL: 'unit-fixture',
+      ACTIONS_ID_TOKEN_REQUEST_TOKEN: 'unit-fixture',
+    };
+    const exec = (cmd, args) => {
+      if (cmd === 'npm' && args[0] === '--version')
+        return { status: 0, stdout: '11.21.1', stderr: '' };
+      if (cmd === 'npm' && args[0] === 'publish') publishCalls.push(args.join(' '));
+      return { status: 0, stdout: '', stderr: '' };
+    };
+    try {
+      // stable (۱.۴.۰) ⇒ latest
+      const stable = runRelease({ rootDir: root, dryRun: false, env, exec });
+      expect(stable.ok).toBe(true);
+      expect(stable.distTag).toBe('latest');
+      expect(publishCalls.every((call) => call.includes('--tag latest'))).toBe(true);
+      expect(publishCalls).toHaveLength(3);
+
+      // پیش‌انتشار ⇒ dist-tag مشتق‌شده، هرگز latest
+      publishCalls.length = 0;
+      for (const dir of ['errors', 'state', 'runtime']) {
+        const file = join(root, 'packages', dir, 'package.json');
+        const pkg = JSON.parse(readFileSync(file, 'utf8'));
+        pkg.version = '1.4.0-rc.1';
+        writeFileSync(file, JSON.stringify(pkg));
+      }
+      const rcEnv = { ...env, GITHUB_REF: 'refs/tags/v1.4.0-rc.1' };
+      const rc = runRelease({ rootDir: root, dryRun: false, env: rcEnv, exec });
+      expect(rc.ok).toBe(true);
+      expect(rc.distTag).toBe('rc');
+      expect(publishCalls).toHaveLength(3);
+      expect(publishCalls.every((call) => call.includes('--tag rc'))).toBe(true);
+      expect(publishCalls.some((call) => call.includes('--tag latest'))).toBe(false);
+
+      // dist-tag دستی مغایر نسخه ⇒ توقف پیش از هر publish
+      publishCalls.length = 0;
+      const refused = runRelease({
+        rootDir: root,
+        dryRun: false,
+        env: rcEnv,
+        exec,
+        distTag: 'latest',
+      });
+      expect(refused.ok).toBe(false);
+      expect(refused.stage).toBe('release-policy');
+      expect(publishCalls).toEqual([]);
+    } finally {
+      rmSync(root, { recursive: true, force: true });
+    }
+  });
+
+  it('نسخهٔ نامعتبر پیش از publish متوقف می‌شود (release-lane)', () => {
+    const root = createMockWorkspace();
+    const publishCalls = [];
+    try {
+      for (const dir of ['errors', 'state', 'runtime']) {
+        const file = join(root, 'packages', dir, 'package.json');
+        const pkg = JSON.parse(readFileSync(file, 'utf8'));
+        pkg.version = 'not-semver';
+        writeFileSync(file, JSON.stringify(pkg));
+      }
+      const res = runRelease({
+        rootDir: root,
+        skipChecks: true,
+        dryRun: true,
+        exec: (cmd, args) => {
+          if (cmd === 'npm' && args[0] === 'publish') publishCalls.push(args.join(' '));
+          return { status: 0, stdout: '', stderr: '' };
+        },
+      });
+      expect(res.ok).toBe(false);
+      expect(res.stage).toBe('release-lane');
+      expect(publishCalls).toEqual([]);
     } finally {
       rmSync(root, { recursive: true, force: true });
     }

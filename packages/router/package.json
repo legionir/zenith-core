@@ -1,6 +1,6 @@
 {
   "name": "@zenith/router",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — SPA Router with History API (Phase 8). Declarative route definitions, lazy-loaded pages, URL parameter extraction.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -68,14 +68,14 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "dependencies": {
-    "@zenith/cache": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/a11y": "2.0.0",
-    "@zenith/head": "2.0.0"
+    "@zenith/cache": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/a11y": "2.0.0-rc.1",
+    "@zenith/head": "2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal",

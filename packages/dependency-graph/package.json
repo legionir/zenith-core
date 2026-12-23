@@ -1,6 +1,6 @@
 {
   "name": "@zenith/dependency-graph",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Dependency Graph extractor (Phase 12). Extracts signal dependencies from expressions for optimization and debugging.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,7 +54,7 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/expressions": "2.0.0"
+    "@zenith/expressions": "2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

@@ -130,6 +130,26 @@ export function relPosix(root, path) {
   return relative(root, path).split(sep).join('/');
 }
 
+/**
+ * یک فایل می‌تواند چند مرجع نسخه داشته باشد (`packages/zenith/src/index.ts` هم constant
+ * و هم doc دارد). اگر هر pass مستقلاً روی محتوای «قبل از plan» بنویسد، pass دوم
+ * اصلاح pass اول را بازنویسی می‌کند؛ پس هر تغییر روی خروجی انباشتهٔ همان فایل
+ * اعمال می‌شود.
+ */
+function applyToEntry(files, path, rel, label, transform) {
+  const existing = files.find((f) => f.path === path);
+  const before = existing ? existing.before : readFileSync(path, 'utf8');
+  const input = existing ? existing.after : before;
+  const out = transform(input);
+  if (out === input) return;
+  if (existing) {
+    existing.after = out;
+    existing.changes.push(label);
+    return;
+  }
+  files.push({ path, rel, before, after: out, changes: [label] });
+}
+
 function syncVersionConstant(source, name, target) {
   const re = new RegExp(
     `(export const ${name}\\s*=\\s*')(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)(')`,
@@ -194,33 +214,20 @@ export function planVersionSync({ root = ROOT, version } = {}) {
   for (const { file, name } of VERSION_CONSTANTS) {
     const path = join(root, file);
     if (!existsSync(path)) continue;
-    const before = readFileSync(path, 'utf8');
-    const { out, count } = syncVersionConstant(before, name, target);
-    if (count > 0)
-      files.push({
-        path,
-        rel: relPosix(root, path),
-        before,
-        after: out,
-        changes: [`${name}: <lockstep>`],
-      });
+    applyToEntry(files, path, relPosix(root, path), `${name}: <lockstep>`, (source) => {
+      const { out, count } = syncVersionConstant(source, name, target);
+      return count > 0 ? out : source;
+    });
   }
 
   for (const { file, label, re } of VERSION_LITERALS) {
     const path = join(root, file);
     if (!existsSync(path)) continue;
-    const before = readFileSync(path, 'utf8');
-    const out = before.replace(re, (m, head, value, tail) =>
-      value === target ? m : `${head}${target}${tail}`,
+    applyToEntry(files, path, relPosix(root, path), `${label}: <lockstep>`, (source) =>
+      source.replace(re, (m, head, value, tail) =>
+        value === target ? m : `${head}${target}${tail}`,
+      ),
     );
-    if (out !== before)
-      files.push({
-        path,
-        rel: relPosix(root, path),
-        before,
-        after: out,
-        changes: [`${label}: <lockstep>`],
-      });
   }
 
   return {

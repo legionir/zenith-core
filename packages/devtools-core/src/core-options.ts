@@ -6,7 +6,7 @@
 import { s, defineOptions } from '@zenith/schema';
 
 /** @public */
-export const DEVTOOLS_HOOK_VERSION = '2.0.0';
+export const DEVTOOLS_HOOK_VERSION = '2.0.0-rc.1';
 
 const DEFAULT_REDACT_KEYS = ['token', 'password', 'authorization', 'secret', 'cookie'] as const;
 

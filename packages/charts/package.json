@@ -1,6 +1,6 @@
 {
   "name": "@zenith/charts",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Reactive SVG charts (line/area/bar/pie/scatter) with a11y table fallback and zen-chart directive.",
   "type": "module",
   "main": "./dist/index.js",
@@ -54,11 +54,11 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/schema": "2.0.0",
-    "@zenith/shared": "2.0.0"
+    "@zenith/schema": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

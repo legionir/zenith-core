@@ -1,6 +1,6 @@
 {
   "name": "@zenith/resource",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Declarative CRUD Resource (Phase 3). TanStack Query but HTML-first: deduplication, stale cache, retry, optimistic updates.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -55,14 +55,14 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/cache": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/expressions": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/shared": "2.0.0"
+    "@zenith/cache": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/expressions": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

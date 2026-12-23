@@ -31,7 +31,7 @@ export const plugin: {
   processors: Record<string, Linter.Processor>;
   configs: Record<string, Linter.Config[]>;
 } = {
-  meta: { name: '@zenith/eslint-plugin', version: '2.0.0' },
+  meta: { name: '@zenith/eslint-plugin', version: '2.0.0-rc.1' },
   rules,
   processors: { html: htmlProcessor },
   configs: {} as Record<string, Linter.Config[]>,

@@ -693,3 +693,5 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           files: zenith-bundles-*.tar.gz
+          # DEC-048: تگ پیش‌انتشار (v2.0.0-rc.1) باید prerelease بماند و «Latest release» نشود.
+          prerelease: ${{ contains(github.ref_name, '-') }}

@@ -1,6 +1,6 @@
 {
   "name": "@zenith/stateful",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Stateful Components (v0.6.0). High-level components that auto-manage loading/error/empty/success/offline/retry states: zen-resource-view, zen-action-button, zen-auth-view.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -56,15 +56,15 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/actions": "2.0.0",
-    "@zenith/auth": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/resource": "2.0.0",
-    "@zenith/runtime": "2.0.0"
+    "@zenith/actions": "2.0.0-rc.1",
+    "@zenith/auth": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/resource": "2.0.0-rc.1",
+    "@zenith/runtime": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "browser"

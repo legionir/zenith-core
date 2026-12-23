@@ -1,6 +1,6 @@
 {
   "name": "@zenith/realtime",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Typed WebSocket/EventSource transport with bounded queues and deterministic reconnect.",
   "type": "module",
   "main": "./dist/index.js",
@@ -58,20 +58,20 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/shared": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/schema": "2.0.0",
-    "@zenith/expressions": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/schema": "2.0.0-rc.1",
+    "@zenith/expressions": "2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0",
-    "@zenith/scheduler": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1",
+    "@zenith/scheduler": "^2.0.0-rc.1"
   },
   "devDependencies": {
-    "@zenith/mock": "2.0.0"
+    "@zenith/mock": "2.0.0-rc.1"
   }
 }

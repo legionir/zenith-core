@@ -1,6 +1,6 @@
 {
   "name": "@zenith/devtools-core",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — L1 unified DevTools core (SPEC §2.7): SignalObserver integration, single string-ID signal registry, timeline, time-travel (snapshot/restore/replay), RuntimeGraph, panel registries (cache/store/app), and versioned __ZENITH_DEVTOOLS_HOOK__.",
   "type": "module",
   "main": "./dist/index.js",
@@ -58,12 +58,12 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/schema": "2.0.0",
-    "@zenith/shared": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/schema": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

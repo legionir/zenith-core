@@ -1,6 +1,6 @@
 {
   "name": "@zenith/expressions",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Safe expression evaluator (Phase 2). No eval(), sandboxed, cacheable, AST-based.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -63,8 +63,8 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/cache": "2.0.0",
-    "@zenith/errors": "2.0.0"
+    "@zenith/cache": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

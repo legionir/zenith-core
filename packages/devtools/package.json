@@ -1,6 +1,6 @@
 {
   "name": "@zenith/devtools",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — DevTools Hook (Phase 10). Browser extension bridge for inspecting State, Components, and State change timeline.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -57,13 +57,13 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/components": "2.0.0",
-    "@zenith/devtools-core": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/errors": "2.0.0"
+    "@zenith/components": "2.0.0-rc.1",
+    "@zenith/devtools-core": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "browser"

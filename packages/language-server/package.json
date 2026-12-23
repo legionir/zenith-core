@@ -1,6 +1,6 @@
 {
   "name": "@zenith/language-server",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Language Server Protocol core (diagnostics, completion, hover, rename over stdio or in-process).",
   "type": "module",
   "main": "./dist/index.js",
@@ -43,7 +43,7 @@
     "node": ">=18.19"
   },
   "dependencies": {
-    "@zenith/compiler": "2.0.0"
+    "@zenith/compiler": "2.0.0-rc.1"
   },
   "sideEffects": false,
   "publishConfig": {

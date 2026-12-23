@@ -1,6 +1,6 @@
 {
   "name": "@zenith/auth",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Authentication runtime (Phase 4). Login/logout/token management/session persistence/auto-refresh.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -63,14 +63,14 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/schema": "2.0.0",
-    "@zenith/shared": "2.0.0",
-    "@zenith/storage": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/schema": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1",
+    "@zenith/storage": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

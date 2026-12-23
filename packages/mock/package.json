@@ -1,6 +1,6 @@
 {
   "name": "@zenith/mock",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Owned REST and WebSocket mocking for fetch tests and Service Workers.",
   "type": "module",
   "main": "./dist/index.js",
@@ -49,10 +49,10 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/shared": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/schema": "2.0.0"
+    "@zenith/shared": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/schema": "2.0.0-rc.1"
   },
   "peerDependencies": {},
   "zenith": {
@@ -62,6 +62,6 @@
     }
   },
   "devDependencies": {
-    "@zenith/resource": "2.0.0"
+    "@zenith/resource": "2.0.0-rc.1"
   }
 }

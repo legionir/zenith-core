@@ -113,6 +113,11 @@ describe('eslint-plugin adoption contract (#159)', () => {
     expect(read('packages/templates/src/engine.ts')).toContain('__ZENITH_ESLINT_PLUGIN_VERSION__');
     expect(read('packages/templates/src/engine.ts')).toContain("'eslint.config.mjs'");
     const versions = read('packages/templates/src/versions.ts');
-    expect(versions).toMatch(/'@zenith\/eslint-plugin': '\d+\.\d+\.\d+'/);
+    // پیش‌انتشار (RC) هم معتبر است: `2.0.0-rc.1` باید مثل `2.0.0` از همین الگو بگذرد.
+    expect(versions).toMatch(/'@zenith\/eslint-plugin': '\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?'/);
+    // و نسخهٔ پین‌شده باید با authority همان جدول (CLI) یکی باشد (بدون regex دستی).
+    const cliVersions = read('packages/cli/src/templates/versions.ts');
+    const pin = versions.match(/'@zenith\/eslint-plugin': '([^']+)'/)?.[1];
+    expect(cliVersions).toContain(`'@zenith/eslint-plugin': '${pin}'`);
   });
 });
