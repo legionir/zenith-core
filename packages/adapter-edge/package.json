@@ -1,6 +1,6 @@
 {
   "name": "@zenith/adapter-edge",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Explicit-context Fetch SSR for Cloudflare Workers and Deno.",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,15 +42,15 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/ssr": "2.0.0",
-    "@zenith/runtime-core": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/shared": "2.0.0",
-    "@zenith/head": "2.0.0"
+    "@zenith/ssr": "2.0.0-rc.1",
+    "@zenith/runtime-core": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1",
+    "@zenith/head": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0",
+    "@zenith/state": "^2.0.0-rc.1",
     "linkedom": "^0.18.12"
   },
   "zenith": {

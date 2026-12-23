@@ -65,7 +65,11 @@ describe('create-zenith argv', () => {
     });
     expect(parseCreateArgs(['a', '--pm', 'bun'], '/cwd').pm).toBe('bun');
     expect(DEFAULTS.template).toBe('spa');
-    expect(getCreateVersion()).toMatch(/^\d+\.\d+\.\d+$/);
+    // نسخهٔ پیش‌انتشار (RC) هم معتبر است و باید دقیقاً همان نسخهٔ lockstep پکیج باشد (#72/#80).
+    const createPkg = JSON.parse(
+      readFileSync(new URL('../package.json', import.meta.url), 'utf8'),
+    ) as { version: string };
+    expect(getCreateVersion()).toBe(createPkg.version);
   });
 
   it('rejects usage errors with exit 1 (no partial run)', () => {

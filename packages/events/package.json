@@ -1,6 +1,6 @@
 {
   "name": "@zenith/events",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Event Delegation engine (Phase 4). A single delegated listener per event type on document, with modifier parsing (prevent, stop, enter, escape, ...).",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,18 +54,18 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/actions": "2.0.0",
-    "@zenith/error-boundary": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/expressions": "2.0.0",
-    "@zenith/logger": "2.0.0"
+    "@zenith/actions": "2.0.0-rc.1",
+    "@zenith/error-boundary": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/expressions": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1"
   },
   "devDependencies": {
     "jsdom": "^29.1.0"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0",
-    "@zenith/scheduler": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1",
+    "@zenith/scheduler": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "browser"

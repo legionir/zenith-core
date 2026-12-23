@@ -6,6 +6,7 @@ export function releasePolicy({
   env,
   version,
   npmVersion,
+  distTag = null,
   skipChecks = false,
   allowDirty = false,
   registry = null,
@@ -25,6 +26,15 @@ export function releasePolicy({
     env.GITHUB_REF !== `refs/tags/v${version}`
   )
     return 'The release tag must exactly match every package version.';
+  // DEC-048: کانال RC — dist-tag از نسخه مشتق می‌شود و هرگز «latest» به یک
+  // پیش‌انتشار (یا dist-tag پیش‌انتشار به نسخهٔ stable) داده نمی‌شود.
+  if (typeof distTag !== 'string' || !distTag.length)
+    return 'A dist-tag derived from the version is required for publication.';
+  const isPrerelease = String(version ?? '').includes('-');
+  if (isPrerelease && distTag === 'latest')
+    return 'A prerelease must never be published under the "latest" dist-tag.';
+  if (!isPrerelease && distTag !== 'latest')
+    return 'A stable version must be published under the "latest" dist-tag.';
   if (
     !Object.hasOwn(env, 'ACTIONS_ID_TOKEN_REQUEST_URL') ||
     !Object.hasOwn(env, 'ACTIONS_ID_TOKEN_REQUEST_TOKEN')

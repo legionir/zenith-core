@@ -1,6 +1,6 @@
 {
   "name": "@zenith/store",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Global state management (Phase 3). Pinia-like stores with reactive state, getters, and actions.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,14 +54,14 @@
     "provenance": true
   },
   "devDependencies": {
-    "@zenith/storage": "2.0.0"
+    "@zenith/storage": "2.0.0-rc.1"
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/shared": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1"
   },
   "zenith": {
     "target": "universal"

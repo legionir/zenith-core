@@ -1,6 +1,6 @@
 {
   "name": "@zenith/adapter-node",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Node HTTP server, secure static assets and graceful request-owned SSR.",
   "type": "module",
   "main": "./dist/index.js",
@@ -42,12 +42,12 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/ssr": "2.0.0",
-    "@zenith/errors": "2.0.0",
-    "@zenith/shared": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/runtime-core": "2.0.0",
-    "@zenith/schema": "2.0.0"
+    "@zenith/ssr": "2.0.0-rc.1",
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/runtime-core": "2.0.0-rc.1",
+    "@zenith/schema": "2.0.0-rc.1"
   },
   "peerDependencies": {
     "jsdom": "^24.0.0 || ^29.1.0"

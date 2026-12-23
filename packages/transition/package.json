@@ -1,6 +1,6 @@
 {
   "name": "@zenith/transition",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Transition/Animation system (Phase 11). Enter/leave animations for zen-if and zen-for with CSS class hooks.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,9 +54,9 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/logger": "2.0.0",
-    "@zenith/a11y": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/logger": "2.0.0-rc.1",
+    "@zenith/a11y": "2.0.0-rc.1"
   },
   "zenith": {
     "target": "browser"

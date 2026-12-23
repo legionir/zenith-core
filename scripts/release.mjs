@@ -11,12 +11,16 @@
  *     - `npm pack --dry-run` verification for every publishable package
  *  3) Safe `--dry-run` mode (default unless `--publish` is explicitly passed)
  *  4) Fail-fast on first publish error with exact `--from <pkg>` resume instructions
+ *
+ * #80/DEC-048: dist-tag از نسخه مشتق می‌شود (stable ⇒ `latest`، `2.0.0-rc.1` ⇒ `rc`)
+ * و هرگز دستی وارد نمی‌شود؛ پس کانال RC نمی‌تواند به‌اشتباه `latest` را بازنویسی کند.
  */
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { releasePolicy } from './lib/release-policy.mjs';
+import { deriveDistTag, LATEST_DIST_TAG } from './lib/release-lane.mjs';
 import { getPackageOrder } from './package-order.mjs';
 
 export function parseReleaseArgs(argv = process.argv.slice(2)) {
@@ -123,12 +127,25 @@ export function runRelease(options = {}) {
     };
   }
 
+  // #80/DEC-048: کانال انتشار از نسخه مشتق می‌شود — بدون استثنا برای RC/stable.
+  const lockstepVersion = options.version ?? [...coreVersions][0] ?? null;
+  const distTag = options.distTag ?? deriveDistTag(lockstepVersion);
+  if (!distTag)
+    return {
+      ok: false,
+      stage: 'release-lane',
+      published: [],
+      skipped,
+      error: `Cannot derive a dist-tag from version "${lockstepVersion}"; expected a semver like 2.0.0 or 2.0.0-rc.1.`,
+    };
+
   if (!dryRun) {
     const npmVersion = exec('npm', ['--version'], { cwd: rootDir });
     const policy = releasePolicy({
       env: options.env ?? process.env,
-      version: [...coreVersions][0],
+      version: lockstepVersion,
       npmVersion: npmVersion.status === 0 ? npmVersion.stdout : '',
+      distTag,
       skipChecks,
       allowDirty,
       registry,
@@ -219,12 +236,15 @@ export function runRelease(options = {}) {
   );
 
   for (const pkg of targetPackages) {
-    const publishArgs = ['publish', '--access', 'public'];
+    const publishArgs = ['publish', '--access', 'public', '--tag', distTag];
     if (dryRun) publishArgs.push('--dry-run');
     if (useProvenance && !dryRun) publishArgs.push('--provenance');
     if (registry) publishArgs.push('--registry', registry);
 
-    log(`${dryRun ? '[DRY-RUN] ' : ''}Publishing ${pkg.name}@${pkg.version}...`);
+    log(
+      `${dryRun ? '[DRY-RUN] ' : ''}Publishing ${pkg.name}@${pkg.version} (dist-tag: ${distTag}` +
+        `${distTag === LATEST_DIST_TAG ? '' : ' — prerelease lane'} )...`,
+    );
     const pubRes = exec('npm', publishArgs, { cwd: pkg.path });
     if (pubRes.status !== 0) {
       const resumeCmd = `node scripts/release.mjs ${dryRun ? '--dry-run ' : '--publish '}--from ${pkg.name}`;
@@ -244,6 +264,7 @@ export function runRelease(options = {}) {
   return {
     ok: true,
     dryRun,
+    distTag,
     published,
     skipped,
   };
@@ -261,6 +282,7 @@ if (isMain) {
     process.exit(1);
   }
   console.log(
-    `✅ Release ${result.dryRun ? '(dry-run) ' : ''}completed: ${result.published.length} packages processed in topological order.`,
+    `✅ Release ${result.dryRun ? '(dry-run) ' : ''}completed: ${result.published.length} packages processed in topological order` +
+      `${result.distTag ? ` (dist-tag: ${result.distTag})` : ''}.`,
   );
 }

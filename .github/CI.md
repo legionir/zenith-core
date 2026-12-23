@@ -82,6 +82,12 @@ node scripts/collect-artifacts.mjs artifacts
 Pushing a `v*` tag runs the `release` job after a successful build. It
 downloads the Node 22 bundles, packs them into
 `zenith-bundles-<tag>.tar.gz` and attaches that to the GitHub release.
+
+Prerelease tags (`v2.0.0-rc.1`) follow the same path but end in a **prerelease GitHub
+release** and a prerelease npm dist-tag: `scripts/lib/release-lane.mjs` derives the
+dist-tag from the version (`rc`), and `release-policy.mjs` refuses to publish a
+prerelease under `latest` (DEC-048). The publish job runs in the `release`
+environment, which requires owner approval, so a tag push alone never publishes.
 This job is the only one that needs `contents: write`; everything else is
 read-only.
 

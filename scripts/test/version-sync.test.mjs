@@ -57,6 +57,43 @@ function makeFixture() {
   return root;
 }
 
+describe('#80 — چند مرجع نسخه در یک فایل، در یک pass کامل و بدون بازنویسی متقابل', () => {
+  it('constant و doc هم‌فایل هر دو به نسخهٔ هدف می‌رسند و فایل فقط یک entry می‌گیرد', () => {
+    const root = mkdtempSync(join(tmpdir(), 'zenith-version-sync-multi-'));
+    tmp = root;
+    writeJson(join(root, 'package.json'), {
+      name: 'zenith-monorepo',
+      version: '1.4.0',
+      private: true,
+    });
+    writeJson(join(root, 'packages', 'state', 'package.json'), {
+      name: '@zenith/state',
+      version: '1.4.0',
+    });
+    // همان الگوی واقعی packages/zenith/src/index.ts: constant + doc هر دو مرجع نسخه‌اند و
+    // هر کدام regex جدا دارند؛ اگر pass دوم روی محتوای اولیه بنویسد، fix اول پاک می‌شود.
+    writeText(
+      join(root, 'packages', 'zenith', 'src', 'index.ts'),
+      "export const ZENITH_VERSION = '1.4.0';\n" + ' * match the lockstep version (`1.4.0`).\n',
+    );
+
+    const sync = planVersionSync({ root, version: '9.9.9' });
+
+    const entries = sync.files.filter((f) => f.rel === 'packages/zenith/src/index.ts');
+    expect(entries).toHaveLength(1);
+    expect(entries[0].changes.sort()).toEqual([
+      'ZENITH_VERSION: <lockstep>',
+      'assertCompatible lockstep doc: <lockstep>',
+    ]);
+    expect(entries[0].after).toContain("export const ZENITH_VERSION = '9.9.9';");
+    expect(entries[0].after).toContain('(`9.9.9`)');
+    expect(entries[0].after).not.toContain('1.4.0');
+    // هر مسیر فقط یک‌بار در plan می‌آید (وگرنه pass دوم، fix pass اول را بازنویسی می‌کند).
+    const rels = sync.files.map((f) => f.rel);
+    expect(new Set(rels).size).toBe(rels.length);
+  });
+});
+
 describe('planVersionSync (DEC-044)', () => {
   it('synchronizes every version authority to the requested version', () => {
     const root = makeFixture();

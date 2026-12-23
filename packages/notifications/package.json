@@ -1,6 +1,6 @@
 {
   "name": "@zenith/notifications",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Toast notifications, alerts, and confirm dialogs.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -59,14 +59,14 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "browser"
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/shared": "2.0.0",
-    "@zenith/a11y": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/shared": "2.0.0-rc.1",
+    "@zenith/a11y": "2.0.0-rc.1"
   }
 }

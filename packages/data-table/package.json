@@ -1,6 +1,6 @@
 {
   "name": "@zenith/data-table",
-  "version": "2.0.0",
+  "version": "2.0.0-rc.1",
   "description": "Zenith framework — Advanced reactive data table with sorting, filtering, pagination, selection, and inline editing.",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,13 +54,13 @@
     "provenance": true
   },
   "peerDependencies": {
-    "@zenith/state": "^2.0.0"
+    "@zenith/state": "^2.0.0-rc.1"
   },
   "zenith": {
     "target": "browser"
   },
   "dependencies": {
-    "@zenith/errors": "2.0.0",
-    "@zenith/schema": "2.0.0"
+    "@zenith/errors": "2.0.0-rc.1",
+    "@zenith/schema": "2.0.0-rc.1"
   }
 }

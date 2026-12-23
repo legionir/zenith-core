@@ -13,6 +13,7 @@ const fixture = () => ({
   },
   version: '1.5.0',
   npmVersion: '11.21.1',
+  distTag: 'latest',
 });
 
 describe('fail-closed release policy (#66; unit fixtures are not live owner evidence)', () => {
@@ -20,6 +21,7 @@ describe('fail-closed release policy (#66; unit fixtures are not live owner evid
     expect(releasePolicy(fixture())).toBeNull();
     const prerelease = fixture();
     prerelease.version = '1.5.0-beta.1';
+    prerelease.distTag = 'beta';
     prerelease.env.GITHUB_REF = 'refs/tags/v1.5.0-beta.1';
     expect(releasePolicy(prerelease)).toBeNull();
   });
@@ -35,6 +37,17 @@ describe('fail-closed release policy (#66; unit fixtures are not live owner evid
       Object.assign(value.env, update);
       expect(releasePolicy(value)).not.toBeNull();
     }
+  });
+  it('rejects a hand-picked dist-tag that contradicts the version (#80/DEC-048)', () => {
+    const beta = fixture();
+    beta.version = '1.5.0-beta.1';
+    beta.env.GITHUB_REF = 'refs/tags/v1.5.0-beta.1';
+    beta.distTag = 'latest';
+    expect(releasePolicy(beta)).toContain('prerelease');
+    const stable = fixture();
+    stable.distTag = 'beta';
+    expect(releasePolicy(stable)).toContain('stable');
+    expect(releasePolicy({ ...fixture(), distTag: null })).toContain('dist-tag');
   });
   it('cannot bypass gates, dirty-state checks or the canonical registry for real publication', () => {
     for (const update of [
