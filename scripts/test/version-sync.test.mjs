@@ -73,7 +73,7 @@ describe('planVersionSync (DEC-044)', () => {
       'packages/zenith/src/index.ts',
     ]);
 
-    const ui = sync.files.find((f) => f.path.endsWith('ui/package.json'));
+    const ui = sync.files.find((f) => f.rel.endsWith('ui/package.json'));
     const uiJson = JSON.parse(ui.after);
     expect(uiJson.version).toBe('2.0.0');
     expect(uiJson.dependencies).toEqual({
@@ -83,11 +83,11 @@ describe('planVersionSync (DEC-044)', () => {
     expect(uiJson.peerDependencies).toEqual({ '@zenith/state': '^2.0.0' });
     expect(uiJson.devDependencies).toEqual({ typescript: '^5.6.0' });
 
-    const table = sync.files.find((f) => f.path.endsWith('versions.ts'));
+    const table = sync.files.find((f) => f.rel.endsWith('versions.ts'));
     expect(table.after).toContain("zenith: '2.0.0'");
     expect(table.after).toContain("'@zenith/ui': '2.0.0'");
 
-    const constant = sync.files.find((f) => f.path.endsWith('zenith/src/index.ts'));
+    const constant = sync.files.find((f) => f.rel.endsWith('zenith/src/index.ts'));
     expect(constant.after).toBe("export const ZENITH_VERSION = '2.0.0';\n");
   });
 
@@ -134,15 +134,15 @@ it('accepts a prerelease (RC) target and carries it through every authority', ()
   const sync = planVersionSync({ root, version: '2.0.0-rc.1' });
   expect(sync.target).toBe('2.0.0-rc.1');
 
-  const ui = sync.files.find((f) => f.path.endsWith('ui/package.json'));
+  const ui = sync.files.find((f) => f.rel.endsWith('ui/package.json'));
   const uiJson = JSON.parse(ui.after);
   expect(uiJson.version).toBe('2.0.0-rc.1');
   expect(uiJson.peerDependencies).toEqual({ '@zenith/state': '^2.0.0-rc.1' });
 
-  const constant = sync.files.find((f) => f.path.endsWith('zenith/src/index.ts'));
+  const constant = sync.files.find((f) => f.rel.endsWith('zenith/src/index.ts'));
   expect(constant.after).toBe("export const ZENITH_VERSION = '2.0.0-rc.1';\n");
 
-  const table = sync.files.find((f) => f.path.endsWith('versions.ts'));
+  const table = sync.files.find((f) => f.rel.endsWith('versions.ts'));
   expect(table.after).toContain("zenith: '2.0.0-rc.1'");
 
   // پس از اعمال، هیچ drift دیگری نمی‌ماند (RC هم idempotent است).
@@ -162,11 +162,11 @@ it('rewrites version literals that are authorities without being `const` exports
   );
   const sync = planVersionSync({ root, version: '2.0.0' });
 
-  const cli = sync.files.find((f) => f.path.endsWith('program.ts'));
+  const cli = sync.files.find((f) => f.rel.endsWith('program.ts'));
   expect(cli.rel).toBe('packages/create-zenith/src/program.ts');
   expect(cli.after).toContain("return '2.0.0';");
 
-  const plugin = sync.files.find((f) => f.path.endsWith('eslint-plugin/src/index.ts'));
+  const plugin = sync.files.find((f) => f.rel.endsWith('eslint-plugin/src/index.ts'));
   expect(plugin.after).toContain("version: '2.0.0'");
 });
 
@@ -176,7 +176,7 @@ describe('planVersionSync (real repo — lockstep gate)', () => {
     const sync = planVersionSync({ root: ROOT, version: rootVersion });
     if (sync.files.length > 0) {
       throw new Error(
-        'version drift between package.json and:\n  ' + sync.files.map((f) => f.path).join('\n  '),
+        'version drift between package.json and:\n  ' + sync.files.map((f) => f.rel).join('\n  '),
       );
     }
     expect(sync.files).toEqual([]);
