@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #86: ≤5% reference runner + expose-gc doc fix (code-first, unrun).

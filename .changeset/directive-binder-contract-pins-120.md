@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #120: uniform directive binder — duck-typed host contracts pinned (code-first, unrun).

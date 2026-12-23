@@ -1,4 +1,5 @@
 ---
+'@zenith/adapter-node': minor
 ---
 
 #156 remainder: slow-client socket budget on the Node server (code-first, unrun).

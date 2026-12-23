@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #97: store package code part — privacy policy ships in the ZIP (code-first, unrun).

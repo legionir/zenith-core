@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #103: TypeDoc reference + API inventory gates (code-first, unrun).

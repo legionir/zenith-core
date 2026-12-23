@@ -1,4 +1,5 @@
 ---
+'zenith': patch
 ---
 
 #67: extension strict CSP — zero unsafe-inline (code-first, unrun).

@@ -1,3 +1,4 @@
+---
 '@zenith/compiler': patch
 '@zenith/adapter-node': patch
 '@zenith/ssr': patch

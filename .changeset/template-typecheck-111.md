@@ -1,4 +1,5 @@
 ---
+'@zenith/compiler': minor
 ---
 
 #111: type-safe template opt-in — shared stateTypes engine (code-first, unrun).

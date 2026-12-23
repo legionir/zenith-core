@@ -1,4 +1,5 @@
 ---
+'@zenith/runtime': minor
 ---
 
 #88: lazy heavy directives (code-first, unrun).

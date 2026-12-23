@@ -1,4 +1,7 @@
 ---
+'@zenith/form': minor
+'@zenith/cache': minor
+'@zenith/runtime': minor
 ---
 
 #118: app-scoped registries — form + cache 5-method contract and reset hooks (code-first, unrun).

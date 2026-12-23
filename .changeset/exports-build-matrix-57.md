@@ -1,4 +1,5 @@
 ---
+'@zenith/cli': minor
 ---
 
 #57: exports/build matrix — five recon gaps closed (code-first, unrun).
