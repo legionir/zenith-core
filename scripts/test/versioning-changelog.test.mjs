@@ -76,12 +76,12 @@ describe('Lockstep versioning strategy & automated CHANGELOG generator (#72)', (
   });
 
   it('rejects changesets missing a fence or a summary with an explicit error', () => {
-    expect(() => parseChangesetFile(`"@zenith/router": patch\n---\n\nبدون فنس باز.\n`, 'no-fence.md')).toThrow(
-      /must start with a "---" fence/,
-    );
-    expect(() => parseChangesetFile(`---\n"@zenith/router": patch\n\nبدون فنس بسته.\n`, 'no-close.md')).toThrow(
-      /missing closing "---" fence/,
-    );
+    expect(() =>
+      parseChangesetFile(`"@zenith/router": patch\n---\n\nبدون فنس باز.\n`, 'no-fence.md'),
+    ).toThrow(/must start with a "---" fence/);
+    expect(() =>
+      parseChangesetFile(`---\n"@zenith/router": patch\n\nبدون فنس بسته.\n`, 'no-close.md'),
+    ).toThrow(/missing closing "---" fence/);
     expect(() => parseChangesetFile(`---\n---\n\n`, 'empty-summary.md')).toThrow(/empty summary/);
   });
 

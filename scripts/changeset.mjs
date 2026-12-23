@@ -27,7 +27,10 @@ export function parseChangesetFile(content, filename = 'changeset.md') {
     throw new Error(`Invalid changeset frontmatter in ${filename}: missing closing "---" fence`);
   }
   const frontmatter = lines.slice(1, fenceEnd).join('\n').trim();
-  const summary = lines.slice(fenceEnd + 1).join('\n').trim();
+  const summary = lines
+    .slice(fenceEnd + 1)
+    .join('\n')
+    .trim();
   if (!summary) {
     throw new Error(`Invalid changeset in ${filename}: empty summary`);
   }
