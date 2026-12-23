@@ -906,3 +906,5 @@ lint plugin واقعی → #159 و لینک CONTRIBUTING → #107 (هر دو م�
     (هر دو TEMP با `continue-on-error` در جاب «Declaration API contracts») و ۲۷ فایل
     `src` بالای ۴۰۰ خط در پکیج‌های جدید؛ هیچ تستی skip/ضعیف نشد.
   - **DEC-049** + بازتولید فهرست DEC (سقف آزمون ۴۸→۴۹).
+
+- **DEC-050 (اصلاح concurrency, #80/#272)**: در `.github/workflows/main.yml` مقدار `cancel-in-progress` از شرط اشتباه `github.ref != 'refs/heads/v104'` به `false` تغییر کرد تا هیچ رانی کنسل نشود و context الزامی `cancelled` نسازد؛ کامنت فایل و `.github/CI.md` و تست نگهبان در `scripts/test/rfc-decisions.test.mjs` هم‌گام شد. سند: `docs/decisions/DEC-050-ci-concurrency-never-cancels.md`.

@@ -16,8 +16,10 @@ Library `engines >=18.19` is not a promise of Vitest 4/lint-staged 16 support on
 | Pull request                | Same checks as a branch push                       |
 | Manual                      | "Run workflow" button on the Actions tab           |
 
-Runs for the same branch supersede each other (cancel-in-progress), except on
-`v104` where every commit keeps its own artifacts.
+Runs for the same ref are serialized and never cancelled (DEC-050): a cancelled
+run leaves its required checks in `cancelled`, which branch protection treats as
+a failure. A newer push waits for the previous run to finish instead of
+superseding it.
 
 ### The jobs
 

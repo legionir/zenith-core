@@ -70,3 +70,4 @@ tools/*/out/
 tools/*/dist/
 *.vsix
 **/.claude-flow/**
+.perch/*
