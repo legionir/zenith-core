@@ -908,3 +908,12 @@ lint plugin واقعی → #159 و لینک CONTRIBUTING → #107 (هر دو م�
   - **DEC-049** + بازتولید فهرست DEC (سقف آزمون ۴۸→۴۹).
 
 - **DEC-050 (اصلاح concurrency, #80/#272)**: در `.github/workflows/main.yml` مقدار `cancel-in-progress` از شرط اشتباه `github.ref != 'refs/heads/v104'` به `false` تغییر کرد تا هیچ رانی کنسل نشود و context الزامی `cancelled` نسازد؛ کامنت فایل و `.github/CI.md` و تست نگهبان در `scripts/test/rfc-decisions.test.mjs` هم‌گام شد. سند: `docs/decisions/DEC-050-ci-concurrency-never-cancels.md`.
+
+- **DEC-051 (فاصله‌های #186 + فلِیک صف macOS، ۲۰۲۶-۱۲-۲۳)**:
+  - PR #272 روی `main` مرج شد (`78791fd`) پس از سبز شدن هر ۲۳ چک الزامی روی ران PR (run 51335315397)؛ ران `push` همان branch و ران `main` فقط روی جاب `Unit tests (macos-latest)` به‌خاطر صف زیرساخت مک arm64 کنسل شدند (annotation: «not acquired by Runner of type hosted…»؛ DEC-051) و با rerun سبز شدند.
+  - بستن شاهددار #13، #39، #40، #67 و اپیک‌های #176، #177، #178، #182، #183، #184، #185، #186 با کامنت شاهد؛ `status:done`؛ #179/#180/#181 و #266 با برچسب `blocked` + معیار بستن.
+  - #186: بخش «منبع» به ۸ ایشوی بدون منبع (#6 #13 #56 #77 #80 #103 #107 #118) و ۵ ایشوی کشف‌شده از صریح‌سازی بازه‌ها (#33 #38 #39 #40 #61) اضافه شد؛ ۱۰ ردیف بازه‌ای/«…» به شمارهٔ صریح تبدیل شد؛ بازبینی برنامه‌ای: ۱۷۰ ایشوی ارجاع‌شده، `missing منبع=[]`؛ ایشو با شاهد بسته شد.
+  - بدهی وابستگی: بازبینی زندهٔ npm registry تأیید کرد `linkedom@0.18.15` آخرین نسخه است و `htmlparser2@^10.1.0` دارد؛ رفع واقعی منتظر بالادست (#266، سقف allowlist ۲۰۲۷-۰۱-۲۱).
+  - سقف آزمون DEC ۵۰→۵۱؛ فهرست DEC بازتولید شد.
+
+- **DEC-052 (لِگ macOS روی pool اینتل، ۲۰۲۶-۱۲-۲۳)**: صف مک arm64 گیت‌هاب در PR #273 دو attempt پیاپی را بدون اجرای step کنسل کرد (capacity)؛ `unit-os-matrix` به `os: [windows-latest, macos-15-intel]` منتقل شد، context الزامی branch protection از `Unit tests (macos-latest)` به `Unit tests (macos-15-intel)` هم‌زمان عوض شد (۲۳ context، strict/enforce_admins دست‌نخورده)، نگهبان‌های `branch-protection.test.mjs` و `wave6-batch4.test.mjs` و DEC index (سقف آزمون ۵۱→۵۲) هم‌گام شدند. بدهی: پوشش arm64 تا پایدارشدن pool arm64.

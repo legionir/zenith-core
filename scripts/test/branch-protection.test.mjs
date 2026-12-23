@@ -29,7 +29,7 @@ describe('branch protection automation (#80)', () => {
     'Type-check',
     'Unit tests + coverage',
     'Unit tests (windows-latest)',
-    'Unit tests (macos-latest)',
+    'Unit tests (macos-15-intel)',
     'Vite 6 integration',
     'Vite 7 integration',
     'Performance benchmark (#84)',
@@ -60,7 +60,7 @@ describe('branch protection automation (#80)', () => {
 
   it('expands matrix jobs into the check names GitHub actually reports', () => {
     expect(contexts).toContain('Unit tests (windows-latest)');
-    expect(contexts).toContain('Unit tests (macos-latest)');
+    expect(contexts).toContain('Unit tests (macos-15-intel)');
     expect(contexts).toContain('Vite 6 integration');
     expect(contexts).toContain('Vite 7 integration');
     expect(contexts).toContain('Build (Node 18.19)');
