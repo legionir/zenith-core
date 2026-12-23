@@ -12,9 +12,10 @@
  *   node scripts/version-sync.mjs                    # drift check vs the root version, exit 1 on drift
  *   node scripts/version-sync.mjs --write            # apply the changeset-computed next version
  *   node scripts/version-sync.mjs --write --version 2.0.0
+ *   node scripts/version-sync.mjs --write --version=2.0.0-rc.1   # پیش‌انتشار (RC)
  */
 import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs';
-import { dirname, join, relative, resolve } from 'node:path';
+import { dirname, join, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { computeLockstepReleasePlan } from './changeset.mjs';
 
@@ -34,8 +35,32 @@ export const VERSION_CONSTANTS = [
   { file: 'packages/unplugin-zenith/src/vite.ts', name: 'PLUGIN_VERSION' },
 ];
 
-const SEMVER = /^\d+\.\d+\.\d+$/;
-const SEMVER_RANGE = /^(\^|~)?(\d+\.\d+\.\d+)$/;
+/**
+ * نسخه‌هایی که «ثابت» نیستند اما ماهیت نسخهٔ lockstep دارند (fallback و متادیتای ابزار):
+ * با الگوی regex هدف‌دار بازنویسی می‌شوند و driftشان همانند constantها گیت می‌شود.
+ */
+export const VERSION_LITERALS = [
+  {
+    file: 'packages/create-zenith/src/program.ts',
+    label: 'CLI version fallback',
+    re: /(return\s+')(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(')/,
+  },
+  {
+    file: 'packages/zenith/src/index.ts',
+    label: 'assertCompatible lockstep doc',
+    re: /(match the lockstep version \(`)(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(`\))/,
+  },
+  {
+    file: 'packages/eslint-plugin/src/index.ts',
+    label: 'eslint-plugin meta version',
+    re: /(name:\s*'@zenith\/eslint-plugin',\s*version:\s*')(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)(')/,
+  },
+];
+
+// نسخهٔ پیش‌انتشار (RC) هم معتبر است: 2.0.0-rc.1 / 2.0.0-beta.2 …
+const SEMVER_CORE = '\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?';
+const SEMVER = new RegExp(`^${SEMVER_CORE}$`);
+const SEMVER_RANGE = new RegExp(`^(\\^|~)?(${SEMVER_CORE})$`);
 const DEP_FIELDS = ['dependencies', 'devDependencies', 'peerDependencies', 'optionalDependencies'];
 
 function readJson(path) {
@@ -100,8 +125,15 @@ function syncVersionTable(source, target, keys) {
   return { out, count };
 }
 
+/** مسیر نسبی با جداکنندهٔ POSIX — خروجی plan روی هر OS یکسان است. */
+export function relPosix(root, path) {
+  return relative(root, path).split(sep).join('/');
+}
+
 function syncVersionConstant(source, name, target) {
-  const re = new RegExp(`(export const ${name}\\s*=\\s*')(\\d+\\.\\d+\\.\\d+)(')`);
+  const re = new RegExp(
+    `(export const ${name}\\s*=\\s*')(\\d+\\.\\d+\\.\\d+(?:-[0-9A-Za-z.-]+)?)(')`,
+  );
   const m = source.match(re);
   if (!m || m[2] === target) return { out: source, count: 0 };
   return { out: source.replace(re, `$1${target}$3`), count: 1 };
@@ -123,6 +155,7 @@ export function planVersionSync({ root = ROOT, version } = {}) {
   if (rootPkg.version !== target) {
     files.push({
       path: rootPath,
+      rel: relPosix(root, rootPath),
       before: readFileSync(rootPath, 'utf8'),
       after: `${JSON.stringify({ ...rootPkg, version: target }, null, 2)}\n`,
       changes: [`version:${rootPkg.version}->${target}`],
@@ -136,6 +169,7 @@ export function planVersionSync({ root = ROOT, version } = {}) {
     if (versionChanged) hits.unshift(`version:${pkg.version}->${target}`);
     files.push({
       path,
+      rel: relPosix(root, path),
       before: readFileSync(path, 'utf8'),
       after: `${JSON.stringify({ ...pkg, version: target }, null, 2)}\n`,
       changes: hits.map((h) => `${dir}: ${h}`),
@@ -147,7 +181,14 @@ export function planVersionSync({ root = ROOT, version } = {}) {
     if (!existsSync(path)) continue;
     const before = readFileSync(path, 'utf8');
     const { out, count } = syncVersionTable(before, target, names);
-    if (count > 0) files.push({ path, before, after: out, changes: [`table entries: ${count}`] });
+    if (count > 0)
+      files.push({
+        path,
+        rel: relPosix(root, path),
+        before,
+        after: out,
+        changes: [`table entries: ${count}`],
+      });
   }
 
   for (const { file, name } of VERSION_CONSTANTS) {
@@ -155,7 +196,31 @@ export function planVersionSync({ root = ROOT, version } = {}) {
     if (!existsSync(path)) continue;
     const before = readFileSync(path, 'utf8');
     const { out, count } = syncVersionConstant(before, name, target);
-    if (count > 0) files.push({ path, before, after: out, changes: [`${name}: <lockstep>`] });
+    if (count > 0)
+      files.push({
+        path,
+        rel: relPosix(root, path),
+        before,
+        after: out,
+        changes: [`${name}: <lockstep>`],
+      });
+  }
+
+  for (const { file, label, re } of VERSION_LITERALS) {
+    const path = join(root, file);
+    if (!existsSync(path)) continue;
+    const before = readFileSync(path, 'utf8');
+    const out = before.replace(re, (m, head, value, tail) =>
+      value === target ? m : `${head}${target}${tail}`,
+    );
+    if (out !== before)
+      files.push({
+        path,
+        rel: relPosix(root, path),
+        before,
+        after: out,
+        changes: [`${label}: <lockstep>`],
+      });
   }
 
   return {
@@ -176,7 +241,10 @@ function readRootVersion(root) {
 function main() {
   const args = process.argv.slice(2);
   const write = args.includes('--write');
-  const versionArg = args.find((a) => a.startsWith('--version='))?.slice('--version='.length);
+  // هم `--version=X` و هم `--version X` پذیرفته می‌شود (help همین را می‌گوید).
+  const versionArg =
+    args.find((a) => a.startsWith('--version='))?.slice('--version='.length) ??
+    (args.includes('--version') ? args[args.indexOf('--version') + 1] : undefined);
   // بدون `--write` فقط هم‌گامیِ همهٔ مراجع نسخه با نسخهٔ ریشه بررسی می‌شود (drift، قابل‌استفاده در CI).
   const sync = planVersionSync({
     version: versionArg ?? (write ? undefined : readRootVersion(ROOT)),
@@ -193,7 +261,8 @@ function main() {
     `${write ? '✍️' : '⚠️'} version-sync: ${sync.current} -> ${sync.target} (${sync.bumpType ?? 'no bump'}), ${sync.files.length} file(s)`,
   );
   for (const f of sync.files) {
-    for (const c of f.changes) console.log(`  • ${relative(sync.root, f.path)} — ${c}`);
+    const rel = f.rel ?? relPosix(sync.root, f.path);
+    for (const c of f.changes) console.log(`  • ${rel} — ${c}`);
   }
   if (!write) {
     console.error(

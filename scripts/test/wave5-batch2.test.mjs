@@ -8,6 +8,8 @@ import { fileURLToPath } from 'node:url';
 
 const root = join(dirname(fileURLToPath(import.meta.url)), '..', '..');
 const pkg = (name) => join(root, 'packages', name);
+// DEC-044: پکیج‌های wave5 هم‌گام با نسخهٔ ریشه‌اند (literal قدیمی ممنوع).
+const ROOT_VERSION = JSON.parse(readFileSync(join(root, 'package.json'), 'utf8')).version;
 
 describe('Wave 5 Batch 2: پنج پکیج L2 جدید (#161,#162,#168,#169,#170)', () => {
   const pkgs = ['theme', 'auth-oauth', 'feature-flags', 'charts', 'icons'];
@@ -21,7 +23,7 @@ describe('Wave 5 Batch 2: پنج پکیج L2 جدید (#161,#162,#168,#169,#170)
       expect(existsSync(join(pkg(name), 'LICENSE')), `${name}-LICENSE`).toBe(true);
       const manifest = JSON.parse(readFileSync(join(pkg(name), 'package.json'), 'utf8'));
       expect(manifest.name).toBe(`@zenith/${name}`);
-      expect(manifest.version).toBe('1.4.0');
+      expect(manifest.version).toBe(ROOT_VERSION);
       expect(manifest.type).toBe('module');
     }
   });

@@ -10,7 +10,7 @@ import { Plugin as Plugin_2 } from 'vite';
 export type CompileOptions = VitePluginCompileOptions;
 
 // @public
-export const PLUGIN_VERSION = "1.5.0";
+export const PLUGIN_VERSION = "2.0.0";
 
 // @public (undocumented)
 export interface VitePluginCompileOptions {

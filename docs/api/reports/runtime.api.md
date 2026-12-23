@@ -290,6 +290,9 @@ export { getDevtoolsVersion }
 // @public
 export function getLoadedProcessor(name: string): Record<string, unknown> | undefined;
 
+// @public
+export function getPlugin(name: string): ZenithPlugin | undefined;
+
 export { gtagProvider }
 
 export { hasAction }
@@ -313,6 +316,9 @@ export { hasPendingEffects }
 
 // @public (undocumented)
 export const hasPermission: (permission: string) => boolean;
+
+// @public
+export function hasPlugin(name: string): boolean;
 
 // @public (undocumented)
 export const hasRole: (role: string) => boolean;
@@ -407,6 +413,9 @@ export function listCustomDirectives(): string[];
 
 // @public
 export function listLazyDirectives(): string[];
+
+// @public
+export function listPlugins(): string[];
 
 export { loadComponents }
 

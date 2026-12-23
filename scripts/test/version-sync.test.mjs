@@ -64,12 +64,13 @@ describe('planVersionSync (DEC-044)', () => {
 
     expect(sync.current).toBe('1.4.0');
     expect(sync.target).toBe('2.0.0');
-    expect(sync.files.map((f) => f.path.replace(root, ''))).toEqual([
-      '/package.json',
-      '/packages/state/package.json',
-      '/packages/ui/package.json',
-      '/packages/cli/src/templates/versions.ts',
-      '/packages/zenith/src/index.ts',
+    // `rel` همیشه POSIX است تا گیت روی windows-latest/macos-latest یکسان بماند (#81).
+    expect(sync.files.map((f) => f.rel)).toEqual([
+      'package.json',
+      'packages/state/package.json',
+      'packages/ui/package.json',
+      'packages/cli/src/templates/versions.ts',
+      'packages/zenith/src/index.ts',
     ]);
 
     const ui = sync.files.find((f) => f.path.endsWith('ui/package.json'));
@@ -126,6 +127,47 @@ describe('planVersionSync (DEC-044)', () => {
     expect(names.has('zenith')).toBe(true);
     expect(names.has('typescript')).toBe(false);
   });
+});
+
+it('accepts a prerelease (RC) target and carries it through every authority', () => {
+  const root = makeFixture();
+  const sync = planVersionSync({ root, version: '2.0.0-rc.1' });
+  expect(sync.target).toBe('2.0.0-rc.1');
+
+  const ui = sync.files.find((f) => f.path.endsWith('ui/package.json'));
+  const uiJson = JSON.parse(ui.after);
+  expect(uiJson.version).toBe('2.0.0-rc.1');
+  expect(uiJson.peerDependencies).toEqual({ '@zenith/state': '^2.0.0-rc.1' });
+
+  const constant = sync.files.find((f) => f.path.endsWith('zenith/src/index.ts'));
+  expect(constant.after).toBe("export const ZENITH_VERSION = '2.0.0-rc.1';\n");
+
+  const table = sync.files.find((f) => f.path.endsWith('versions.ts'));
+  expect(table.after).toContain("zenith: '2.0.0-rc.1'");
+
+  // پس از اعمال، هیچ drift دیگری نمی‌ماند (RC هم idempotent است).
+  for (const file of sync.files) writeFileSync(file.path, file.after);
+  expect(planVersionSync({ root }).files).toEqual([]);
+});
+
+it('rewrites version literals that are authorities without being `const` exports', () => {
+  const root = makeFixture();
+  writeText(
+    join(root, 'packages', 'create-zenith', 'src', 'program.ts'),
+    "export function cliVersion(): string {\n  return '1.4.0';\n}\n",
+  );
+  writeText(
+    join(root, 'packages', 'eslint-plugin', 'src', 'index.ts'),
+    "export const rule = { meta: { name: '@zenith/eslint-plugin', version: '1.4.0' } };\n",
+  );
+  const sync = planVersionSync({ root, version: '2.0.0' });
+
+  const cli = sync.files.find((f) => f.path.endsWith('program.ts'));
+  expect(cli.rel).toBe('packages/create-zenith/src/program.ts');
+  expect(cli.after).toContain("return '2.0.0';");
+
+  const plugin = sync.files.find((f) => f.path.endsWith('eslint-plugin/src/index.ts'));
+  expect(plugin.after).toContain("version: '2.0.0'");
 });
 
 describe('planVersionSync (real repo — lockstep gate)', () => {

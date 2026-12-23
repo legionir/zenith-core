@@ -5,6 +5,8 @@ import { describe, it, expect } from 'vitest';
 
 const PKG = join('packages', 'logger');
 const pkg = JSON.parse(readFileSync(join(PKG, 'package.json'), 'utf8'));
+// DEC-044: نسخهٔ مانیفست همان نسخهٔ lockstep است — هرگز literal قدیمی نگذار.
+const LOCKSTEP: string = JSON.parse(readFileSync(join('package.json'), 'utf8')).version;
 
 function srcFiles(dir = join(PKG, 'src')) {
   const out: string[] = [];
@@ -37,13 +39,13 @@ describe('@zenith/logger L0 layering contract (#143)', () => {
     expect(offenders).toEqual([]);
   });
 
-  it('is ESM-only per DEC-027 (no require condition, new package born 1.5.0)', () => {
+  it('is ESM-only per DEC-027 (no require condition; manifest at the lockstep version)', () => {
     expect(pkg.type).toBe('module');
     const entry = pkg.exports['.'];
     expect(entry.import).toBe('./dist/index.js');
     expect(entry.require).toBeUndefined();
     expect(pkg.exports['./package.json']).toBe('./package.json');
-    expect(pkg.version).toBe('1.5.0');
+    expect(pkg.version).toBe(LOCKSTEP);
     expect(pkg.engines.node).toBe('>=18.19');
     expect(pkg.main.endsWith('.cjs')).toBe(false);
     expect(JSON.stringify(pkg.exports)).not.toContain('.cjs');

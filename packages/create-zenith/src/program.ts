@@ -52,7 +52,7 @@ export function getCreateVersion(): string {
       // Unreadable candidate — try the next one.
     }
   }
-  return '1.5.0';
+  return '2.0.0';
 }
 
 /** @public Frozen default CLI flags. */

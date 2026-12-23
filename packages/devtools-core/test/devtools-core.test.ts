@@ -203,7 +203,9 @@ describe('@zenith/devtools-core (#147, SPEC §2.7)', () => {
 
     const snapVerErr = catchError(() =>
       restore({
-        version: '2.0.0',
+        // هر نسخه‌ای که با DEVTOOLS_HOOK_VERSION نخواند باید ZEN-2401 بدهد؛
+        // literal قبلی همان نسخهٔ hook شده بود و تست را بی‌اثر می‌کرد.
+        version: '0.9.9',
         timestamp: Date.now(),
         signals: {},
         timelineLength: 0,

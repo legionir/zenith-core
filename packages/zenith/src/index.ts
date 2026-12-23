@@ -98,7 +98,7 @@ export const LOCKSTEP_PACKAGES: Readonly<Record<string, string>> = /* @__PURE__ 
 });
 
 /**
- * Verify that all loaded `@zenith/*` packages match the lockstep version (`1.5.0`).
+ * Verify that all loaded `@zenith/*` packages match the lockstep version (`2.0.0`).
  * Throws `ZEN-2320` (`ZenithError`) on any version mismatch.
  */
 /** @public */

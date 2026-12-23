@@ -304,7 +304,7 @@ export function useApp(): App;
 export function useId(prefix?: string): string;
 
 // @public (undocumented)
-export const ZENITH_RUNTIME_CORE_VERSION = "1.5.0";
+export const ZENITH_RUNTIME_CORE_VERSION = "2.0.0";
 
 // (No @packageDocumentation comment for this package)
 

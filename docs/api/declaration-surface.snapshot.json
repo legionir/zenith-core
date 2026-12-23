@@ -5848,7 +5848,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "DEVTOOLS_HOOK_VERSION = \"1.5.0\""
+        "DEVTOOLS_HOOK_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -6229,7 +6229,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/** @public */\ndeclare class RuntimeGraph {\n    private nodes;\n    private edgeKeys;\n    private edges;\n    constructor();\n    /** @public */\n    addSignal(id: string, options: GraphSignalOptions): void;\n    /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */\n    addSignal(id: string, name: string, value: unknown): void;\n    addEffect(id: string, deps?: string[]): void;\n    /** @public */\n    addDirective(id: string, options: GraphDirectiveOptions): void;\n    /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */\n    addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;\n    addDom(id: string, domTag: string): void;\n    recordRead(signalId: string, effectId: string): void;\n    recordWrite(effectId: string, directiveId: string): void;\n    recordDomUpdate(directiveId: string, nodeId: string): void;\n    private addEdge;\n    private evictIfNeeded;\n    removeNode(id: string): void;\n    getGraph(): GraphSnapshot;\n    clear(): void;\n}"
+        "/** @public */\ndeclare class RuntimeGraph {\n    private nodes;\n    private edgeKeys;\n    private edges;\n    constructor();\n    /** Replace any node with this id (evicting the oldest of its type first). */\n    private replaceNode;\n    /** @public */\n    addSignal(id: string, options: GraphSignalOptions): void;\n    /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */\n    addSignal(id: string, name: string, value: unknown): void;\n    addEffect(id: string, deps?: string[]): void;\n    /** @public */\n    addDirective(id: string, options: GraphDirectiveOptions): void;\n    /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */\n    addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;\n    addDom(id: string, domTag: string): void;\n    recordRead(signalId: string, effectId: string): void;\n    recordWrite(effectId: string, directiveId: string): void;\n    recordDomUpdate(directiveId: string, nodeId: string): void;\n    private addEdge;\n    private evictIfNeeded;\n    removeNode(id: string): void;\n    getGraph(): GraphSnapshot;\n    clear(): void;\n}"
       ]
     },
     {
@@ -6350,7 +6350,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "DEVTOOLS_HOOK_VERSION = \"1.5.0\""
+        "DEVTOOLS_HOOK_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -6731,7 +6731,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/** @public */\ndeclare class RuntimeGraph {\n    private nodes;\n    private edgeKeys;\n    private edges;\n    constructor();\n    /** @public */\n    addSignal(id: string, options: GraphSignalOptions): void;\n    /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */\n    addSignal(id: string, name: string, value: unknown): void;\n    addEffect(id: string, deps?: string[]): void;\n    /** @public */\n    addDirective(id: string, options: GraphDirectiveOptions): void;\n    /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */\n    addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;\n    addDom(id: string, domTag: string): void;\n    recordRead(signalId: string, effectId: string): void;\n    recordWrite(effectId: string, directiveId: string): void;\n    recordDomUpdate(directiveId: string, nodeId: string): void;\n    private addEdge;\n    private evictIfNeeded;\n    removeNode(id: string): void;\n    getGraph(): GraphSnapshot;\n    clear(): void;\n}"
+        "/** @public */\ndeclare class RuntimeGraph {\n    private nodes;\n    private edgeKeys;\n    private edges;\n    constructor();\n    /** Replace any node with this id (evicting the oldest of its type first). */\n    private replaceNode;\n    /** @public */\n    addSignal(id: string, options: GraphSignalOptions): void;\n    /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */\n    addSignal(id: string, name: string, value: unknown): void;\n    addEffect(id: string, deps?: string[]): void;\n    /** @public */\n    addDirective(id: string, options: GraphDirectiveOptions): void;\n    /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */\n    addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;\n    addDom(id: string, domTag: string): void;\n    recordRead(signalId: string, effectId: string): void;\n    recordWrite(effectId: string, directiveId: string): void;\n    recordDomUpdate(directiveId: string, nodeId: string): void;\n    private addEdge;\n    private evictIfNeeded;\n    removeNode(id: string): void;\n    getGraph(): GraphSnapshot;\n    clear(): void;\n}"
       ]
     },
     {
@@ -6862,7 +6862,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "DEVTOOLS_HOOK_VERSION = \"1.5.0\""
+        "DEVTOOLS_HOOK_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -7252,7 +7252,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/** @public */\ndeclare class RuntimeGraph {\n    private nodes;\n    private edgeKeys;\n    private edges;\n    constructor();\n    /** @public */\n    addSignal(id: string, options: GraphSignalOptions): void;\n    /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */\n    addSignal(id: string, name: string, value: unknown): void;\n    addEffect(id: string, deps?: string[]): void;\n    /** @public */\n    addDirective(id: string, options: GraphDirectiveOptions): void;\n    /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */\n    addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;\n    addDom(id: string, domTag: string): void;\n    recordRead(signalId: string, effectId: string): void;\n    recordWrite(effectId: string, directiveId: string): void;\n    recordDomUpdate(directiveId: string, nodeId: string): void;\n    private addEdge;\n    private evictIfNeeded;\n    removeNode(id: string): void;\n    getGraph(): GraphSnapshot;\n    clear(): void;\n}"
+        "/** @public */\ndeclare class RuntimeGraph {\n    private nodes;\n    private edgeKeys;\n    private edges;\n    constructor();\n    /** Replace any node with this id (evicting the oldest of its type first). */\n    private replaceNode;\n    /** @public */\n    addSignal(id: string, options: GraphSignalOptions): void;\n    /** @public @deprecated Use addSignal(id, { name, value }) (ZEN-DEPR-101; removal in 2.0). */\n    addSignal(id: string, name: string, value: unknown): void;\n    addEffect(id: string, deps?: string[]): void;\n    /** @public */\n    addDirective(id: string, options: GraphDirectiveOptions): void;\n    /** @public @deprecated Use addDirective(id, { directiveType, elementSelector, expression }) (ZEN-DEPR-102; removal in 2.0). */\n    addDirective(id: string, directiveType: string, elementSelector: string, expression?: string): void;\n    addDom(id: string, domTag: string): void;\n    recordRead(signalId: string, effectId: string): void;\n    recordWrite(effectId: string, directiveId: string): void;\n    recordDomUpdate(directiveId: string, nodeId: string): void;\n    private addEdge;\n    private evictIfNeeded;\n    removeNode(id: string): void;\n    getGraph(): GraphSnapshot;\n    clear(): void;\n}"
       ]
     },
     {
@@ -8840,6 +8840,16 @@
       ]
     },
     {
+      "entry": "@zenith/errors./internal:levenshteinDistance",
+      "declaration": "dist/internal.d.ts",
+      "releaseLevel": "internal",
+      "tag": "internal",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * محاسبه Levenshtein distance بین دو رشته.\n *\n * Shared with `@zenith/compiler` (template-typecheck suggestions) through\n * `@zenith/errors/internal` so the distance has a single implementation.\n * @internal\n */\ndeclare function levenshteinDistance(a: string, b: string): number;"
+      ]
+    },
+    {
       "entry": "@zenith/errors./internal:markErrorRouted",
       "declaration": "dist/internal.d.ts",
       "releaseLevel": "internal",
@@ -8907,6 +8917,16 @@
       "deprecated": false,
       "signatures": [
         "/** @internal */\ndeclare function isErrorRouted(err: unknown): boolean;"
+      ]
+    },
+    {
+      "entry": "@zenith/errors./internal:levenshteinDistance",
+      "declaration": "dist/internal.d.cts",
+      "releaseLevel": "internal",
+      "tag": "internal",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * محاسبه Levenshtein distance بین دو رشته.\n *\n * Shared with `@zenith/compiler` (template-typecheck suggestions) through\n * `@zenith/errors/internal` so the distance has a single implementation.\n * @internal\n */\ndeclare function levenshteinDistance(a: string, b: string): number;"
       ]
     },
     {
@@ -16188,6 +16208,16 @@
       ]
     },
     {
+      "entry": "@zenith/mock./worker:MOCK_WORKER_PROTOCOL_VERSION",
+      "declaration": "dist/worker.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "MOCK_WORKER_PROTOCOL_VERSION = 2"
+      ]
+    },
+    {
       "entry": "@zenith/notifications.:alert",
       "declaration": "dist/index.d.ts",
       "releaseLevel": "public",
@@ -19245,6 +19275,16 @@
       ]
     },
     {
+      "entry": "@zenith/runtime.:getPlugin",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #118: پلاگین نصب‌شده با نام داده‌شده را برمی‌گرداند.\n *\n * @param name نام پلاگین (`plugin.name`).\n * @returns تعریف پلاگین یا `undefined` اگر نصب نشده باشد.\n * @public\n */\ndeclare function getPlugin(name: string): ZenithPlugin | undefined;"
+      ]
+    },
+    {
       "entry": "@zenith/runtime.:gtagProvider",
       "declaration": "dist/index.d.ts",
       "releaseLevel": "public",
@@ -19332,6 +19372,16 @@
       "deprecated": false,
       "signatures": [
         "hasPermission: (permission: string) => boolean"
+      ]
+    },
+    {
+      "entry": "@zenith/runtime.:hasPlugin",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #118: آیا پلاگینی با این نام نصب شده است؟\n *\n * @param name نام پلاگین (`plugin.name`).\n * @public\n */\ndeclare function hasPlugin(name: string): boolean;"
       ]
     },
     {
@@ -19583,6 +19633,16 @@
       "deprecated": false,
       "signatures": [
         "/** @public List the registered lazy directive names. */\ndeclare function listLazyDirectives(): string[];"
+      ]
+    },
+    {
+      "entry": "@zenith/runtime.:listPlugins",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #118: نام همهٔ پلاگین‌های نصب‌شده (به ترتیب نصب).\n *\n * @public\n */\ndeclare function listPlugins(): string[];"
       ]
     },
     {
@@ -21192,6 +21252,16 @@
       ]
     },
     {
+      "entry": "@zenith/runtime.:getPlugin",
+      "declaration": "dist/index.d.cts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #118: پلاگین نصب‌شده با نام داده‌شده را برمی‌گرداند.\n *\n * @param name نام پلاگین (`plugin.name`).\n * @returns تعریف پلاگین یا `undefined` اگر نصب نشده باشد.\n * @public\n */\ndeclare function getPlugin(name: string): ZenithPlugin | undefined;"
+      ]
+    },
+    {
       "entry": "@zenith/runtime.:gtagProvider",
       "declaration": "dist/index.d.cts",
       "releaseLevel": "public",
@@ -21279,6 +21349,16 @@
       "deprecated": false,
       "signatures": [
         "hasPermission: (permission: string) => boolean"
+      ]
+    },
+    {
+      "entry": "@zenith/runtime.:hasPlugin",
+      "declaration": "dist/index.d.cts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #118: آیا پلاگینی با این نام نصب شده است؟\n *\n * @param name نام پلاگین (`plugin.name`).\n * @public\n */\ndeclare function hasPlugin(name: string): boolean;"
       ]
     },
     {
@@ -21530,6 +21610,16 @@
       "deprecated": false,
       "signatures": [
         "/** @public List the registered lazy directive names. */\ndeclare function listLazyDirectives(): string[];"
+      ]
+    },
+    {
+      "entry": "@zenith/runtime.:listPlugins",
+      "declaration": "dist/index.d.cts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #118: نام همهٔ پلاگین‌های نصب‌شده (به ترتیب نصب).\n *\n * @public\n */\ndeclare function listPlugins(): string[];"
       ]
     },
     {
@@ -22984,7 +23074,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "ZENITH_RUNTIME_CORE_VERSION = \"1.5.0\""
+        "ZENITH_RUNTIME_CORE_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -25631,6 +25721,126 @@
       "deprecated": false,
       "signatures": [
         "/** @internal Lower-layer adapters can resolve an owner without importing runtime-core. */\ninterface RegistryOwner {\n    registries: Readonly<Record<string, ReferenceRegistry<unknown>>>;\n    addCleanup(cleanup: Cleanup): void;\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:DEFAULTS",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "DEFAULTS: Readonly<{\n    crawl: false;\n    maxRoutes: 200;\n    maxCrawlPasses: 5;\n}>"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:defineStaticRoutes",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #163: تبدیل تعریف‌های ساده/build-time به مسیرهای استاتیک.\n */\n/** @public */\ndeclare function defineStaticRoutes(routes: Array<string | StaticRouteDef | RouterLikeRoute>): StaticRouteDef[];"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:generateRobotsTxt",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** #163: تولید robots.txt. */\n/** @public */\ndeclare function generateRobotsTxt(opts?: boolean | {\n    userAgent?: string;\n    disallow?: string[];\n    sitemapUrl?: string;\n}): string;"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:generateSitemapXml",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** #163: تولید sitemap.xml معتبر (UTF-8) از URLهای کامل. */\n/** @public */\ndeclare function generateSitemapXml(urls: string[], opts?: {\n    changefreq?: string;\n    priority?: number;\n    lastmod?: string;\n}): string;"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:prerender",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #163: prerender ایستای مسیرها.\n *\n * بدون `crawl` دقیقاً همان قرارداد `@zenith/ssr` را اجرا می‌کند. با `crawl: true`\n * پس از هر گذر، لینک‌های داخلی صفحه‌های تولیدشده استخراج و به مسیرها اضافه\n * می‌شوند تا سقف `maxRoutes` یا توقف کشف؛ سپس یک گذر نهایی با sitemap/robots\n * اجرا می‌شود تا نقشهٔ سایت شامل مسیرهای کشف‌شده باشد.\n *\n * @public\n */\ndeclare function prerender(options: SsgOptions): Promise<PrerenderArtifacts>;"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:PrerenderArtifacts",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** @public */\ninterface PrerenderArtifacts {\n    files: Map<string, string>;\n    report: PrerenderReport;\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:PrerenderOptions",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** @public */\ninterface PrerenderOptions {\n    routes: Array<string | StaticRouteDef | RouterLikeRoute>;\n    template: string;\n    app?: RenderOptions['app'];\n    renderPage?: (route: StaticRouteDef, url: string) => Promise<string>;\n    concurrency?: number;\n    trailingSlash?: boolean;\n    sitemap?: false | {\n        hostname: string;\n        changefreq?: string;\n        priority?: number;\n    };\n    robots?: boolean | {\n        userAgent?: string;\n        disallow?: string[];\n        sitemapUrl?: string;\n    };\n    failOnError?: boolean;\n    timeout?: number;\n    state?: Record<string, unknown> | ((route: StaticRouteDef, url: string) => Record<string, unknown>);\n    head?: SSRHeadInput | string | ((route: StaticRouteDef, url: string) => SSRHeadInput | string | undefined);\n    i18n?: SSRI18nInput | ((route: StaticRouteDef, url: string) => SSRI18nInput | undefined);\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:PrerenderReport",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** @public */\ninterface PrerenderReport {\n    rendered: number;\n    failed: Array<{\n        route: string;\n        error: string;\n    }>;\n    durationMs: number;\n    routes: string[];\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:RouterLikeRoute",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** @public */\ninterface RouterLikeRoute {\n    path: string;\n    meta?: Record<string, unknown> & {\n        prerender?: boolean;\n        getStaticPaths?: StaticRouteDef['getStaticPaths'];\n    };\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:SsgOptions",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** @public */\ninterface SsgOptions extends PrerenderOptions {\n    /**\n     * #163: کشف مسیرهای بیشتر با دنبال‌کردن لینک‌های داخلی صفحه‌های رندرشده.\n     * @default false\n     */\n    crawl?: boolean;\n    /**\n     * #163: سقف تعداد مسیرهایی که crawl اضافه می‌کند (محافظ در برابر گراف بی‌پایان).\n     * @default 200\n     */\n    maxRoutes?: number;\n    /**\n     * #163: حداکثر تعداد گذرهای crawl پیش از توقف.\n     * @default 5\n     */\n    maxCrawlPasses?: number;\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:StaticRouteDef",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/** @public */\ninterface StaticRouteDef {\n    path: string;\n    prerender?: boolean;\n    getStaticPaths?: () => string[] | Promise<string[]>;\n    head?: SSRHeadInput;\n    i18n?: SSRI18nInput;\n    state?: Record<string, unknown>;\n}"
+      ]
+    },
+    {
+      "entry": "@zenith/ssg.:writePrerenderOutput",
+      "declaration": "dist/index.d.ts",
+      "releaseLevel": "public",
+      "tag": "public",
+      "deprecated": false,
+      "signatures": [
+        "/**\n * #163: نوشتن خروجی prerender روی دیسک. مسیرها نسبت به `outDir` تفسیر می‌شوند و\n * هر مسیری که از `outDir` بیرون بزند (`..`، مسیر مطلق) رد می‌شود.\n *\n * @public\n */\ndeclare function writePrerenderOutput(artifacts: PrerenderArtifacts, outDir: string): Promise<string[]>;"
       ]
     },
     {
@@ -33823,7 +34033,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "PLUGIN_VERSION = \"1.5.0\""
+        "PLUGIN_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -33924,7 +34134,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34084,7 +34294,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "PLUGIN_VERSION = \"1.5.0\""
+        "PLUGIN_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -34094,7 +34304,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34144,7 +34354,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34194,7 +34404,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34244,7 +34454,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34294,7 +34504,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34704,7 +34914,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "PLUGIN_VERSION = \"1.5.0\""
+        "PLUGIN_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -34745,7 +34955,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -34885,7 +35095,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "PLUGIN_VERSION = \"1.5.0\""
+        "PLUGIN_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -34926,7 +35136,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n}"
+        "/**\n * گزینه‌های compile در پلاگین Vite (#50: نام یکتای `VitePluginCompileOptions`).\n */\n/** @public */\ninterface VitePluginCompileOptions {\n    /**\n     * آیا compile در build time فعال باشد؟\n     * پیش‌فرض: true در build، false در dev (در dev از runtime walker استفاده می‌شود).\n     */\n    enabled?: boolean;\n    /**\n     * مسیرهای که باید compile شوند (به‌صورت glob).\n     * پیش‌فرض: همه‌ی فایل‌های `.html` در root و pages/.\n     */\n    include?: string[];\n    /**\n     * مسیرهای که نباید compile شوند.\n     */\n    exclude?: string[];\n    /**\n     * آیا خطاهای warning در build به error تبدیل شوند؟\n     */\n    strict?: boolean;\n    /**\n     * How compiled output takes over the page.\n     *\n     * - `'hydrate'` (default): the authored DOM is kept exactly as written and\n     *   bound in place. Directives are validated at build time (expression\n     *   syntax, `stateTypes`, `strict`), never stripped or re-rendered. A page\n     *   that loads its own module script owns the runtime (`Zen.start(root,\n     *   state)`) and gets no extra module; a page without one gets a small\n     *   bootstrap that starts Zenith on `document.body` with\n     *   `window.__ZENITH_STATE__`.\n     * - `'render'`: the compiler owns the page. The body markup is replaced by a\n     *   generated render module. Only for pages that load no module script of\n     *   their own; such a page falls back to `'hydrate'` with a warning.\n     *\n     * @default 'hydrate'\n     */\n    mode?: 'hydrate' | 'render';\n}"
       ]
     },
     {
@@ -35637,7 +35847,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "ZENITH_RUNTIME_CORE_VERSION = \"1.5.0\""
+        "ZENITH_RUNTIME_CORE_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -35647,7 +35857,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "ZENITH_VERSION = \"1.5.0\""
+        "ZENITH_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -36058,7 +36268,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "ZENITH_RUNTIME_CORE_VERSION = \"1.5.0\""
+        "ZENITH_RUNTIME_CORE_VERSION = \"2.0.0\""
       ]
     },
     {
@@ -37805,7 +38015,7 @@
       "tag": "public",
       "deprecated": false,
       "signatures": [
-        "ZenithBrowser: Readonly<{\n    version: \"1.5.0\";\n    createApp: typeof createApp;\n    defineDirective: typeof defineDirective;\n    definePlugin: typeof definePlugin;\n    onMount: typeof onMount;\n    onUnmount: typeof onUnmount;\n    onUpdate: typeof onUpdate;\n    provide: typeof provide;\n    inject: typeof inject;\n    useApp: typeof useApp;\n    hydrate: typeof hydrate;\n    startFromSSR: typeof hydrate;\n    assertCompatible: typeof assertCompatible;\n    signal: typeof signal;\n    computed: typeof computed;\n    effect: typeof effect;\n    batch: typeof batch;\n    untrack: typeof untrack;\n    watch: typeof watch;\n    flushSync: typeof flushSync;\n    scheduleEffect: typeof scheduleEffect;\n}>"
+        "ZenithBrowser: Readonly<{\n    version: \"2.0.0\";\n    createApp: typeof createApp;\n    defineDirective: typeof defineDirective;\n    definePlugin: typeof definePlugin;\n    onMount: typeof onMount;\n    onUnmount: typeof onUnmount;\n    onUpdate: typeof onUpdate;\n    provide: typeof provide;\n    inject: typeof inject;\n    useApp: typeof useApp;\n    hydrate: typeof hydrate;\n    startFromSSR: typeof hydrate;\n    assertCompatible: typeof assertCompatible;\n    signal: typeof signal;\n    computed: typeof computed;\n    effect: typeof effect;\n    batch: typeof batch;\n    untrack: typeof untrack;\n    watch: typeof watch;\n    flushSync: typeof flushSync;\n    scheduleEffect: typeof scheduleEffect;\n}>"
       ]
     }
   ]

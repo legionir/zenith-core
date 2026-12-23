@@ -9,6 +9,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, it, expect } from 'vitest';
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..', '..', '..');
+// #144/DEC-044: رنج داخلی باید با نسخهٔ lockstep ریشه بخواند.
+const LOCKSTEP: string = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
 
 const CONSUMERS: Record<string, string> = {
   expressions: 'packages/expressions/src/cache.ts',
@@ -74,7 +76,7 @@ describe('consumer migration (#144)', () => {
       const pkgJson = JSON.parse(
         readFileSync(join(ROOT, 'packages', pkg, 'package.json'), 'utf8'),
       ) as { dependencies?: Record<string, string> };
-      expect(pkgJson.dependencies?.['@zenith/cache'], pkg).toBe('1.5.0');
+      expect(pkgJson.dependencies?.['@zenith/cache'], pkg).toBe(LOCKSTEP);
     }
   });
 });
