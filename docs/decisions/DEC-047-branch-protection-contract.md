@@ -8,8 +8,9 @@
 
 قاعدهٔ #80 خواسته بود «مرج با CI قرمز غیرممکن شود». در ۲۰۲۶-۱۲-۲۲ branch protection
 روی `main` اعمال شد: `strict: true`, ۲۳ context الزامی، `required_linear_history`,
-`required_conversation_resolution`, `dismiss_stale_reviews`, و `enforce_admins: false`
-(هم‌راستا با اسکریپت درون‌مخزن `scripts/apply-branch-protection.mjs`).
+`required_conversation_resolution`, `dismiss_stale_reviews`, و `enforce_admins: true`
+(هم‌راستا با «پروفایل سخت» DEC-042 در اسکریپت درون‌مخزن
+`scripts/apply-branch-protection.mjs`).
 
 ## گزینه‌ها
 
@@ -28,19 +29,40 @@
   Vite 6/7، benchmark، audit+secret scan، Gitleaks، dependency graph، publint، بستهٔ
   ادیتور/مرورگر، peer single instance، size budget، e2e سه مرورگر، دمو، قالب‌ها، Build
   سه نسخهٔ Node، declaration API).
-- باقی قواعد طبق استاندارد: `enforce_admins: false`, `required_linear_history: true`,
+- باقی قواعد طبق استاندارد (پروفایل سخت DEC-042): `enforce_admins: true` (admin هم از CI
+  سبز و تاریخچهٔ خطی عبور می‌کند), `required_linear_history: true`,
   `allow_force_pushes: false`, `allow_deletions: false`, `block_creations: false`,
-  `restrictions: null`, `required_conversation_resolution: true`, و بازبینی PR با
-  `require_code_owner_reviews: false` (پروژه تک‌نفره/بدون CODEOWNERS فعال).
-- نتیجهٔ اعمال و payload نهایی در `storage://user/zenith-core-branch-protection-payload.json`
-  ثبت شد تا در بازبینیِ مالک قابل مقایسه باشد.
+  `restrictions: null`, `required_conversation_resolution: true`، و بازبینی PR با
+  `dismiss_stale_reviews: true`, `required_approving_review_count: 0`,
+  `require_code_owner_reviews: false`, `require_last_push_approval: false`.
+- **انحراف مستند از مشخصات #80:** مشخصات اولیه، `required_approving_review_count: 1` و
+  `require_code_owner_reviews: true` می‌خواست؛ در مخزن تک‌توسعه‌دهنده، تأییدیهٔ اجباری
+  یعنی قفل دائمی PRها (خودتأییدی برای نویسندهٔ PR ممکن نیست و CODEOWNERS فعالی وجود
+  ندارد)، پس با DEC-042 پروفایل سختِ `0/false` پیاده شد و بازبینی در سطح فرایند
+  (`docs/CODE-REVIEW.md`) با برچسب‌های `review:security`/`review:2` انجام می‌شود.
+- نتیجهٔ اعمال با بازخوانی زندهٔ `gh api repos/legionir/zenith-core/branches/main/protection`
+  مقایسه و ثبت شد؛ منبعِ حقیقت، `PROTECTION_RULES` همان اسکریپت درون‌مخزن است.
 
 ## پیامدها
 
 - PRها تا سبز نشدن ۲۳ context قابل مرج نیستند؛ merge با `--rebase` تاریخ خطی نگه می‌دارد.
-- **تنش باقی‌مانده:** با `enforce_admins: false`، مالک می‌تواند از سد CI رد شود؛
-  «غیرممکن» فنی نیست بلکه سیاست است. اگر مالک تضمین فنی می‌خواهد، تنها گام لازم
-  روشن‌کردن `enforce_admins: true` است (تغییر یک‌خطی payload) و بهتر است پس از
-  بستهٔ انتشار ۲.۰.۰ انجام شود.
-- کامیت مستقیم به `main` هنوز از نظر فنی ممکن است (فقط از نظر سیاست ممنوع)؛ ابزار
-  اجرای بامپ `version-sync` و PRها همه با مسیر PR انجام شدند.
+- **تنش حل شد به‌نفع قفل مطلق:** با `enforce_admins: true`، «CI قرمز ⇒ مرج ممنوع» برای
+  admin هم فنی است، نه سیاستی. بهایش این است که **bypass اضطراری هم وجود ندارد**؛
+  تنها راه عبور، سبزکردن همان چک است.
+- کارِ admin قربانی این قفل نمی‌شود: دکمهٔ `--admin` در دسترس نیست و همهٔ مرج‌ها از
+  مسیر PR با ۲۳ context سبز انجام شد (#265، #267، #268، #269، #270، #271).
+- **فلِیک زیرساخت macOS:** جاب `Unit tests (macos-latest)` گاهی بدون گرفتن runner
+  `cancelled` می‌شود. این «قرمز» نیست بلکه کمبود runner است؛ رفع آن فقط **re-run** است و
+  هرگز با skip/ضعیف‌کردن تست انجام نمی‌شود (سیاست ثابت پروژه).
+- کامیت مستقیم به `main` از نظر فنی هم مسدود است (required status checks + linear history)؛
+  ابزار بامپ `version-sync` و همهٔ تغییرات از مسیر PR انجام شدند.
+
+## بازبینی زنده (۲۰۲۶-۱۲-۲۳)
+
+`gh api repos/legionir/zenith-core/branches/main/protection` این مقادیر را برگرداند:
+`enforce_admins.enabled = true`, `required_status_checks.strict = true` با ۲۳ context،
+`required_linear_history = true`, `required_conversation_resolution = true`,
+`allow_force_pushes = false`, `allow_deletions = false`, `restrictions = null`،
+و بازبینی `dismiss_stale_reviews = true` / `0` / `false` / `false`. این مقادیر با
+`PROTECTION_RULES` اسکریپت درون‌مخزن یکی هستند. متنِ پیشینِ همین سند که
+`enforce_admins: false` را ثبت کرده بود، در همین PR (فاز ۲ تریاژ) اصلاح شد.
