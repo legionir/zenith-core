@@ -216,7 +216,9 @@ describe('#74 CI wiring and the real gates', () => {
       expect(checked).toBeGreaterThanOrEqual(34);
       expect(failures).toEqual([]);
     },
-    180_000,
+    // DEC-054: روی runner اینتل مک سقف ۱۸۰ثانیه‌ای سری‌وار رد شد؛ با هم‌روندی ۴
+    // باید سریع‌تر باشد ولی سقف برای ماشین مشترک کندتر headroom دارد (نه skip).
+    300_000,
   );
 
   // #142/#120 (شرط تأیید مالک): سطح attw فقط در سطح پکیج سنجیده نمی‌شود —

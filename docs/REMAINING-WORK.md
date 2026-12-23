@@ -63,4 +63,5 @@
 - [`DEC-051`](./decisions/DEC-051-issue-186-gap-fill-and-macos-queue-flake.md) — فاصله‌های #186 و فلِیک صف macOS
 - [`DEC-052`](./decisions/DEC-052-macos-intel-pool-runner.md) — انتقال لِگ macOS به pool اینتل و هم‌گام‌سازی context protection
 - [`DEC-053`](./decisions/DEC-053-benchmark-repro-ceiling-flake.md) — حذف سقف محیط‌وابستهٔ `reproPct` از تست بنچمارک و تست قطعی `summarizePasses`
+- [`DEC-054`](./decisions/DEC-054-attw-all-concurrency-and-timeout.md) — هم‌روندی محدود در `attwAll` و headroom تایم‌اوت تست `package-publishing`
 - [`PRODUCTION-READINESS.md`](./reports/PRODUCTION-READINESS.md) — منبع معیار پذیرش اپیک‌ها
