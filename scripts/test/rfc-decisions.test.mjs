@@ -42,11 +42,11 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
     const files = readdirSync(DEC).filter((f) => /^DEC-\d{3}-/.test(f));
     const nums = files.map((f) => parseInt(f.slice(4, 7), 10));
     expect(new Set(nums).size).toBe(nums.length);
-    expect(Math.max(...nums)).toBe(50); // #80: DEC-050 (هم‌روندی CI — اجراهای یک ref هرگز کنسل نمی‌شوند)؛ قبلاً DEC-049 (بستن شاهددار اپیک‌ها)؛ DEC-048 (RC lane)؛ DEC-044/DEC-045 (lockstep release + note-only); DEC-046 (in-repo triage); DEC-047 (branch protection)
+    expect(Math.max(...nums)).toBe(51); // #186: DEC-051 (فاصله‌های ایندکس #186 + فلِیک صف macOS)؛ قبلاً DEC-050 (هم‌روندی CI)؛ قبلاً DEC-049 (بستن شاهددار اپیک‌ها)؛ DEC-048 (RC lane)؛ DEC-044/DEC-045 (lockstep release + note-only); DEC-046 (in-repo triage); DEC-047 (branch protection)
     // #13: DEC-040 secure development toolchain
     // #86: DEC-039 (روش‌شناسی بنچمارک + گیت بازتولیدپذیری); #67: DEC-038 (extension message schema + nonce CSP); #142/#120+#118: DEC-037 (public subpath table + global-reset placement); #55: DEC-036 (options-object/positional freeze); #119: DEC-035 (unique export names); #74: DEC-034 (exports shape); #94: DEC-033 (telemetry); #116: DEC-032 (cleanup protocol); #115: DEC-031; #145: DEC-030; #142: DEC-029
     // پوشه باید دقیقاً از ۱ تا max پیوسته باشد (شمارهٔ جاافتاده = تصمیم گم‌شده).
-    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 50 }, (_, i) => i + 1));
+    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 51 }, (_, i) => i + 1));
   });
 
   it('DEC-050: CI concurrency never cancels a run (a cancelled check blocks merge)', () => {
