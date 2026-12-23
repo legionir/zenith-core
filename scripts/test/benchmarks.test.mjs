@@ -31,6 +31,7 @@ import {
   isHigherBetter,
   parseArgs,
   runPasses,
+  summarizePasses,
   toleranceFor,
 } from '../bench.mjs';
 import { generateBenchmarksDoc } from '../generate-benchmarks-doc.mjs';
@@ -275,6 +276,48 @@ describe('#86 — گیت بازتولیدپذیری', () => {
     expect(isHigherBetter('bytes')).toBe(false);
   });
 
+  // قرارداد ادغام پاس‌ها به‌صورت خالص و قطعی: بدون وابستگی به زمان‌بندی CPU ماشین
+  // مشترک. (روی runner اینتل مک، پراکندگیِ واقعیِ دو پاس تا ۱۶۸۲٪ دیده شد — DEC-053.)
+  it('summarizePasses picks the best value per direction and computes exact repro', () => {
+    const reports = [
+      {
+        metrics: [
+          { id: 'ops.rate', unit: 'ops/sec', value: 100 },
+          { id: 'latency', unit: 'ms', value: 100 },
+          { id: 'ignored', unit: 'ops/sec', value: 5 },
+        ],
+      },
+      {
+        metrics: [
+          { id: 'ops.rate', unit: 'ops/sec', value: 160 },
+          { id: 'latency', unit: 'ms', value: 80 },
+          { id: 'ignored', unit: 'ops/sec', value: 9 },
+        ],
+      },
+    ];
+    const metrics = summarizePasses(reports, { only: ['ops.rate', 'latency'] });
+    const byId = Object.fromEntries(metrics.map((m) => [m.id, m]));
+    expect(Object.keys(byId).sort()).toEqual(['latency', 'ops.rate']);
+    // نرخ: بیشتر بهتر ⇒ ۱۶۰ برنده؛ پراکندگی از min=100 ⇒ ۶۰٪
+    expect(byId['ops.rate'].value).toBe(160);
+    expect(byId['ops.rate'].passes).toBe(2);
+    expect(byId['ops.rate'].reproPct).toBe(60);
+    expect(byId['ops.rate'].values).toBeUndefined();
+    // زمان: کمتر بهتر ⇒ ۸۰ برنده؛ پراکندگی از min=80 ⇒ ۲۵٪
+    expect(byId.latency.value).toBe(80);
+    expect(byId.latency.passes).toBe(2);
+    expect(byId.latency.reproPct).toBe(25);
+    // یک پاس ⇒ پراکندگی صفر
+    const single = summarizePasses([{ metrics: [{ id: 'x', unit: 'bytes', value: 10 }] }]);
+    expect(single).toEqual([{ id: 'x', unit: 'bytes', value: 10, reproPct: 0, passes: 1 }]);
+    // مقدار صفر ⇒ تقسیم بر صفر نداریم
+    const zero = summarizePasses([
+      { metrics: [{ id: 'z', unit: 'ms', value: 0 }] },
+      { metrics: [{ id: 'z', unit: 'ms', value: 3 }] },
+    ]);
+    expect(zero[0].reproPct).toBe(0);
+  });
+
   // چند‌پاسی = هر پاس در فرایند فرزندِ `node` ⇒ به dist بیلدشدهٔ مخزن نیاز دارد
   // (قرارداد مخزن: تست‌های workspace-wide روی workspace بیلد‌نشده skip می‌شوند).
   it.skipIf(!isFullyBuilt(ROOT))(
@@ -290,12 +333,12 @@ describe('#86 — گیت بازتولیدپذیری', () => {
       expect(metric.id).toBe('reactive.zenith.signal-read');
       expect(metric.passes).toBe(2);
       expect(metric.value).toBeGreaterThan(0);
+      // سقف عددی برای نوسانِ CPU روی ماشین مشترک قابل تضمین نیست (DEC-053:
+      // روی runner اینتل مک تا ۱۶۸۲٪ دیده شد). صحتِ محاسبه در تست قطعیِ
+      // `summarizePasses` بالا پوشش داده می‌شود؛ اینجا فقط ثبتِ معتبر کافی است و
+      // خودِ پراکندگی صرفاً «⚠️ اطلاعاتی» است، نه گیت.
       expect(Number.isFinite(metric.reproPct)).toBe(true);
       expect(metric.reproPct).toBeGreaterThanOrEqual(0);
-      // سقفِ سختی نمی‌گذاریم: پاسِ اول روی ماشین مشترک می‌تواند چند برابر کندتر
-      // باشد (اندازه‌گیری‌شده: تا ۳۷۷٪ روی همین مخزن) — همین پراکندگی است که
-      // متریک را «⚠️ اطلاعاتی» می‌کند و از گیت بیرون می‌آورد.
-      expect(metric.reproPct).toBeLessThan(1000);
     },
     30_000,
   );

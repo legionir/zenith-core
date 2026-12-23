@@ -192,14 +192,19 @@ function runIsolatedPass({ only = null, groups = null, quick = false } = {}) {
   }
 }
 
-/** اجرای یک یا چند پاس و ادغام نتایج (کمینهٔ هر متریک برنده است). */
-export async function runPasses({ passes = 1, options = {}, only = null, quick = false } = {}) {
+/**
+ * ادغام خالصِ پاس‌ها: بهترین مقدار هر متریک (بیشتر برای نرخ، کمتر برای زمان/بایت)
+ * و پراکندگی مشاهده‌شدهٔ پاس‌ها (`reproPct = (max-min)/min*100`).
+ *
+ * جدا از `runPasses` است تا قرارداد ادغام بدون زمان‌بندی واقعیِ ماشین تست شود؛
+ * نوسان CPU روی runner مشترک نباید صحت محاسبه را قربانی کند.
+ *
+ * @param {{ metrics: { id: string, unit: string, value: number }[] }[]} reports
+ * @param {{ only?: string[] | null }} [opts]
+ */
+export function summarizePasses(reports, { only = null } = {}) {
   const merged = new Map();
-  let last = null;
-  for (let pass = 0; pass < passes; pass++) {
-    // چند‌پاسی ⇒ هر پاس در فرایند تازه (مقایسهٔ هم‌جنس با `npm run bench`).
-    const report = passes > 1 ? runIsolatedPass({ only, quick }) : await runBenchmarkSuite(options);
-    last = report;
+  for (const report of reports) {
     for (const metric of report.metrics) {
       if (only && !only.includes(metric.id)) continue;
       const prev = merged.get(metric.id);
@@ -214,7 +219,7 @@ export async function runPasses({ passes = 1, options = {}, only = null, quick =
       if (better) merged.set(metric.id, { ...metric, values: prev.values });
     }
   }
-  const metrics = [...merged.values()].map((metric) => {
+  return [...merged.values()].map((metric) => {
     const values = metric.values;
     const min = Math.min(...values);
     const max = Math.max(...values);
@@ -223,7 +228,16 @@ export async function runPasses({ passes = 1, options = {}, only = null, quick =
     delete rest.values;
     return { ...rest, reproPct: Number(reproPct.toFixed(2)), passes: values.length };
   });
-  return { report: last, metrics };
+}
+
+/** اجرای یک یا چند پاس و ادغام نتایج (بهترین مقدار هر متریک برنده است). */
+export async function runPasses({ passes = 1, options = {}, only = null, quick = false } = {}) {
+  const reports = [];
+  for (let pass = 0; pass < passes; pass++) {
+    // چند‌پاسی ⇒ هر پاس در فرایند تازه (مقایسهٔ هم‌جنس با `npm run bench`).
+    reports.push(passes > 1 ? runIsolatedPass({ only, quick }) : await runBenchmarkSuite(options));
+  }
+  return { report: reports.at(-1) ?? null, metrics: summarizePasses(reports, { only }) };
 }
 
 function readBaseline() {
