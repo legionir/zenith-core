@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-048** — تعداد تصمیم‌ها: **48** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-049** — تعداد تصمیم‌ها: **49** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -56,6 +56,7 @@
 | DEC-046 | [`DEC-046-issue-triage-via-in-repo-doc.md`](./DEC-046-issue-triage-via-in-repo-doc.md) | ترسیم و تراژ ایشوها از طریق سند درون‌مخزنی (بدون کامنت/بستن) |
 | DEC-047 | [`DEC-047-branch-protection-contract.md`](./DEC-047-branch-protection-contract.md) | branch protection به‌مثابهٔ «CI قرمز ⇒ مرج ممنوع» و مرزهای آن |
 | DEC-048 | [`DEC-048-rc-release-lane.md`](./DEC-048-rc-release-lane.md) | کانال انتشار RC — dist-tag مشتق از نسخه و publish قفل‌شده با تأیید مالک |
+| DEC-049 | [`DEC-049-epic-closure-and-post-2-0-tiers.md`](./DEC-049-epic-closure-and-post-2-0-tiers.md) | بستن شاهددار اپیک‌های تحویل‌شده، لینک زیر‌ایشو‌ها و سطح‌بندی باقی‌ماندهٔ پس از 2.0.0 |
 
 ## قواعد ثبت
 
