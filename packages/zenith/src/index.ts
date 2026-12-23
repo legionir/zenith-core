@@ -61,7 +61,7 @@ export interface ZenithOptions extends AppOptions {
 }
 
 /** @public */
-export const ZENITH_VERSION = '1.5.0';
+export const ZENITH_VERSION = '2.0.0';
 
 /** @public */
 export const ZENITH_OPTIONS_DEFAULTS = /* @__PURE__ */ Object.freeze({

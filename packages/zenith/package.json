@@ -1,6 +1,6 @@
 {
   "name": "zenith",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Zenith umbrella package with single-source namespaces, presets (minimal/spa/full), and browser bundle",
   "keywords": [
     "zenith",
@@ -87,42 +87,42 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
-    "@zenith/actions": "1.4.0",
-    "@zenith/auth": "1.4.0",
-    "@zenith/cache": "1.5.0",
-    "@zenith/components": "1.4.0",
-    "@zenith/error-boundary": "1.4.0",
-    "@zenith/errors": "1.4.0",
-    "@zenith/events": "1.4.0",
-    "@zenith/form": "1.4.0",
-    "@zenith/http": "1.4.0",
-    "@zenith/i18n": "1.4.0",
-    "@zenith/jalali": "1.5.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/notifications": "1.4.0",
-    "@zenith/resource": "1.4.0",
-    "@zenith/router": "1.4.0",
-    "@zenith/runtime-core": "1.5.0",
-    "@zenith/schema": "1.5.0",
-    "@zenith/security": "1.4.0",
-    "@zenith/shared": "1.5.0",
-    "@zenith/ssr": "1.4.0",
-    "@zenith/storage": "1.5.0",
-    "@zenith/store": "1.4.0",
-    "@zenith/suspense": "1.4.0",
-    "@zenith/testing": "1.4.0",
-    "@zenith/transition": "1.4.0",
-    "@zenith/a11y": "1.5.0",
-    "@zenith/head": "1.5.0",
-    "@zenith/ui": "1.5.0"
+    "@zenith/actions": "2.0.0",
+    "@zenith/auth": "2.0.0",
+    "@zenith/cache": "2.0.0",
+    "@zenith/components": "2.0.0",
+    "@zenith/error-boundary": "2.0.0",
+    "@zenith/errors": "2.0.0",
+    "@zenith/events": "2.0.0",
+    "@zenith/form": "2.0.0",
+    "@zenith/http": "2.0.0",
+    "@zenith/i18n": "2.0.0",
+    "@zenith/jalali": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/notifications": "2.0.0",
+    "@zenith/resource": "2.0.0",
+    "@zenith/router": "2.0.0",
+    "@zenith/runtime-core": "2.0.0",
+    "@zenith/schema": "2.0.0",
+    "@zenith/security": "2.0.0",
+    "@zenith/shared": "2.0.0",
+    "@zenith/ssr": "2.0.0",
+    "@zenith/storage": "2.0.0",
+    "@zenith/store": "2.0.0",
+    "@zenith/suspense": "2.0.0",
+    "@zenith/testing": "2.0.0",
+    "@zenith/transition": "2.0.0",
+    "@zenith/a11y": "2.0.0",
+    "@zenith/head": "2.0.0",
+    "@zenith/ui": "2.0.0"
   },
   "devDependencies": {
-    "@zenith/scheduler": "1.4.0",
-    "@zenith/state": "1.4.0"
+    "@zenith/scheduler": "2.0.0",
+    "@zenith/state": "2.0.0"
   },
   "peerDependencies": {
-    "@zenith/scheduler": "^1.4.0",
-    "@zenith/state": "^1.4.0"
+    "@zenith/scheduler": "^2.0.0",
+    "@zenith/state": "^2.0.0"
   },
   "zenith": {
     "target": "universal"

@@ -1,6 +1,6 @@
 {
   "name": "@zenith/eslint-plugin",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "ESLint flat-config rules for Zenith public API contracts.",
   "type": "module",
   "main": "./dist/index.js",
@@ -47,8 +47,8 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/expressions": "1.4.0",
-    "@zenith/schema": "1.5.0",
+    "@zenith/expressions": "2.0.0",
+    "@zenith/schema": "2.0.0",
     "parse5": "^8.1.1"
   },
   "zenith": {

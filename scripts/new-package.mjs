@@ -113,16 +113,13 @@ export function scaffoldPackage(rawOptions) {
   const hasPeers = rawPeers ?? PEER_LAYERS.has(layer);
   const budget = rawBudget || DEFAULT_BUDGET_BY_LAYER[layer] || '5 kb';
 
-  let resolvedPeerVersion = peerVersion;
-  if (!resolvedPeerVersion) {
-    const rootPkgPath = join(rootDir, 'package.json');
-    if (existsSync(rootPkgPath)) {
-      const rootPkg = JSON.parse(readFileSync(rootPkgPath, 'utf8'));
-      resolvedPeerVersion = rootPkg.version || '1.4.0';
-    } else {
-      resolvedPeerVersion = '1.5.0';
-    }
-  }
+  // DEC-044: پکیج تازه نسخهٔ lockstep ورک‌اسپیس را از package.json ریشه وام می‌گیرد
+  // (منبع واحد نسخه) — دیگر هیچ عدد ثابتی در scaffold نیست.
+  const rootPkgPath = join(rootDir, 'package.json');
+  const lockstepVersion = existsSync(rootPkgPath)
+    ? JSON.parse(readFileSync(rootPkgPath, 'utf8')).version || '0.0.0'
+    : '0.0.0';
+  const resolvedPeerVersion = peerVersion || lockstepVersion;
 
   const description = rawDesc || `Zenith framework — ${layer} package (${pkgName}).`;
 
@@ -140,7 +137,7 @@ export function scaffoldPackage(rawOptions) {
 
   const pkgJson = {
     name: pkgName,
-    version: '1.5.0',
+    version: lockstepVersion,
     description,
     license: 'MIT',
     type: 'module',

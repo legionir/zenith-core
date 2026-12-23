@@ -70,7 +70,7 @@ describe('new-package scaffold (#172, SPEC §6)', () => {
     const res = scaffoldPackage({ name: 'sample-l0', layer: 'L0', rootDir });
 
     expect(res.pkgName).toBe('@zenith/sample-l0');
-    expect(res.pkgJson.version).toBe('1.5.0');
+    expect(res.pkgJson.version).toBe('1.4.0'); // نسخهٔ ریشهٔ fixture (DEC-044)
     expect(res.pkgJson.sideEffects).toBe(false);
     expect(res.pkgJson.peerDependencies).toBeUndefined();
     expect(res.pkgJson.exports['.']).toEqual({
@@ -178,7 +178,8 @@ describe('new-package scaffold (#172, SPEC §6)', () => {
     expect(unused.problems).toEqual([]);
 
     // 4. peer-rule 0 violations across workspace including the scaffolded package
-    const peerViolations = checkPeerRule(join(ROOT, 'packages'), '1.4.0');
+    const rootVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
+    const peerViolations = checkPeerRule(join(ROOT, 'packages'), rootVersion);
     expect(peerViolations).toEqual([]);
   });
 });

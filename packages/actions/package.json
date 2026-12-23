@@ -1,7 +1,7 @@
 {
   "name": "@zenith/actions",
-  "version": "1.4.0",
-  "description": "Zenith framework \u2014 Action Registry (Phase 4). Maps declarative HTML action names to JavaScript handler functions, enabling full separation of UI from business logic.",
+  "version": "2.0.0",
+  "description": "Zenith framework — Action Registry (Phase 4). Maps declarative HTML action names to JavaScript handler functions, enabling full separation of UI from business logic.",
   "type": "module",
   "main": "./dist/index.cjs",
   "module": "./dist/index.js",
@@ -54,9 +54,9 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "1.4.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/shared": "1.5.0"
+    "@zenith/errors": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/shared": "2.0.0"
   },
   "zenith": {
     "target": "universal"

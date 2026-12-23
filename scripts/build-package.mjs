@@ -103,7 +103,7 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
       ...(platform === 'node' ? Object.keys(pkgJson.dependencies ?? {}) : []),
     ],
     define: {
-      __ZENITH_PKG_VERSION__: JSON.stringify(pkgJson.version ?? '1.4.0'),
+      __ZENITH_PKG_VERSION__: JSON.stringify(pkgJson.version ?? '0.0.0'),
       ...(pkgName === 'cli'
         ? { __ZENITH_PACKAGE_VERSIONS__: JSON.stringify(packageVersions) }
         : {}),

@@ -1,7 +1,7 @@
 // Tests for scripts/peer-rule.mjs (#46).
 // Synthetic fixtures + a real-repo acceptance assertion.
 import { describe, it, expect, beforeAll, afterAll } from 'vitest';
-import { mkdtempSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
+import { mkdtempSync, readFileSync, rmSync, mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { tmpdir } from 'node:os';
 import { checkPeerRule } from '../peer-rule.mjs';
@@ -98,7 +98,10 @@ describe('checkPeerRule (synthetic)', () => {
 
 describe('checkPeerRule (real repo)', () => {
   it('all packages follow the state/scheduler peer rule (#46 acceptance)', () => {
-    const violations = checkPeerRule(join(process.cwd(), 'packages'), '1.4.0');
+    const rootVersion = JSON.parse(
+      readFileSync(join(process.cwd(), 'package.json'), 'utf8'),
+    ).version;
+    const violations = checkPeerRule(join(process.cwd(), 'packages'), rootVersion);
     if (violations.length > 0) {
       throw new Error('peer-rule violations:\n  ' + violations.join('\n  '));
     }

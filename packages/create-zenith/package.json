@@ -1,6 +1,6 @@
 {
   "name": "@zenith/create-zenith",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Zenith framework — standalone project scaffolder (create-zenith).",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -56,7 +56,7 @@
     "node": ">=18.19"
   },
   "dependencies": {
-    "@zenith/templates": "1.5.0"
+    "@zenith/templates": "2.0.0"
   },
   "publishConfig": {
     "access": "public",

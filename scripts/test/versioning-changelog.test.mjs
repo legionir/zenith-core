@@ -52,6 +52,39 @@ describe('Lockstep versioning strategy & automated CHANGELOG generator (#72)', (
     }
   });
 
+  it('accepts note-only changesets (empty frontmatter) and keeps them out of the bump', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'zenith-changeset-note-'));
+    try {
+      writeFileSync(join(tmp, 'package.json'), JSON.stringify({ version: '1.4.0' }));
+      mkdirSync(join(tmp, '.changeset'));
+      writeFileSync(
+        join(tmp, '.changeset', 'ci-gate-note.md'),
+        `---\n---\n\nثبت تغییر CI بدون بامپ.\n`,
+      );
+
+      const note = parseChangesetFile(`---\n---\n\nیادداشت بدون بامپ.\n`, 'note.md');
+      expect(note.releases).toEqual([]);
+      expect(note.noteOnly).toBe(true);
+
+      const plan = computeLockstepReleasePlan(tmp);
+      expect(plan.changesets).toHaveLength(1);
+      expect(plan.bumpType).toBe(null);
+      expect(plan.nextVersion).toBe('1.4.0');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('rejects changesets missing a fence or a summary with an explicit error', () => {
+    expect(() =>
+      parseChangesetFile(`"@zenith/router": patch\n---\n\nبدون فنس باز.\n`, 'no-fence.md'),
+    ).toThrow(/must start with a "---" fence/);
+    expect(() =>
+      parseChangesetFile(`---\n"@zenith/router": patch\n\nبدون فنس بسته.\n`, 'no-close.md'),
+    ).toThrow(/missing closing "---" fence/);
+    expect(() => parseChangesetFile(`---\n---\n\n`, 'empty-summary.md')).toThrow(/empty summary/);
+  });
+
   it('validates semver bumping for patch, minor, and major', () => {
     expect(bumpSemver('1.4.0', 'patch')).toBe('1.4.1');
     expect(bumpSemver('1.4.0', 'minor')).toBe('1.5.0');

@@ -1,4 +1,4 @@
-# 📚 مستندات رسمی Zenith Framework v1.4.0
+# 📚 مستندات رسمی Zenith Framework v2.0.0
 
 Zenith یک فریم‌ورک فرانت‌اند نوآورانه با رویکرد **HTML-First** و معماری مبتنی بر **Signal** بدون Virtual DOM است.
 

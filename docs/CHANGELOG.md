@@ -6,6 +6,64 @@
 
 ---
 
+## [2.0.0] — ۲۰۲۶-۱۲-۲۳
+
+### خلاصه
+
+نسخهٔ **Major Audit & Lockstep Release** — اولین انتشار هم‌گام (lockstep) پس از تثبیت زنجیرهٔ ابزار:
+کل ورک‌اسپیس روی `2.0.0` هم‌گام شد (حذف carve-out نسخهٔ «متولدهای 1.5.0» از `DEC-026`) و تغییرهای
+بازماندهٔ امنیتی، پکیج‌های نسل‌جدید و دروازه‌های CI که در ۴۳ فایل changeset ثبت شده بودند در این
+نسخه منتشر می‌شوند.
+
+> **یادداشت انتشار:** نسخه‌ها در مخزن هم‌گام شده‌اند (`scripts/version-sync.mjs`، `DEC-044`)؛
+> انتشار تگ `v2.0.0` و بارگذاری روی npm با تأیید مالک انجام می‌شود.
+
+### 🚨 Breaking Changes
+
+- `@zenith/compiler` + `@zenith/unplugin-zenith`: کامپایلر HTML **به‌صورت پیش‌فرض hydration** می‌کند؛ رفتار پیشین فقط با opt-out صریح.
+- `@zenith/vite-plugin`: پشتیبانی از Vite `^6.4.4` و `^7.3.7`؛ **حذف Vite 5** و همهٔ نسخه‌های آسیب‌پذیر پیشین.
+- `@zenith/runtime-core`, `@zenith/runtime`, `@zenith/resource`, `@zenith/store`, `@zenith/errors`: رجیستری‌های صریح ارجاع App، ترنسپورت‌ها و قراردادهای remediation.
+- `@zenith/actions`, `@zenith/components`, `@zenith/compiler`, `@zenith/security`, `@zenith/crud`, `@zenith/data`, `@zenith/devtools`, `@zenith/devtools-core`, `@zenith/events`, `@zenith/expressions`, `@zenith/form`, `@zenith/http`, `@zenith/router`, `@zenith/ssr`, `@zenith/state`, `@zenith/stateful`, `@zenith/testing`, `@zenith/data-table`, `@zenith/suspense`, `@zenith/virtual-list`: مهاجرت به قرارداد API مشترک.
+- `@zenith/auth`: مهاجرت سازگاری/امنیت موتور احراز هویت (مسیر legacy functional).
+- `@zenith/ssr` (major): استخراج اصول a11y/headless مشترک با سطح عمومی یکسان‌سازی‌شده.
+
+### ✨ Added
+
+- پکیج‌های جدید: `@zenith/codemod` (‏#167 — پیش‌نیاز مهاجرت ۱.x → ۲.۰)، `@zenith/ssg` (‏#163)،
+  `@zenith/language-server` (سرور LSP 3.17، #160)، `@zenith/templates` + `create-zenith` (‏#158).
+- `@zenith/adapter-node`: آداپتورهای ساختاری Express/Fastify روی هندلر متعارف Node + بودجهٔ کلاینت کند (‏#156).
+- `@zenith/runtime`: رجیستری پلاگین با API عمومی (`getPlugin`/`hasPlugin`/`listPlugins`, #118) و دایرکتیوهای سنگین lazy (#88).
+- `@zenith/form`, `@zenith/cache`, `@zenith/runtime`: ریجستری‌های app-scoped با قرارداد پنج‌متدی و hookهای reset (#118).
+- `@zenith/ssr`, `@zenith/expressions`, `@zenith/errors`: خانهٔ متعارف برای internals میزبان/پارسر (#56).
+- `@zenith/data-table`: تکمیل ماتریس RTL (#100). `@zenith/a11y`, `@zenith/head`, `@zenith/ui`: اصول a11y و UI headless مشترک.
+- `@zenith/unplugin-zenith`: هستهٔ ساخت یکپارچه روی پنج باندلر (#164) و sourcemap کامل HTML (#110). `@zenith/vite-plugin` روی همان هسته.
+- `@zenith/compiler`: stateTypes مشترک برای قالب‌های type-safe (#111) و serialization عبارت‌های دایرکتیو.
+- `@zenith/cli`: ماتریس exports/build پنج شکاف بسته (#57)، مانیفست‌های مبتنی بر Vite پچ‌شده (#65) و قالب‌های داده‌محور (#158).
+- `@zenith/templates`: adoption پلاگین ESLint (#159) و hatch قالب PWA.
+
+### 🛡️ Security
+
+- گراف نهایی: `parse5` به `^8.1.1` ارتقا یافت و advisory سطح‌بالا (DoS در 7.0.0–8.1.0) از گراف تولیدی حذف شد.
+- گراف توسعه: `jsdom` به `^29.1.0` و `@types/jsdom` به `^28.0.3`، تا `parse5` آسیب‌پذیر 7.x از درخت dev بیرون بیاید.
+- `@zenith/ssr`, `@zenith/runtime`, `@zenith/errors`: nonce تازهٔ رمزنگاری‌شده برای هر پاسخ آداپتور + پشتیبانی `{{nonce}}`.
+- `@zenith/security`: fixture سخت‌گیرانهٔ CSP + Trusted Types و دروازهٔ نقض (#63). افزونه‌ها: CSP سخت‌گیرانه بدون `unsafe-inline` (#67) و انتشار سیاست حریم خصوصی در ZIP فروشگاه (#97).
+- `@zenith/service-worker` و `@zenith/ssg`: بوت آفلاین مستقل از هدر `Vary` و precache دارایی‌های تزریق‌شده.
+
+### 🐛 Fixed
+
+- قالب PWA: worker ساخته‌شده دارایی‌های `vite-plugin-pwa` را precache می‌کند (boot آفلاین خالی نمی‌آید).
+- `@zenith/compiler`: سریال‌سازی درست عبارت‌های دایرکتیو در کد تولیدشده (`text`/`if`/`show`/`html`/`trusted`).
+- `zenith`: اصلاح‌های گزارش‌های R05/R07، قراردادهای ساخت/اسمِک سایت دمو (#114) و ماتریس تخریب تدریجی (#95).
+
+### 🧰 ابزار، CI و مستندات
+
+- `#72`: پشتیبانی رسمی از changesetهای **note-only** (فرانت‌متر خالی دیگر خطا نیست و بامپ ندارد) + ابزار هم‌گام‌سازی نسخه `scripts/version-sync.mjs` (DEC-044).
+- `#103`: مرجع TypeDoc و دروازه‌های فهرست API؛ `#90`: Web Vitals (LHCI + INP)؛ `#86`: reference runner بنچمارک؛ `#33`: e2e واقعی قالب‌ها؛ `#157`: دروازهٔ استقلال edge؛ `#113`: داشبورد mock + RBAC؛ `#120`: قراردادهای binder دایرکتیو.
+- `#266`: گیت audit توسعه‌ای با allowlist دارای انقضا؛ `#84`/`#51`/`#46`/`#38`/`#56`: بودجهٔ حجم، بستهٔ ادیتور/مرورگر، single-instance بودن peerها و قراردادهای اعلان API.
+- هم‌گام‌سازی lockstep کل ورک‌اسپیس روی `2.0.0` و بازتولید جدول‌های نسخه، قفل‌فایل و snapshot سطح API.
+
+---
+
 ## [1.4.0] — ۲۰۲۶-۰۷-۰۵
 
 ### خلاصه

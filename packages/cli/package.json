@@ -1,6 +1,6 @@
 {
   "name": "@zenith/cli",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Zenith framework — CLI for scaffolding projects, components, pages, and actions (Phase 10).",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -71,22 +71,22 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/expressions": "1.4.0",
-    "@zenith/runtime": "1.4.0",
+    "@zenith/expressions": "2.0.0",
+    "@zenith/runtime": "2.0.0",
     "commander": "^12.0.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/templates": "1.5.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/templates": "2.0.0",
     "semver": "^7.7.0"
   },
   "peerDependencies": {
-    "@zenith/state": "^1.4.0",
+    "@zenith/state": "^2.0.0",
     "typescript": "^5.6.0"
   },
   "zenith": {
     "target": "node"
   },
   "devDependencies": {
-    "@zenith/ssr": "1.4.0",
+    "@zenith/ssr": "2.0.0",
     "@types/semver": "^7.5.8"
   },
   "typesVersions": {

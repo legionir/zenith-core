@@ -1,5 +1,5 @@
 <p align="center">
-  <img alt="Zenith" src="https://img.shields.io/badge/Zenith-v1.4.0-6c5ce7?style=for-the-badge">
+  <img alt="Zenith" src="https://img.shields.io/badge/Zenith-v2.0.0-6c5ce7?style=for-the-badge">
   <a href="https://github.com/legionir/zenith-core/actions/workflows/main.yml"><img alt="CI" src="https://github.com/legionir/zenith-core/workflows/CI/badge.svg?branch=main"></a>
   <a href="LICENSE"><img alt="license" src="https://img.shields.io/badge/license-MIT-blue.svg"></a>
   <a href="docs/decisions/DEC-007-node-floor.md"><img alt="node" src="https://img.shields.io/badge/node-%E2%89%A518.19-brightgreen"></a>

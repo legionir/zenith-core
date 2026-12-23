@@ -1,6 +1,6 @@
 {
   "name": "@zenith/unplugin-zenith",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Zenith framework — unified build plugin core (Vite/Rollup/Webpack/esbuild/Rspack) with shared compile and options.",
   "type": "module",
   "main": "./dist/index.js",
@@ -73,15 +73,15 @@
     "node": ">=18.19"
   },
   "dependencies": {
-    "@zenith/compiler": "1.4.0",
-    "@zenith/errors": "1.4.0",
-    "@zenith/expressions": "1.4.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/schema": "1.5.0",
+    "@zenith/compiler": "2.0.0",
+    "@zenith/errors": "2.0.0",
+    "@zenith/expressions": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/schema": "2.0.0",
     "unplugin": "^3.4.0"
   },
   "peerDependencies": {
-    "@zenith/state": "^1.4.0",
+    "@zenith/state": "^2.0.0",
     "vite": "^6.4.6 || ^7.3.8"
   },
   "devDependencies": {

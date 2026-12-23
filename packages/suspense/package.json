@@ -1,6 +1,6 @@
 {
   "name": "@zenith/suspense",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "type": "module",
   "main": "./dist/index.cjs",
   "types": "./dist/index.d.ts",
@@ -51,14 +51,14 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/error-boundary": "1.4.0",
-    "@zenith/errors": "1.4.0",
-    "@zenith/security": "1.4.0",
-    "@zenith/schema": "1.5.0"
+    "@zenith/error-boundary": "2.0.0",
+    "@zenith/errors": "2.0.0",
+    "@zenith/security": "2.0.0",
+    "@zenith/schema": "2.0.0"
   },
   "module": "./dist/index.js",
   "peerDependencies": {
-    "@zenith/state": "^1.4.0"
+    "@zenith/state": "^2.0.0"
   },
   "zenith": {
     "target": "universal"

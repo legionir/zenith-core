@@ -1,6 +1,6 @@
 {
   "name": "@zenith/analytics",
-  "version": "1.5.0",
+  "version": "2.0.0",
   "description": "Consent-first analytics with bounded batching, redaction and isolated providers.",
   "type": "module",
   "main": "./dist/index.js",
@@ -53,11 +53,11 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "1.4.0",
-    "@zenith/shared": "1.5.0",
-    "@zenith/logger": "1.5.0",
-    "@zenith/schema": "1.5.0",
-    "@zenith/expressions": "1.4.0"
+    "@zenith/errors": "2.0.0",
+    "@zenith/shared": "2.0.0",
+    "@zenith/logger": "2.0.0",
+    "@zenith/schema": "2.0.0",
+    "@zenith/expressions": "2.0.0"
   },
   "zenith": {
     "target": "universal"

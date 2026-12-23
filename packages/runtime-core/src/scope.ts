@@ -203,7 +203,7 @@ export function definePlugin<O = unknown>(plugin: Plugin<O>): Plugin<O> {
 }
 
 /** @public */
-export const ZENITH_RUNTIME_CORE_VERSION = '1.5.0';
+export const ZENITH_RUNTIME_CORE_VERSION = '2.0.0';
 
 /**
  * بررسی سازگاری lockstep نسخه‌های پکیج‌های `@zenith/*` (SPEC §۲.۸؛ خطای `ZEN-2320`).

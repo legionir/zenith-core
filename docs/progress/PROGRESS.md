@@ -871,3 +871,22 @@ lint plugin واقعی → #159 و لینک CONTRIBUTING → #107 (هر دو م�
   - DEC-041 (تفکیک محیط با زیرمسیر، نه شرط‌های exports): وارسی کل ورک‌اسپیس هیچ شرطی فراتر از import/require/types/default ندارد — تفکیک عملاً با زیرمسیر انجام می‌شد ولی ثبت/قفل نشده بود؛ حالا قانون (هیچ شرط محیطی در exports مجاز نیست؛ هر محیط یک ردیف PUBLIC_SUBPATHS) به‌علاوه گیت ثبت شد؛ توسعه/تولید (__ZENITH_DEV__) با define زمان build مدیریت می‌شود نه با شرط. رفتار resolve امروز بی‌تغییر.
   - سقف آزمون تصمیم‌ها ۴۰ به ۴۱ (rfc-decisions.test.mjs به‌علاوه تست محتوای DEC-041)؛ فهرست docs/decisions/README.md شامل DEC-041.
   - Validation بدهکار (فاز validation، پس از Wave B): اجرای واقعی تست‌های جدید، regen اسنپ‌شات API و صفحات و api.mdها، گیت‌های publint/attw/pack/install، ماتریس import روی Node 18/20/22، اجرای پروب Deno.
+
+- نشست خودمختار ۲۰۲۶-۱۲-۲۳ (مالک در دسترس نیست — تصمیم‌ها ثبت‌شده در `docs/decisions`):
+  - **PR-A (#268)** رفع ۲۳ changeset شکسته (۲۲ فرانت‌متر خالی + ۱ فنس ناموجود) و بازطراحی
+    خط‌محور پارسر `scripts/changeset.mjs` با پشتیبانی رسمی note-only؛ مستندسازی در
+    `.changeset/README.md` و دو تست درون‌مخزنی تازه. شاخهٔ `fix/changeset-frontmatter-2026-12-23`.
+  - **PR-B (این تغییر)** هم‌گام‌سازی lockstep کل ورک‌اسپیس روی `2.0.0`: ابزار تازهٔ
+    `scripts/version-sync.mjs` (+ `scripts/test/version-sync.test.mjs` که drift را در
+    job الزامی «Unit tests» قرمز می‌کند)؛ حذف carve-out نسخهٔ «متولدهای 1.5.0» از
+    `standardize-packages.mjs`؛ برداشتن عددهای نسخهٔ لفظی از `peer-rule.mjs`،
+    `new-package.mjs` و `build-package.mjs` (همه از `package.json` ریشه می‌خوانند)؛
+    به‌روزرسانی ۷۱ مرجع نسخه (۶۵ مانیفست + بازه‌های داخلی + دو جدول نسخه + چهار ثابت
+    زمان‌اجرا)، `package-lock.json` و snapshot سطح API؛ بخش `## [2.0.0]` در
+    `docs/CHANGELOG.md` و مصرف ۴۴ فایل changeset.
+  - **DEC-044** (ابزار هم‌گام‌سازی + انتشار ۲.۰)، **DEC-045** (سیاست note-only و نگاشت
+    بامپ)، **DEC-046** (تراژ ایشوها از راه سند درون‌مخزنی، بدون کامنت/بستن)،
+    **DEC-047** (قرارداد branch protection و تنش `enforce_admins: false`)؛
+    سقف آزمون DEC‏ 43→47 و فهرست `docs/decisions/README.md` بازتولید شد.
+  - انتشار واقعی (`v2.0.0` تگ + npm + environment `release` + Trusted Publisher) به
+    تأیید صریح مالک گره خورده است.

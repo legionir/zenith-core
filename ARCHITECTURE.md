@@ -1,4 +1,4 @@
-# معماری Zenith v1.4.0
+# معماری Zenith v2.0.0
 
 این سند ساختار داخلی، پکیج‌ها، وابستگی‌ها و گزینه‌های (options) هر پکیج را شرح می‌دهد.
 همهٔ اعداد و جدول‌ها از کد مخزن استخراج شده‌اند. بخش‌های «مشکلات و پیشنهاد» تحلیل‌اند و نه واقعیت مستند.
@@ -7,7 +7,7 @@
 - حدود ۳۸ هزار خط TypeScript در `src` (`ES2022`، `strict`)
 - خروجی هر پکیج: ESM (`dist/index.js`)، CJS (`dist/index.cjs`)، `dist/index.d.ts`؛
   پکیج‌های جدید موج ۲ (`shared` #141، `logger` #143) ESM-only هستند (DEC-027)
-- نسخهٔ پکیج‌های موجود `1.4.0` (lockstep)؛ متولدهای موج ۲ از `1.5.0` (DEC-026)؛
+- نسخهٔ همهٔ پکیج‌های منتشرشده `2.0.0` (lockstep؛ DEC-026/DEC-044 — carve-out «متولدهای 1.5.0» حذف شد)؛
   لایسنس اعلام‌شده `MIT`
 - **چرا** این‌گونه ساخته شده (گزینه‌های ردشده، پیامدها): [`docs/adr/`](./docs/adr/README.md)
   (`#108`، قالب MADR)؛ نمودار وابستگی تولیدشده و توضیح هستهٔ reactive:
@@ -166,7 +166,7 @@ signal، computed، effect، batch و owner/context. `scheduler` را برای b
 
 **قاعدهٔ اجرایی (CI: `npm run peer-rule` + job `peer-single-instance`):**
 هر پکیجی جز خودِ `state`/`scheduler` باید این دو را **فقط** به‌صورت
-`peerDependencies` با بازهٔ caret (`^1.4.0`) بگیرد و هرگز در `dependencies`.
+`peerDependencies` با بازهٔ caret (`^2.0.0`) بگیرد و هرگز در `dependencies`.
 تنها استثنای runtime لبهٔ `state → scheduler` است (هستهٔ پایین‌تر؛ DEC-018).
 اگر `src/` پکیجی state/scheduler را import کند ولی هیچ peer/dependency برای آن
 اعلام نشده باشد، peer-rule خطا می‌دهد.

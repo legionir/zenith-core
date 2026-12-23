@@ -1,6 +1,6 @@
 {
   "name": "@zenith/virtual-list",
-  "version": "1.4.0",
+  "version": "2.0.0",
   "description": "Zenith framework — Virtual List for rendering 10000+ items efficiently (Phase 5 Critical).",
   "type": "module",
   "main": "./dist/index.cjs",
@@ -54,11 +54,11 @@
     "provenance": true
   },
   "dependencies": {
-    "@zenith/errors": "1.4.0",
-    "@zenith/expressions": "1.4.0"
+    "@zenith/errors": "2.0.0",
+    "@zenith/expressions": "2.0.0"
   },
   "peerDependencies": {
-    "@zenith/state": "^1.4.0"
+    "@zenith/state": "^2.0.0"
   },
   "zenith": {
     "target": "browser"

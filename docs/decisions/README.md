@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-043** — تعداد تصمیم‌ها: **43** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-047** — تعداد تصمیم‌ها: **47** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -51,6 +51,10 @@
 | DEC-041 | [`DEC-041-subpath-per-environment-no-export-conditions.md`](./DEC-041-subpath-per-environment-no-export-conditions.md) | تفکیک محیط با زیرمسیر، نه شرط‌های exports (conditions-by-design) |
 | DEC-042 | [`DEC-042-code-review-standard.md`](./DEC-042-code-review-standard.md) | استاندارد و فرایند بازبینی کد (Code Review) |
 | DEC-043 | [`DEC-043-plugin-registry-public-api.md`](./DEC-043-plugin-registry-public-api.md) | API عمومی رجیستری پلاگین (`getPlugin`/`hasPlugin`/`listPlugins`) |
+| DEC-044 | [`DEC-044-lockstep-version-sync-and-200.md`](./DEC-044-lockstep-version-sync-and-200.md) | هم‌گام‌سازی نسخه با ابزار درون‌مخزنی و انتشار `2.0.0` |
+| DEC-045 | [`DEC-045-note-only-changesets.md`](./DEC-045-note-only-changesets.md) | سیاست changesetهای note-only و نگاشت بامپ هر تغییر |
+| DEC-046 | [`DEC-046-issue-triage-via-in-repo-doc.md`](./DEC-046-issue-triage-via-in-repo-doc.md) | ترسیم و تراژ ایشوها از طریق سند درون‌مخزنی (بدون کامنت/بستن) |
+| DEC-047 | [`DEC-047-branch-protection-contract.md`](./DEC-047-branch-protection-contract.md) | branch protection به‌مثابهٔ «CI قرمز ⇒ مرج ممنوع» و مرزهای آن |
 
 ## قواعد ثبت
 
