@@ -104,6 +104,19 @@ read-only.
   static server (`scripts/e2e-server.mjs`) so the fixture loads the real
   built ESM bundles.
 
+### Known infrastructure flakes
+
+- `Unit tests (macos-latest)`: the platform can cancel this job while it waits for a
+  macOS runner. Observed on 2026-12-23 (`main@e62d9ce8`, run `51229685986`): the job sat
+  queued ~1 h 56 min, executed **zero** steps, and was reported `cancelled`, while the other
+  21 jobs of the run finished green. This is runner availability, not a test failure, so
+  never weaken, skip or delete the suite for it — re-run the job instead:
+  `gh run rerun <run-id> --repo legionir/zenith-core --failed` (job-level
+  `gh api -X POST .../actions/jobs/<job-id>/rerun` only works once its parent run finished).
+- A self-healing re-run job cannot ship yet: this repo's `actions/permissions/workflow`
+  has `default_workflow_permissions: read`, so a scheduled workflow cannot call the re-run
+  API (owner decision: switch the setting to read/write).
+
 ## `bundle.yml` — versioned browser bundles (#76)
 
 Runs on pushes of a `v*` tag (and manually). `scripts/build-browser-bundle.mjs --require-lockstep`
