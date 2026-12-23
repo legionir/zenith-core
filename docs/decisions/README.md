@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-052** — تعداد تصمیم‌ها: **52** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-053** — تعداد تصمیم‌ها: **53** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -60,6 +60,7 @@
 | DEC-050 | [`DEC-050-ci-concurrency-never-cancels.md`](./DEC-050-ci-concurrency-never-cancels.md) | هم‌روندی CI — اجراهای یک ref هرگز کنسل نمی‌شوند |
 | DEC-051 | [`DEC-051-issue-186-gap-fill-and-macos-queue-flake.md`](./DEC-051-issue-186-gap-fill-and-macos-queue-flake.md) | پرکردن فاصله‌های ایندکس #186، ریشهٔ فلِیک صف macOS و سیاست پایداری آن |
 | DEC-052 | [`DEC-052-macos-intel-pool-runner.md`](./DEC-052-macos-intel-pool-runner.md) | انتقال لِگ macOS در CI به pool اینتل (`macos-15-intel`) به‌جای pool مک arm64 با کمبود ظرفیت |
+| DEC-053 | [`DEC-053-benchmark-repro-ceiling-flake.md`](./DEC-053-benchmark-repro-ceiling-flake.md) | حذف سقفِ محیط‌وابستهٔ `reproPct` از تست یکپارچهٔ بنچمارک و جداسازی قرارداد ادغام پاس‌ها |
 
 ## قواعد ثبت
 
