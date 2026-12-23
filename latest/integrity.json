@@ -1,0 +1,24 @@
+{
+  "version": "2.0.0-rc.1",
+  "algorithm": "sha384",
+  "pinned": false,
+  "note": "latest/ changes on every release — pin SRI against the versioned directory instead.",
+  "files": {
+    "zenith-runtime.js": {
+      "integrity": "sha384-+6aM3GzRi27Ez5LmApZS4fBCz0LmTiXQSNHCr3eeRpdKAF+M3S8gfO9Zxuek/bK2",
+      "bytes": 326955
+    },
+    "zenith-runtime.js.map": {
+      "integrity": "sha384-MZurjq0Y8JWpUU0ZrC7ygGVr8c2BCan/IcpiSgW3AD+QgcbsjSyoaT+J9rbZ71ES",
+      "bytes": 2252920
+    },
+    "zenith.min.js": {
+      "integrity": "sha384-8MSZF+Dz5sCGSpKcaoz3DIkJZIlD7BHxn69h+MIAlO71TpzohP9U1A6/7j2zvb3Y",
+      "bytes": 119133
+    },
+    "zenith.min.js.map": {
+      "integrity": "sha384-r4dtyEqXSE7/zSbe6+2arMPo/WRDNdN4peUBZgeBJPD6fPAvt9iXj/0Bi+mIjTKV",
+      "bytes": 708255
+    }
+  }
+}
