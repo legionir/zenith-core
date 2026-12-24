@@ -14,6 +14,7 @@ import {
 import { createHash } from 'crypto';
 import { join, resolve } from 'path';
 import { spawnSync } from 'child_process';
+import { fileURLToPath } from 'url';
 import { conditionTarget, distName, isDualEntry } from './lib/exports-shape.mjs';
 import { buildPlatform, needsBrowserGlobal } from './lib/build-target.mjs';
 import {
@@ -46,8 +47,13 @@ process.env.NODE_ENV ??= 'production';
 /**
  * Build a single package with dual ESM + CJS output + TypeScript declarations.
  */
+// DEC-058 — resolve packages from the repository root, not process.cwd().
+// `npm run build --workspace=@zenith/ui` runs this script with cwd=packages/ui,
+// where the old relative `./packages/ui` silently pointed at packages/ui/packages/ui.
+const REPO_ROOT = resolve(fileURLToPath(new URL('..', import.meta.url)));
+
 export async function buildPackage(pkgName) {
-  const pkgPath = `./packages/${pkgName}`;
+  const pkgPath = resolve(REPO_ROOT, 'packages', pkgName);
   const srcPath = join(pkgPath, 'src', 'index.ts');
   const finalDir = join(pkgPath, 'dist');
   // Build into a sibling scratch directory and swap it in at the end. Other builds (and the
@@ -56,7 +62,7 @@ export async function buildPackage(pkgName) {
   const outDir = join(pkgPath, `dist.build-${process.pid}-${buildCounter++}`);
 
   if (!existsSync(srcPath)) {
-    throw new Error(`@zenith/${pkgName}: missing required src/index.ts`);
+    throw new Error(`@zenith/${pkgName}: missing required src/index.ts (looked for ${srcPath})`);
   }
 
   rmSync(outDir, { recursive: true, force: true });
@@ -211,7 +217,7 @@ async function buildInto(pkgName, pkgPath, srcPath, outDir, finalDir) {
             const parts = sub.split('/');
             const slug = parts[0];
             const rest = parts.slice(1).join('/') || 'index';
-            const candidate = resolve('./packages', slug, 'src', `${rest}.ts`);
+            const candidate = resolve(REPO_ROOT, 'packages', slug, 'src', `${rest}.ts`);
             if (existsSync(candidate)) {
               return { path: candidate };
             }

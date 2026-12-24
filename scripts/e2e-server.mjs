@@ -8,6 +8,7 @@ import { randomBytes } from 'node:crypto';
 import { WebSocketServer } from 'ws';
 import { readFile } from 'node:fs/promises';
 import { extname, join, normalize, resolve } from 'node:path';
+import { isWithinRoot } from './lib/e2e-server-path.mjs';
 import {
   CSP_FIXTURE_PATH,
   CSP_REPORT_PATH,
@@ -151,7 +152,7 @@ const server = createServer(async (req, res) => {
   const fixturePath =
     requestPath === '/e2e/zenith-mock-sw.js' ? '/packages/mock/dist/worker.js' : requestPath;
   const absPath = join(ROOT, normalize(fixturePath));
-  if (!absPath.startsWith(ROOT + '/') && absPath !== ROOT) {
+  if (!isWithinRoot(ROOT, absPath)) {
     res.writeHead(403).end('forbidden');
     return;
   }

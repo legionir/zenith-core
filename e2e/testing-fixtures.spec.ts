@@ -36,6 +36,20 @@ test.describe('negative diagnostic acceptance fixtures', () => {
     await page.evaluate(() => console.error('intentional testing-e2e negative fixture'));
     expect(() => expectNoConsoleErrors(page)).toThrow();
   });
+  test('a failed resource console error names the failing URL', async ({ page }) => {
+    await page.goto('/e2e/fixture.html');
+    const consoleError = page.waitForEvent(
+      'console',
+      (message) => message.type() === 'error' && message.text().includes('Failed to load resource'),
+    );
+    await page.evaluate(() => {
+      const image = document.createElement('img');
+      image.src = '/e2e/missing-console-url-fixture.png';
+      document.body.append(image);
+    });
+    await consoleError;
+    expect(() => expectNoConsoleErrors(page)).toThrow(/missing-console-url-fixture\.png/);
+  });
   test('an intentional serious a11y violation is rejected by actual axe', async ({ page }) => {
     await page.setContent(
       '<html lang="en"><title>Negative fixture</title><body><button></button></body></html>',

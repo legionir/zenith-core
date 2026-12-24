@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-057** — تعداد تصمیم‌ها: **57** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-058** — تعداد تصمیم‌ها: **58** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -65,6 +65,7 @@
 | DEC-055 | [`DEC-055-helpdesk-demo-with-mock-api.md`](./DEC-055-helpdesk-demo-with-mock-api.md) | دموی واقعی «میز پشتیبانی» با API ماک `@zenith/mock` و بدون انتشار بستهٔ جدید |
 | DEC-056 | [`DEC-056-source-demo-importmap-closure.md`](./DEC-056-source-demo-importmap-closure.md) | کامل‌کردن importmap صفحات سورس دموها و گیت closure روی سورس |
 | DEC-057 | [`DEC-057-clinic-warehouse-demos.md`](./DEC-057-clinic-warehouse-demos.md) | دموهای «کلینیک نوبت‌دهی» و «پنل انبار و لجستیک» برای پوشش پکیج‌های کم‌استفاده |
+| DEC-058 | [`DEC-058-dx-console-url-e2e-server-build-cwd.md`](./DEC-058-dx-console-url-e2e-server-build-cwd.md) | اصلاحات DX ابزار تست و ساخت — URL خطای کنسول، مسیر ویندوزی سرور e2e و ریشهٔ `build-package` |
 
 ## قواعد ثبت
 
