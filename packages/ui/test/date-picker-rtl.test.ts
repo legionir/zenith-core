@@ -72,9 +72,11 @@ it('moves ArrowLeft forward in RTL (fa default)', () => {
   const tenth = el.shadowRoot!.querySelector<HTMLElement>('[data-day="10"]')!;
   tenth.focus();
   key(tenth, 'ArrowLeft');
-  expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(
-    /^1403\/1\/11$/,
-  );
+  const focused = el.shadowRoot!.activeElement as HTMLElement;
+  // Accessible name is localized so the visible Persian day number (۱۱) is part of it.
+  expect(focused.getAttribute('aria-label')).toMatch(/^۱۴۰۳\/۱\/۱۱$/);
+  expect(focused.textContent).toBe('۱۱');
+  expect(focused.getAttribute('aria-label')).toContain(focused.textContent ?? '');
 });
 
 it('moves ArrowRight forward in LTR (explicit dir over fa locale)', () => {
@@ -83,6 +85,6 @@ it('moves ArrowRight forward in LTR (explicit dir over fa locale)', () => {
   tenth.focus();
   key(tenth, 'ArrowRight');
   expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(
-    /^1403\/1\/11$/,
+    /^۱۴۰۳\/۱\/۱۱$/,
   );
 });

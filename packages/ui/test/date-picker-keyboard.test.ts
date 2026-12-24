@@ -20,11 +20,14 @@ it('offers one calendar tab stop and navigates across month/year boundaries with
   first.focus();
   key(first, 'ArrowRight');
   const focused = el.shadowRoot!.activeElement as HTMLElement;
-  expect(focused.getAttribute('aria-label')).toMatch(/^1402\/12\//);
+  // Jalali pickers default to fa-IR, so the accessible name uses Persian digits
+  // and contains the visible day number (WCAG 2.5.3 label-in-name).
+  expect(focused.getAttribute('aria-label')).toMatch(/^۱۴۰۲\/۱۲\//);
+  expect(focused.getAttribute('aria-label')).toContain(focused.textContent ?? '');
   expect(el.shadowRoot!.querySelectorAll('[role="gridcell"][tabindex="0"]')).toHaveLength(1);
   key(focused, 'PageDown', true);
   expect((el.shadowRoot!.activeElement as HTMLElement).getAttribute('aria-label')).toMatch(
-    /^1403\/12\//,
+    /^۱۴۰۳\/۱۲\//,
   );
   key(el.shadowRoot!.activeElement as HTMLElement, 'Enter');
   expect(el.value).toMatch(/^۱۴۰۳\/۱۲\//);

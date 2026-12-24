@@ -23,11 +23,14 @@ packed from the same checkout → `npm install` → `npm run build`.
 | ecommerce-demo | `e2e/ecommerce.spec.ts` (×4) | Products render from the deterministic `/api/products` mock; add/remove through the UI; id 3 (stock 0) cannot be added; checkout empties the cart with `success`, empty checkout stays `idle`; cart survives reload |
 | dashboard demo | `e2e/dashboard-rbac.spec.ts` (×4, #113) | admin/editor/viewer login; viewer sees no delete buttons and the mock API answers 403; wrong password + logged-out API 401; logout returns to login |
 | helpdesk demo | `e2e/helpdesk.spec.ts` (×7, DEC-055) | mock-API login (manager/agent); ticket list filters/paging/search + realtime; create → reply → close; virtualized replies (ticket 1007); reports/charts + theme/locale; agent gating with real 403/409; wrong password 401 + logout |
+| clinic demo | `e2e/clinic.spec.ts` (×5, DEC-057) | Jalali calendar + `zen-date-picker`; booking validation and doctor/patient conflict; alternative slots; cancel; feature flags (reminder gating via action middleware, summary, extended hours); analytics consent, locale and theme |
+| warehouse demo | `e2e/warehouse.spec.ts` (×5, DEC-057) | reactive data table with global search + column filters; multi-column sort; pagination and page size; bulk selection/export CSV & JSON; state save/restore/reset; column visibility, feature flags, analytics consent and locale |
 
 ## Deliberate non-coverage (not claimed)
 
-- `demos/*` (21 integration showcases, including the helpdesk demo covered by
-  its own row above): HTTP-level build + source importmap closure + smoke
+- `demos/*` (23 integration showcases, including the helpdesk, clinic and
+  warehouse demos covered by their own rows above): HTTP-level build + source
+  importmap closure + smoke
   (`scripts/build-demos.mjs`, `demos` CI job, #114, DEC-056). Full interaction
   flows for the remaining single-feature demos are out of scope for #33.
 - The ecommerce demo is guest checkout by design (client-side inventory, no
