@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-055** — تعداد تصمیم‌ها: **55** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-056** — تعداد تصمیم‌ها: **56** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -63,6 +63,7 @@
 | DEC-053 | [`DEC-053-benchmark-repro-ceiling-flake.md`](./DEC-053-benchmark-repro-ceiling-flake.md) | حذف سقفِ محیط‌وابستهٔ `reproPct` از تست یکپارچهٔ بنچمارک و جداسازی قرارداد ادغام پاس‌ها |
 | DEC-054 | [`DEC-054-attw-all-concurrency-and-timeout.md`](./DEC-054-attw-all-concurrency-and-timeout.md) | هم‌روندی محدود در `attwAll` و headroom تایم‌اوت تست تا `package-publishing` |
 | DEC-055 | [`DEC-055-helpdesk-demo-with-mock-api.md`](./DEC-055-helpdesk-demo-with-mock-api.md) | دموی واقعی «میز پشتیبانی» با API ماک `@zenith/mock` و بدون انتشار بستهٔ جدید |
+| DEC-056 | [`DEC-056-source-demo-importmap-closure.md`](./DEC-056-source-demo-importmap-closure.md) | کامل‌کردن importmap صفحات سورس دموها و گیت closure روی سورس |
 
 ## قواعد ثبت
 
