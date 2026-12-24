@@ -1,118 +1,203 @@
 # @zenith/scheduler
 
-> Phase 7 — Microtask-based Effect Scheduler
+زمان‌بند Effectها با اولویت و اجرای دسته‌ای — `@zenith/state` و `@zenith/runtime-core` از همین صف استفاده می‌کنند. لایهٔ L1، ESM.
 
-پکیج `@zenith/scheduler` موتور بهینه‌سازی فریم‌ورک Zenith است. این پکیج با
-استفاده از `queueMicrotask` (یا `Promise.resolve().then()`) تمام تغییرات
-State را در یک تیک جمع‌آوری کرده و DOM را فقط **یک بار** در پایان آپدیت می‌کند.
+## ویژگی‌ها
 
-## مشکل
+- **اولویت‌دار:** `Priority.urgent` (0) تا `Priority.idle` (4) — `'urgent' | 'high' | 'normal' | 'low' | 'idle'` هم پذیرفته می‌شود.
+- **اجرای microtask و flush دستی:** `scheduleEffect(fn, priority=normal, disposed?)`، `flushSync()` و `nextTick(fn)`.
+- **ضد گرسنگی:** مکانیزم aging داخلی (`AGING_THRESHOLD` / `PRIORITY_AGING_RATE`).
+- **hookهای قابل تنظیم:** `onEffectScheduled`، `onEffectExecuted`، `onFlushStart`، `onFlushEnd`، `onError`.
+- **آداپتور تزریقی:** `configureScheduler(adapter)` برای جایگزینی صف microtask (مثلاً در تست‌ها یا renderer سرور).
+- **مهار حلقهٔ بی‌نهایت:** سقف `MAX_FLUSH_ITERATIONS = 100` و گزارش `ZEN-905` از مسیر hub خطا.
+- **پاک‌سازی و شمارش:** `hasPendingEffects`، `pendingEffectCount`، `pendingEffectsByPriority`، `afterFlush`.
+- **منسوخ‌ها با راهنمای جانشین:** `schedule` (`ZEN-DEPR-025`)، `clearScheduler` (`ZEN-DEPR-063` ⇒ `resetForTesting()` در `@zenith/testing`).
 
-بدون Scheduler، وقتی یک `Signal.set()` فراخوانی می‌شود، تمام Effectهای
-وابسته بلافاصله (Synchronous) اجرا می‌شوند:
+## نصب و ورود
 
-```typescript
-// بدون Scheduler — DOM ۱۰ بار آپدیت می‌شود!
-for (let i = 1; i <= 10; i++) {
-  count.set(i); // ← هر بار Effectها اجرا می‌شوند و DOM آپدیت می‌شود
-}
+```bash
+npm install @zenith/scheduler
 ```
 
-## راه‌حل
+```ts
+import {
+  scheduleEffect,
+  schedule,
+  setEffectDisposal,
+  flushSync,
+  nextTick,
+  hasPendingEffects,
+  pendingEffectCount,
+  pendingEffectsByPriority,
+  clearScheduler,
+  afterFlush,
+  scheduleMicrotask,
+  configureScheduler,
+  setSchedulerHooks,
+  getSchedulerHooks,
+  registerSchedulerInstance,
+  Priority,
+  type PriorityInput,
+  type SchedulerAdapter,
+  type SchedulerHooks,
+} from '@zenith/scheduler';
+```
 
-Scheduler Effectها را در یک صف (Queue) قرار می‌دهد و یک Microtask برای
-اجرا در پایان تیک فعلی ثبت می‌کند:
+زیرمسیر `@zenith/scheduler/internal` برای مصرف داخلی فریم‌ورک صادر می‌شود.
 
-```typescript
-// با Scheduler — DOM فقط ۱ بار آپدیت می‌شود!
-for (let i = 1; i <= 10; i++) {
-  count.set(i); // ← Effectها به صف اضافه می‌شوند، نه اجرا
-}
-// ← در microtask بعدی، Effectها یک‌بار اجرا می‌شوند (با مقدار نهایی ۱۰)
+## شروع سریع
+
+```ts test
+import {
+  scheduleEffect,
+  setEffectDisposal,
+  flushSync,
+  nextTick,
+  hasPendingEffects,
+  pendingEffectCount,
+  pendingEffectsByPriority,
+  afterFlush,
+  scheduleMicrotask,
+  configureScheduler,
+  setSchedulerHooks,
+  getSchedulerHooks,
+  registerSchedulerInstance,
+  Priority,
+  type PriorityInput,
+  type SchedulerAdapter,
+  type SchedulerHooks,
+} from '@zenith/scheduler';
+
+const order: string[] = [];
+
+// زمان‌بندی effect با اولویت:
+const fn = () => { order.push('ran'); };
+scheduleEffect(fn, Priority.high);
+const disposed = () => false;
+setEffectDisposal(fn, disposed);
+
+// شمارش و وضعیت صف:
+const pending: boolean = hasPendingEffects();
+const count: number = pendingEffectCount();
+const highCount: number = pendingEffectsByPriority(Priority.high);
+
+// flush همگام:
+flushSync();
+
+// afterFlush (Cleanup برمی‌گرداند):
+const unfollow = afterFlush(() => { order.push('flushed'); });
+unfollow();
+
+// nextTick با اولویت idle:
+await nextTick(() => { order.push('tick'); });
+
+// microtask:
+await scheduleMicrotask(() => undefined);
+
+// hookها:
+const hooks: SchedulerHooks = {
+  onEffectScheduled: (effect, priority) => { void effect; void priority; },
+  onEffectExecuted: (effect, info) => { void effect; void info; },
+  onFlushStart: () => undefined,
+  onFlushEnd: () => undefined,
+  onError: (error, phase) => { void error; void phase; },
+};
+setSchedulerHooks(hooks);
+const current: SchedulerHooks | null = getSchedulerHooks();
+setSchedulerHooks(null);
+
+// آداپتور سفارشی:
+const adapter: SchedulerAdapter = {
+  schedule: (cb) => { cb(); },
+  flush: () => undefined,
+};
+configureScheduler(adapter);
+configureScheduler(null);
+
+// ثبت نسخه (برای هشدار ناسازگاری چند نسخه):
+const token = registerSchedulerInstance();
+
+const input: PriorityInput = 'urgent';
+void input;
+
+export const summary = {
+  order,
+  pending,
+  count,
+  highCount,
+  current,
+  token,
+  idle: Priority.idle,
+};
 ```
 
 ## API
 
-```typescript
-import {
-  scheduleEffect,
-  flushSync,
-  hasPendingEffects,
-  pendingEffectCount,
-  clearScheduler,
-} from '@zenith/scheduler';
+### Priority
+
+```ts
+enum Priority {
+  urgent = 0,
+  high = 1,
+  normal = 2,
+  low = 3,
+  idle = 4,
+}
+type PriorityInput = Priority | 'urgent' | 'high' | 'normal' | 'low' | 'idle';
 ```
 
-### `scheduleEffect(effectFn: Function)`
+### زمان‌بندی و flush
 
-یک Effect را در صف قرار می‌دهد. اگر اولین Effect در صف باشد، یک Microtask
-برای flush ثبت می‌کند.
+| نماد | امضا | توضیح |
+|---|---|---|
+| `scheduleEffect` | `(fn: () => void, priority?: PriorityInput, disposed?: () => boolean) => void` | افزودن effect به صف (به‌ازای fn یکتا) و زمان‌بندی flush microtask؛ اگر fn قبلاً با اولویت کمتر در صف باشد، اولویت بالاتر حفظ می‌شود؛ `disposed()` true ⇒ اجرا نمی‌شود |
+| `schedule` | `(fn, priority?) => void` | **منسوخ** (`ZEN-DEPR-025`) — جانشین: `scheduleEffect` |
+| `setEffectDisposal` | `(fn: () => void, disposed: () => boolean) => void` | تنظیم بررسیگر disposed برای یک fn |
+| `flushSync` | `() => void` | اجرای همگام صف؛ اگر در حال flush باشد بی‌اثر است؛ اگر آداپتور فعال باشد `adapter.flush()` را صدا می‌زند |
+| `nextTick` | `(fn: () => void) => void` | برابر `scheduleEffect(fn, Priority.idle)` |
+| `hasPendingEffects` | `() => boolean` | آیا اثر معلقی در صف است |
+| `pendingEffectCount` | `() => number` | تعداد کل اثرهای معلق |
+| `pendingEffectsByPriority` | `(priority: PriorityInput) => number` | تعداد اثرهای معلق یک اولویت |
+| `afterFlush` | `(cb: () => void) => Cleanup` | ثبت callback پس از پایان flush؛ Cleanup آن را قبل از اجرا حذف می‌کند |
+| `scheduleMicrotask` | `(fn: () => void) => Promise<void>` | اجرای fn در microtask و resolve پس از آن |
+| `clearScheduler` | `() => void` | **منسوخ** (`ZEN-DEPR-063`) — جانشین: `resetForTesting()` از `@zenith/testing` |
+| `registerSchedulerInstance` | `(token?: object) => number` | ثبت نمونه؛ برای بیش از یک نسخه هشدار یک‌بارهٔ `ZEN-0201` می‌دهد |
 
-```typescript
-scheduleEffect(() => {
-  console.log('This runs in the next microtask');
-});
-```
+### hooks و آداپتور
 
-### `flushSync()`
+| نماد | امضا | توضیح |
+|---|---|---|
+| `setSchedulerHooks` | `(hooks: SchedulerHooks \| null) => void` | ثبت/پاک‌کردن hookها |
+| `getSchedulerHooks` | `() => SchedulerHooks \| null` | hookهای فعلی |
+| `configureScheduler` | `(adapter: SchedulerAdapter \| null) => void` | جایگزینی/حذف آداپتور |
+| `SchedulerAdapter` | `{ schedule(fn: () => void): void; flush(): void }` | قرارداد آداپتور |
+| `SchedulerHooks` | `{ onEffectScheduled?; onEffectExecuted?; onFlushStart?; onFlushEnd?; onError? }` | `onEffectExecuted(effect, { priority, durationMs })` یا امضای منسوخ positional |
 
-اجرای اجباری و Synchronous صف. تمام Effectهای معلق را بلافاصله اجرا می‌کند.
+## رفتار صف
 
-```typescript
-count.set(1);
-count.set(2);
-count.set(3);
-flushSync(); // ← Effectها همین‌جا اجرا می‌شوند (نه در microtask بعدی)
-```
+- در هر flush تا `MAX_FLUSH_ITERATIONS` (۱۰۰) تکرار اجرا می‌شود؛ عبور از سقف ⇒ `ZEN-905` از hub خطا و تخلیهٔ صف.
+- خطای یک effect با `ZEN-906` گزارش می‌شود و flush متوقف نمی‌شود.
+- خطای `afterFlush` هم با `ZEN-905` گزارش می‌شود.
+- اولویت‌ها با گذشت زمان (aging) تعدیل می‌شوند تا اولویت‌های پایین گرسنه نمانند.
 
-کاربردها:
+## خطاها
 
-- **Event Handlers:** برای اطمینان از آپدیت DOM قبل از اتمام رویداد.
-- **تست‌ها:** برای sync کردن DOM بعد از `state.set()`.
-- **SSR:** برای اطمینان از رندر کامل قبل از serialize.
+| کد | معنا |
+|---|---|
+| `ZEN-905` | حلقهٔ بی‌نهایت در flush (عبور از سقف تکرار) یا خطای `afterFlush` |
+| `ZEN-906` | خطای اجرای یک effect |
+| `ZEN-0201` | هشدار بارگذاری بیش از یک نسخه از scheduler |
+| `ZEN-DEPR-025` | هشدار منسوخ‌بودن `schedule` |
+| `ZEN-DEPR-063` | هشدار منسوخ‌بودن `clearScheduler` |
 
-### `hasPendingEffects(): boolean`
+## مستندات مرتبط
 
-بررسی اینکه آیا Effectهای در انتظار وجود دارد.
+- [`@zenith/state`](../state/README.md) — effectها و signalها روی این صف
+- [`@zenith/errors`](../errors/README.md) — `emitError` و hub خطا
+- [`@zenith/testing`](../testing/README.md) — `resetForTesting()` و flush در تست
+- [`@zenith/runtime-core`](../runtime-core/README.md) — flush پس از به‌روزرسانی DOM
+- [README ریشه](../../README.md)
 
-```typescript
-count.set(1);
-console.log(hasPendingEffects()); // true
-flushSync();
-console.log(hasPendingEffects()); // false
-```
+## مجوز
 
-## Design Notes
-
-### چرا Set نه Array؟
-
-اگر Signal A و Signal B هر دو به Effect X وابسته باشند، و هر دو در یک تابع
-set شوند، Effect X فقط **یک بار** (نه دو بار) در صف قرار می‌گیرد و اجرا
-می‌شود. این رفتار با استفاده از Set به‌طور خودکار به دست می‌آید.
-
-### Re-entrancy Safety
-
-اگر در حین flush، Effect جدیدی schedule شود (مثلاً از طریق Computed chain)،
-در همان flush اجرا می‌شود (نه در microtask بعدی). این رفتار با حلقه‌ی
-`while (queue.size > 0)` در `flushQueue` تضمین می‌شود.
-
-اگر `flushSync()` در حین flush فراخوانی شود، نادیده گرفته می‌شود (با چک
-کردن `isFlushing`).
-
-### Infinite Loop Protection
-
-اگر یک Effect در حین اجرا، خودش را دوباره schedule کند، می‌تواند باعث
-infinite loop شود. محدودیت `MAX_FLUSH_ITERATIONS = 1000` از این جلوگیری
-می‌کند و یک warning در console چاپ می‌کند.
-
-### جایگزینی `batch()`
-
-این Scheduler جایگزین 手動 `batch()` می‌شود. Batching به‌صورت خودکار توسط
-Microtask اتفاق می‌افتد. تابع `batch()` در `@zenith/state` برای backward
-compatibility نگه‌داشته شده اما اکنون یک no-op است.
-
-### چرا `Promise.resolve().then()` به‌جای `queueMicrotask`؟
-
-هر دو کار می‌کنند، اما `Promise.resolve().then()` در محیط‌های قدیمی‌تر
-(بدون polyfill) هم در دسترس است. در محیط‌های مدرن، هر دو به یک microtask
-توسط engine نگاشت می‌شوند.
+MIT

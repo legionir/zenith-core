@@ -1,80 +1,217 @@
 # @zenith/adapter-edge
 
-Fetch SSR for Cloudflare module Workers and Deno, with an explicit, fresh DOM
-per request. The implementation imports `@zenith/ssr/edge`, **not** the Node SSR
-barrel, `jsdom`, `AsyncLocalStorage`, `node:crypto`, `fs` or Node streams.
+آداپتور SSR بر پایهٔ Fetch برای Cloudflare module Workers و Deno با DOM تازه و جداگانه به‌ازای هر درخواست. این پکیج فقط از `@zenith/ssr/edge` استفاده می‌کند و هیچ‌کدام از ورودی Node SSR، `jsdom`، `AsyncLocalStorage`، `node:crypto`، `fs` یا streamهای Node را import نمی‌کند. لایهٔ L4، ESM.
+
+## ویژگی‌ها
+
+- **جداسازی کامل درخواست‌ها:** هر فراخوانی DOM تازه می‌سازد؛ اشتراک‌گذاری یا استفادهٔ مجدد DOM رد می‌شود.
+- **سه نقطهٔ ورود:** `createFetchHandler` (استاندارد Fetch)، `createCloudflareHandler` (`{ fetch }` برای Workers) و `createDenoHandler` (سازگار با `Deno.serve`).
+- **DOM قابل تعویض:** پیش‌فرض `linkedom` (peer اختیاری)؛ `happy-dom` فقط با `createDOM` صریح روی هاست سازگار. نبود DOM ⇒ `ZEN-1812`.
+- **مدیریت درخواست:** فقط `GET`/`HEAD`؛ سایر متدها `405` با هدر `Allow`. endpoint سلامت `/health` (قابل غیرفعال‌سازی با `health: false`).
+- **دارایی‌ها (assets):** callback `assets(path, context)` ⇒ `Response` یا `undefined` برای miss تمیز؛ مسیرهای ناسالم/traversal پیش از callback رد می‌شوند.
+- **state جدا به‌ازای درخواست:** کپی عمیق آبجکت‌های ساده، مجموعه‌ها و Readableهای متعارف (با signalهای تازه و متعلق به همان درخواست). accessorها و کلاس‌های پشتیبانی‌نشده رد می‌شوند.
+- **loaderها پیش از mount:** `state`، `head`، `i18n` شیء یا تابع async با `{ request, url, env, executionContext, signal }`؛ loaderها باید `signal` را رعایت کنند.
+- **App factory مخصوص درخواست:** `app(context)` می‌تواند `createApp` تازه با پلاگین‌ها برگرداند؛ App هم در موفقیت و هم در خطا dispose می‌شود.
+- **مدیریت زمان و خطا:** timeout ⇒ `504`، لغو کلاینت ⇒ `499`، خطای غیرمنتظره ⇒ `500` عمومی (بدون افشای state/پیام خطا). پیش‌فرض پاسخ `Cache-Control: no-store`.
+- **CSP nonce:** با Web Crypto هاست؛ روی JSON-LD و اسکریپت hydration اعمال می‌شود.
+- **کارهای پس‌زمینه:** `waitUntil` (پیش‌فرض وقتی executionContext داده شود) برای `onResponse` و dispose غیرهمگام DOM.
+
+## نصب و ورود
+
+```bash
+npm install @zenith/adapter-edge linkedom
+```
+
+`linkedom` یک peer اختیاری است و باید در باندل استقرار شما باندل شود (۱ مگابایت سقف بودجهٔ استقرار جداست).
 
 ```ts
+import {
+  createFetchHandler,
+  createCloudflareHandler,
+  createDenoHandler,
+  DEFAULTS,
+  type EdgeExecutionContext,
+  type EdgeDOM,
+  type EdgeRequestContext,
+  type EdgeHandlerOptions,
+  type EdgeRenderContext,
+  type EdgeI18nInput,
+} from '@zenith/adapter-edge';
+```
+
+## شروع سریع
+
+```ts
+// Cloudflare module Worker (worker.ts)
 import { createCloudflareHandler } from '@zenith/adapter-edge';
 
 export default createCloudflareHandler({
   template: '<main id="app"><h1 zen-text="title"></h1></main>',
-  state: async (_route, { request, env, signal }) => ({ title: 'Welcome' }),
+  state: async (_route, { request, env, signal }) => ({
+    title: env?.SITE_TITLE ?? `Hello ${request.method}`,
+    ok: !signal.aborted,
+  }),
   head: { title: 'Welcome' },
   csp: { nonce: true },
   timeout: 5000,
 });
 ```
 
-Install the optional `linkedom` peer for the default DOM. It is external to the
-thin adapter artifact; the deployment bundler must bundle it. DOM libraries and
-the full application count toward the separate 1 MB deployment budget.
-`ZEN-1812` reports a missing DOM. `ZEN-1811` reports an unsupported Fetch host or
-configuration. `happy-dom` is supported **only through an explicit `createDOM`
-factory on a compatible host**: it is not silently imported into Workers because
-its Node dependencies violate the default Worker target. A factory returns
-`{ document, dispose? }`; never share it across live requests. Reuse is rejected.
+```ts
+// Deno
+import { createDenoHandler } from '@zenith/adapter-edge';
 
-`createFetchHandler(options)` returns `(request, env?, ctx?) => Promise<Response>`.
-`createCloudflareHandler` returns `{ fetch }`; `createDenoHandler` returns a
-`Deno.serve`-compatible function. GET/HEAD are supported; other methods receive
-405/Allow. The default health endpoint is `/health` (`health: false` disables it).
-`assets(path, context)` returns a Response or `undefined` for a clean miss;
-malformed and traversal paths are rejected before this callback is called.
+Deno.serve(createDenoHandler({ template: '<main id="app"></main>', root: '#app' }));
+```
 
-State is copied per request, including plain nested objects, collections and
-canonical Readables (fresh, owned signals). Accessors and unsupported class
-instances are rejected rather than shared or invoked implicitly. Put trusted
-actions/plugins in the App factory; function closures remain application-owned.
+```ts
+// Fetch استاندارد / تست
+import { createFetchHandler } from '@zenith/adapter-edge';
 
-State/head/i18n loaders receive an explicit `{ request, url, env,
-executionContext, signal }`; they run before mounting. Loaders must honor their
-signal to stop their own external work. Late results cannot mount or publish.
-Timeouts return 504, client cancellation 499; exceptions return a generic 500,
-never user state or raw exception messages. Responses default to `no-store`.
-CSP nonces use host Web Crypto and apply to JSON-LD and the hydration script.
+const fetchHandler = createFetchHandler({
+  template: '<div id="app"><p zen-text="message"></p></div>',
+  state: { message: 'سلام' },
+  assets: async (path) => undefined,
+  health: '/health',
+});
 
-An `app(context)` factory may return a fresh `createApp` instance, with plugins.
-It runs in a request-owned registry scope; the App is always disposed on success
-or failure. Inside the factory/mount, use `context.document`, `context.head` and
-`context.state`, not ambient DOM globals. Synchronous App work cannot be
-interleaved by another request. No global window/document swapping is performed.
-Do not return an async factory or a borrowed singleton App. Async custom plugin
-work must explicitly retain its request context, honor cancellation and avoid
-mutating disposed Apps. Automatic Node-only legacy `Zen.process` adapters are not
-part of this entry; use runtime-core Apps/plugins. `i18n` supplies request-owned
-locale/dir/messages for head/hydration; translation plugins are installed by the
-App factory rather than process-wide locale mutation.
+const response: Response = await fetchHandler(new Request('https://example.com/'));
+```
 
-`waitUntil` defaults to true when an execution context is supplied. Optional
-`onResponse(responseClone, context)` and asynchronous DOM disposal are owned
-background tasks registered there; failures use safe diagnostics. Without it,
-these tasks are awaited within the request deadline. Custom DOM disposal must
-release its own timers/listeners and must never mutate another request's DOM.
+```ts test
+import {
+  createFetchHandler,
+  createCloudflareHandler,
+  createDenoHandler,
+  DEFAULTS,
+  type EdgeExecutionContext,
+  type EdgeDOM,
+  type EdgeHandlerOptions,
+  type EdgeRequestContext,
+  type EdgeRenderContext,
+  type EdgeI18nInput,
+} from '@zenith/adapter-edge';
 
-## Validation status
+const options: EdgeHandlerOptions<{ SITE_TITLE: string }> = {
+  template: '<main id="app"><h1 zen-text="title"></h1></main>',
+  state: async (_route, { request, env, signal }) => ({
+    title: env?.SITE_TITLE ?? request.method,
+    ok: !signal.aborted,
+  }),
+  head: { title: 'Welcome' },
+  i18n: { locale: 'fa', dir: 'rtl', messages: { fa: { hello: 'سلام' } } },
+  root: '#app',
+  timeout: 5000,
+  health: '/health',
+  cacheControl: 'no-store',
+  csp: { nonce: true },
+  domImpl: 'linkedom',
+  waitUntil: true,
+  assets: async (path, context) => {
+    void path;
+    void context.url;
+    return undefined;
+  },
+  onResponse: (response, context) => {
+    void response;
+    void context.request;
+  },
+};
+const fetchHandler = createFetchHandler(options);
+const cloudflare = createCloudflareHandler(options);
+const deno = createDenoHandler({ template: '<main id="app"></main>' });
 
-Unit, 100-request isolation, Worker-bundle/Miniflare and Deno fixtures are source
-contracts, not evidence of a passing deployment. No tests/builds have been run
-for the code-first remediation. The 6 KB adapter / 1 MB deployment limits and
-real Worker/Deno behavior remain pending final validation.
+const ctx: EdgeExecutionContext = { waitUntil: (promise) => { void promise; } };
+const response: Promise<Response> = fetchHandler(
+  new Request('https://example.com/'),
+  { SITE_TITLE: 'Zenith' },
+  ctx,
+);
 
-Final-validation commands (not run): `npx vitest run packages/adapter-edge/test`
-and `node scripts/repro/edge-deno.mjs` (requires Deno; absence fails rather than
-skipping). Miniflare uses Node >=22 only as a development harness, not in the
-published Worker adapter. The harness bundles workspace sources and the DOM,
-checks the 1 MB uncompressed deployment limit, and asserts no jsdom/Node inputs.
+const defaults = DEFAULTS;
+const i18n: EdgeI18nInput = { locale: 'fa', dir: 'rtl' };
 
-Hydration state follows JSON semantics. Use JSON-compatible application data for
-round trips; copying Map/Set/Date/RegExp protects request ownership but does not
-promise an automatic tagged client-side codec for those types.
+export const summary = {
+  response,
+  cloudflare,
+  deno,
+  defaults,
+  i18n,
+  dom: null as unknown as EdgeDOM,
+  req: null as unknown as EdgeRequestContext<{ SITE_TITLE: string }>,
+  render: null as unknown as EdgeRenderContext,
+};
+```
+
+## گزینه‌ها (`EdgeHandlerOptions<Env>`)
+
+| گزینه | نوع | پیش‌فرض | توضیح |
+|---|---|---|---|
+| `template` | `string` | — (اجباری) | قالب HTML پایه؛ اگر `<html>` نداشته باشد در پوشش HTML قرار می‌گیرد |
+| `app` | `(context: EdgeRenderContext & EdgeRequestContext<Env>) => App` | — | factory نمونهٔ App مخصوص درخواست |
+| `state` | `Record<string, unknown> \| ((url, context) => Record \| Promise<Record>)` | `{}` | state اولیه/loader پیش از mount |
+| `head` | `HeadInput \| ((url, context) => HeadInput \| Promise<HeadInput>)` | — | سرعنوان‌های صفحه |
+| `i18n` | `EdgeI18nInput \| ((url, context) => EdgeI18nInput \| Promise<EdgeI18nInput>)` | — | locale/dir/messages متعلق به درخواست |
+| `assets` | `(path, context) => Promise<Response \| undefined>` | — | پاسخ دارایی؛ `undefined` یعنی miss تمیز |
+| `root` | `string` | از `@zenith/ssr/edge` | انتخابگر ریشهٔ mount |
+| `timeout` | `number` (ms > 0) | `30000` | سقف زمانی درخواست؛ عبور ⇒ `504` |
+| `health` | `string \| false` | `'/health'` | مسیر health check؛ `false` غیرفعال |
+| `cacheControl` | `string` | `'no-store'` | مقدار هدر `Cache-Control` |
+| `csp` | `{ nonce?: boolean; policy?: string }` | — | CSP با `{{nonce}}` در policy؛ nonce با Web Crypto |
+| `domImpl` | `'linkedom' \| 'happy-dom'` | `'linkedom'` | پیاده‌سازی DOM؛ `happy-dom` نیازمند `createDOM` |
+| `createDOM` | `(template, context) => EdgeDOM \| Promise<EdgeDOM>` | — | factory صریح DOM؛ خروجی `{ document, dispose? }` |
+| `waitUntil` | `boolean` | `true` | استفاده از `executionContext.waitUntil` برای کارهای پس‌زمینه |
+| `onResponse` | `(response: Response, context) => void \| Promise<void>` | — | callback پس از ساخت پاسخ (دریافت clone) |
+
+`DEFAULTS = { timeout: 30000, health: '/health', cacheControl: 'no-store', domImpl: 'linkedom', waitUntil: true }`.
+
+### `EdgeRequestContext<Env>`
+
+```ts
+interface EdgeRequestContext<Env = unknown> {
+  request: Request;
+  url: URL;
+  env: Env | undefined;
+  executionContext: EdgeExecutionContext | undefined;
+  signal: AbortSignal;
+}
+```
+
+`EdgeExecutionContext = { waitUntil(promise: Promise<unknown>): void }`؛ `EdgeDOM = { document: Document; dispose?(): void | Promise<void> }`.
+
+## ورودی‌ها و رفتار
+
+| نماد | امضا | توضیح |
+|---|---|---|
+| `createFetchHandler` | `<Env>(options) => (request, env?, executionContext?) => Promise<Response>` | هندلر Fetch استاندارد |
+| `createCloudflareHandler` | `<Env>(options) => { fetch(request, env?, ctx?) }` | خروجی module Worker |
+| `createDenoHandler` | `(options) => (request: Request, info?) => Promise<Response>` | سازگار با `Deno.serve` |
+
+- **متدها:** `GET`/`HEAD` پشتیبانی می‌شوند؛ غیر آن `405` با هدر `Allow: GET, HEAD`.
+- **Health:** در مسیر `health` پاسخ سلامت برمی‌گردد (بدون mount)؛ `health: false` آن را خاموش می‌کند.
+- **Assets:** مسیر (path) پیش از فراخوانی `assets` از نظر traversal/فرمت نامعتبر بررسی می‌شود؛ `undefined` ⇒ ادامهٔ رندر صفحه.
+- **State:** با `cloneRequestState` کپی می‌شود (آبجکت‌های سادهٔ تودرتو، مجموعه‌ها، Readableهای متعارف با signalهای تازه). accessorها، نمونه‌های کلاس ناشناخته و آبجکت‌های غیرقابل کپی ⇒ `ZEN-1811`.
+- **زمان‌بندی:** `timeout` و لغو `request.signal` با هم به `AbortController` داخلی map می‌شوند؛ نتیجهٔ دیرهنگام نه mount می‌کند و نه پاسخ منتشر می‌کند.
+- **Factory اپ:** در scope رجیستری متعلق به درخواست اجرا می‌شود؛ داخل factory/mount از `context.document`، `context.head` و `context.state` استفاده کنید نه globals محیطی. factory async یا App مشترک/قرضی برنگردانید.
+- **پس از پاسخ:** `onResponse(responseClone, context)` و dispose غیرهمگام DOM جزو کارهای پس‌زمینهٔ ثبت‌شده در `waitUntil` هستند؛ بدون `executionContext`، در همان deadline درخواست await می‌شوند.
+- **i18n:** locale/dir/messages متعلق به درخواست برای head و hydration فراهم می‌شود؛ پلاگین‌های ترجمه باید در factory اپ نصب شوند نه با تغییر state سراسری.
+- **سریال‌سازی hydration:** با JSON semantics سازگار است؛ `Map`/`Set`/`Date`/`RegExp` برای جداسازی درخواست کپی می‌شوند اما codec خودکار سمت کلاینت برای آن‌ها وعده داده نمی‌شود. برای round-trip از داده‌های JSON-compatible استفاده کنید.
+
+## خطاها
+
+| کد | معنا |
+|---|---|
+| `ZEN-1811` | هاست Fetch یا پیکربندی پشتیبانی‌نشده (نبود `Request`/`Response`، `template` نامعتبر، `timeout` نامعتبر، `domImpl` نامعتبر، `happy-dom` بدون `createDOM`، Web Crypto در دسترس نیست، state غیرقابل کپی) |
+| `ZEN-1812` | DOM در دسترس نیست (بارگذاری `linkedom` ناموفق یا `document` نبود/قبلاً استفاده شده) |
+
+## مستندات مرتبط
+
+- [`@zenith/ssr`](../ssr/README.md) — `@zenith/ssr/edge` و `renderToString` سرور
+- [`@zenith/runtime-core`](../runtime-core/README.md) — `createApp` و hydration
+- [`@zenith/head`](../head/README.md) — `HeadInput` برای `renderHead`
+- [`@zenith/adapter-node`](../adapter-node/README.md) — آداپتور Node (با jsdom/ALS)
+- [README ریشه](../../README.md)
+
+## مجوز
+
+MIT
