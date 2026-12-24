@@ -55,7 +55,11 @@ returns to its trigger. Selection closes the parent chain unless closeOnSelect
 is false. `zen-menu-radio="group"` isolates independent radio groups. Submenu
 cycles are rejected, not recursively constructed. The legacy Jalali date-picker
 uses a grid/row/header structure, one day tab stop, arrows/Home/End/PageUp/Down
-(Shift changes year), and Enter/Space selection. It releases replaced listeners
+(Shift changes year), and Enter/Space selection. The month-navigation buttons'
+accessible names can be localized with `previousMonthLabel` / `nextMonthLabel`
+options or the `previous-month-label` / `next-month-label` attributes (DEC-060);
+the defaults remain Persian (`ماه قبل`/`ماه بعد`) for fa locales and English
+otherwise. It releases replaced listeners
 on every render/disconnect and rebinds on reconnect. Browser/axe/size acceptance
 is still pending; these descriptions are implementation contracts, not passes.
 

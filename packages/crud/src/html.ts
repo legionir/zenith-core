@@ -1,4 +1,47 @@
-import type { CrudScope } from './scope';
+﻿import type { CrudScope } from './scope';
+import type { CrudEngineConfig, CrudLabels } from './types';
+
+const DEFAULT_LABELS: CrudLabels = {
+  searchPlaceholder: 'جستجو...',
+  searchLabel: 'جستجو',
+  allOption: 'همه',
+  actionsColumn: 'عملیات',
+  empty: 'موردی یافت نشد',
+  previous: 'قبلی',
+  next: 'بعدی',
+  pageLabel: 'صفحه‌ی {page} از {totalPages}',
+  countLabel: 'نمایش {start}-{end} از {total}',
+};
+const PATTERN_SPANS: Record<string, string> = {
+  page: '<span zen-text="$currentPage"></span>',
+  totalPages: '<span zen-text="$totalPages"></span>',
+  start: '<span zen-text="$startIdx"></span>',
+  end: '<span zen-text="$endIdx"></span>',
+  total: '<span zen-text="$totalItems"></span>',
+};
+
+function resolveLabels(config: CrudEngineConfig): CrudLabels {
+  const labels = config.labels ?? {};
+  return {
+    searchPlaceholder: labels.searchPlaceholder ?? DEFAULT_LABELS.searchPlaceholder,
+    searchLabel: labels.searchLabel ?? DEFAULT_LABELS.searchLabel,
+    allOption: labels.allOption ?? DEFAULT_LABELS.allOption,
+    actionsColumn: labels.actionsColumn ?? DEFAULT_LABELS.actionsColumn,
+    empty: labels.empty ?? DEFAULT_LABELS.empty,
+    previous: labels.previous ?? DEFAULT_LABELS.previous,
+    next: labels.next ?? DEFAULT_LABELS.next,
+    pageLabel: labels.pageLabel ?? DEFAULT_LABELS.pageLabel,
+    countLabel: labels.countLabel ?? DEFAULT_LABELS.countLabel,
+  };
+}
+
+/** Renders a label pattern with escaped text and reactive state spans. @internal */
+export function renderLabelPattern(this: CrudScope, template: string): string {
+  return this.escapeHtml(template).replace(
+    /\{(page|totalPages|start|end|total)\}/g,
+    (_match, key: string) => PATTERN_SPANS[key] ?? '',
+  );
+}
 
 /** Private engine helper. @internal */
 export function buildHTML(this: CrudScope): string {
@@ -19,13 +62,14 @@ export function buildHTML(this: CrudScope): string {
 /** Private engine helper. @internal */
 export function buildToolbar(this: CrudScope): string {
   const parts: string[] = [];
+  const labels = resolveLabels(this.config);
   parts.push(`<div class="zen-crud-toolbar">`);
 
   // Search box
   if (this.config.searchable !== false) {
     parts.push(
       `<input type="search" class="zen-crud-search" ` +
-        `zen-model="$searchQuery" placeholder="جستجو..." aria-label="جستجو">`,
+        `zen-model="$searchQuery" placeholder="${this.escapeAttr(labels.searchPlaceholder)}" aria-label="${this.escapeAttr(labels.searchLabel)}">`,
     );
   }
 
@@ -39,7 +83,7 @@ export function buildToolbar(this: CrudScope): string {
       )
       .join('');
     parts.push(
-      `<label class="zen-crud-filter"><span>${this.escapeHtml(label)}</span><select zen-model="$activeFilters.${this.escapeAttr(filter.field)}"><option value="">همه</option>${options}</select></label>`,
+      `<label class="zen-crud-filter"><span>${this.escapeHtml(label)}</span><select zen-model="$activeFilters.${this.escapeAttr(filter.field)}"><option value="">${this.escapeHtml(labels.allOption)}</option>${options}</select></label>`,
     );
   }
 
@@ -68,6 +112,7 @@ export function buildToolbar(this: CrudScope): string {
 /** Private engine helper. @internal */
 export function buildTable(this: CrudScope): string {
   const res = this.config.resource;
+  const labels = resolveLabels(this.config);
   const hasRowActions = (this.config.rowActions ?? []).length > 0;
 
   // ── Head Cells ──
@@ -93,7 +138,7 @@ export function buildTable(this: CrudScope): string {
     })
     .join('');
 
-  const actionsHead = hasRowActions ? `<th>عملیات</th>` : '';
+  const actionsHead = hasRowActions ? `<th>${this.escapeHtml(labels.actionsColumn)}</th>` : '';
 
   // ── Body Cells (data row template) ──
   const bodyCells = this.config.columns
@@ -132,7 +177,7 @@ export function buildTable(this: CrudScope): string {
   const emptyRow =
     `<tr zen-if="$viewData.length === 0">` +
     `<td colspan="${colspan}" class="zen-crud-empty">` +
-    `موردی یافت نشد` +
+    this.escapeHtml(labels.empty) +
     `</td></tr>`;
 
   return (
@@ -148,6 +193,7 @@ export function buildTable(this: CrudScope): string {
 /** Private engine helper. @internal */
 export function buildPagination(this: CrudScope): string {
   const res = this.config.resource;
+  const labels = resolveLabels(this.config);
   const prevAction = `__crud_${res}_prevPage`;
   const nextAction = `__crud_${res}_nextPage`;
 
@@ -155,16 +201,15 @@ export function buildPagination(this: CrudScope): string {
     `<div class="zen-crud-pagination">` +
     `<button type="button" class="zen-crud-btn" ` +
     `zen-action="${this.escapeAttr(prevAction)}" ` +
-    `zen-bind:disabled="$currentPage === 1">قبلی</button>` +
+    `zen-bind:disabled="$currentPage === 1">${this.escapeHtml(labels.previous)}</button>` +
     `<span class="zen-crud-page-info">` +
-    `صفحه‌ی <span zen-text="$currentPage"></span> از <span zen-text="$totalPages"></span>` +
+    renderLabelPattern.call(this, labels.pageLabel) +
     `</span>` +
     `<button type="button" class="zen-crud-btn" ` +
     `zen-action="${this.escapeAttr(nextAction)}" ` +
-    `zen-bind:disabled="$currentPage === $totalPages">بعدی</button>` +
+    `zen-bind:disabled="$currentPage === $totalPages">${this.escapeHtml(labels.next)}</button>` +
     `<span class="zen-crud-count">` +
-    `نمایش <span zen-text="$startIdx"></span>-<span zen-text="$endIdx"></span> ` +
-    `از <span zen-text="$totalItems"></span>` +
+    renderLabelPattern.call(this, labels.countLabel) +
     `</span>` +
     `</div>`
   );

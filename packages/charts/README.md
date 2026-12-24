@@ -23,7 +23,7 @@
 | `zen-chart-x="col"`, `zen-chart-y="col1,col2"` | کلیدهای ستونی |
 | `zen-chart-height="300"`, `zen-chart-width="480"` | ابعاد |
 | `zen-chart-legend="false"` | خاموش کردن legend |
-| `zen-chart-aria-label=".."` | عنوان برای screen reader |
+| `zen-chart-aria-label=".."` | عنوان برای screen reader؛ در نبود آن `aria-label` استاندارد عنصر و سپس `'Chart'` (DEC-060) |
 | `zen-chart-options='{"series":[..]}'` | گزینه‌های اضافه به‌صورت JSON |
 
 ## دسترس‌پذیری

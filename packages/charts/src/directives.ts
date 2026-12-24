@@ -64,7 +64,12 @@ export function processChart(
       ? Number(el.getAttribute('zen-chart-width'))
       : undefined,
     legend: el.getAttribute('zen-chart-legend') !== 'false',
-    title: el.getAttribute('zen-chart-aria-label') ?? 'Chart',
+    // DEC-060: honor the standard `aria-label` when the Zenith-specific
+    // attribute is absent, before falling back to the English default.
+    title:
+      (el.getAttribute('zen-chart-aria-label') ?? '').trim() ||
+      (el.getAttribute('aria-label') ?? '').trim() ||
+      'Chart',
     ...extra,
   });
 

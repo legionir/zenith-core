@@ -1,5 +1,29 @@
+/** Localizable UI strings for the built-in CRUD chrome (DEC-060). @public */
+export interface CrudLabels {
+  /** Placeholder of the search input. */
+  searchPlaceholder: string;
+  /** Accessible name (aria-label) of the search input. */
+  searchLabel: string;
+  /** Label of the empty-value filter option. */
+  allOption: string;
+  /** Header of the row-actions column. */
+  actionsColumn: string;
+  /** Body text when there are no rows. */
+  empty: string;
+  /** Previous-page button text. */
+  previous: string;
+  /** Next-page button text. */
+  next: string;
+  /** Page info pattern; supports `{page}` and `{totalPages}`. */
+  pageLabel: string;
+  /** Row-count pattern; supports `{start}`, `{end}` and `{total}`. */
+  countLabel: string;
+}
+
 /** Declarative CRUD configuration. @public */
 export interface CrudEngineConfig {
+  /** Localized labels; missing keys fall back to the built-in Persian defaults. */
+  labels?: Partial<CrudLabels>;
   /** نام Resource ثبت‌شده (از createResource). */
   resource: string;
   /** ستون‌های جدول. */

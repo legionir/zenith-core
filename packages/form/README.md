@@ -106,6 +106,8 @@ items.remove(0);
 - `createForm(options)` — Create a reactive form
 - `createWizardForm(options)` — Create a multi-step wizard form
 - `FormStore` — Class-based form with fields, validation, and submit
+- `schemaToHtml(schema, formVar?)` — Generate form markup; the submit button's
+  accessible name matches the visible `submitLabel` (no English prefix, DEC-060)
 
 ## Lifecycle (cleanup protocol — #116 / DEC-032)
 

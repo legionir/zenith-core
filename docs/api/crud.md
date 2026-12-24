@@ -9,8 +9,9 @@
 | نام نماد | نوع (Kind) | سطح پایداری |
 |----------|------------|-------------|
 | `CrudEngine` | `class` | `@public` |
-| `CrudEngineConfig` | `type` | `@public` |
-| `getResource` | `value` | `@public` |
+| `CrudEngineConfig` | `interface` | `@public` |
+| `CrudLabels` | `interface` | `@public` |
+| `getResource` | `function` | `@public` |
 | `processCrud` | `function` | `@public` |
 | `registerCrudActions` | `function` | `@public` |
-| `Resource` | `type` | `@public` |
+| `Resource` | `class` | `@public` |

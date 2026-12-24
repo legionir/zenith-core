@@ -90,6 +90,8 @@ const OBSERVED = [
   'form',
   'disabled-dates',
   'nonce',
+  'previous-month-label',
+  'next-month-label',
   'dir',
 ];
 const STYLE =
@@ -748,13 +750,9 @@ function createPickerClass(Base: typeof HTMLElement): DatePickerConstructor {
         button.textContent = (delta === -1) !== this.rtl ? '‹' : '›';
         button.setAttribute(
           'aria-label',
-          persian
-            ? delta < 0
-              ? 'ماه قبل'
-              : 'ماه بعد'
-            : delta < 0
-              ? 'Previous month'
-              : 'Next month',
+          delta < 0
+            ? (this.config.previousMonthLabel ?? (persian ? 'ماه قبل' : 'Previous month'))
+            : (this.config.nextMonthLabel ?? (persian ? 'ماه بعد' : 'Next month')),
         );
         button.disabled = this.inactive || this.configError;
         bind(button, 'click', () => this.moveMonth(delta));
@@ -991,6 +989,8 @@ export function createDatePicker(
     range: 'range',
     disabledDates: 'disabled-dates',
     nonce: 'nonce',
+    previousMonthLabel: 'previous-month-label',
+    nextMonthLabel: 'next-month-label',
   };
   const ssr = Boolean((el.ownerDocument as Document & { __zenithSSR__?: boolean }).__zenithSSR__);
   let element: DatePickerElement;

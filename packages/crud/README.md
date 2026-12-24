@@ -34,6 +34,33 @@ const users = getResource('users');
 | `permission` | — | مجوز لازم برای دیدن جدول |
 | `autoFetch` | `false` | واکشی خودکار داده در رندر اولیه (#15) |
 | `maxRetries` | `3` (سقف `10`) | سقف تلاش مجدد در خطای شبکه (#15) |
+| `labels` | پیش‌فرض‌های فارسی | بومی‌سازی رشته‌های ثابت chrome (DEC-060) |
+
+### بومی‌سازی برچسب‌ها (DEC-060)
+
+`labels` از نوع `Partial<CrudLabels>` است و کلیدهای `searchPlaceholder`،
+`searchLabel`، `allOption`، `actionsColumn`، `empty`، `previous`، `next`،
+`pageLabel` و `countLabel` را می‌پذیرد. الگوی `pageLabel` از `{page}` و
+`{totalPages}` و الگوی `countLabel` از `{start}`، `{end}` و `{total}` پشتیبانی
+می‌کند (به اسپن‌های واکنشی تبدیل می‌شوند) و همهٔ مقادیر HTML-escape می‌شوند؛
+کلیدهای حذف‌شده پیش‌فرض فارسی را نگه می‌دارند.
+
+```typescript
+new CrudEngine(
+  {
+    resource: 'users',
+    columns: [{ field: 'name', label: 'Name' }],
+    labels: {
+      searchPlaceholder: 'Search…',
+      searchLabel: 'Search users',
+      empty: 'No users',
+      pageLabel: 'Page {page} of {totalPages}',
+      countLabel: 'Showing {start}-{end} of {total}',
+    },
+  },
+  host,
+);
+```
 
 ## مستندات مرتبط
 

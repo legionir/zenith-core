@@ -77,7 +77,7 @@ export function renderAccessibleToast(
     const closeBtn = doc.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'zen-toast-close';
-    closeBtn.setAttribute('aria-label', 'بستن اعلان');
+    closeBtn.setAttribute('aria-label', notification.dismissLabel ?? 'بستن اعلان');
     closeBtn.textContent = '×';
     closeBtn.addEventListener('click', () => {
       dismissNotification(notification.id);

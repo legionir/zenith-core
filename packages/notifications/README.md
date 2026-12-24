@@ -88,3 +88,12 @@ await Zen.confirm('Do you want to continue?');
 - `alert(options)` — Show alert dialog
 - `confirm(options)` — Show confirm dialog
 - `setNotificationDefaults(defaults)` — Set global defaults
+
+### Localized close label (DEC-060)
+
+`notify()` accepts `dismissLabel` to override the accessible name (`aria-label`)
+of the close button; when omitted it keeps the Persian default `بستن اعلان`.
+
+```typescript
+notify('Saved', { type: 'success', dismissLabel: 'Dismiss notification' });
+```

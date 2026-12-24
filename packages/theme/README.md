@@ -14,7 +14,7 @@
 
 | attribute | رفتار |
 |---|---|
-| `zen-theme-toggle` | کلیک ⇒ toggle؛ `aria-pressed` خودکار |
+| `zen-theme-toggle` | کلیک ⇒ toggle؛ `aria-pressed` خودکار؛ `aria-label="تغییر تم"` فقط وقتی گذاشته می‌شود که عنصر `aria-label`، `aria-labelledby` یا متن مرئی نداشته باشد (DEC-060) |
 | `zen-theme-mode="light|dark|system"` | کلیک ⇒ setMode؛ کلاس `zen-theme-active` + `aria-checked` |
 | `zen-dir="ltr|rtl|auto"` | لغو جهت جهت subtree |
 

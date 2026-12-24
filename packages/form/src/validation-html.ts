@@ -102,11 +102,11 @@ export function schemaToHtml(schema: FormSchema, formVar = '$form'): string {
     lines.push(`</div>`);
   }
 
-  // The visible label is the accessible name at runtime; the static
-  // `aria-label` prefix keeps that name visible to the template linter too
-  // (the interpolated label alone would be blanked out during lint).
+  // DEC-060: the accessible name must match the visible, localizable label
+  // (WCAG 2.5.3 label-in-name); no English prefix is added.
+  const submitLabel = escapeHTML(schema.submitLabel || 'Submit');
   lines.push(
-    `<button zen-action:submit.prevent="formSubmit" zen-bind:disabled="!${formVar}.valid" aria-label="Submit form: ${escapeHTML(schema.submitLabel || 'Submit')}">${escapeHTML(schema.submitLabel || 'Submit')}</button>`,
+    `<button zen-action:submit.prevent="formSubmit" zen-bind:disabled="!${formVar}.valid" aria-label="${submitLabel}">${submitLabel}</button>`,
   );
   return lines.join('\n');
 }

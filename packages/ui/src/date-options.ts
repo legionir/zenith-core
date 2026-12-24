@@ -18,6 +18,10 @@ export interface DatePickerConfig {
   range?: boolean;
   disabledDates?: readonly string[];
   nonce?: string;
+  /** Accessible name for the previous-month button (DEC-060). */
+  previousMonthLabel?: string;
+  /** Accessible name for the next-month button (DEC-060). */
+  nextMonthLabel?: string;
 }
 /** All programmatic date-picker values may be readable signals. @public */
 export type DatePickerOptions = {
@@ -63,6 +67,8 @@ const schema = s.object({
     [],
   ),
   nonce: s.optional(s.string()),
+  previousMonthLabel: s.optional(s.string()),
+  nextMonthLabel: s.optional(s.string()),
 });
 const base = /* @__PURE__ */ defineOptions<DatePickerConfig>('DatePickerOptions', schema);
 /** Strict schema validation is independent of development logging mode. @public */
@@ -100,6 +106,8 @@ export function readDateOptions(el: HTMLElement): DatePickerConfig {
     range: bool('range'),
     disabledDates: excluded,
     nonce: el.nonce || el.getAttribute('nonce') || undefined,
+    previousMonthLabel: el.getAttribute('previous-month-label') ?? undefined,
+    nextMonthLabel: el.getAttribute('next-month-label') ?? undefined,
   });
 }
 
@@ -126,5 +134,7 @@ export const DATE_PICKER_META: DirectiveMeta = {
     'range',
     'disabled-dates',
     'nonce',
+    'previous-month-label',
+    'next-month-label',
   ],
 };

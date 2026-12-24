@@ -37,7 +37,14 @@ export function processThemeToggle(el: HTMLElement, _expr: string): () => void {
     el.setAttribute('aria-pressed', theme.resolved.get() === 'dark' ? 'true' : 'false');
   });
   el.setAttribute('role', 'button');
-  el.setAttribute('aria-label', el.getAttribute('aria-label') ?? 'تغییر تم');
+  // DEC-060: never overwrite an author-provided name (aria-label/aria-labelledby)
+  // or visible text; only add the default label when the element has none.
+  const hasName = Boolean(
+    el.getAttribute('aria-label')?.trim() ||
+    el.getAttribute('aria-labelledby')?.trim() ||
+    el.textContent?.trim(),
+  );
+  if (!hasName) el.setAttribute('aria-label', 'تغییر تم');
 
   const onClick = (ev: Event): void => {
     ev.preventDefault();
