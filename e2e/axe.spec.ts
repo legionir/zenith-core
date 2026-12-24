@@ -14,6 +14,8 @@ const PAGES: ReadonlyArray<readonly [string, number]> = [
   ['/ecommerce-demo/index.html', 10],
   ['/dashboard/index.html', 10],
   ['/demos/helpdesk/index.html', 10],
+  ['/demos/clinic/index.html', 10],
+  ['/demos/warehouse/index.html', 10],
 ];
 
 for (const [path, minElements] of PAGES) {

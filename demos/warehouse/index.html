@@ -1,0 +1,434 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>پنل انبار و لجستیک Zenith</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+  <script type="importmap">
+{
+  "imports": {
+    "@zenith/a11y": "/packages/a11y/dist/index.js",
+    "@zenith/actions": "/packages/actions/dist/index.js",
+    "@zenith/adapter-edge": "/packages/adapter-edge/dist/index.js",
+    "@zenith/adapter-node": "/packages/adapter-node/dist/index.js",
+    "@zenith/analytics": "/packages/analytics/dist/index.js",
+    "@zenith/analytics/legacy": "/packages/analytics/dist/legacy.js",
+    "@zenith/auth": "/packages/auth/dist/index.js",
+    "@zenith/auth/internal": "/packages/auth/dist/internal.js",
+    "@zenith/auth-oauth": "/packages/auth-oauth/dist/index.js",
+    "@zenith/cache": "/packages/cache/dist/index.js",
+    "@zenith/cache/internal": "/packages/cache/dist/internal.js",
+    "@zenith/charts": "/packages/charts/dist/index.js",
+    "@zenith/cli": "/packages/cli/dist/index.js",
+    "@zenith/cli/program": "/packages/cli/dist/program.js",
+    "@zenith/codemod": "/packages/codemod/dist/index.js",
+    "@zenith/compiler": "/packages/compiler/dist/index.js",
+    "@zenith/components": "/packages/components/dist/index.js",
+    "@zenith/create-zenith": "/packages/create-zenith/dist/index.js",
+    "@zenith/crud": "/packages/crud/dist/index.js",
+    "@zenith/data": "/packages/data/dist/index.js",
+    "@zenith/data-table": "/packages/data-table/dist/index.js",
+    "@zenith/dependency-graph": "/packages/dependency-graph/dist/index.js",
+    "@zenith/devtools": "/packages/devtools/dist/index.js",
+    "@zenith/devtools-core": "/packages/devtools-core/dist/index.js",
+    "@zenith/devtools-core/internal": "/packages/devtools-core/dist/internal.js",
+    "@zenith/error-boundary": "/packages/error-boundary/dist/index.js",
+    "@zenith/errors": "/packages/errors/dist/index.js",
+    "@zenith/errors/internal": "/packages/errors/dist/internal.js",
+    "@zenith/eslint-plugin": "/packages/eslint-plugin/dist/index.js",
+    "@zenith/events": "/packages/events/dist/index.js",
+    "@zenith/expressions": "/packages/expressions/dist/index.js",
+    "@zenith/expressions/internal": "/packages/expressions/dist/internal.js",
+    "@zenith/feature-flags": "/packages/feature-flags/dist/index.js",
+    "@zenith/form": "/packages/form/dist/index.js",
+    "@zenith/head": "/packages/head/dist/index.js",
+    "@zenith/http": "/packages/http/dist/index.js",
+    "@zenith/i18n": "/packages/i18n/dist/index.js",
+    "@zenith/i18n/internal": "/packages/i18n/dist/internal.js",
+    "@zenith/icons": "/packages/icons/dist/index.js",
+    "@zenith/jalali": "/packages/jalali/dist/index.js",
+    "@zenith/language-server": "/packages/language-server/dist/index.js",
+    "@zenith/logger": "/packages/logger/dist/index.js",
+    "@zenith/mock": "/packages/mock/dist/index.js",
+    "@zenith/mock/worker": "/packages/mock/dist/worker.js",
+    "@zenith/notifications": "/packages/notifications/dist/index.js",
+    "@zenith/notifications/internal": "/packages/notifications/dist/internal.js",
+    "@zenith/permission": "/packages/permission/dist/index.js",
+    "@zenith/realtime": "/packages/realtime/dist/index.js",
+    "@zenith/realtime/testing": "/packages/realtime/dist/testing.js",
+    "@zenith/realtime/legacy": "/packages/realtime/dist/legacy.js",
+    "@zenith/resource": "/packages/resource/dist/index.js",
+    "@zenith/router": "/packages/router/dist/index.js",
+    "@zenith/router/node": "/packages/router/dist/node.js",
+    "@zenith/runtime": "/packages/runtime/dist/index.js",
+    "@zenith/runtime/internal": "/packages/runtime/dist/internal.js",
+    "@zenith/runtime-core": "/packages/runtime-core/dist/index.js",
+    "@zenith/scheduler": "/packages/scheduler/dist/index.js",
+    "@zenith/scheduler/internal": "/packages/scheduler/dist/internal.js",
+    "@zenith/schema": "/packages/schema/dist/index.js",
+    "@zenith/schema/zod": "/packages/schema/dist/zod.js",
+    "@zenith/schema/json-schema": "/packages/schema/dist/json-schema.js",
+    "@zenith/schema/attr": "/packages/schema/dist/attr.js",
+    "@zenith/security": "/packages/security/dist/index.js",
+    "@zenith/service-worker": "/packages/service-worker/dist/index.js",
+    "@zenith/service-worker/sw": "/packages/service-worker/dist/sw.js",
+    "@zenith/service-worker/strategies": "/packages/service-worker/dist/strategies.js",
+    "@zenith/shared": "/packages/shared/dist/index.js",
+    "@zenith/shared/internal": "/packages/shared/dist/internal.js",
+    "@zenith/ssg": "/packages/ssg/dist/index.js",
+    "@zenith/ssr": "/packages/ssr/dist/index.js",
+    "@zenith/ssr/edge": "/packages/ssr/dist/edge.js",
+    "@zenith/ssr/internal": "/packages/ssr/dist/internal.js",
+    "@zenith/state": "/packages/state/dist/index.js",
+    "@zenith/state/internal": "/packages/state/dist/internal.js",
+    "@zenith/stateful": "/packages/stateful/dist/index.js",
+    "@zenith/storage": "/packages/storage/dist/index.js",
+    "@zenith/storage/signal": "/packages/storage/dist/signal.js",
+    "@zenith/store": "/packages/store/dist/index.js",
+    "@zenith/suspense": "/packages/suspense/dist/index.js",
+    "@zenith/templates": "/packages/templates/dist/index.js",
+    "@zenith/testing": "/packages/testing/dist/index.js",
+    "@zenith/testing-e2e": "/packages/testing-e2e/dist/index.js",
+    "@zenith/testing-e2e/browser": "/packages/testing-e2e/dist/browser.js",
+    "@zenith/theme": "/packages/theme/dist/index.js",
+    "@zenith/transition": "/packages/transition/dist/index.js",
+    "@zenith/ui": "/packages/ui/dist/index.js",
+    "@zenith/ui/position": "/packages/ui/dist/position.js",
+    "@zenith/ui/dialog": "/packages/ui/dist/dialog.js",
+    "@zenith/ui/popover": "/packages/ui/dist/popover.js",
+    "@zenith/ui/tooltip": "/packages/ui/dist/tooltip.js",
+    "@zenith/ui/tabs": "/packages/ui/dist/tabs.js",
+    "@zenith/ui/menu": "/packages/ui/dist/menu.js",
+    "@zenith/ui/accordion": "/packages/ui/dist/accordion.js",
+    "@zenith/ui/combobox": "/packages/ui/dist/combobox.js",
+    "@zenith/ui/date-picker": "/packages/ui/dist/date-picker.js",
+    "@zenith/ui/portal": "/packages/ui/dist/portal.js",
+    "@zenith/unplugin-zenith": "/packages/unplugin-zenith/dist/index.js",
+    "@zenith/unplugin-zenith/vite": "/packages/unplugin-zenith/dist/vite.js",
+    "@zenith/unplugin-zenith/rollup": "/packages/unplugin-zenith/dist/rollup.js",
+    "@zenith/unplugin-zenith/webpack": "/packages/unplugin-zenith/dist/webpack.js",
+    "@zenith/unplugin-zenith/esbuild": "/packages/unplugin-zenith/dist/esbuild.js",
+    "@zenith/unplugin-zenith/rspack": "/packages/unplugin-zenith/dist/rspack.js",
+    "@zenith/virtual-list": "/packages/virtual-list/dist/index.js",
+    "@zenith/vite-plugin": "/packages/vite-plugin/dist/index.js"
+  }
+}
+</script>
+  <style>
+    :root {
+      --bg: #0b1020; --bg-2: #131a30; --card: #151d36; --border: #2f3b63;
+      --field-bg: #0f1730; --field-border: #44527d;
+      --text: #eef2fb; --muted: #b4bfd9;
+      --accent: #a5b4fc; --accent-strong: #4f46e5; --accent-strong-hover: #4338ca;
+      --danger: #b91c1c; --danger-hover: #991b1b;
+      --focus: #fbbf24;
+      --shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+      --row-hover: #1b2444;
+    }
+    :root[data-theme='light'] {
+      --bg: #f5f7fc; --bg-2: #ffffff; --card: #ffffff; --border: #c7d0e4;
+      --field-bg: #ffffff; --field-border: #94a3c0;
+      --text: #101728; --muted: #44506b;
+      --accent: #3730a3; --accent-strong: #4338ca; --accent-strong-hover: #3730a3;
+      --danger: #b91c1c; --danger-hover: #991b1b;
+      --focus: #b45309;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+      --row-hover: #eef2ff;
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 20px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.25rem; margin: 0; }
+    .brand .logo { font-size: 1.4rem; }
+    .session { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .session .nav-link {
+      color: var(--accent); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-weight: 600;
+    }
+    .session .nav-link:hover { text-decoration: underline; }
+    main { max-width: 1280px; margin: 0 auto; padding: 24px 20px 48px; }
+    h2 { font-size: 1.3rem; margin: 0 0 4px; }
+    p { margin: 0 0 8px; }
+    a { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    button, .btn {
+      font-family: inherit; font-size: 0.88rem; padding: 8px 14px; border-radius: 9px; cursor: pointer;
+      border: 1px solid var(--field-border); background: var(--bg-2); color: var(--text);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+    }
+    button:hover:not(:disabled) { border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+    button.primary:hover:not(:disabled) { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
+    input, select, textarea {
+      font-family: inherit; font-size: 0.9rem; padding: 8px 10px; border-radius: 9px;
+      border: 1px solid var(--field-border); background: var(--field-bg); color: var(--text); width: 100%;
+    }
+    input::placeholder, textarea::placeholder { color: #93a2c4; }
+    :root[data-theme='light'] input::placeholder { color: #5b6884; }
+    select option { background: var(--bg-2); color: var(--text); }
+    label, .label-text { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.86rem; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 10px; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .stat-card .label { color: var(--muted); font-size: 0.82rem; }
+    .stat-card .value { font-size: 1.45rem; font-weight: 800; line-height: 1.3; overflow-wrap: anywhere; }
+    .notice {
+      background: rgba(59, 130, 246, 0.14); border: 1px solid #3b82f6; border-radius: 10px;
+      padding: 10px 12px; margin: 10px 0;
+    }
+    .notice.warn { background: rgba(245, 158, 11, 0.16); border-color: #b45309; }
+    :root[data-theme='light'] .notice { background: #eff6ff; border-color: #93c5fd; color: #1e3a8a; }
+    :root[data-theme='light'] .notice.warn { background: #fffbeb; border-color: #b45309; color: #78350f; }
+    .filters-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 10px 14px; margin-bottom: 10px;
+    }
+    .field { margin-bottom: 0; }
+    .pair { display: grid; grid-template-columns: 1fr 1.2fr; gap: 6px; }
+    .form-actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .bulk-bar {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px 12px; margin-bottom: 10px;
+      border: 1px solid var(--accent-strong); border-radius: 10px; background: rgba(79, 70, 229, 0.12);
+    }
+    :root[data-theme='light'] .bulk-bar { background: #eef2ff; color: #1e1b4b; }
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .data-table { width: 100%; border-collapse: collapse; font-size: 0.86rem; min-width: 900px; }
+    .data-table th, .data-table td { padding: 9px 10px; text-align: start; border-bottom: 1px solid var(--border); }
+    .data-table thead th { background: var(--bg-2); color: var(--text); font-weight: 700; white-space: nowrap; }
+    .data-table th.group-cell { text-align: center; font-size: 0.8rem; color: var(--muted); border-bottom: 1px solid var(--border); }
+    .data-table tbody tr:hover { background: var(--row-hover); }
+    .data-table tbody tr:last-child td { border-bottom: 0; }
+    .dense .data-table th, .dense .data-table td { padding: 4px 8px; font-size: 0.8rem; }
+    .data-table tbody tr.is-alert { box-shadow: inset 3px 0 0 0 #f59e0b; }
+    [dir='ltr'] .data-table tbody tr.is-alert { box-shadow: inset -3px 0 0 0 #f59e0b; }
+    .data-table tbody tr.is-selected { background: rgba(79, 70, 229, 0.18); }
+    :root[data-theme='light'] .data-table tbody tr.is-selected { background: #e0e7ff; }
+    .sort-btn {
+      padding: 2px 4px; border: 0; background: transparent; color: inherit; font-weight: 700; font-size: 0.86rem;
+    }
+    .sort-btn:hover:not(:disabled) { color: var(--accent); }
+    .sort-ind { font-size: 0.7rem; color: var(--accent); }
+    .col-check { width: 32px; text-align: center !important; }
+    .col-check input { width: 16px; height: 16px; accent-color: var(--accent-strong); }
+    .code { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .num { direction: ltr; unicode-bidi: isolate; white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .name-cell { min-width: 180px; font-weight: 600; }
+    .badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.75rem;
+      font-weight: 700; white-space: nowrap;
+    }
+    .badge.in-stock { color: #86efac; background: rgba(34, 197, 94, 0.2); }
+    .badge.low-stock { color: #fcd34d; background: rgba(245, 158, 11, 0.24); }
+    .badge.out-of-stock { color: #fca5a5; background: rgba(239, 68, 68, 0.24); }
+    :root[data-theme='light'] .badge.in-stock { color: #166534; background: #dcfce7; }
+    :root[data-theme='light'] .badge.low-stock { color: #78350f; background: #fef3c7; }
+    :root[data-theme='light'] .badge.out-of-stock { color: #991b1b; background: #fee2e2; }
+    .empty-row td { text-align: center; padding: 24px; color: var(--muted); }
+    .pagination { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 12px; }
+    .pagination label { margin: 0; }
+    .pagination select { width: auto; padding: 6px 10px; }
+    .columns-grid {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr)); gap: 6px 12px;
+    }
+    .check { display: flex; align-items: center; gap: 8px; font-weight: 600; margin-bottom: 8px; cursor: pointer; }
+    .check input { width: auto; accent-color: var(--accent-strong); }
+    .layout { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 16px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+    .log-list {
+      list-style: none; margin: 8px 0 0; padding: 0; font-size: 0.84rem; color: var(--muted);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .log-list li { overflow-wrap: anywhere; }
+    .toast-host {
+      position: fixed; top: 16px; left: 16px; z-index: 100; display: flex; flex-direction: column;
+      gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none;
+    }
+    .toast-host > * { pointer-events: auto; }
+    .zen-toast {
+      background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow);
+      display: flex; flex-direction: column; gap: 4px;
+    }
+    .zen-toast[data-type='success'] { border-inline-start: 4px solid #22c55e; }
+    .zen-toast[data-type='error'] { border-inline-start: 4px solid #ef4444; }
+    .zen-toast[data-type='warning'] { border-inline-start: 4px solid #f59e0b; }
+    .zen-toast[data-type='info'] { border-inline-start: 4px solid #60a5fa; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    @media (max-width: 640px) {
+      main { padding: 16px 12px 36px; }
+      .pair { grid-template-columns: 1fr; }
+    }
+  </style>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">📦</span>
+      <h1 id="app-heading">پنل انبار و لجستیک Zenith</h1>
+    </div>
+    <div class="session">
+      <a id="back-link" class="nav-link" href="../index.html">همهٔ دموها</a>
+      <button type="button" id="theme-toggle" aria-label="تغییر تم روشن و تاریک">☀️</button>
+      <button type="button" id="lang-toggle" aria-label="تغییر زبان">EN</button>
+    </div>
+  </header>
+
+  <main>
+    <section class="stats-grid" aria-labelledby="stats-title">
+      <h2 id="stats-title" class="visually-hidden">شاخص‌های موجودی</h2>
+      <div class="stat-card">
+        <div class="label" id="stat-total-label">کالاهای نمایش‌داده‌شده</div>
+        <div class="value" id="stat-total">۰</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" id="stat-units-label">مجموع موجودی</div>
+        <div class="value" id="stat-units">۰</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" id="stat-value-label">ارزش انبار (تومان)</div>
+        <div class="value" id="stat-value">۰</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" id="stat-low-label">کم‌موجود</div>
+        <div class="value" id="stat-low">۰</div>
+      </div>
+      <div class="stat-card">
+        <div class="label" id="stat-out-label">ناموجود</div>
+        <div class="value" id="stat-out">۰</div>
+      </div>
+    </section>
+
+    <p id="lowstock-banner" class="notice warn" role="status" hidden></p>
+
+    <section class="card" aria-labelledby="filters-title">
+      <div class="page-head">
+        <h2 id="filters-title">فیلتر و جست‌وجو</h2>
+        <span id="filters-summary" class="muted" aria-live="polite"></span>
+      </div>
+      <div class="filters-grid">
+        <div class="field">
+          <label for="wh-search" id="label-search">جست‌وجوی سراسری</label>
+          <input id="wh-search" type="search" autocomplete="off" placeholder="نام کالا، SKU، دسته…">
+        </div>
+        <div class="field">
+          <label for="filter-category" id="label-category">دسته</label>
+          <select id="filter-category"></select>
+        </div>
+        <div class="field">
+          <label for="filter-warehouse" id="label-warehouse">انبار</label>
+          <select id="filter-warehouse"></select>
+        </div>
+        <div class="field">
+          <label for="filter-status" id="label-status">وضعیت موجودی</label>
+          <select id="filter-status"></select>
+        </div>
+        <div class="field">
+          <label for="filter-qty-value" id="label-qty">موجودی</label>
+          <div class="pair">
+            <select id="filter-qty-op" aria-label="عملگر موجودی">
+              <option value="greaterThan">بیشتر از</option>
+              <option value="lessThan">کمتر از</option>
+            </select>
+            <input id="filter-qty-value" type="number" min="0" inputmode="numeric" aria-label="مقدار موجودی">
+          </div>
+        </div>
+        <div class="field">
+          <label for="filter-price-value" id="label-price">قیمت واحد</label>
+          <div class="pair">
+            <select id="filter-price-op" aria-label="عملگر قیمت">
+              <option value="greaterThan">بیشتر از</option>
+              <option value="lessThan">کمتر از</option>
+            </select>
+            <input id="filter-price-value" type="number" min="0" inputmode="numeric" aria-label="مقدار قیمت">
+          </div>
+        </div>
+      </div>
+      <div class="form-actions">
+        <button type="button" id="clear-filters">پاک‌کردن فیلترها</button>
+        <button type="button" id="clear-sort">پاک‌کردن مرتب‌سازی</button>
+        <span id="sort-summary" class="muted"></span>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="table-title">
+      <div class="page-head">
+        <h2 id="table-title">جدول موجودی انبار</h2>
+        <div class="form-actions">
+          <button type="button" id="export-csv" class="primary">خروجی CSV</button>
+          <button type="button" id="export-json">خروجی JSON</button>
+          <button type="button" id="save-state">ذخیرهٔ وضعیت</button>
+          <button type="button" id="restore-state">بازیابی وضعیت</button>
+          <button type="button" id="reset-state">بازنشانی</button>
+        </div>
+      </div>
+      <p id="state-status" class="muted" aria-live="polite"></p>
+      <div id="bulk-bar" class="bulk-bar" hidden>
+        <span id="bulk-count"></span>
+        <button type="button" id="bulk-export">خروجی انتخاب‌شده‌ها</button>
+        <button type="button" id="bulk-clear">لغو انتخاب</button>
+      </div>
+      <div class="table-scroll" id="table-wrap">
+        <table id="inventory-table" class="data-table">
+          <caption class="visually-hidden" id="table-caption">جدول موجودی انبار با مرتب‌سازی و فیلتر</caption>
+          <thead id="table-head"></thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+      <div class="pagination">
+        <button type="button" id="page-prev">قبلی</button>
+        <span id="page-info" aria-live="polite"></span>
+        <button type="button" id="page-next">بعدی</button>
+        <label for="page-size" id="label-page-size">تعداد در صفحه</label>
+        <select id="page-size"></select>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="columns-title">
+      <h2 id="columns-title">ستون‌های قابل نمایش</h2>
+      <div id="column-toggles" class="columns-grid"></div>
+    </section>
+
+    <div class="layout">
+      <section class="card" aria-labelledby="flags-title">
+        <h2 id="flags-title">پرچم‌های ویژگی</h2>
+        <p id="flags-subtitle" class="muted">هر پرچم بخشی از رفتار پنل انبار را بدون بارگذاری مجدد تغییر می‌دهد.</p>
+        <label class="check"><input type="checkbox" id="flag-bulk" checked> <span id="label-flag-bulk">عملیات گروهی و انتخاب ردیف</span></label>
+        <label class="check"><input type="checkbox" id="flag-lowstock" checked> <span id="label-flag-lowstock">هشدار کم‌موجودی و ناموجودی</span></label>
+        <label class="check"><input type="checkbox" id="flag-dense"> <span id="label-flag-dense">نمایش فشردهٔ ردیف‌ها</span></label>
+      </section>
+
+      <section class="card" aria-labelledby="analytics-title">
+        <h2 id="analytics-title">تحلیل رویدادها</h2>
+        <p id="analytics-status" class="muted"></p>
+        <label class="check"><input type="checkbox" id="analytics-consent"> <span id="label-analytics-consent">رضایت برای ثبت رویداد تحلیلی</span></label>
+        <ul id="analytics-events" class="log-list" aria-live="polite"></ul>
+      </section>
+    </div>
+
+    <section class="card" aria-labelledby="action-log-title">
+      <h2 id="action-log-title">گزارش اکشن‌ها</h2>
+      <ul id="action-log" class="log-list" aria-live="polite"></ul>
+    </section>
+  </main>
+
+  <div id="toasts" class="toast-host" aria-live="polite" aria-relevant="additions"></div>
+</body>
+</html>

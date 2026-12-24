@@ -807,7 +807,9 @@ function createPickerClass(Base: typeof HTMLElement): DatePickerConstructor {
         cell.className = 'zen-date-picker__day';
         cell.dataset.day = String(day);
         cell.setAttribute('role', 'gridcell');
-        cell.setAttribute('aria-label', `${date.y}/${date.m}/${day}`);
+        // Localized digits keep the visible day number (e.g. ۱۰) inside the
+        // accessible name (WCAG 2.5.3 label-in-name; axe label-content-name-mismatch).
+        cell.setAttribute('aria-label', `${number(date.y)}/${number(date.m)}/${number(day)}`);
         cell.textContent = number(day);
         cell.disabled = !this.allowed(date);
         cell.setAttribute('aria-disabled', String(cell.disabled));
