@@ -1,9 +1,12 @@
 import { describe, it, expect } from 'vitest';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { tmpdir } from 'node:os';
 import {
   loadManifest,
   auditDemos,
+  checkSourceImportClosure,
+  completeImportMap,
   relToRoot,
   rewriteForStage,
   stripEscapedSamples,
@@ -48,6 +51,38 @@ describe('demos manifest and demo-site contract (#114)', () => {
     // every demo wires at least one workspace package; integration wires many.
     expect(references.length).toBeGreaterThan(20);
     expect(references.every((r) => /^packages\/[^/]+\/dist\/.+/.test(r))).toBe(true);
+  });
+
+  it('source pages resolve their full module graph on their own (no stage-only importmap entries)', () => {
+    expect(checkSourceImportClosure(ROOT)).toEqual([]);
+  });
+
+  it('source closure audit reports bare specifiers missing from a page importmap', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'zenith-import-closure-'));
+    try {
+      mkdirSync(join(tmp, 'demos', 'sample'), { recursive: true });
+      mkdirSync(join(tmp, 'packages', 'state', 'dist'), { recursive: true });
+      writeFileSync(
+        join(tmp, 'packages', 'state', 'dist', 'index.js'),
+        "import { internal } from '@zenith/state/internal';\nexport const state = internal;\n",
+      );
+      writeFileSync(
+        join(tmp, 'demos', 'sample', 'index.html'),
+        '<!doctype html><script type="importmap">{"imports":{"@zenith/state":"/packages/state/dist/index.js"}}</script>' +
+          '<script type="module">import { state } from "@zenith/state"; console.log(state);</script>',
+      );
+      const problems = checkSourceImportClosure(tmp);
+      expect(problems).toHaveLength(1);
+      expect(problems[0]).toContain('demos/sample/index.html: @zenith/state/internal');
+      const html = readFileSync(join(tmp, 'demos', 'sample', 'index.html'), 'utf8');
+      const completed = completeImportMap(html, {
+        '@zenith/state/internal': '/packages/state/dist/internal.js',
+      });
+      expect(completed).toContain('@zenith/state/internal');
+      expect(completed).toContain('"@zenith/state": "/packages/state/dist/index.js"');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
   });
 
   it('links every root-homage demo card to a manifest path', () => {

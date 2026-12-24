@@ -22,12 +22,14 @@ packed from the same checkout → `npm install` → `npm run build`.
 | minimal | `e2e/templates-matrix.spec.ts` — minimal | Scaffold boots and renders `Hello Zenith` |
 | ecommerce-demo | `e2e/ecommerce.spec.ts` (×4) | Products render from the deterministic `/api/products` mock; add/remove through the UI; id 3 (stock 0) cannot be added; checkout empties the cart with `success`, empty checkout stays `idle`; cart survives reload |
 | dashboard demo | `e2e/dashboard-rbac.spec.ts` (×4, #113) | admin/editor/viewer login; viewer sees no delete buttons and the mock API answers 403; wrong password + logged-out API 401; logout returns to login |
+| helpdesk demo | `e2e/helpdesk.spec.ts` (×7, DEC-055) | mock-API login (manager/agent); ticket list filters/paging/search + realtime; create → reply → close; virtualized replies (ticket 1007); reports/charts + theme/locale; agent gating with real 403/409; wrong password 401 + logout |
 
 ## Deliberate non-coverage (not claimed)
 
-- `demos/*` (20 integration showcases): HTTP-level build + smoke only
-  (`scripts/build-demos.mjs`, `demos` CI job, #114). Full interaction flows
-  per demo are out of scope for #33.
+- `demos/*` (21 integration showcases, including the helpdesk demo covered by
+  its own row above): HTTP-level build + source importmap closure + smoke
+  (`scripts/build-demos.mjs`, `demos` CI job, #114, DEC-056). Full interaction
+  flows for the remaining single-feature demos are out of scope for #33.
 - The ecommerce demo is guest checkout by design (client-side inventory, no
   auth concept — see its README scope limitations); login/RBAC is covered by
   the dashboard rows, not by inventing a login the demo does not have.

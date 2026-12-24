@@ -241,7 +241,114 @@ export function auditDemos(rootDir) {
     }
   }
 
+  // 5. raw source pages must resolve their full module graph on their own.
+  // Staging merges the generated workspace map; direct serving (dev/tests)
+  // uses the page's own map, so a missing entry blanks the page at link time.
+  failures.push(...checkSourceImportClosure(rootDir));
+
   return { failures, references: [...references].sort() };
+}
+
+/**
+ * Every bare specifier reachable from a source page's module scripts must be
+ * mapped by that page's own importmap. (The staged copy gets the generated
+ * workspace map merged in; source files served directly do not.)
+ * @internal
+ */
+export function checkSourceImportClosure(rootDir) {
+  const problems = [];
+  const specifierRe =
+    /(?:\bfrom\s*|\bimport\s*\(?\s*)["'](@zenith\/[\w./-]+|\.\.?\/[\w./-]+\.js)["']/g;
+  const scriptRe = /<script\b([^>]*)>([\s\S]*?)<\/script>/g;
+  for (const scanRoot of ['demos', 'dashboard', 'ecommerce-demo']) {
+    const absRoot = join(rootDir, scanRoot);
+    if (!existsSync(absRoot)) continue;
+    for (const file of listFilesRecursive(absRoot)) {
+      if (!file.endsWith('.html')) continue;
+      const rel = `${scanRoot}/${file}`;
+      const abs = join(rootDir, rel);
+      const html = readFileSync(abs, 'utf8');
+      const mapMatch = html.match(
+        /<script\b[^>]*\btype=["']importmap["'][^>]*>([\s\S]*?)<\/script>/,
+      );
+      if (!mapMatch) continue;
+      let imports;
+      try {
+        imports = JSON.parse(mapMatch[1]).imports ?? {};
+      } catch {
+        problems.push(`${rel}: invalid importmap JSON`);
+        continue;
+      }
+      const resolveSpecifier = (spec) => {
+        if (typeof imports[spec] === 'string') {
+          return imports[spec].startsWith('/')
+            ? join(rootDir, imports[spec].slice(1))
+            : resolve(dirname(abs), imports[spec]);
+        }
+        const prefix = Object.keys(imports).find(
+          (k) => k.endsWith('/') && typeof imports[k] === 'string' && spec.startsWith(k),
+        );
+        if (!prefix) return undefined;
+        const joined = imports[prefix] + spec.slice(prefix.length);
+        return joined.startsWith('/')
+          ? join(rootDir, joined.slice(1))
+          : resolve(dirname(abs), joined);
+      };
+      const seen = new Set();
+      const queue = [];
+      const enqueue = (code, dir, from) => {
+        for (const [, spec] of code.matchAll(specifierRe)) {
+          if (spec.startsWith('.')) {
+            const target = resolve(dir, spec);
+            if (existsSync(target) && !seen.has(target)) {
+              seen.add(target);
+              queue.push({
+                code: readFileSync(target, 'utf8'),
+                dir: dirname(target),
+                from: relative(rootDir, target).split(sep).join('/'),
+              });
+            }
+            continue;
+          }
+          const target = resolveSpecifier(spec);
+          if (!target) {
+            problems.push(`${rel}: ${spec} (imported by ${from})`);
+            continue;
+          }
+          if (existsSync(target) && !seen.has(target)) {
+            seen.add(target);
+            queue.push({
+              code: readFileSync(target, 'utf8'),
+              dir: dirname(target),
+              from: relative(rootDir, target).split(sep).join('/'),
+            });
+          }
+        }
+      };
+      for (const [, attrs, body] of html.matchAll(scriptRe)) {
+        if (!/\btype=["']module["']/.test(attrs)) continue;
+        const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/);
+        if (srcMatch) {
+          const src = srcMatch[1];
+          if (/^https?:/.test(src)) continue;
+          const target = src.startsWith('/')
+            ? join(rootDir, src.slice(1))
+            : resolve(dirname(abs), src);
+          if (existsSync(target) && !seen.has(target)) {
+            seen.add(target);
+            enqueue(readFileSync(target, 'utf8'), dirname(target), src);
+          }
+          continue;
+        }
+        enqueue(body, dirname(abs), rel);
+      }
+      while (queue.length > 0) {
+        const item = queue.pop();
+        enqueue(item.code, item.dir, item.from);
+      }
+    }
+  }
+  return [...new Set(problems)].sort();
 }
 
 /** Assert every referenced dist artifact exists (run after `npm run build`). */
@@ -404,6 +511,39 @@ export function completeImportMap(html, generated) {
       return `${open}\n${JSON.stringify(merged, null, 2)}\n${close}`;
     },
   );
+}
+
+/**
+ * Bring every source demo page's importmap in line with the workspace map so
+ * serving the repo root directly matches the staged output. Returns the
+ * repo-relative paths that changed. `--sync-importmaps` runs this before audit.
+ * @internal
+ */
+export function syncSourceImportMaps(rootDir) {
+  const generated = workspaceImportMap(rootDir);
+  const changed = [];
+  for (const scanRoot of ['demos', 'dashboard', 'ecommerce-demo']) {
+    const absRoot = join(rootDir, scanRoot);
+    if (!existsSync(absRoot)) continue;
+    for (const file of listFilesRecursive(absRoot)) {
+      if (!file.endsWith('.html')) continue;
+      const rel = `${scanRoot}/${file}`;
+      const abs = join(rootDir, rel);
+      const html = readFileSync(abs, 'utf8');
+      if (!html.includes('<script type="importmap">')) continue;
+      let updated;
+      try {
+        updated = completeImportMap(html, generated);
+      } catch {
+        continue;
+      }
+      if (updated !== html) {
+        writeFileSync(abs, updated);
+        changed.push(rel);
+      }
+    }
+  }
+  return changed;
 }
 
 /**
@@ -590,11 +730,12 @@ export async function smokeStage(rootDir, stageDir, { port = 0 } = {}) {
 }
 
 function parseArgs(argv) {
-  const args = { withDist: false, smoke: false, stage: undefined, port: 0 };
+  const args = { withDist: false, smoke: false, stage: undefined, port: 0, syncImportMaps: false };
   for (let i = 0; i < argv.length; i++) {
     const arg = argv[i];
     if (arg === '--with-dist') args.withDist = true;
     else if (arg === '--smoke') args.smoke = true;
+    else if (arg === '--sync-importmaps') args.syncImportMaps = true;
     else if (arg === '--stage') args.stage = argv[++i];
     else if (arg === '--port') args.port = Number(argv[++i]);
     else throw new Error(`unknown argument: ${arg}`);
@@ -616,6 +757,12 @@ function fail(failures) {
 async function main() {
   const rootDir = process.cwd();
   const args = parseArgs(process.argv.slice(2));
+  if (args.syncImportMaps) {
+    const changed = syncSourceImportMaps(rootDir);
+    console.log(
+      `✅ importmaps: ${changed.length} source page(s) synced with the workspace map${changed.length ? ` (${changed.join(', ')})` : ''}.`,
+    );
+  }
   const { failures, references } = auditDemos(rootDir);
   if (failures.length > 0) fail(failures);
   console.log(
