@@ -34,12 +34,15 @@
 
 1. **`formatConsoleError` / `formatPageError`** در ماژول داخلی
    `packages/testing-e2e/src/console-format.ts`: خطاهای کنسول با
-   `[url:line:column]` (۱-پایه) و خطاهای صفحه با اولین فریم استک ثبت می‌شوند؛
-   اگر URL خالی باشد متن دست‌نخورده می‌ماند. این ماژول از ورودی عمومی پکیج
-   export نمی‌شود تا سطح API تغییر نکند. تست واحد
+   `[url:line:column]` (۱-پایه) و خطاهای صفحه با اولین فریم استک (هر دو قالب
+   V8 با `at …` و Firefox/WebKit با `fn@url:line:column`) ثبت می‌شوند؛ اگر URL
+   خالی باشد متن دست‌نخورده می‌ماند. این ماژول از ورودی عمومی پکیج export
+   نمی‌شود تا سطح API تغییر نکند. تست واحد
    `packages/testing-e2e/test/console-format.test.ts` و تست مرورگر
-   `e2e/testing-fixtures.spec.ts` (منبع گمشده در کنسول باید URL را نشان دهد)
-   اضافه شدند.
+   `e2e/testing-fixtures.spec.ts` (خطای `console.error` از اسکریپت بیرونی
+   `e2e/console-error-fixture.js` باید URL و مکان اسکریپت را نشان دهد؛ رویداد
+   کنسولِ منبع ۴۰۴ در Firefox تولید نمی‌شود، پس تست روی API کنسول قابل‌اتکا در
+   هر سه مرورگر است) اضافه شدند.
 2. **`isWithinRoot`** در `scripts/lib/e2e-server-path.mjs`: با
    `path.relative(root, absPath)` بررسی می‌کند که مسیر خارج از ریشه نباشد
    (`..`، `../…`، یا مسیر مطلق در درایو دیگر) و برای فایل‌های واقع در ریشه هم

@@ -29,4 +29,12 @@ describe('console diagnostics carry source locations (#33 / DEC-058)', () => {
     expect(formatPageError('boom')).toBe('boom');
     expect(formatPageError('boom', 'Error: boom')).toBe('boom');
   });
+
+  it('parses Firefox and WebKit stack frames as well as V8 frames', () => {
+    const firefox = 'boom@http://127.0.0.1:8089/app.js:10:5\n@http://127.0.0.1:8089/app.js:3:1';
+    const webkit =
+      'https://example.test/app.js:10:5@https://example.test/other.js:1:2\nother@https://example.test/other.js:9:9';
+    expect(formatPageError('boom', firefox)).toBe('boom [http://127.0.0.1:8089/app.js:10:5]');
+    expect(formatPageError('boom', webkit)).toBe('boom [https://example.test/other.js:1:2]');
+  });
 });

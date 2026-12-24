@@ -17,11 +17,21 @@ export function formatConsoleError(text: string, location?: ConsoleLocation): st
   return `${text} [${url}:${line}:${column}]`;
 }
 
-/** Page errors carry no location API; surface their first stack frame instead. */
+/**
+ * Page errors carry no location API; surface their first stack frame instead.
+ * V8 uses `at fn (url:line:col)`, while Firefox and WebKit use
+ * `fn@url:line:col` (or `@url:line:col`), so both forms are parsed.
+ */
 export function formatPageError(message: string, stack?: string): string {
-  const frame = stack
-    ?.split('\n')
+  const lines = (stack ?? '')
+    .split('\n')
     .map((line) => line.trim())
-    .find((line) => line.startsWith('at '));
-  return frame ? `${message} [${frame.replace(/^at\s+/, '')}]` : message;
+    .filter(Boolean);
+  for (const line of lines) {
+    const v8 = line.match(/^at\s+(.+)$/)?.[1]?.trim();
+    if (v8) return `${message} [${v8}]`;
+    const gecko = line.match(/^[^@\s]*@(.+)$/)?.[1]?.trim();
+    if (gecko) return `${message} [${gecko}]`;
+  }
+  return message;
 }
