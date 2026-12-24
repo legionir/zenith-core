@@ -12,6 +12,7 @@ export type { BrowserMountOptions, TestPluginModule, TestMountController } from 
 
 import { DEFAULTS, assertE2eOptions, type E2eOptions } from './options';
 export { DEFAULTS, e2eOptionsSchema, validateE2eOptions, type E2eOptions } from './options';
+import { formatConsoleError, formatPageError } from './console-format';
 
 /** @public */
 export interface ConsoleCapture {
@@ -40,9 +41,9 @@ export function captureConsole(page: Page): ConsoleCapture {
     else if (errors.length === 500) errors.push('[further errors omitted]');
   };
   const onConsole = (message: ConsoleMessage) => {
-    if (message.type() === 'error') record(message.text());
+    if (message.type() === 'error') record(formatConsoleError(message.text(), message.location()));
   };
-  const onError = (error: Error) => record(error.message);
+  const onError = (error: Error) => record(formatPageError(error.message, error.stack));
   page.on('console', onConsole);
   page.on('pageerror', onError);
   let disposed = false;
