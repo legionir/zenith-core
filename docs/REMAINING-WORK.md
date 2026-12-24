@@ -37,6 +37,10 @@
   (auth، runtime/index، crud-engine، walker، form) همه شکسته شده‌اند و #40 بسته است.
 - **Community profile 85%**: تنها فیلد `issue_template` در API مقدار `null` دارد، در
   حالی که سه قالب در `.github/ISSUE_TEMPLATE/` هست (قالب‌های `#85`).
+- **گیر زیرساختی نصب Playwright (۲۰۲۶-۱۲-۲۳)**: جاب `Browser e2e` در ران `main` (`23ae90f`)
+  یک بار ~۴۰ دقیقه روی `npx playwright install --with-deps …` بی‌پاسخ ماند؛ سیاست مثل macOS:
+  کنسل/rerun همان ران (attempt 2 سبز شد)، هرگز skip. اگر تکرار شد، `timeout-minutes` روی جاب
+  یا کش مرورگرها بررسی شود.
 - **صف macOS (DEC-051/DEC-052)**: جاب الزامی macOS روی pool مک arm64 (`macos-latest`) پس
   از ~۱۵ دقیقه صف بدون اجرای هیچ step با `cancelled` بسته می‌شد (annotation:
   «The job was not acquired by Runner of type hosted even after multiple attempts» +
@@ -59,4 +63,5 @@
 - [`DEC-051`](./decisions/DEC-051-issue-186-gap-fill-and-macos-queue-flake.md) — فاصله‌های #186 و فلِیک صف macOS
 - [`DEC-052`](./decisions/DEC-052-macos-intel-pool-runner.md) — انتقال لِگ macOS به pool اینتل و هم‌گام‌سازی context protection
 - [`DEC-053`](./decisions/DEC-053-benchmark-repro-ceiling-flake.md) — حذف سقف محیط‌وابستهٔ `reproPct` از تست بنچمارک و تست قطعی `summarizePasses`
+- [`DEC-054`](./decisions/DEC-054-attw-all-concurrency-and-timeout.md) — هم‌روندی محدود در `attwAll` و headroom تایم‌اوت تست `package-publishing`
 - [`PRODUCTION-READINESS.md`](./reports/PRODUCTION-READINESS.md) — منبع معیار پذیرش اپیک‌ها
