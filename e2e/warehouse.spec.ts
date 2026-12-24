@@ -267,13 +267,15 @@ test('bulk selection, CSV/JSON export and persisted state save/restore/reset', a
     page.locator('#action-log li[data-action-name="inventory.export"][data-action-status="done"]'),
   ).not.toHaveCount(0);
 
-  // Build a distinctive state: search all ids, page size 25, page 2, hide SKU column.
-  await page.fill('#wh-search', 'W-1');
-  await expect(page.locator('#stat-total')).toHaveText('۲۴۰');
+  // Build a distinctive state: search (W-10 → 100 rows), page size 25, page 2, hide SKU column.
+  // A term that changes the result set makes the debounced search observable
+  // before the next deterministic step (no race with the 120ms debounce).
+  await page.fill('#wh-search', 'W-10');
+  await expect(page.locator('#stat-total')).toHaveText('۱۰۰');
   await page.selectOption('#page-size', '25');
   await expect(bodyRows(page)).toHaveCount(25);
   await page.click('#page-next');
-  await expect(page.locator('#page-info')).toContainText('۲ از ۱۰');
+  await expect(page.locator('#page-info')).toContainText('۲ از ۴');
   await page.uncheck('input[data-column-toggle="sku"]');
   await expect(page.locator('#table-head th[data-col-key="sku"]')).toHaveCount(0);
 
@@ -289,9 +291,9 @@ test('bulk selection, CSV/JSON export and persisted state save/restore/reset', a
 
   await page.click('#restore-state');
   await expect(page.locator('#state-status')).toContainText('بازیابی شد');
-  await expect(page.locator('#wh-search')).toHaveValue('W-1');
+  await expect(page.locator('#wh-search')).toHaveValue('W-10');
   await expect(page.locator('#page-size')).toHaveValue('25');
-  await expect(page.locator('#page-info')).toContainText('۲ از ۱۰');
+  await expect(page.locator('#page-info')).toContainText('۲ از ۴');
   await expect(bodyRows(page)).toHaveCount(25);
   await expect(page.locator('#table-head th[data-col-key="sku"]')).toHaveCount(0);
   await expect(page.locator('#table-body td[data-col="sku"]')).toHaveCount(0);
@@ -305,7 +307,7 @@ test('bulk selection, CSV/JSON export and persisted state save/restore/reset', a
   await expect(page.locator('#table-head th[data-col-key="sku"]')).toHaveCount(1);
 
   await page.click('#restore-state');
-  await expect(page.locator('#wh-search')).toHaveValue('W-1');
+  await expect(page.locator('#wh-search')).toHaveValue('W-10');
   await expect(bodyRows(page)).toHaveCount(25);
 
   expect(diags.pageErrors).toEqual([]);
