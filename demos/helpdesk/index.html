@@ -1,0 +1,284 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>میز پشتیبانی Zenith</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css">
+  <script type="importmap">
+{
+  "imports": {
+    "@zenith/a11y": "/packages/a11y/dist/index.js",
+    "@zenith/auth": "/packages/auth/dist/index.js",
+    "@zenith/cache": "/packages/cache/dist/index.js",
+    "@zenith/charts": "/packages/charts/dist/index.js",
+    "@zenith/data-table": "/packages/data-table/dist/index.js",
+    "@zenith/error-boundary": "/packages/error-boundary/dist/index.js",
+    "@zenith/errors": "/packages/errors/dist/index.js",
+    "@zenith/errors/internal": "/packages/errors/dist/internal.js",
+    "@zenith/expressions": "/packages/expressions/dist/index.js",
+    "@zenith/expressions/internal": "/packages/expressions/dist/internal.js",
+    "@zenith/form": "/packages/form/dist/index.js",
+    "@zenith/head": "/packages/head/dist/index.js",
+    "@zenith/i18n": "/packages/i18n/dist/index.js",
+    "@zenith/jalali": "/packages/jalali/dist/index.js",
+    "@zenith/logger": "/packages/logger/dist/index.js",
+    "@zenith/mock": "/packages/mock/dist/index.js",
+    "@zenith/notifications": "/packages/notifications/dist/index.js",
+    "@zenith/permission": "/packages/permission/dist/index.js",
+    "@zenith/realtime": "/packages/realtime/dist/index.js",
+    "@zenith/router": "/packages/router/dist/index.js",
+    "@zenith/scheduler": "/packages/scheduler/dist/index.js",
+    "@zenith/schema": "/packages/schema/dist/index.js",
+    "@zenith/schema/attr": "/packages/schema/dist/attr.js",
+    "@zenith/schema/zod": "/packages/schema/dist/zod.js",
+    "@zenith/security": "/packages/security/dist/index.js",
+    "@zenith/shared": "/packages/shared/dist/index.js",
+    "@zenith/state": "/packages/state/dist/index.js",
+    "@zenith/state/internal": "/packages/state/dist/internal.js",
+    "@zenith/storage": "/packages/storage/dist/index.js",
+    "@zenith/store": "/packages/store/dist/index.js",
+    "@zenith/suspense": "/packages/suspense/dist/index.js",
+    "@zenith/theme": "/packages/theme/dist/index.js",
+    "@zenith/virtual-list": "/packages/virtual-list/dist/index.js"
+  }
+}
+  </script>
+  <style>
+    :root {
+      --bg: #0b1020; --bg-2: #131a30; --card: #151d36; --border: #2f3b63;
+      --field-bg: #0f1730; --field-border: #44527d;
+      --text: #eef2fb; --muted: #b4bfd9;
+      --accent: #a5b4fc; --accent-strong: #4f46e5; --accent-strong-hover: #4338ca;
+      --danger: #b91c1c; --danger-hover: #991b1b;
+      --focus: #fbbf24;
+      --shadow: 0 10px 30px rgba(2, 6, 23, 0.45);
+    }
+    :root[data-theme='light'] {
+      --bg: #f5f7fc; --bg-2: #ffffff; --card: #ffffff; --border: #c7d0e4;
+      --field-bg: #ffffff; --field-border: #94a3c0;
+      --text: #101728; --muted: #44506b;
+      --accent: #3730a3; --accent-strong: #4338ca; --accent-strong-hover: #3730a3;
+      --danger: #b91c1c; --danger-hover: #991b1b;
+      --focus: #b45309;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.12);
+    }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
+      background: var(--bg); color: var(--text); line-height: 1.7; min-height: 100vh;
+    }
+    :focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+    [hidden] { display: none !important; }
+    .topbar {
+      display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between;
+      padding: 14px 20px; background: var(--bg-2); border-bottom: 1px solid var(--border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .brand h1 { font-size: 1.25rem; margin: 0; }
+    .brand .logo { font-size: 1.4rem; }
+    .session { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .session nav { display: flex; gap: 4px; }
+    .session nav a {
+      color: var(--accent); text-decoration: none; padding: 6px 10px; border-radius: 8px; font-weight: 600;
+    }
+    .session nav a[aria-current='page'] { background: rgba(129, 140, 248, 0.18); }
+    .session nav a:hover { text-decoration: underline; }
+    #session-user { color: var(--muted); font-size: 0.9rem; }
+    .pill {
+      display: inline-flex; align-items: center; gap: 6px; padding: 2px 10px; border-radius: 999px;
+      font-size: 0.78rem; border: 1px solid var(--border); color: var(--muted); white-space: nowrap;
+    }
+    .pill::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--muted); }
+    .pill[data-status='open']::before { background: #22c55e; }
+    .pill[data-status='error']::before, .pill[data-status='closed']::before { background: #ef4444; }
+    .pill[data-status='connecting']::before { background: #f59e0b; }
+    main { max-width: 1120px; margin: 0 auto; padding: 24px 20px 48px; }
+    h2 { font-size: 1.35rem; margin: 0 0 4px; }
+    h3 { font-size: 1.05rem; margin: 0 0 10px; }
+    p { margin: 0 0 8px; }
+    a { color: var(--accent); }
+    .muted { color: var(--muted); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 18px; box-shadow: var(--shadow); margin-bottom: 16px;
+    }
+    button, .btn {
+      font-family: inherit; font-size: 0.9rem; padding: 8px 16px; border-radius: 9px; cursor: pointer;
+      border: 1px solid var(--field-border); background: var(--bg-2); color: var(--text);
+      text-decoration: none; display: inline-flex; align-items: center; gap: 6px; font-weight: 600;
+    }
+    button:hover:not(:disabled), .btn:hover { border-color: var(--accent); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn.primary, button.primary { background: var(--accent-strong); border-color: var(--accent-strong); color: #fff; }
+    .btn.primary:hover, button.primary:hover:not(:disabled) { background: var(--accent-strong-hover); border-color: var(--accent-strong-hover); }
+    .btn.danger, button.danger { background: var(--danger); border-color: var(--danger); color: #fff; }
+    .btn.danger:hover, button.danger:hover:not(:disabled) { background: var(--danger-hover); border-color: var(--danger-hover); }
+    .btn.ghost, button.ghost { background: transparent; }
+    input, select, textarea {
+      font-family: inherit; font-size: 0.92rem; padding: 9px 12px; border-radius: 9px;
+      border: 1px solid var(--field-border); background: var(--field-bg); color: var(--text); width: 100%;
+    }
+    input::placeholder, textarea::placeholder { color: #93a2c4; }
+    select option { background: var(--bg-2); color: var(--text); }
+    label { display: block; font-weight: 600; margin-bottom: 4px; font-size: 0.9rem; }
+    .field { margin-bottom: 14px; }
+    .field-error { color: #fca5a5; font-size: 0.82rem; margin: 4px 0 0; min-height: 1.2em; }
+    :root[data-theme='light'] .field-error { color: #b91c1c; }
+    .form-error {
+      color: #fecaca; background: rgba(185, 28, 28, 0.25); border: 1px solid #b91c1c;
+      border-radius: 9px; padding: 8px 12px; margin: 0 0 12px;
+    }
+    :root[data-theme='light'] .form-error { color: #7f1d1d; background: #fee2e2; }
+    .login-card { max-width: 480px; margin: 28px auto; }
+    .hint { color: var(--muted); font-size: 0.85rem; margin-top: 12px; white-space: pre-line; }
+    .toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: end; margin-bottom: 14px; }
+    .toolbar .field { margin: 0; min-width: 150px; flex: 1 1 150px; }
+    .toolbar .field.grow { flex: 2 1 220px; }
+    .toolbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .page-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .table-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 12px; background: var(--card); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    th, td { padding: 10px 12px; text-align: right; border-bottom: 1px solid var(--border); vertical-align: middle; }
+    thead th { background: var(--bg-2); font-size: 0.82rem; color: var(--muted); white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr:hover { background: rgba(129, 140, 248, 0.08); }
+    .sort-btn {
+      background: transparent; border: none; padding: 2px 4px; font-size: 0.82rem; font-weight: 700;
+      color: var(--muted); border-radius: 6px; gap: 4px;
+    }
+    .sort-btn:hover:not(:disabled) { color: var(--text); border-color: transparent; }
+    .badge {
+      display: inline-block; padding: 2px 9px; border-radius: 999px; font-size: 0.76rem;
+      font-weight: 700; white-space: nowrap; border: 1px solid transparent;
+    }
+    .st-open { color: #93c5fd; background: rgba(59, 130, 246, 0.2); }
+    .st-pending { color: #fcd34d; background: rgba(245, 158, 11, 0.2); }
+    .st-closed { color: #86efac; background: rgba(34, 197, 94, 0.2); }
+    .pr-low { color: #cbd5e1; background: rgba(148, 163, 184, 0.2); }
+    .pr-normal { color: #93c5fd; background: rgba(59, 130, 246, 0.2); }
+    .pr-high { color: #fdba74; background: rgba(249, 115, 22, 0.22); }
+    .pr-urgent { color: #fca5a5; background: rgba(239, 68, 68, 0.24); }
+    .cat { color: var(--muted); font-size: 0.82rem; }
+    :root[data-theme='light'] .st-open { color: #1e40af; background: #dbeafe; }
+    :root[data-theme='light'] .st-pending { color: #92400e; background: #fef3c7; }
+    :root[data-theme='light'] .st-closed { color: #166534; background: #dcfce7; }
+    :root[data-theme='light'] .pr-low { color: #334155; background: #e2e8f0; }
+    :root[data-theme='light'] .pr-normal { color: #1e40af; background: #dbeafe; }
+    :root[data-theme='light'] .pr-high { color: #9a3412; background: #ffedd5; }
+    :root[data-theme='light'] .pr-urgent { color: #991b1b; background: #fee2e2; }
+    .pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-top: 12px; }
+    .pager .pages { display: flex; align-items: center; gap: 8px; }
+    .empty { padding: 26px; text-align: center; color: var(--muted); }
+    .notice {
+      background: rgba(59, 130, 246, 0.14); border: 1px solid #3b82f6; border-radius: 10px;
+      padding: 10px 12px; margin: 10px 0;
+    }
+    :root[data-theme='light'] .notice { background: #eff6ff; border-color: #93c5fd; }
+    .skeleton {
+      padding: 26px; text-align: center; color: var(--muted); background: var(--card);
+      border: 1px dashed var(--border); border-radius: 12px;
+    }
+    .back-link { display: inline-block; margin-bottom: 10px; text-decoration: none; font-weight: 600; }
+    .ticket-head { display: flex; flex-direction: column; gap: 10px; }
+    .ticket-head .row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+    .ticket-head .row.spread { justify-content: space-between; }
+    .badges { display: flex; flex-wrap: wrap; gap: 6px; }
+    .meta { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 8px 16px; margin: 6px 0 0; }
+    .meta div { min-width: 0; }
+    .meta dt { font-size: 0.76rem; color: var(--muted); margin: 0; }
+    .meta dd { margin: 0; font-size: 0.88rem; overflow-wrap: anywhere; }
+    .ticket-body-text { white-space: pre-wrap; overflow-wrap: anywhere; margin: 0; }
+    .message-list { height: 336px; border: 1px solid var(--border); border-radius: 12px; background: var(--bg-2); padding: 0; }
+    .msg-item { padding: 6px; }
+    .msg-card {
+      height: 92px; border: 1px solid var(--border); border-radius: 10px; background: var(--card);
+      padding: 8px 12px; overflow: hidden; display: flex; flex-direction: column; gap: 4px;
+    }
+    .msg-meta { display: flex; justify-content: space-between; gap: 8px; align-items: center; font-size: 0.78rem; }
+    .msg-author { font-weight: 700; }
+    .msg-role { color: var(--muted); font-weight: 400; margin-inline-start: 6px; }
+    .msg-body {
+      margin: 0; font-size: 0.88rem; color: var(--text); overflow: hidden;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow-wrap: anywhere;
+    }
+    .msg-date { color: var(--muted); white-space: nowrap; }
+    .reply-actions { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    .stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px 16px; }
+    .stat-card .label { color: var(--muted); font-size: 0.82rem; }
+    .stat-card .value { font-size: 1.6rem; font-weight: 800; line-height: 1.3; }
+    .charts { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+    .chart-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px; overflow-x: auto; }
+    .chart-card h3 { margin-bottom: 8px; }
+    .toast-host {
+      position: fixed; top: 16px; left: 16px; z-index: 100; display: flex; flex-direction: column;
+      gap: 8px; width: min(360px, calc(100vw - 32px)); pointer-events: none;
+    }
+    .toast-host > * { pointer-events: auto; }
+    .zen-toast {
+      background: var(--bg-2); color: var(--text); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px 12px; box-shadow: var(--shadow);
+      display: flex; gap: 10px; align-items: flex-start; justify-content: space-between;
+    }
+    .zen-toast[data-type='success'] { border-inline-start: 4px solid #22c55e; }
+    .zen-toast[data-type='error'] { border-inline-start: 4px solid #ef4444; }
+    .zen-toast[data-type='warning'] { border-inline-start: 4px solid #f59e0b; }
+    .zen-toast[data-type='info'] { border-inline-start: 4px solid #60a5fa; }
+    .zen-toast .title { font-weight: 700; }
+    .zen-toast button { padding: 2px 8px; font-size: 0.78rem; }
+    .visually-hidden {
+      position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden;
+      clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+    }
+    @media (max-width: 640px) {
+      .session nav a { padding: 6px 8px; }
+      .toolbar .field { min-width: 120px; }
+    }
+  </style>
+  <script type="module" src="./src/main.js"></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo" aria-hidden="true">🎫</span>
+      <h1 id="app-heading">میز پشتیبانی Zenith</h1>
+    </div>
+    <div id="session-bar" class="session" hidden>
+      <span id="session-user"></span>
+      <span id="realtime-status" class="pill" role="status" aria-live="polite" data-status="closed"></span>
+      <nav id="main-nav" aria-label="ناوبری اصلی">
+        <a id="nav-tickets" href="#/tickets">تیکت‌ها</a>
+        <a id="nav-reports" href="#/reports">گزارش‌ها</a>
+      </nav>
+      <button type="button" id="theme-toggle" aria-label="تغییر تم روشن و تاریک">☀️</button>
+      <button type="button" id="lang-toggle" aria-label="تغییر زبان">EN</button>
+      <button type="button" id="logout-button">خروج</button>
+    </div>
+  </header>
+
+  <main id="app">
+    <section id="login-view" class="card login-card" aria-labelledby="login-title" hidden>
+      <h2 id="login-title">ورود به میز پشتیبانی</h2>
+      <p class="muted">برای مشاهده و مدیریت تیکت‌ها وارد شوید.</p>
+      <form id="login-form" novalidate>
+        <div class="field">
+          <label for="login-email" id="label-login-email">ایمیل</label>
+          <input id="login-email" name="email" type="email" autocomplete="username" placeholder="manager@example.com" required>
+        </div>
+        <div class="field">
+          <label for="login-password" id="label-login-password">رمز عبور</label>
+          <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="••••••••" required>
+        </div>
+        <p id="auth-error" class="form-error" role="alert" hidden></p>
+        <button type="submit" id="login-submit" class="primary">ورود</button>
+      </form>
+      <p id="login-hint" class="hint"></p>
+    </section>
+    <div id="view-root" tabindex="-1" hidden></div>
+  </main>
+
+  <div id="toasts" class="toast-host" aria-live="polite" aria-relevant="additions"></div>
+</body>
+</html>

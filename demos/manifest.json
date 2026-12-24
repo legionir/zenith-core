@@ -25,6 +25,7 @@
     { "slug": "suspense", "path": "demos/suspense/index.html", "title": "Zenith — Suspense", "build": "workspace" },
     { "slug": "integration", "path": "demos/integration/index.html", "title": "Zenith — Integration Showcase", "build": "workspace" },
     { "slug": "ecommerce-demo", "path": "ecommerce-demo/index.html", "title": "فروشگاه Zenith", "build": "workspace" },
-    { "slug": "dashboard", "path": "dashboard/index.html", "title": "داشبورد مدیریتی Zenith", "build": "workspace" }
+    { "slug": "dashboard", "path": "dashboard/index.html", "title": "داشبورد مدیریتی Zenith", "build": "workspace" },
+    { "slug": "helpdesk", "path": "demos/helpdesk/index.html", "title": "میز پشتیبانی Zenith", "build": "workspace" }
   ]
 }
