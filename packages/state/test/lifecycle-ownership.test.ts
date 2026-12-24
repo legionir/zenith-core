@@ -1,5 +1,6 @@
 import { afterEach, expect, it, vi } from 'vitest';
 import { clearScheduler, flushSync } from '@zenith/scheduler';
+import { logger } from '@zenith/logger';
 import {
   Computed,
   computed,
@@ -449,4 +450,65 @@ it('uses the native callback receiver and actual ordered watch values without wi
       dispose();
     }
   });
+});
+
+it('keeps a computed with an explicit owner alive across effect re-renders (#5 / DEC-059)', () => {
+  createRoot((dispose) => {
+    const trigger = signal(0),
+      source = signal(1);
+    let value: Computed<number> | undefined;
+    let runs = 0;
+    effect(() => {
+      trigger.get();
+      if (!value) value = computed(() => source.get() * 2, { owner: null }) as Computed<number>;
+      runs++;
+    });
+    try {
+      expect(value!.get()).toBe(2);
+      trigger.set(1);
+      flushSync();
+      expect(runs).toBe(2);
+      source.set(4);
+      flushSync();
+      expect(value!.get()).toBe(8);
+      expect(source.subscriberCount).toBe(1);
+      value!.dispose();
+      expect(source.subscriberCount).toBe(0);
+    } finally {
+      value?.dispose();
+      dispose();
+    }
+  });
+});
+
+it('warns once when reading a computed after the effect that created it disposed it', () => {
+  const warn = vi.spyOn(logger, 'warnOnce').mockImplementation(() => {});
+  try {
+    createRoot((dispose) => {
+      const trigger = signal(0);
+      let value: Computed<number> | undefined;
+      let first = true;
+      effect(() => {
+        trigger.get();
+        if (first) {
+          first = false;
+          value = computed(() => trigger.get() * 2) as Computed<number>;
+          value.get();
+        }
+      });
+      try {
+        trigger.set(1);
+        flushSync();
+        expect(() => value!.get()).not.toThrow();
+        expect(warn).toHaveBeenCalledWith(
+          'computed-disposed-in-effect',
+          expect.stringContaining('owner: null'),
+        );
+      } finally {
+        dispose();
+      }
+    });
+  } finally {
+    warn.mockRestore();
+  }
 });

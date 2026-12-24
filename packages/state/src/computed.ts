@@ -3,11 +3,14 @@ import { effect } from './effect';
 import {
   createOwner,
   disposeOwner,
+  getActiveEffect,
   getOwner,
   _getMutableContext,
   _bindToEffectContext,
+  type Owner,
 } from './context';
 import { developerError } from '@zenith/errors';
+import { logger } from '@zenith/logger';
 import { ZENITH_READABLE } from './readable';
 
 type ComputedState<T> = { kind: 'empty' } | { kind: 'ready'; signal: Signal<T> };
@@ -16,11 +19,15 @@ type ComputedState<T> = { kind: 'empty' } | { kind: 'ready'; signal: Signal<T> }
 export class Computed<T> implements ReadonlySignal<T> {
   private _state: ComputedState<T> = { kind: 'empty' };
   private _initializing = false;
-  private readonly _owner = createOwner(getOwner());
+  private readonly _owner: Owner;
+  private readonly _createdInEffect: boolean;
 
   private _computation: (() => T) | undefined;
   private _initializeInContext: (() => Signal<T>) | undefined;
-  constructor(computation: () => T) {
+  constructor(computation: () => T, options?: { owner?: Owner | null }) {
+    const parent = options?.owner === undefined ? getOwner() : options.owner;
+    this._createdInEffect = options?.owner === undefined && getActiveEffect() !== null;
+    this._owner = createOwner(parent);
     this._computation = this._owner.disposed ? undefined : computation;
     if (this._owner.disposed) return;
     try {
@@ -50,7 +57,18 @@ export class Computed<T> implements ReadonlySignal<T> {
     const state = this._state;
     if (state.kind === 'ready') {
       // Disposal is terminal: cached reads are snapshots, never new subscriptions.
-      return this._owner.disposed ? state.signal.peek() : state.signal.get();
+      if (this._owner.disposed) {
+        if (this._createdInEffect && globalThis.__ZENITH_DEV__ !== false) {
+          logger.warnOnce(
+            'computed-disposed-in-effect',
+            '[Zenith] Reading a computed value after the effect that created it re-ran ' +
+              'disposed its owner; this read returns a stale snapshot. Create it outside ' +
+              'the effect or pass { owner: null } to computed().',
+          );
+        }
+        return state.signal.peek();
+      }
+      return state.signal.get();
     }
     if (this._owner.disposed) throw developerError('Cannot initialize a disposed computed value');
     const initialize = this._initializeInContext;
@@ -132,8 +150,18 @@ export class Computed<T> implements ReadonlySignal<T> {
 
 // IMP-01: Lazy Initialization برای Computed — محاسبه تا اولین خواندن به تعویق
 // می‌افتد و وابستگی‌ها در effect اختصاصی خودش دنبال می‌شوند.
-/** Create a lazy derived value; dependencies belong to its own tracking effect. @public */
-export function computed<T>(computation: () => T): ReadonlySignal<T> {
-  return new Computed(computation);
+/**
+ * Create a lazy derived value; dependencies belong to its own tracking effect.
+ *
+ * Ownership defaults to the ambient owner (for example the running effect), so a
+ * computed first created inside an effect is disposed when that effect re-runs.
+ * Pass `{ owner: null }` (or an explicit long-lived owner) to keep it alive.
+ * @public
+ */
+export function computed<T>(
+  computation: () => T,
+  options?: { owner?: Owner | null },
+): ReadonlySignal<T> {
+  return new Computed(computation, options);
 }
 Reflect.set(Computed.prototype, ZENITH_READABLE, true);

@@ -78,6 +78,9 @@ lifecycle validation remain open, and no current-tree gate result is claimed.
   signal. Initial failures are rethrown unchanged (even `undefined`), release partial
   dependencies and can be retried while live. Recursive initialization throws.
   Native observer reads during inner creation/update do not become dependencies.
+  `computed(fn, { owner: null })` detaches from the ambient owner (a computed
+  first created inside an effect is otherwise disposed when that effect re-runs);
+  a dev-mode one-time warning flags stale reads of an effect-disposed computed.
 - Computed disposal is terminal: an initialized value retains a non-subscribing
   snapshot; reading an unread disposed value throws. Disposal releases its source
   subscriptions, downstream subscribers and computation callback. Observer creation
