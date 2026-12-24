@@ -15,7 +15,7 @@ describe('demos manifest and demo-site contract (#114)', () => {
   it('loads a well-formed manifest with unique slugs and on-disk paths', () => {
     const manifest = loadManifest(ROOT);
     expect(manifest.version).toBe(1);
-    expect(manifest.demos.length).toBe(22);
+    expect(manifest.demos.length).toBe(23);
     for (const entry of manifest.demos) {
       expect(existsSync(join(ROOT, entry.path)), entry.path).toBe(true);
     }
@@ -26,7 +26,7 @@ describe('demos manifest and demo-site contract (#114)', () => {
     const slugs = new Set(
       manifest.demos.filter((d) => d.path.startsWith('demos/')).map((d) => d.slug),
     );
-    expect(slugs.size).toBe(20);
+    expect(slugs.size).toBe(21);
     for (const slug of slugs) {
       expect(existsSync(join(ROOT, 'demos', slug, 'index.html'))).toBe(true);
     }
