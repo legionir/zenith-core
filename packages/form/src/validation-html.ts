@@ -103,10 +103,18 @@ export function schemaToHtml(schema: FormSchema, formVar = '$form'): string {
   }
 
   // DEC-060: the accessible name must match the visible, localizable label
-  // (WCAG 2.5.3 label-in-name); no English prefix is added.
+  // (WCAG 2.5.3 label-in-name); no English prefix is added. Concatenation is
+  // deliberate: the template linter blanks `${...}` inside template literals,
+  // so an interpolated-only aria-label/button text would look empty.
   const submitLabel = escapeHTML(schema.submitLabel || 'Submit');
   lines.push(
-    `<button zen-action:submit.prevent="formSubmit" zen-bind:disabled="!${formVar}.valid" aria-label="${submitLabel}">${submitLabel}</button>`,
+    '<button zen-action:submit.prevent="formSubmit" zen-bind:disabled="!' +
+      formVar +
+      '.valid" aria-label="' +
+      submitLabel +
+      '">' +
+      submitLabel +
+      '</button>',
   );
   return lines.join('\n');
 }
