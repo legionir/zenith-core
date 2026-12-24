@@ -42,11 +42,27 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
     const files = readdirSync(DEC).filter((f) => /^DEC-\d{3}-/.test(f));
     const nums = files.map((f) => parseInt(f.slice(4, 7), 10));
     expect(new Set(nums).size).toBe(nums.length);
-    expect(Math.max(...nums)).toBe(58); // DEC-058 (DX: URL خطای کنسول، مسیر ویندوزی e2e-server، ریشهٔ build-package)؛ DEC-057 (دموهای کلینیک نوبت‌دهی و پنل انبار/لجستیک)؛ قبلاً DEC-056 (همگام‌سازی importmap سورس دموها + گیت closure سورس)؛ DEC-055 (دموی helpdesk با API ماک، بدون publish)؛ DEC-054 (هم‌روندی attwAll + headroom تایم‌اوت)؛ DEC-053 (حذف سقف محیط‌وابستهٔ reproPct + summarizePasses)؛ DEC-052 (لِگ macOS روی pool اینتل)؛ DEC-051 (فاصله‌های #186 + صف macOS)؛ DEC-050 (هم‌روندی CI)؛ DEC-049 (بستن شاهددار اپیک‌ها)؛ DEC-048 (RC lane)؛ DEC-044/DEC-045 (lockstep release + note-only); DEC-046 (in-repo triage); DEC-047 (branch protection)
+    expect(Math.max(...nums)).toBe(59); // DEC-059 (مالکیت صریح computed + الگوی override پرچم‌ها)؛ DEC-058 (DX: URL خطای کنسول، مسیر ویندوزی e2e-server، ریشهٔ build-package)؛ DEC-057 (دموهای کلینیک نوبت‌دهی و پنل انبار/لجستیک)؛ قبلاً DEC-056 (همگام‌سازی importmap سورس دموها + گیت closure سورس)؛ DEC-055 (دموی helpdesk با API ماک، بدون publish)؛ DEC-054 (هم‌روندی attwAll + headroom تایم‌اوت)؛ DEC-053 (حذف سقف محیط‌وابستهٔ reproPct + summarizePasses)؛ DEC-052 (لِگ macOS روی pool اینتل)؛ DEC-051 (فاصله‌های #186 + صف macOS)؛ DEC-050 (هم‌روندی CI)؛ DEC-049 (بستن شاهددار اپیک‌ها)؛ DEC-048 (RC lane)؛ DEC-044/DEC-045 (lockstep release + note-only); DEC-046 (in-repo triage); DEC-047 (branch protection)
     // #13: DEC-040 secure development toolchain
     // #86: DEC-039 (روش‌شناسی بنچمارک + گیت بازتولیدپذیری); #67: DEC-038 (extension message schema + nonce CSP); #142/#120+#118: DEC-037 (public subpath table + global-reset placement); #55: DEC-036 (options-object/positional freeze); #119: DEC-035 (unique export names); #74: DEC-034 (exports shape); #94: DEC-033 (telemetry); #116: DEC-032 (cleanup protocol); #115: DEC-031; #145: DEC-030; #142: DEC-029
     // پوشه باید دقیقاً از ۱ تا max پیوسته باشد (شمارهٔ جاافتاده = تصمیم گم‌شده).
-    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 58 }, (_, i) => i + 1));
+    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 59 }, (_, i) => i + 1));
+  });
+
+  it('DEC-059 records computed ownership and the flag override pattern', () => {
+    const path = join(DEC, 'DEC-059-computed-ownership-and-flag-override-pattern.md');
+    expect(existsSync(path), path).toBe(true);
+    const text = readFileSync(path, 'utf8');
+    expect(text).toMatch(/^# DEC-\d+: /m);
+    expect(text).toMatch(/## زمینه/);
+    expect(text).toMatch(/## گزینه‌ها/);
+    expect(text).toMatch(/## تصمیم و دلیل/);
+    expect(text).toMatch(/## پیامدها/);
+    expect(text).toContain('owner: null');
+    expect(text).toContain('createOwner');
+    expect(text).toContain('warnOnce');
+    expect(text).toContain('untrack');
+    expect(text).toContain('flushSync');
   });
 
   it('DEC-058 records the console-URL, e2e-server path and build-cwd fixes', () => {

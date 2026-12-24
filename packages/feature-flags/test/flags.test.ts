@@ -12,6 +12,7 @@ import {
   getActiveFlags,
 } from '../src/index';
 import { flushSync } from '@zenith/scheduler';
+import { computed, effect, signal, untrack } from '@zenith/state';
 
 describe('@zenith/feature-flags (#168)', () => {
   it('flag(name) واکنشی است و تعریف‌نشده در dev خطا می‌دهد (ZEN-2201)', () => {
@@ -128,5 +129,61 @@ describe('@zenith/feature-flags (#168)', () => {
     plugin.install({ provide: (k, v) => provided.set(k, v) } as never);
     expect(provided.has('zenith:flags')).toBe(true);
     (provided.get('zenith:flags') as { dispose: () => void }).dispose();
+  });
+
+  it('flag created lazily inside an effect survives re-renders so later overrides still apply (#5 / DEC-059)', () => {
+    const flags = createFlags({ source: { beta: false } });
+    const rerender = signal(0);
+    const seen: boolean[] = [];
+    const stop = effect(() => {
+      rerender.get();
+      seen.push(flags.flag('beta').get());
+    });
+    try {
+      expect(seen).toEqual([false]);
+      rerender.set(1);
+      flushSync();
+      expect(seen).toEqual([false, false]);
+      const undo = flags.override('beta', true);
+      flushSync();
+      expect(flags.flag('beta').get()).toBe(true);
+      undo();
+      flushSync();
+      expect(flags.flag('beta').get()).toBe(false);
+    } finally {
+      stop();
+      flags.dispose();
+    }
+  });
+
+  it('documents the untrack + flushSync override pattern for flag reads in a render effect (#6 / DEC-059)', () => {
+    const flags = createFlags({ source: { bulk: false } });
+    const flagSig = flags.flag('bulk');
+    const derived = computed(() => (flagSig.get() ? 'on' : 'off'));
+    const trigger = signal(0);
+    const seen: string[] = [];
+    let renders = 0;
+    const stop = effect(() => {
+      trigger.get();
+      renders++;
+      // Render reads flags without subscribing this effect to flag changes.
+      seen.push(untrack(() => `${flagSig.get()}:${derived.get()}`));
+    });
+    try {
+      expect(seen).toEqual(['false:off']);
+      const undo = flags.override('bulk', true);
+      // Settle derived computed state and extra effects before reading them.
+      flushSync();
+      expect(derived.get()).toBe('on');
+      seen.push(untrack(() => `${flagSig.get()}:${derived.get()}`));
+      expect(seen).toEqual(['false:off', 'true:on']);
+      expect(renders).toBe(1);
+      undo();
+      flushSync();
+      expect(derived.get()).toBe('off');
+    } finally {
+      stop();
+      flags.dispose();
+    }
   });
 });

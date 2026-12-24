@@ -156,7 +156,10 @@ dispose();
 ```typescript
 type ComputedFn<T> = () => T;
 
-function computed<T>(fn: ComputedFn<T>, options?: SignalOptions<T>): ReadonlySignal<T>;
+function computed<T>(
+  fn: ComputedFn<T>,
+  options?: { owner?: Owner | null },
+): ReadonlySignal<T>;
 
 type ReadonlySignal<T> = Omit<Signal<T>, 'set'>;
 ```
@@ -165,7 +168,7 @@ type ReadonlySignal<T> = Omit<Signal<T>, 'set'>;
 | نام | نوع | الزامی | توضیح |
 |---|---|---|---|
 | `fn` | `ComputedFn<T>` | ✅ | تابع محاسبه مقدار |
-| `options` | `SignalOptions<T>` | ❌ | همان گزینه‌های `signal` |
+| `options.owner` | `Owner \| null` | ❌ | Owner والد؛ پیش‌فرض Owner فعلی. `null` یعنی جدا از Owner فعلی (مثلاً اثرِ در حال اجرا) — برای computedهای بلندعمر که داخل effect ساخته می‌شوند از `{ owner: null }` یا Owner صریح استفاده کنید |
 
 ### مقدار بازگشتی
 یک `ReadonlySignal<T>` که فقط متد `get()` دارد و قابل نوشتن نیست.
@@ -202,7 +205,7 @@ double.set(10); // ❌ خطای TypeScript: set در ReadonlySignal وجود ن�
 ### موارد خاص
 - کامپوتدها **تنبل (lazy)** هستند: محاسبه فقط وقتی انجام می‌شود که کسی `get()` کند یا یک افکت به آن وابسته باشد.
 - کامپوتدها فقط خواندنی هستند؛ فراخوانی `set()` خطای TypeScript می‌دهد.
-- هر کامپوتد یک Owner ایجاد می‌کند و در چرخه حیات والدش قرار می‌گیرد.
+- هر کامپوتد یک Owner ایجاد می‌کند و در چرخه حیات والدش قرار می‌گیرد؛ اگر اولین بار داخل اجرای یک `effect` ساخته شود، با اجرای مجدد آن effect dispose می‌شود و خواندن بعدی فقط snapshot کهنه برمی‌گرداند (در حالت dev هشدار یک‌باره می‌دهد). برای جلوگیری: `computed(fn, { owner: null })` یا ساخت آن بیرون از effect.
 
 ---
 

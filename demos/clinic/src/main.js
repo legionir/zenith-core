@@ -411,9 +411,8 @@ const flags = createFlags({
 
 const flag = (key) => flags.flag(FLAG_NAMES[key]).get();
 const flagOverrides = {};
-// Create every flag's computed at module scope. Creating one lazily inside an
-// effect run would tie its owner to that effect, and a disposed owner makes the
-// computed return its last cached value forever after a re-render.
+// Flag computeds are owned by the flags client (DEC-059), so even a lazy first
+// read inside an effect survives re-renders; warming them here is just explicit.
 for (const name of Object.values(FLAG_NAMES)) flags.flag(name);
 
 // ── analytics (consent-first, in-memory provider) ────────────────────────────

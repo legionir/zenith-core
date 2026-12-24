@@ -5,7 +5,14 @@
 //   variant(name) → ReadonlySignal<string|null>
 //   rollout پایدار hash(userId)，バaootstrap برای SSR بدون فلیکر.
 
-import { signal, computed, type Signal, type ReadonlySignal } from '@zenith/state';
+import {
+  signal,
+  computed,
+  createOwner,
+  disposeOwner,
+  type Signal,
+  type ReadonlySignal,
+} from '@zenith/state';
 import { createStorage, type ZenithStorage } from '@zenith/storage';
 import { createReservedError } from '@zenith/errors';
 import type { Disposable, Cleanup } from '@zenith/shared';
@@ -140,6 +147,10 @@ export function createFlags(options: FlagsOptions): Flags {
     return raw.variant ?? null;
   };
 
+  // Own the cached computed signals explicitly: the first read may happen inside
+  // a render effect, and inheriting that effect's owner would dispose the flag
+  // when the effect re-runs, silently freezing later overrides (DEC-059).
+  const computedOwner = createOwner(null);
   const flagCache = new Map<string, ReadonlySignal<boolean>>();
   const variantCache = new Map<string, ReadonlySignal<string | null>>();
 
@@ -147,14 +158,17 @@ export function createFlags(options: FlagsOptions): Flags {
     flag(name: string, def = false): ReadonlySignal<boolean> {
       let sig = flagCache.get(name);
       if (!sig) {
-        sig = computed(() => {
-          tick.get();
-          const exists = name in data || name in overrides.get();
-          if (!exists && globalThis.__ZENITH_DEV__ !== false && !def) {
-            throw createReservedError('ZEN-2201', { details: { flag: name } });
-          }
-          return computeEnabled(name, def);
-        }) as ReadonlySignal<boolean>;
+        sig = computed(
+          () => {
+            tick.get();
+            const exists = name in data || name in overrides.get();
+            if (!exists && globalThis.__ZENITH_DEV__ !== false && !def) {
+              throw createReservedError('ZEN-2201', { details: { flag: name } });
+            }
+            return computeEnabled(name, def);
+          },
+          { owner: computedOwner },
+        ) as ReadonlySignal<boolean>;
         flagCache.set(name, sig);
       }
       return sig;
@@ -162,10 +176,13 @@ export function createFlags(options: FlagsOptions): Flags {
     variant(name: string): ReadonlySignal<string | null> {
       let sig = variantCache.get(name);
       if (!sig) {
-        sig = computed(() => {
-          tick.get();
-          return computeVariant(name);
-        }) as ReadonlySignal<string | null>;
+        sig = computed(
+          () => {
+            tick.get();
+            return computeVariant(name);
+          },
+          { owner: computedOwner },
+        ) as ReadonlySignal<string | null>;
         variantCache.set(name, sig);
       }
       return sig;
@@ -201,6 +218,7 @@ export function createFlags(options: FlagsOptions): Flags {
       }
     },
     dispose(): void {
+      disposeOwner(computedOwner);
       flagCache.clear();
       variantCache.clear();
       overrides.set({});
