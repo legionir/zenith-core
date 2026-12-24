@@ -7,6 +7,8 @@ import {
   auditDemos,
   checkSourceImportClosure,
   completeImportMap,
+  reachablePackageDirs,
+  workspaceImportMap,
   relToRoot,
   rewriteForStage,
   stripEscapedSamples,
@@ -82,6 +84,15 @@ describe('demos manifest and demo-site contract (#114)', () => {
       expect(completed).toContain('"@zenith/state": "/packages/state/dist/index.js"');
     } finally {
       rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('stages only browser-reachable packages, not Node-only importmap targets', () => {
+    const reachable = reachablePackageDirs(ROOT, workspaceImportMap(ROOT));
+    expect(reachable.has('state')).toBe(true);
+    expect(reachable.has('ui')).toBe(true);
+    for (const slug of ['cli', 'templates', 'unplugin-zenith', 'language-server']) {
+      expect(reachable.has(slug), slug).toBe(false);
     }
   });
 

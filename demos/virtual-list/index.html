@@ -10,7 +10,7 @@
     :root {
       --bg-primary: #0a0e1f; --bg-secondary: #131830; --bg-card: rgba(28, 34, 64, 0.7);
       --border: rgba(99, 102, 241, 0.2); --border-strong: rgba(99, 102, 241, 0.4);
-      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #94a3b8;
       --accent: #6366f1; --accent-light: #818cf8;
       --gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
       --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
@@ -136,12 +136,12 @@
           <span class="stat">visible: <strong id="staticVisible">—</strong></span>
           <span class="stat">rendered: <strong id="staticRendered">—</strong></span>
         </div>
-        <div class="vlist-container scrollbar-thin" id="staticList" zen-virtual-list="$items" zen-item-height="40" zen-buffer="5">
+        <div class="vlist-container scrollbar-thin" id="staticList" role="region" aria-label="لیست مجازی با ارتفاع ثابت" tabindex="0" zen-virtual-list="$items" zen-item-height="40" zen-buffer="5">
           <template>
             <div class="vlist-row" style="height:40px;" zen-bind:class="{ alt: $index % 2 === 1 }">
               <span class="idx">#<span zen-text="$index"></span></span>
               <span class="name" zen-text="$item.name"></span>
-              <span style="color: var(--text-muted); font-size: 0.78rem;" zen-text="'قیمت: ' + $item.price + ' تومان'"></span>
+              <span style="color: var(--text-secondary); font-size: 0.78rem;" zen-text="'قیمت: ' + $item.price + ' تومان'"></span>
             </div>
           </template>
         </div>
@@ -169,7 +169,7 @@
           <span class="stat">visible: <strong id="dynVisible">—</strong></span>
           <span class="stat">rendered: <strong id="dynRendered">—</strong></span>
         </div>
-        <div class="vlist-container scrollbar-thin" id="dynamicList" zen-virtual-list="$items" zen-dynamic-heights="true" zen-item-height="60" zen-buffer="5">
+        <div class="vlist-container scrollbar-thin" id="dynamicList" role="region" aria-label="لیست مجازی با ارتفاع متغیر" tabindex="0" zen-virtual-list="$items" zen-dynamic-heights="true" zen-item-height="60" zen-buffer="5">
           <template>
             <div class="vlist-row" style="padding: 8px 12px;" zen-bind:class="{ alt: $index % 2 === 1 }">
               <span class="idx">#<span zen-text="$index"></span></span>

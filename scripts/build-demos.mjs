@@ -561,10 +561,11 @@ export function stageDemos(rootDir, outDir, references) {
   mkdirSync(outDir, { recursive: true });
   const manifest = loadManifest(rootDir);
   const generatedMap = workspaceImportMap(rootDir);
-  const neededSlugs = new Set([
-    ...references.map((ref) => ref.split('/')[1]),
-    ...reachablePackageDirs(rootDir, generatedMap),
-  ]);
+  // Only packages reachable from a page's module graph are actually loaded.
+  // The complete importmap on every page also lists Node-only tools (cli,
+  // templates, unplugin-zenith, …) whose dist contains root-absolute strings;
+  // copying every map target would stage (and reject) artifacts no browser loads.
+  const neededSlugs = new Set(reachablePackageDirs(rootDir, generatedMap));
   const staged = [];
   const copyInto = (srcRel, destRel = srcRel) => {
     const src = join(rootDir, srcRel);

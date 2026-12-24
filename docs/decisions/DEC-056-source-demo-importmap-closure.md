@@ -50,6 +50,15 @@
 4. در همین بازبینی، footer کهنهٔ `demos/index.html` (`v7.0`) به نسخهٔ واقعی
    workspace (`v2.0.0-rc.1`) اصلاح شد و شمارش/پوشش دموها در `e2e/SCENARIOS.md`
    هم‌گام شد.
+5. چون هر صفحه اکنون نقشهٔ کامل workspace را در importmap دارد، `stageDemos`
+   دیگر همهٔ مقصدهای importmap را کپی نمی‌کند؛ فقط پکیج‌های قابل‌بارگذاری از
+   گراف ماژول (`reachablePackageDirs`) stage می‌شوند تا ابزارهای Node-only مثل
+   `cli`/`templates`/`unplugin-zenith` که رشته‌های root-absolute دارند وارد
+   خروجی دمو نشوند.
+6. دموی `demos/virtual-list/index.html` که پس از رفع importmap واقعاً اجرا
+   می‌شود، دو ایراد axe داشت (کنتراست متن و ناحیهٔ اسکرول بدون دسترسی کیبورد)؛
+   کنتراست `--text-muted`/متن قیمت اصلاح و هر دو لیست با `tabindex="0"` و
+   `role="region"` قابل‌فوکوس/برچسب‌دار شدند.
 
 ## پیامدها
 
