@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>انبار و کنترل موجودی | نمونهٔ Zenith UI Kit</title>
+  <link rel="stylesheet" href="./dist/app.css">
+  <script type="module" src="./dist/app.js"></script>
+</head>
+<body>
+  <div class="demo-shell">
+    <header class="demo-header">
+      <div>
+        <h1 class="demo-title">انبار و کنترل موجودی</h1>
+        <p class="demo-subtitle">مدیریت کالاها، هشدار کم‌موجودی و کاردکس گردش انبار — داده‌ها با API شبیه‌سازی‌شدهٔ درون‌مرورگری (<span dir="ltr">@zenith/mock</span>) ذخیره می‌شوند.</p>
+      </div>
+      <zen-button id="new-product" variant="primary">کالای جدید</zen-button>
+    </header>
+
+    <section id="stats" class="demo-stats" aria-label="آمار انبار"></section>
+
+    <section class="demo-card demo-toolbar">
+      <div id="status-filters" class="demo-chip-group" role="group" aria-label="فیلتر وضعیت موجودی">
+        <button type="button" class="demo-chip-btn" data-stock-status="all" aria-pressed="true">همه</button>
+        <button type="button" class="demo-chip-btn" data-stock-status="ok" aria-pressed="false">موجود</button>
+        <button type="button" class="demo-chip-btn" data-stock-status="low" aria-pressed="false">کم‌موجودی</button>
+        <button type="button" class="demo-chip-btn" data-stock-status="out" aria-pressed="false">ناموجود</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="category-filter">فیلتر دسته‌بندی</label>
+        <select id="category-filter" class="demo-field demo-field--inline">
+          <option value="">همهٔ دسته‌ها</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="load-error" class="demo-error mb-3" role="alert" hidden></div>
+
+    <div class="flex items-center justify-between gap-2 px-1 pb-2">
+      <span id="result-count" class="demo-muted text-xs" aria-live="polite"></span>
+      <span class="demo-muted text-xs">موجودی از طریق «کاردکس» و ثبت گردش تغییر می‌کند</span>
+    </div>
+
+    <zen-data-table id="products-table" searchable sortable pagination page-size="8"></zen-data-table>
+  </div>
+
+  <zen-dialog id="product-dialog" title="کالای جدید">
+    <form id="product-form" class="demo-form-grid demo-form-grid--single" novalidate>
+      <zen-input id="p-name" label="نام کالا" placeholder="مثلاً کاغذ A4" required></zen-input>
+      <zen-input id="p-sku" label="کد کالا (SKU)" placeholder="مثلاً OFF-A4-500" required></zen-input>
+      <zen-smart-select id="p-category" label="دسته‌بندی" placeholder="انتخاب دسته..." required></zen-smart-select>
+      <zen-smart-select id="p-unit" label="واحد شمارش" placeholder="انتخاب واحد..." required></zen-smart-select>
+      <zen-input id="p-price" type="number" label="قیمت واحد (تومان)" placeholder="مثلاً 1850000" required></zen-input>
+      <zen-input id="p-stock" type="number" label="موجودی اولیه" placeholder="مثلاً 20"></zen-input>
+      <p id="p-stock-hint" class="demo-muted text-[11px] leading-6 demo-span-2" hidden>
+        موجودی کالاهای ثبت‌شده فقط از طریق «کاردکس» و ثبت گردش ورود/خروج تغییر می‌کند.
+      </p>
+      <zen-input id="p-min" type="number" label="حد سفارش (هشدار کم‌موجودی)" placeholder="مثلاً 10" required></zen-input>
+      <zen-input id="p-location" label="موقعیت انبار" placeholder="مثلاً قفسه A-1"></zen-input>
+      <div id="product-form-error" class="demo-error demo-span-2" role="alert" hidden></div>
+    </form>
+    <div slot="footer">
+      <zen-button id="cancel-product" variant="ghost">انصراف</zen-button>
+      <zen-button id="submit-product" variant="primary">ذخیره</zen-button>
+    </div>
+  </zen-dialog>
+
+  <zen-dialog id="product-card-dialog" title="کارت کالا و گردش موجودی">
+    <div id="card-summary"></div>
+    <div class="border-t border-[#27272A] pt-4 space-y-2">
+      <h4 class="text-xs font-bold text-slate-200">ثبت گردش موجودی</h4>
+      <div class="demo-form-grid">
+        <zen-smart-select id="m-direction" label="نوع گردش" placeholder="ورود یا خروج..." required></zen-smart-select>
+        <zen-input id="m-quantity" type="number" label="تعداد" placeholder="مثلاً ۵" required></zen-input>
+        <zen-smart-select id="m-reason" label="دلیل گردش" placeholder="انتخاب دلیل..." required></zen-smart-select>
+        <zen-input id="m-note" label="توضیح" placeholder="اختیاری"></zen-input>
+      </div>
+      <div id="movement-error" class="demo-error" role="alert" hidden></div>
+      <div class="flex justify-end pt-1">
+        <zen-button id="submit-movement" variant="primary" size="sm">ثبت گردش</zen-button>
+      </div>
+    </div>
+    <div class="border-t border-[#27272A] pt-4">
+      <h4 class="text-xs font-bold text-slate-200 mb-3">کاردکس کالا</h4>
+      <div id="card-movements"></div>
+    </div>
+  </zen-dialog>
+</body>
+</html>

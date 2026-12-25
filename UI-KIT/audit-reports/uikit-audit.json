@@ -1,0 +1,4099 @@
+{
+  "generatedAt": "2026-12-25T11:32:36.797Z",
+  "counts": {
+    "zenithTsFiles": 182,
+    "zenithComponentFiles": 87,
+    "registeredCustomTags": 102,
+    "routes": 172,
+    "sidebarLinks": 172,
+    "docComponentFiles": 155,
+    "zenithAnyCount": 0,
+    "srcAnyCount": 0,
+    "totalAnyCount": 0,
+    "brokenBarrelExports": 0,
+    "routesMissingInSidebar": 0,
+    "sidebarMissingInRoutes": 0,
+    "tagsWithoutRoute": 0,
+    "localBaseElementCount": 0,
+    "listenerNoDisconnectCount": 0,
+    "listenerNoRemoveCount": 0,
+    "observerOrTimerLeakCount": 0,
+    "unescapedDynamicInnerHtmlCount": 0,
+    "docsScore5Count": 155,
+    "docsBelow5Count": 0,
+    "docsNoCodeCount": 0
+  },
+  "brokenBarrelExports": [],
+  "routesMissingInSidebar": [],
+  "sidebarMissingInRoutes": [],
+  "tagsWithoutRoute": [],
+  "routes": [
+    {
+      "path": "demos/basic",
+      "importPath": "./components/demos/basic/basic-demo",
+      "component": "ZenBasicDemo"
+    },
+    {
+      "path": "introduction/core-principles",
+      "importPath": "./components/introduction/core-principles",
+      "component": "CorePrinciples"
+    },
+    {
+      "path": "introduction/architecture",
+      "importPath": "./components/introduction/architecture",
+      "component": "Architecture"
+    },
+    {
+      "path": "installation/npm-install",
+      "importPath": "./components/installation/npm-install",
+      "component": "NpmInstall"
+    },
+    {
+      "path": "installation/tree-shaking",
+      "importPath": "./components/installation/tree-shaking",
+      "component": "TreeShaking"
+    },
+    {
+      "path": "installation/initial-setup",
+      "importPath": "./components/installation/initial-setup",
+      "component": "InitialSetup"
+    },
+    {
+      "path": "installation/angular-setup",
+      "importPath": "./components/installation/angular-setup",
+      "component": "AngularSetup"
+    },
+    {
+      "path": "installation/html-theme",
+      "importPath": "./components/installation/html-theme",
+      "component": "HtmlTheme"
+    },
+    {
+      "path": "core/zen-core",
+      "importPath": "./components/core/zen-core",
+      "component": "ZenCoreDoc"
+    },
+    {
+      "path": "core/zen-di",
+      "importPath": "./components/core/zen-di",
+      "component": "ZenDIDoc"
+    },
+    {
+      "path": "core/zen-event-bus",
+      "importPath": "./components/core/zen-event-bus",
+      "component": "ZenEventBusDoc"
+    },
+    {
+      "path": "core/zen-scheduler",
+      "importPath": "./components/core/zen-scheduler",
+      "component": "ZenSchedulerDoc"
+    },
+    {
+      "path": "core/zen-lifecycle",
+      "importPath": "./components/core/zen-lifecycle",
+      "component": "ZenLifecycleDoc"
+    },
+    {
+      "path": "core/zen-error-boundary",
+      "importPath": "./components/core/zen-error-boundary",
+      "component": "ZenErrorBoundaryDoc"
+    },
+    {
+      "path": "state/zen-atom",
+      "importPath": "./components/state/zen-atom",
+      "component": "ZenAtomDoc"
+    },
+    {
+      "path": "state/zen-selector",
+      "importPath": "./components/state/zen-selector",
+      "component": "ZenSelectorDoc"
+    },
+    {
+      "path": "state/zen-effect",
+      "importPath": "./components/state/zen-effect",
+      "component": "ZenEffectDoc"
+    },
+    {
+      "path": "state/zen-store",
+      "importPath": "./components/state/zen-store",
+      "component": "ZenStoreDoc"
+    },
+    {
+      "path": "routing/zen-router",
+      "importPath": "./components/routing/zen-router",
+      "component": "ZenRouterDoc"
+    },
+    {
+      "path": "routing/zen-navigation",
+      "importPath": "./components/routing/zen-navigation",
+      "component": "ZenNavigationDoc"
+    },
+    {
+      "path": "bindings/zen-bind",
+      "importPath": "./components/bindings/zen-bind",
+      "component": "ZenBindDoc"
+    },
+    {
+      "path": "bindings/zen-reactive",
+      "importPath": "./components/bindings/zen-reactive",
+      "component": "ZenReactiveDoc"
+    },
+    {
+      "path": "bindings/zen-wire",
+      "importPath": "./components/bindings/zen-wire",
+      "component": "ZenWireDoc"
+    },
+    {
+      "path": "core-directives/zen-model",
+      "importPath": "./components/core-directives/zen-model",
+      "component": "ZenModelDoc"
+    },
+    {
+      "path": "core-directives/zen-persist",
+      "importPath": "./components/core-directives/zen-persist",
+      "component": "ZenPersistDoc"
+    },
+    {
+      "path": "core-directives/zen-rules",
+      "importPath": "./components/core-directives/zen-rules",
+      "component": "ZenRulesDoc"
+    },
+    {
+      "path": "core-directives/zen-lazy",
+      "importPath": "./components/core-directives/zen-lazy",
+      "component": "ZenLazyDoc"
+    },
+    {
+      "path": "core-directives/zen-memo",
+      "importPath": "./components/core-directives/zen-memo",
+      "component": "ZenMemoDoc"
+    },
+    {
+      "path": "interactive/zen-ripple",
+      "importPath": "./components/interactive/zen-ripple",
+      "component": "ZenRippleDoc"
+    },
+    {
+      "path": "interactive/zen-long-press",
+      "importPath": "./components/interactive/zen-long-press",
+      "component": "ZenLongPressDoc"
+    },
+    {
+      "path": "interactive/zen-swipe",
+      "importPath": "./components/interactive/zen-swipe",
+      "component": "ZenSwipeDoc"
+    },
+    {
+      "path": "interactive/zen-drag",
+      "importPath": "./components/interactive/zen-drag",
+      "component": "ZenDragDoc"
+    },
+    {
+      "path": "interactive/zen-drop",
+      "importPath": "./components/interactive/zen-drop",
+      "component": "ZenDropDoc"
+    },
+    {
+      "path": "interactive/zen-sortable",
+      "importPath": "./components/interactive/zen-sortable",
+      "component": "ZenSortableDoc"
+    },
+    {
+      "path": "interactive/zen-resizable",
+      "importPath": "./components/interactive/zen-resizable",
+      "component": "ZenResizableDoc"
+    },
+    {
+      "path": "interactive/zen-scroll-spy",
+      "importPath": "./components/interactive/zen-scroll-spy",
+      "component": "ZenScrollSpyDoc"
+    },
+    {
+      "path": "interactive/zen-sticky",
+      "importPath": "./components/interactive/zen-sticky",
+      "component": "ZenStickyDoc"
+    },
+    {
+      "path": "interactive/zen-context-menu",
+      "importPath": "./components/interactive/zen-context-menu",
+      "component": "ZenContextMenuDoc"
+    },
+    {
+      "path": "animations/zen-appear",
+      "importPath": "./components/animations/zen-appear",
+      "component": "ZenAppearDoc"
+    },
+    {
+      "path": "animations/zen-parallax",
+      "importPath": "./components/animations/zen-parallax",
+      "component": "ZenParallaxDoc"
+    },
+    {
+      "path": "animations/zen-count-up",
+      "importPath": "./components/animations/zen-count-up",
+      "component": "ZenCountUpDoc"
+    },
+    {
+      "path": "animations/zen-typewriter",
+      "importPath": "./components/animations/zen-typewriter",
+      "component": "ZenTypewriterDoc"
+    },
+    {
+      "path": "animations/zen-marquee",
+      "importPath": "./components/animations/zen-marquee",
+      "component": "ZenMarqueeDoc"
+    },
+    {
+      "path": "animations/zen-truncate",
+      "importPath": "./components/animations/zen-truncate",
+      "component": "ZenTruncateDoc"
+    },
+    {
+      "path": "animations/zen-highlight",
+      "importPath": "./components/animations/zen-highlight",
+      "component": "ZenHighlightDoc"
+    },
+    {
+      "path": "animations/zen-zoom",
+      "importPath": "./components/animations/zen-zoom",
+      "component": "ZenZoomDoc"
+    },
+    {
+      "path": "animations/zen-watermark",
+      "importPath": "./components/animations/zen-watermark",
+      "component": "ZenWatermarkDoc"
+    },
+    {
+      "path": "security/zen-copy-protect",
+      "importPath": "./components/security/zen-copy-protect",
+      "component": "ZenCopyProtectDoc"
+    },
+    {
+      "path": "security/zen-idle-lock",
+      "importPath": "./components/security/zen-idle-lock",
+      "component": "ZenIdleLockDoc"
+    },
+    {
+      "path": "security/zen-secure-field",
+      "importPath": "./components/security/zen-secure-field",
+      "component": "ZenSecureFieldDoc"
+    },
+    {
+      "path": "security/zen-screenshot-protect",
+      "importPath": "./components/security/zen-screenshot-protect",
+      "component": "ZenScreenshotProtectDoc"
+    },
+    {
+      "path": "layout/zen-app",
+      "importPath": "./components/layout/zen-app",
+      "component": "ZenAppDoc"
+    },
+    {
+      "path": "layout/zen-page",
+      "importPath": "./components/layout/zen-page",
+      "component": "ZenPageDoc"
+    },
+    {
+      "path": "layout/zen-grid",
+      "importPath": "./components/layout/zen-grid",
+      "component": "ZenGridDoc"
+    },
+    {
+      "path": "layout/zen-stack",
+      "importPath": "./components/layout/zen-stack",
+      "component": "ZenStackDoc"
+    },
+    {
+      "path": "layout/zen-masonry",
+      "importPath": "./components/layout/zen-masonry",
+      "component": "ZenMasonryDoc"
+    },
+    {
+      "path": "layout/zen-divider",
+      "importPath": "./components/layout/zen-divider",
+      "component": "ZenDividerDoc"
+    },
+    {
+      "path": "layout/zen-spacer",
+      "importPath": "./components/layout/zen-spacer",
+      "component": "ZenSpacerDoc"
+    },
+    {
+      "path": "layout/zen-scroll-area",
+      "importPath": "./components/layout/zen-scroll-area",
+      "component": "ZenScrollAreaDoc"
+    },
+    {
+      "path": "navigation/zen-navbar",
+      "importPath": "./components/navigation/zen-navbar",
+      "component": "ZenNavbarDoc"
+    },
+    {
+      "path": "navigation/zen-bottom-nav",
+      "importPath": "./components/navigation/zen-bottom-nav",
+      "component": "ZenBottomNavDoc"
+    },
+    {
+      "path": "navigation/zen-tabs",
+      "importPath": "./components/navigation/zen-tabs",
+      "component": "ZenTabsDoc"
+    },
+    {
+      "path": "navigation/zen-sidebar",
+      "importPath": "./components/navigation/zen-sidebar",
+      "component": "ZenSidebarDoc"
+    },
+    {
+      "path": "navigation/zen-breadcrumbs",
+      "importPath": "./components/navigation/zen-breadcrumbs",
+      "component": "ZenBreadcrumbsDoc"
+    },
+    {
+      "path": "navigation/zen-stepper-nav",
+      "importPath": "./components/navigation/zen-stepper-nav",
+      "component": "ZenStepperNavDoc"
+    },
+    {
+      "path": "navigation/zen-command-palette",
+      "importPath": "./components/navigation/zen-command-palette",
+      "component": "ZenCommandPaletteDoc"
+    },
+    {
+      "path": "navigation/zen-fab",
+      "importPath": "./components/navigation/zen-fab",
+      "component": "ZenFabDoc"
+    },
+    {
+      "path": "form/zen-form",
+      "importPath": "./components/form/zen-form",
+      "component": "ZenFormDoc"
+    },
+    {
+      "path": "form/zen-input",
+      "importPath": "./components/form/zen-input",
+      "component": "ZenInputDoc"
+    },
+    {
+      "path": "form/zen-otp-input",
+      "importPath": "./components/form/zen-otp-input",
+      "component": "ZenOtpInputDoc"
+    },
+    {
+      "path": "form/zen-pin-input",
+      "importPath": "./components/form/zen-pin-input",
+      "component": "ZenPinInputDoc"
+    },
+    {
+      "path": "form/zen-currency-input",
+      "importPath": "./components/form/zen-currency-input",
+      "component": "ZenCurrencyInputDoc"
+    },
+    {
+      "path": "form/zen-phone-input",
+      "importPath": "./components/form/zen-phone-input",
+      "component": "ZenPhoneInputDoc"
+    },
+    {
+      "path": "form/zen-iban-input",
+      "importPath": "./components/form/zen-iban-input",
+      "component": "ZenIbanInputDoc"
+    },
+    {
+      "path": "form/zen-smart-select",
+      "importPath": "./components/form/zen-smart-select",
+      "component": "ZenSmartSelectDoc"
+    },
+    {
+      "path": "form/zen-combobox",
+      "importPath": "./components/form/zen-combobox",
+      "component": "ZenComboboxDoc"
+    },
+    {
+      "path": "form/zen-tag-input",
+      "importPath": "./components/form/zen-tag-input",
+      "component": "ZenTagInputDoc"
+    },
+    {
+      "path": "form/zen-date-picker",
+      "importPath": "./components/form/zen-date-picker",
+      "component": "ZenDatePickerDoc"
+    },
+    {
+      "path": "form/zen-signature-pad",
+      "importPath": "./components/form/zen-signature-pad",
+      "component": "ZenSignaturePadDoc"
+    },
+    {
+      "path": "form/zen-image-crop",
+      "importPath": "./components/form/zen-image-crop",
+      "component": "ZenImageCropDoc"
+    },
+    {
+      "path": "form/zen-voice-input",
+      "importPath": "./components/form/zen-voice-input",
+      "component": "ZenVoiceInputDoc"
+    },
+    {
+      "path": "form/zen-code-editor",
+      "importPath": "./components/form/zen-code-editor",
+      "component": "ZenCodeEditorDoc"
+    },
+    {
+      "path": "form/zen-rich-text-editor",
+      "importPath": "./components/form/zen-rich-text-editor",
+      "component": "ZenRichTextEditorDoc"
+    },
+    {
+      "path": "form/zen-captcha",
+      "importPath": "./components/form/zen-captcha",
+      "component": "ZenCaptchaDoc"
+    },
+    {
+      "path": "display/zen-card",
+      "importPath": "./components/display/zen-card",
+      "component": "ZenCardDoc"
+    },
+    {
+      "path": "display/zen-stat-card",
+      "importPath": "./components/display/zen-stat-card",
+      "component": "ZenStatCardDoc"
+    },
+    {
+      "path": "display/zen-avatar",
+      "importPath": "./components/display/zen-avatar",
+      "component": "ZenAvatarDoc"
+    },
+    {
+      "path": "display/zen-badge",
+      "importPath": "./components/display/zen-badge",
+      "component": "ZenBadgeDoc"
+    },
+    {
+      "path": "display/zen-chip",
+      "importPath": "./components/display/zen-chip",
+      "component": "ZenChipDoc"
+    },
+    {
+      "path": "display/zen-timeline",
+      "importPath": "./components/display/zen-timeline",
+      "component": "ZenTimelineDoc"
+    },
+    {
+      "path": "display/zen-accordion",
+      "importPath": "./components/display/zen-accordion",
+      "component": "ZenAccordionDoc"
+    },
+    {
+      "path": "display/zen-json-viewer",
+      "importPath": "./components/display/zen-json-viewer",
+      "component": "ZenJsonViewerDoc"
+    },
+    {
+      "path": "display/zen-diff-viewer",
+      "importPath": "./components/display/zen-diff-viewer",
+      "component": "ZenDiffViewerDoc"
+    },
+    {
+      "path": "display/zen-qr-code",
+      "importPath": "./components/display/zen-qr-code",
+      "component": "ZenQrCodeDoc"
+    },
+    {
+      "path": "display/zen-barcode",
+      "importPath": "./components/display/zen-barcode",
+      "component": "ZenBarcodeDoc"
+    },
+    {
+      "path": "list/zen-list",
+      "importPath": "./components/list/zen-list",
+      "component": "ZenListDoc"
+    },
+    {
+      "path": "list/zen-swipeout",
+      "importPath": "./components/list/zen-swipeout",
+      "component": "ZenSwipeoutDoc"
+    },
+    {
+      "path": "list/zen-virtual-list",
+      "importPath": "./components/list/zen-virtual-list",
+      "component": "ZenVirtualListDoc"
+    },
+    {
+      "path": "list/zen-infinite-scroll",
+      "importPath": "./components/list/zen-infinite-scroll",
+      "component": "ZenInfiniteScrollDoc"
+    },
+    {
+      "path": "list/zen-data-table",
+      "importPath": "./components/list/zen-data-table",
+      "component": "ZenDataTableDoc"
+    },
+    {
+      "path": "list/zen-treeview",
+      "importPath": "./components/list/zen-treeview",
+      "component": "ZenTreeviewDoc"
+    },
+    {
+      "path": "list/zen-kanban",
+      "importPath": "./components/list/zen-kanban",
+      "component": "ZenKanbanDoc"
+    },
+    {
+      "path": "overlay/zen-dialog",
+      "importPath": "./components/overlay/zen-dialog",
+      "component": "ZenDialogDoc"
+    },
+    {
+      "path": "overlay/zen-sheet",
+      "importPath": "./components/overlay/zen-sheet",
+      "component": "ZenSheetDoc"
+    },
+    {
+      "path": "overlay/zen-popup",
+      "importPath": "./components/overlay/zen-popup",
+      "component": "ZenPopupDoc"
+    },
+    {
+      "path": "overlay/zen-toast",
+      "importPath": "./components/overlay/zen-toast",
+      "component": "ZenToastDoc"
+    },
+    {
+      "path": "overlay/zen-tooltip",
+      "importPath": "./components/overlay/zen-tooltip",
+      "component": "ZenTooltipDoc"
+    },
+    {
+      "path": "overlay/zen-popover",
+      "importPath": "./components/overlay/zen-popover",
+      "component": "ZenPopoverDoc"
+    },
+    {
+      "path": "overlay/zen-notification",
+      "importPath": "./components/overlay/zen-notification",
+      "component": "ZenNotificationDoc"
+    },
+    {
+      "path": "media/zen-lazy-img",
+      "importPath": "./components/media/zen-lazy-img",
+      "component": "ZenLazyImgDoc"
+    },
+    {
+      "path": "media/zen-swiper",
+      "importPath": "./components/media/zen-swiper",
+      "component": "ZenSwiperDoc"
+    },
+    {
+      "path": "media/zen-image-gallery",
+      "importPath": "./components/media/zen-image-gallery",
+      "component": "ZenImageGalleryDoc"
+    },
+    {
+      "path": "media/zen-video-player",
+      "importPath": "./components/media/zen-video-player",
+      "component": "ZenVideoPlayerDoc"
+    },
+    {
+      "path": "media/zen-audio-player",
+      "importPath": "./components/media/zen-audio-player",
+      "component": "ZenAudioPlayerDoc"
+    },
+    {
+      "path": "media/zen-pdf-viewer",
+      "importPath": "./components/media/zen-pdf-viewer",
+      "component": "ZenPdfViewerDoc"
+    },
+    {
+      "path": "media/zen-map-view",
+      "importPath": "./components/media/zen-map-view",
+      "component": "ZenMapViewDoc"
+    },
+    {
+      "path": "media/zen-barcode-scanner",
+      "importPath": "./components/media/zen-barcode-scanner",
+      "component": "ZenBarcodeScannerDoc"
+    },
+    {
+      "path": "chart/zen-chart",
+      "importPath": "./components/chart/zen-chart",
+      "component": "ZenChartDoc"
+    },
+    {
+      "path": "chart/zen-sparkline",
+      "importPath": "./components/chart/zen-sparkline",
+      "component": "ZenSparklineDoc"
+    },
+    {
+      "path": "chart/zen-gauge",
+      "importPath": "./components/chart/zen-gauge",
+      "component": "ZenGaugeDoc"
+    },
+    {
+      "path": "chart/zen-heatmap",
+      "importPath": "./components/chart/zen-heatmap",
+      "component": "ZenHeatmapDoc"
+    },
+    {
+      "path": "native/zen-auth",
+      "importPath": "./components/native/zen-auth",
+      "component": "ZenAuthDoc"
+    },
+    {
+      "path": "native/zen-haptics",
+      "importPath": "./components/native/zen-haptics",
+      "component": "ZenHapticsDoc"
+    },
+    {
+      "path": "native/zen-media",
+      "importPath": "./components/native/zen-media",
+      "component": "ZenMediaDoc"
+    },
+    {
+      "path": "native/zen-device",
+      "importPath": "./components/native/zen-device",
+      "component": "ZenDeviceDoc"
+    },
+    {
+      "path": "native/zen-nfc",
+      "importPath": "./components/native/zen-nfc",
+      "component": "ZenNFCDoc"
+    },
+    {
+      "path": "native/zen-bluetooth",
+      "importPath": "./components/native/zen-bluetooth",
+      "component": "ZenBluetoothDoc"
+    },
+    {
+      "path": "pwa/zen-pwa",
+      "importPath": "./components/pwa/zen-pwa",
+      "component": "ZenPWADoc"
+    },
+    {
+      "path": "pwa/zen-offline-queue",
+      "importPath": "./components/pwa/zen-offline-queue",
+      "component": "ZenOfflineQueueDoc"
+    },
+    {
+      "path": "pwa/zen-cache-strategy",
+      "importPath": "./components/pwa/zen-cache-strategy",
+      "component": "ZenCacheStrategyDoc"
+    },
+    {
+      "path": "pwa/zen-worker",
+      "importPath": "./components/pwa/zen-worker",
+      "component": "ZenWorkerDoc"
+    },
+    {
+      "path": "i18n/zen-i18n",
+      "importPath": "./components/i18n/zen-i18n",
+      "component": "ZenI18nDoc"
+    },
+    {
+      "path": "i18n/zen-persian-calendar",
+      "importPath": "./components/i18n/zen-persian-calendar",
+      "component": "ZenPersianCalendarDoc"
+    },
+    {
+      "path": "i18n/zen-number-format",
+      "importPath": "./components/i18n/zen-number-format",
+      "component": "ZenNumberFormatDoc"
+    },
+    {
+      "path": "dev-testing/zen-dev-panel",
+      "importPath": "./components/dev-testing/zen-dev-panel",
+      "component": "ZenDevPanelDoc"
+    },
+    {
+      "path": "dev-testing/zen-test-utils",
+      "importPath": "./components/dev-testing/zen-test-utils",
+      "component": "ZenTestUtilsDoc"
+    },
+    {
+      "path": "dev-testing/zen-a11y-checker",
+      "importPath": "./components/dev-testing/zen-a11y-checker",
+      "component": "ZenA11yCheckerDoc"
+    },
+    {
+      "path": "angular/install-config",
+      "importPath": "./components/angular/install-config",
+      "component": "ZenAngularInstallConfig"
+    },
+    {
+      "path": "angular/component-usage",
+      "importPath": "./components/angular/component-usage",
+      "component": "ZenAngularComponentUsage"
+    },
+    {
+      "path": "tokens/colors",
+      "importPath": "./components/tokens/zen-colors",
+      "component": "ZenColorsDoc"
+    },
+    {
+      "path": "tokens/typography",
+      "importPath": "./components/tokens/zen-typography",
+      "component": "ZenTypographyDoc"
+    },
+    {
+      "path": "tokens/spacing",
+      "importPath": "./components/tokens/zen-spacing",
+      "component": "ZenSpacingDoc"
+    },
+    {
+      "path": "tokens/radius",
+      "importPath": "./components/tokens/zen-radius",
+      "component": "ZenRadiusDoc"
+    },
+    {
+      "path": "tokens/shadows",
+      "importPath": "./components/tokens/zen-shadows",
+      "component": "ZenShadowsDoc"
+    },
+    {
+      "path": "tokens/animations",
+      "importPath": "./components/tokens/zen-animations",
+      "component": "ZenAnimationsDoc"
+    },
+    {
+      "path": "tokens/theme",
+      "importPath": "./components/tokens/zen-theme",
+      "component": "ZenThemeDoc"
+    },
+    {
+      "path": "core/zen-context",
+      "importPath": "./components/core/core-extra-docs",
+      "component": "ZenContextDoc"
+    },
+    {
+      "path": "core/zen-hydration",
+      "importPath": "./components/core/core-extra-docs",
+      "component": "ZenHydrationDoc"
+    },
+    {
+      "path": "core/zen-memo",
+      "importPath": "./components/core/core-extra-docs",
+      "component": "ZenMemoCoreDoc"
+    },
+    {
+      "path": "mobile/zen-keyboard",
+      "importPath": "./components/mobile/mobile-docs",
+      "component": "ZenKeyboardDoc"
+    },
+    {
+      "path": "mobile/zen-safe-area",
+      "importPath": "./components/mobile/mobile-docs",
+      "component": "ZenSafeAreaDoc"
+    },
+    {
+      "path": "mobile/zen-pull-guard",
+      "importPath": "./components/mobile/mobile-docs",
+      "component": "ZenPullGuardDoc"
+    },
+    {
+      "path": "mobile/zen-back-handler",
+      "importPath": "./components/mobile/mobile-docs",
+      "component": "ZenBackHandlerDoc"
+    },
+    {
+      "path": "mobile/zen-orientation-manager",
+      "importPath": "./components/mobile/mobile-docs",
+      "component": "ZenOrientationManagerDoc"
+    },
+    {
+      "path": "dx/zen-page-state",
+      "importPath": "./components/dx/dx-docs",
+      "component": "ZenPageStateDoc"
+    },
+    {
+      "path": "dx/overview",
+      "importPath": "./components/dx/dx-docs",
+      "component": "ZenDxOverviewDoc"
+    },
+    {
+      "path": "angular/services-directives",
+      "importPath": "./components/angular/services-directives",
+      "component": "ZenAngularServicesDirectivesDoc"
+    },
+    {
+      "path": "form/zen-mention",
+      "importPath": "./components/extras/form-extras-docs",
+      "component": "ZenMentionDoc"
+    },
+    {
+      "path": "form/zen-number-input",
+      "importPath": "./components/extras/form-extras-docs",
+      "component": "ZenNumberInputDoc"
+    },
+    {
+      "path": "form/zen-markdown-editor",
+      "importPath": "./components/extras/form-extras-docs",
+      "component": "ZenMarkdownEditorDoc"
+    },
+    {
+      "path": "form/zen-formula-input",
+      "importPath": "./components/extras/form-extras-docs",
+      "component": "ZenFormulaInputDoc"
+    },
+    {
+      "path": "display/zen-gantt",
+      "importPath": "./components/extras/data-extras-docs",
+      "component": "ZenGanttDoc"
+    },
+    {
+      "path": "display/zen-calendar",
+      "importPath": "./components/extras/data-extras-docs",
+      "component": "ZenCalendarDoc"
+    },
+    {
+      "path": "display/zen-pivot-table",
+      "importPath": "./components/extras/data-extras-docs",
+      "component": "ZenPivotTableDoc"
+    },
+    {
+      "path": "navigation/zen-mini-map",
+      "importPath": "./components/extras/nav-extras-docs",
+      "component": "ZenMiniMapDoc"
+    },
+    {
+      "path": "navigation/zen-dock",
+      "importPath": "./components/extras/nav-extras-docs",
+      "component": "ZenDockDoc"
+    },
+    {
+      "path": "navigation/zen-spotlight",
+      "importPath": "./components/extras/nav-extras-docs",
+      "component": "ZenSpotlightDoc"
+    },
+    {
+      "path": "navigation/zen-speed-dial",
+      "importPath": "./components/extras/nav-extras-docs",
+      "component": "ZenSpeedDialDoc"
+    },
+    {
+      "path": "navigation/zen-mega-menu",
+      "importPath": "./components/extras/nav-extras-docs",
+      "component": "ZenMegaMenuDoc"
+    },
+    {
+      "path": "media/zen-avatar-group",
+      "importPath": "./components/extras/media-extras-docs",
+      "component": "ZenAvatarGroupDoc"
+    },
+    {
+      "path": "media/zen-panorama",
+      "importPath": "./components/extras/media-extras-docs",
+      "component": "ZenPanoramaDoc"
+    },
+    {
+      "path": "ecosystem/zen-ecosystem",
+      "importPath": "./components/extras/ecosystem-docs",
+      "component": "ZenEcosystemDoc"
+    }
+  ],
+  "components": [
+    {
+      "file": "zenith/components/zen-accordion.ts",
+      "name": "zen-accordion",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-app.ts",
+      "name": "zen-app",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-audio-player.ts",
+      "name": "zen-audio-player",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 8,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-avatar-group.ts",
+      "name": "zen-avatar-group",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-avatar.ts",
+      "name": "zen-avatar",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-badge.ts",
+      "name": "zen-badge",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-barcode-scanner.ts",
+      "name": "zen-barcode-scanner",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-barcode.ts",
+      "name": "zen-barcode",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 2,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-bottom-nav.ts",
+      "name": "zen-bottom-nav",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-breadcrumbs.ts",
+      "name": "zen-breadcrumbs",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 2,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-button.ts",
+      "name": "zen-button",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-calendar.ts",
+      "name": "zen-calendar",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-captcha.ts",
+      "name": "zen-captcha",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-card.ts",
+      "name": "zen-card",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-chart.ts",
+      "name": "zen-chart",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 10,
+      "dynamicInnerHtmlCount": 3,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-chip.ts",
+      "name": "zen-chip",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-code-editor.ts",
+      "name": "zen-code-editor",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-combobox.ts",
+      "name": "zen-combobox",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-command-palette.ts",
+      "name": "zen-command-palette",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 2,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-currency-input.ts",
+      "name": "zen-currency-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-data-table.ts",
+      "name": "zen-data-table",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-date-picker.ts",
+      "name": "zen-date-picker",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-dialog.ts",
+      "name": "zen-dialog",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-diff-viewer.ts",
+      "name": "zen-diff-viewer",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-divider.ts",
+      "name": "zen-divider",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-dock.ts",
+      "name": "zen-dock",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-error-boundary.ts",
+      "name": "zen-error-boundary",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-fab.ts",
+      "name": "zen-fab",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-form.ts",
+      "name": "zen-form",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-formula-input.ts",
+      "name": "zen-formula-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-gantt.ts",
+      "name": "zen-gantt",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-gauge.ts",
+      "name": "zen-gauge",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-grid.ts",
+      "name": "zen-grid",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-heatmap.ts",
+      "name": "zen-heatmap",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-iban-input.ts",
+      "name": "zen-iban-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-image-crop.ts",
+      "name": "zen-image-crop",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-image-gallery.ts",
+      "name": "zen-image-gallery",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 5,
+      "dynamicInnerHtmlCount": 3,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-infinite-scroll.ts",
+      "name": "zen-infinite-scroll",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-input.ts",
+      "name": "zen-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-json-viewer.ts",
+      "name": "zen-json-viewer",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 5,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-kanban.ts",
+      "name": "zen-kanban",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 4,
+      "dynamicInnerHtmlCount": 2,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-lazy-img.ts",
+      "name": "zen-lazy-img",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-list.ts",
+      "name": "zen-list",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-map-view.ts",
+      "name": "zen-map-view",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-markdown-editor.ts",
+      "name": "zen-markdown-editor",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-masonry.ts",
+      "name": "zen-masonry",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-mega-menu.ts",
+      "name": "zen-mega-menu",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-mention.ts",
+      "name": "zen-mention",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-mini-map.ts",
+      "name": "zen-mini-map",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-navbar.ts",
+      "name": "zen-navbar",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-notification.ts",
+      "name": "zen-notification",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-number-input.ts",
+      "name": "zen-number-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-otp-input.ts",
+      "name": "zen-otp-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-page-state.ts",
+      "name": "zen-page-state",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-page.ts",
+      "name": "zen-page",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-panorama.ts",
+      "name": "zen-panorama",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-pdf-viewer.ts",
+      "name": "zen-pdf-viewer",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-phone-input.ts",
+      "name": "zen-phone-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-pin-input.ts",
+      "name": "zen-pin-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-pivot-table.ts",
+      "name": "zen-pivot-table",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-popover.ts",
+      "name": "zen-popover",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-popup.ts",
+      "name": "zen-popup",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-qr-code.ts",
+      "name": "zen-qr-code",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-rich-text-editor.ts",
+      "name": "zen-rich-text-editor",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 6,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-scroll-area.ts",
+      "name": "zen-scroll-area",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-sheet.ts",
+      "name": "zen-sheet",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-sidebar.ts",
+      "name": "zen-sidebar",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-signature-pad.ts",
+      "name": "zen-signature-pad",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-smart-select.ts",
+      "name": "zen-smart-select",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 5,
+      "dynamicInnerHtmlCount": 3,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-spacer.ts",
+      "name": "zen-spacer",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-sparkline.ts",
+      "name": "zen-sparkline",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-speed-dial.ts",
+      "name": "zen-speed-dial",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-spotlight.ts",
+      "name": "zen-spotlight",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-stack.ts",
+      "name": "zen-stack",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-stat-card.ts",
+      "name": "zen-stat-card",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-stepper-nav.ts",
+      "name": "zen-stepper-nav",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 3,
+      "dynamicInnerHtmlCount": 2,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-swipeout.ts",
+      "name": "zen-swipeout",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-swiper.ts",
+      "name": "zen-swiper",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 4,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-tabs.ts",
+      "name": "zen-tabs",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-tag-input.ts",
+      "name": "zen-tag-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-timeline.ts",
+      "name": "zen-timeline",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-toast.ts",
+      "name": "zen-toast",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-tooltip.ts",
+      "name": "zen-tooltip",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 0,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-treeview.ts",
+      "name": "zen-treeview",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-video-player.ts",
+      "name": "zen-video-player",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": false,
+      "hasAttrCallback": false,
+      "hasGlobalListener": true,
+      "hasDisconnected": true,
+      "hasRemoveListener": true,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 9,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-virtual-list.ts",
+      "name": "zen-virtual-list",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": false,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": false,
+      "hasObserverCleanup": false,
+      "innerHtmlCount": 2,
+      "dynamicInnerHtmlCount": 0,
+      "usesEscape": false,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    },
+    {
+      "file": "zenith/components/zen-voice-input.ts",
+      "name": "zen-voice-input",
+      "usesZenBaseElement": true,
+      "usesLocalBaseElement": false,
+      "hasObservedAttrs": true,
+      "hasAttrCallback": true,
+      "hasGlobalListener": false,
+      "hasDisconnected": true,
+      "hasRemoveListener": false,
+      "hasObserverOrInterval": true,
+      "hasObserverCleanup": true,
+      "innerHtmlCount": 1,
+      "dynamicInnerHtmlCount": 1,
+      "usesEscape": true,
+      "anyCount": 0,
+      "forbiddenDialogs": 0,
+      "issues": []
+    }
+  ],
+  "docs": [
+    {
+      "file": "src/app/components/angular/component-usage.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/angular/install-config.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/angular/services-directives.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-appear.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-count-up.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-highlight.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-marquee.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-parallax.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-truncate.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-typewriter.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-watermark.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/animations/zen-zoom.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/bindings/zen-bind.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/bindings/zen-reactive.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/bindings/zen-wire.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/chart/zen-chart.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/chart/zen-gauge.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/chart/zen-heatmap.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/chart/zen-sparkline.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/core-extra-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/zen-core.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/zen-di.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/zen-error-boundary.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/zen-event-bus.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/zen-lifecycle.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core/zen-scheduler.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core-directives/zen-lazy.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core-directives/zen-memo.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core-directives/zen-model.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core-directives/zen-persist.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/core-directives/zen-rules.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/demos/basic/basic-demo.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/dev-testing/zen-a11y-checker.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/dev-testing/zen-dev-panel.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/dev-testing/zen-test-utils.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-accordion.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-avatar.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-badge.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-barcode.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-card.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-chip.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-diff-viewer.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-json-viewer.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-qr-code.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-stat-card.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/display/zen-timeline.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/dx/dx-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/extras/data-extras-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/extras/ecosystem-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/extras/form-extras-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/extras/media-extras-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/extras/nav-extras-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-captcha.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-code-editor.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-combobox.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-currency-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-date-picker.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-form.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-iban-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-image-crop.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-otp-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-phone-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-pin-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-rich-text-editor.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-signature-pad.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-smart-select.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-tag-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/form/zen-voice-input.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/i18n/zen-i18n.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/i18n/zen-number-format.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/i18n/zen-persian-calendar.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/installation/angular-setup.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/installation/html-theme.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/installation/initial-setup.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/installation/npm-install.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/installation/tree-shaking.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-context-menu.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-drag.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-drop.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-long-press.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-resizable.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-ripple.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-scroll-spy.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-sortable.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-sticky.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/interactive/zen-swipe.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/introduction/architecture.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/introduction/core-principles.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-app.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-divider.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-grid.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-masonry.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-page.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-scroll-area.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-spacer.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/layout/zen-stack.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-data-table.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-infinite-scroll.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-kanban.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-list.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-swipeout.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-treeview.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/list/zen-virtual-list.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-audio-player.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-barcode-scanner.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-image-gallery.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-lazy-img.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-map-view.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-pdf-viewer.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-swiper.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/media/zen-video-player.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/mobile/mobile-docs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/native/zen-auth.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/native/zen-bluetooth.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/native/zen-device.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/native/zen-haptics.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/native/zen-media.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/native/zen-nfc.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-bottom-nav.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-breadcrumbs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-command-palette.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-fab.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-navbar.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-sidebar.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-stepper-nav.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/navigation/zen-tabs.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-dialog.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-notification.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-popover.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-popup.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-sheet.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-toast.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/overlay/zen-tooltip.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/pwa/zen-cache-strategy.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/pwa/zen-offline-queue.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/pwa/zen-pwa.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/pwa/zen-worker.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/routing/zen-navigation.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/routing/zen-router.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/security/zen-copy-protect.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/security/zen-idle-lock.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/security/zen-screenshot-protect.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/security/zen-secure-field.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/state/zen-atom.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/state/zen-effect.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/state/zen-selector.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/state/zen-store.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-animations.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-colors.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-radius.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-shadows.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-spacing.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-theme.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    },
+    {
+      "file": "src/app/components/tokens/zen-typography.ts",
+      "hasPurpose": true,
+      "hasPlayground": true,
+      "hasApiTable": true,
+      "hasCodeExamples": true,
+      "hasEdgeA11yNotes": true,
+      "score": 5,
+      "missing": []
+    }
+  ]
+}

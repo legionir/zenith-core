@@ -1,0 +1,49 @@
+﻿/* To learn more about Typescript configuration file: https://www.typescriptlang.org/docs/handbook/tsconfig-json.html. */
+/* To learn more about Angular compiler options: https://angular.dev/reference/configs/angular-compiler-options. */
+{
+  "compileOnSave": false,
+  "compilerOptions": {
+    "baseUrl": ".",
+    "paths": {
+      "@zenith-core/*": ["../packages/*/dist/index"],
+      "@zenith/state/internal": ["../packages/state/dist/internal"],
+      "@zenith/scheduler": ["../packages/scheduler/dist/index"],
+      "@zenith/scheduler/internal": ["../packages/scheduler/dist/internal"],
+      "@zenith/errors": ["../packages/errors/dist/index"],
+      "@zenith/errors/internal": ["../packages/errors/dist/internal"],
+      "@zenith/security": ["../packages/security/dist/index"],
+      "@zenith/shared": ["../packages/shared/dist/index"],
+      "@zenith/shared/internal": ["../packages/shared/dist/internal"],
+      "@zenith/logger": ["../packages/logger/dist/index"],
+      "@zenith/schema": ["../packages/schema/dist/index"],
+      "@zenith/*": ["zenith/*"]
+    },
+    "strict": true,
+    "noImplicitOverride": true,
+    "noPropertyAccessFromIndexSignature": true,
+    "noImplicitReturns": true,
+    "noFallthroughCasesInSwitch": true,
+    "skipLibCheck": true,
+    "isolatedModules": true,
+    "experimentalDecorators": true,
+    "importHelpers": true,
+    "target": "ES2022",
+    "module": "preserve"
+  },
+  "angularCompilerOptions": {
+    "enableI18nLegacyMessageIdFormat": false,
+    "strictInjectionParameters": true,
+    "strictInputAccessModifiers": true,
+    "strictTemplates": true
+  },
+  "files": [],
+  "references": [
+    {
+      "path": "./tsconfig.app.json"
+    },
+    {
+      "path": "./tsconfig.spec.json"
+    }
+  ]
+}
+

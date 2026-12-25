@@ -1,0 +1,334 @@
+@import "tailwindcss" source(none);
+@import "../../zenith/ui-tokens.css";
+
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@source "../../zenith";
+@source "../clinic-desk/src";
+@source "../clinic-desk/index.html";
+@source "../inventory-board/src";
+@source "../inventory-board/index.html";
+@source "../tickets-desk/src";
+@source "../tickets-desk/index.html";
+@source "./";
+
+@theme {
+  --font-sans: "Vazirmatn UI FD", "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+}
+
+html {
+  color-scheme: dark;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: #09090b;
+  color: #f4f4f5;
+}
+
+body {
+  font-family: "Vazirmatn UI FD", "Vazirmatn", Tahoma, "Segoe UI", sans-serif;
+}
+
+/* Demos do not load an icon font. Components that hard-code Material icon
+   spans keep their layout, but the ligature text is replaced by a plain
+   close glyph where the icon is the only affordance (dialog / toast). */
+.material-icons,
+.material-symbols-outlined {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit !important;
+  font-size: 0 !important;
+  line-height: 1;
+}
+
+.toast-close-btn .material-icons::before,
+.close-btn .material-symbols-outlined::before {
+  content: "✕";
+  font-size: 14px;
+  line-height: 1;
+}
+
+/* Generic demo page primitives (used only by demo HTML, never injected into
+   UI Kit components). */
+.demo-shell {
+  max-width: 1180px;
+  margin-inline: auto;
+  padding: 1.5rem 1rem 3rem;
+}
+
+.demo-card {
+  background-color: #121214;
+  border: 1px solid #27272a;
+  border-radius: 0.75rem;
+}
+
+.demo-label {
+  display: block;
+  margin-bottom: 0.375rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #a1a1aa;
+}
+
+.demo-field {
+  width: 100%;
+  border-radius: 0.5rem;
+  border: 1px solid #3f3f46;
+  background-color: #18181b;
+  color: #f4f4f5;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.8rem;
+  outline: none;
+}
+
+.demo-field:focus {
+  border-color: #6366f1;
+  box-shadow: 0 0 0 2px rgb(99 102 241 / 0.25);
+}
+
+.demo-field::placeholder {
+  color: #71717a;
+}
+
+.demo-field--inline {
+  width: auto;
+  min-width: 10rem;
+}
+
+.demo-form-grid.demo-form-grid--single {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.demo-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.8rem;
+}
+
+.demo-table th {
+  text-align: right;
+  font-weight: 600;
+  color: #a1a1aa;
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #27272a;
+  white-space: nowrap;
+}
+
+.demo-table td {
+  padding: 0.65rem 0.75rem;
+  border-bottom: 1px solid #1f1f23;
+  color: #e4e4e7;
+  vertical-align: middle;
+}
+
+.demo-table tbody tr:hover {
+  background-color: rgb(39 39 42 / 0.35);
+}
+
+.demo-table .num {
+  font-variant-numeric: tabular-nums;
+}
+
+.demo-muted {
+  color: #a1a1aa;
+}
+
+.demo-empty {
+  padding: 2rem 1rem;
+  text-align: center;
+  color: #a1a1aa;
+  font-size: 0.8rem;
+}
+
+.demo-chip-btn {
+  cursor: pointer;
+  border-radius: 9999px;
+  border: 1px solid #3f3f46;
+  background-color: #18181b;
+  color: #d4d4d8;
+  padding: 0.25rem 0.75rem;
+  font-size: 0.72rem;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.demo-chip-btn:hover {
+  border-color: #6366f1;
+}
+
+.demo-chip-btn[aria-pressed="true"] {
+  background-color: rgb(99 102 241 / 0.2);
+  border-color: #6366f1;
+  color: #c7d2fe;
+}
+
+.demo-header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.demo-title {
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #fafafa;
+  line-height: 1.5;
+}
+
+.demo-subtitle {
+  margin-top: 0.25rem;
+  font-size: 0.8rem;
+  color: #a1a1aa;
+  line-height: 1.8;
+}
+
+.demo-stats {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.75rem;
+  margin-bottom: 1rem;
+}
+
+@media (min-width: 900px) {
+  .demo-stats {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.demo-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.9rem 1rem;
+  margin-bottom: 1rem;
+}
+
+.demo-chip-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.demo-error {
+  border-radius: 0.5rem;
+  border: 1px solid rgb(244 63 94 / 0.35);
+  background-color: rgb(244 63 94 / 0.1);
+  color: #fda4af;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+
+.demo-notice {
+  border-radius: 0.5rem;
+  border: 1px solid rgb(99 102 241 / 0.3);
+  background-color: rgb(99 102 241 / 0.1);
+  color: #c7d2fe;
+  padding: 0.55rem 0.75rem;
+  font-size: 0.78rem;
+  line-height: 1.8;
+}
+
+.demo-form-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+@media (min-width: 640px) {
+  .demo-form-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.demo-form-grid .demo-span-2 {
+  grid-column: 1 / -1;
+}
+
+.demo-cell-title {
+  font-weight: 600;
+  color: #f4f4f5;
+  white-space: nowrap;
+}
+
+.demo-cell-sub {
+  margin-top: 0.125rem;
+  font-size: 0.7rem;
+  color: #a1a1aa;
+  white-space: nowrap;
+}
+
+.demo-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.35rem;
+  white-space: nowrap;
+}
+
+.demo-btn-xs {
+  cursor: pointer;
+  border-radius: 0.4rem;
+  border: 1px solid #3f3f46;
+  background-color: #18181b;
+  color: #e4e4e7;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.7rem;
+  line-height: 1.6;
+  transition: background-color 150ms, border-color 150ms;
+}
+
+.demo-btn-xs:hover {
+  border-color: #71717a;
+}
+
+.demo-btn-xs--success {
+  border-color: rgb(16 185 129 / 0.35);
+  background-color: rgb(16 185 129 / 0.1);
+  color: #6ee7b7;
+}
+
+.demo-btn-xs--success:hover {
+  background-color: rgb(16 185 129 / 0.2);
+}
+
+.demo-btn-xs--danger {
+  border-color: rgb(244 63 94 / 0.35);
+  background-color: rgb(244 63 94 / 0.1);
+  color: #fda4af;
+}
+
+.demo-btn-xs--danger:hover {
+  background-color: rgb(244 63 94 / 0.2);
+}
+
+.demo-btn-xs--primary {
+  border-color: rgb(99 102 241 / 0.4);
+  background-color: rgb(99 102 241 / 0.12);
+  color: #c7d2fe;
+}
+
+.demo-btn-xs--primary:hover {
+  background-color: rgb(99 102 241 / 0.22);
+}
+
+.demo-num {
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.demo-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.72rem;
+  direction: ltr;
+  unicode-bidi: isolate;
+  color: #a1a1aa;
+}
+

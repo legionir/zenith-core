@@ -1,0 +1,8 @@
+{
+  "name": "Zenith UI Kit V3.3",
+  "description": "RTL-first, mobile-native web components and Angular 21 reactive UI kit with interactive documentation and live demos.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}

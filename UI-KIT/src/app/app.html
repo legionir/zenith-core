@@ -1,0 +1,423 @@
+<zen-app [attr.theme]="isDarkMode() ? 'dark' : 'light'" rtl="true">
+  <div class="flex h-screen overflow-hidden text-slate-500 dark:text-slate-400 relative" dir="rtl">
+    
+    <!-- Backdrop for mobile sidebar -->
+    @if (isSidebarOpen()) {
+      <button type="button" aria-label="بستن منوی کناری" class="fixed inset-0 bg-slate-900/40 dark:bg-black/60 z-40 backdrop-blur-sm lg:hidden transition-opacity" (click)="closeSidebar()"></button>
+    }
+
+    <!-- Sidebar: Navigation -->
+    <aside class="bg-slate-50 dark:bg-[#121214] flex flex-col shrink-0 absolute lg:relative inset-y-0 right-0 z-50 transition-all duration-300 ease-in-out overflow-hidden shadow-2xl lg:shadow-none"
+           [class]="isSidebarOpen() ? 'w-[320px] border-l border-slate-200 dark:border-[#27272A] opacity-100' : 'w-0 border-l-0 opacity-0'">
+      <div class="w-[320px] flex flex-col h-full">
+        <div class="p-6 flex items-center gap-3 border-b border-slate-200 dark:border-[#27272A] shrink-0">
+        <div class="w-8 h-8 bg-gradient-to-br from-indigo-500 to-purple-600 rounded flex items-center justify-center text-white font-bold text-lg">
+          Z
+        </div>
+        <span class="text-slate-900 dark:text-slate-100 font-semibold tracking-tight text-lg">کیت رابط کاربری زنیث</span>
+      </div>
+      
+      <nav class="flex-1 px-4 py-4 space-y-1 overflow-y-auto scrollbar-thin" (click)="onNavClick($event)" (keydown.enter)="onNavClick($event)" tabindex="-1">
+        <div class="text-[10px] uppercase tracking-widest text-slate-500 font-bold px-2 mb-3 mt-1">فهرست مطالب</div>
+        
+        <!-- ۰. دموهای عملیاتی زنیث -->
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2 px-3 py-2 text-sm cursor-pointer rounded bg-emerald-500/10 dark:bg-[#27272A]/40 font-semibold text-emerald-700 dark:text-emerald-400 border border-emerald-500/20">
+            <span class="material-icons text-sm text-emerald-400">play_circle_filled</span>
+            دموهای زنده زنیث
+          </div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3 mb-2">
+            <a routerLink="/demos/basic" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-700 dark:text-slate-300 hover:text-slate-900 dark:hover:text-slate-100 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">پیش‌نمایش تعاملی پایه‌ای</a>
+          </div>
+        </div>
+
+        <!-- ۱. معرفی و فلسفه طراحی -->
+        <div class="flex flex-col">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱. معرفی و فلسفه طراحی</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/introduction/core-principles" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">اصول بنیادین</a>
+            <a routerLink="/introduction/architecture" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">معماری کلی</a>
+          </div>
+        </div>
+
+        <!-- ۲. نصب و راه‌اندازی -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲. نصب و راه‌اندازی</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/installation/npm-install" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">نصب از npm</a>
+            <a routerLink="/installation/tree-shaking" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">نصب انتخابی (Tree-Shaking)</a>
+            <a routerLink="/installation/initial-setup" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">راه‌اندازی اولیه</a>
+            <a routerLink="/installation/angular-setup" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">راه‌اندازی در Angular</a>
+            <a routerLink="/installation/html-theme" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">پیکربندی تم اولیه در HTML</a>
+          </div>
+        </div>
+
+        <!-- ۳. هسته اصلی — Core -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۳. هسته اصلی — Core</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/core/zen-core" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenCore</a>
+            <a routerLink="/core/zen-di" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenDI — تزریق وابستگی</a>
+            <a routerLink="/core/zen-event-bus" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenEventBus — اتوبوس رویداد</a>
+            <a routerLink="/core/zen-scheduler" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenScheduler — زمان‌بند به‌روزرسانی DOM</a>
+            <a routerLink="/core/zen-lifecycle" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenLifecycle — چرخه حیات</a>
+            <a routerLink="/core/zen-error-boundary" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenErrorBoundary — محدودکننده خطا</a>
+            <a routerLink="/core/zen-context" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenContext — کانتکست واکنش‌پذیر</a>
+            <a routerLink="/core/zen-hydration" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenHydration — هیدراسیون تدریجی</a>
+            <a routerLink="/core/zen-memo" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenMemo — کش LRU/TTL</a>
+          </div>
+        </div>
+
+        <!-- ۴. مدیریت State -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۴. مدیریت State</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/state/zen-atom" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenAtom — کوچکترین واحد State</a>
+            <a routerLink="/state/zen-selector" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenSelector — مشتق‌گیری از Atom</a>
+            <a routerLink="/state/zen-effect" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenEffect — اثرات جانبی</a>
+            <a routerLink="/state/zen-store" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenStore — استور پیشرفته</a>
+          </div>
+        </div>
+
+        <!-- ۵. سیستم Routing -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۵. سیستم Routing</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+             <a routerLink="/routing/zen-router" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">تعریف مسیرها</a>
+             <a routerLink="/routing/zen-navigation" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ناوبری برنامه‌ای</a>
+          </div>
+        </div>
+
+        <!-- ۶. بایندینگ و واکنش‌پذیری -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۶. بایندینگ و واکنش‌پذیری</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/bindings/zen-bind" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenBind — بایندینگ اعلانی</a>
+            <a routerLink="/bindings/zen-reactive" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenReactive — مدل واکنشی فرم</a>
+            <a routerLink="/bindings/zen-wire" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenWire — فرمان‌دهی اعلانی</a>
+          </div>
+        </div>
+
+        <!-- ۷. دایرکتیوهای هسته -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۷. دایرکتیوهای هسته</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/core-directives/zen-model" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-model</a>
+            <a routerLink="/core-directives/zen-persist" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-persist</a>
+            <a routerLink="/core-directives/zen-rules" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-rules</a>
+            <a routerLink="/core-directives/zen-lazy" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-lazy</a>
+            <a routerLink="/core-directives/zen-memo" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-memo</a>
+          </div>
+        </div>
+
+        <!-- ۸. دایرکتیوهای تعاملی -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۸. دایرکتیوهای تعاملی</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/interactive/zen-ripple" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-ripple</a>
+            <a routerLink="/interactive/zen-long-press" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-long-press</a>
+            <a routerLink="/interactive/zen-swipe" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-swipe</a>
+            <a routerLink="/interactive/zen-drag" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-drag</a>
+            <a routerLink="/interactive/zen-drop" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-drop</a>
+            <a routerLink="/interactive/zen-sortable" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-sortable</a>
+            <a routerLink="/interactive/zen-resizable" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-resizable</a>
+            <a routerLink="/interactive/zen-scroll-spy" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-scroll-spy</a>
+            <a routerLink="/interactive/zen-sticky" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-sticky</a>
+            <a routerLink="/interactive/zen-context-menu" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-context-menu</a>
+          </div>
+        </div>
+
+        <!-- ۹. دایرکتیوهای انیمیشن و جلوه -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۹. دایرکتیوهای انیمیشن و جلوه</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/animations/zen-appear" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-appear</a>
+            <a routerLink="/animations/zen-parallax" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-parallax</a>
+            <a routerLink="/animations/zen-count-up" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-count-up</a>
+            <a routerLink="/animations/zen-typewriter" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-typewriter</a>
+            <a routerLink="/animations/zen-marquee" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-marquee</a>
+            <a routerLink="/animations/zen-truncate" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-truncate</a>
+            <a routerLink="/animations/zen-highlight" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-highlight</a>
+            <a routerLink="/animations/zen-zoom" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-zoom</a>
+            <a routerLink="/animations/zen-watermark" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-watermark</a>
+          </div>
+        </div>
+
+        <!-- ۱۰. دایرکتیوهای امنیتی -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۰. دایرکتیوهای امنیتی</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/security/zen-copy-protect" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-copy-protect</a>
+            <a routerLink="/security/zen-idle-lock" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-idle-lock</a>
+            <a routerLink="/security/zen-secure-field" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-secure-field</a>
+            <a routerLink="/security/zen-screenshot-protect" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-screenshot-protect</a>
+          </div>
+        </div>
+
+        <!-- ۱۱. چیدمان (Layout) -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۱. چیدمان و ساختار (Layout)</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/layout/zen-app" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-app</a>
+            <a routerLink="/layout/zen-page" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-page</a>
+            <a routerLink="/layout/zen-grid" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-grid</a>
+            <a routerLink="/layout/zen-stack" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-stack</a>
+            <a routerLink="/layout/zen-masonry" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-masonry</a>
+            <a routerLink="/layout/zen-divider" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-divider</a>
+            <a routerLink="/layout/zen-spacer" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-spacer</a>
+            <a routerLink="/layout/zen-scroll-area" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">zen-scroll-area</a>
+          </div>
+        </div>
+
+
+
+        <!-- ۱۲. ناوبری — Navigation Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۲. ناوبری — Navigation</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/navigation/zen-navbar" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-navbar&gt;</a>
+            <a routerLink="/navigation/zen-bottom-nav" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-bottom-nav&gt;</a>
+            <a routerLink="/navigation/zen-tabs" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-tabs&gt;</a>
+            <a routerLink="/navigation/zen-sidebar" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-sidebar&gt;</a>
+            <a routerLink="/navigation/zen-breadcrumbs" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-breadcrumbs&gt;</a>
+            <a routerLink="/navigation/zen-stepper-nav" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-stepper-nav&gt;</a>
+            <a routerLink="/navigation/zen-command-palette" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-command-palette&gt;</a>
+            <a routerLink="/navigation/zen-fab" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-fab&gt;</a>
+            <a routerLink="/navigation/zen-mini-map" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-mini-map&gt;</a>
+            <a routerLink="/navigation/zen-dock" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-dock&gt;</a>
+            <a routerLink="/navigation/zen-spotlight" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-spotlight&gt;</a>
+            <a routerLink="/navigation/zen-speed-dial" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-speed-dial&gt;</a>
+            <a routerLink="/navigation/zen-mega-menu" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-mega-menu&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۳. فرم و ورودی — Form & Input Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۳. فرم و ورودی — Form & Input</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/form/zen-form" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-form&gt;</a>
+            <a routerLink="/form/zen-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-input&gt;</a>
+            <a routerLink="/form/zen-otp-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-otp-input&gt;</a>
+            <a routerLink="/form/zen-pin-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-pin-input&gt;</a>
+            <a routerLink="/form/zen-currency-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-currency-input&gt;</a>
+            <a routerLink="/form/zen-phone-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-phone-input&gt;</a>
+            <a routerLink="/form/zen-iban-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-iban-input&gt;</a>
+            <a routerLink="/form/zen-smart-select" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-smart-select&gt;</a>
+            <a routerLink="/form/zen-combobox" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-combobox&gt;</a>
+            <a routerLink="/form/zen-tag-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-tag-input&gt;</a>
+            <a routerLink="/form/zen-date-picker" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-date-picker&gt;</a>
+            <a routerLink="/form/zen-signature-pad" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-signature-pad&gt;</a>
+            <a routerLink="/form/zen-image-crop" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-image-crop&gt;</a>
+            <a routerLink="/form/zen-voice-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-voice-input&gt;</a>
+            <a routerLink="/form/zen-code-editor" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-code-editor&gt;</a>
+            <a routerLink="/form/zen-rich-text-editor" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-rich-text-editor&gt;</a>
+            <a routerLink="/form/zen-captcha" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-captcha&gt;</a>
+            <a routerLink="/form/zen-mention" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-mention&gt;</a>
+            <a routerLink="/form/zen-number-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-number-input&gt;</a>
+            <a routerLink="/form/zen-markdown-editor" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-markdown-editor&gt;</a>
+            <a routerLink="/form/zen-formula-input" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-formula-input&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۴. نمایش داده — Data Display Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۴. نمایش داده — Data Display</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/display/zen-card" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-card&gt;</a>
+            <a routerLink="/display/zen-stat-card" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-stat-card&gt;</a>
+            <a routerLink="/display/zen-avatar" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-avatar&gt;</a>
+            <a routerLink="/display/zen-badge" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-badge&gt;</a>
+            <a routerLink="/display/zen-chip" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-chip&gt;</a>
+            <a routerLink="/display/zen-timeline" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-timeline&gt;</a>
+            <a routerLink="/display/zen-accordion" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-accordion&gt;</a>
+            <a routerLink="/display/zen-json-viewer" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-json-viewer&gt;</a>
+            <a routerLink="/display/zen-diff-viewer" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-diff-viewer&gt;</a>
+            <a routerLink="/display/zen-qr-code" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-qr-code&gt;</a>
+            <a routerLink="/display/zen-barcode" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-barcode&gt;</a>
+            <a routerLink="/display/zen-gantt" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-gantt&gt;</a>
+            <a routerLink="/display/zen-calendar" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-calendar&gt;</a>
+            <a routerLink="/display/zen-pivot-table" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-pivot-table&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۵. لیست و جدول — List & Table Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۵. لیست و جدول — List & Table</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/list/zen-list" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-list&gt;, &lt;zen-list-item&gt;</a>
+            <a routerLink="/list/zen-swipeout" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-swipeout&gt;</a>
+            <a routerLink="/list/zen-virtual-list" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-virtual-list&gt;</a>
+            <a routerLink="/list/zen-infinite-scroll" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-infinite-scroll&gt;</a>
+            <a routerLink="/list/zen-data-table" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-data-table&gt;</a>
+            <a routerLink="/list/zen-treeview" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-treeview&gt;</a>
+            <a routerLink="/list/zen-kanban" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-kanban&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۶. پوشش و لایه — Overlay & Modal Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۶. پوشش و لایه — Overlay & Modal</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/overlay/zen-dialog" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-dialog&gt;</a>
+            <a routerLink="/overlay/zen-sheet" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-sheet&gt;</a>
+            <a routerLink="/overlay/zen-popup" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-popup&gt;</a>
+            <a routerLink="/overlay/zen-toast" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-toast&gt;</a>
+            <a routerLink="/overlay/zen-tooltip" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-tooltip&gt;</a>
+            <a routerLink="/overlay/zen-popover" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-popover&gt;</a>
+            <a routerLink="/overlay/zen-notification" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-notification&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۷. رسانه — Media Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۷. رسانه — Media</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/media/zen-lazy-img" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-lazy-img&gt;</a>
+            <a routerLink="/media/zen-swiper" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-swiper&gt;</a>
+            <a routerLink="/media/zen-image-gallery" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-image-gallery&gt;</a>
+            <a routerLink="/media/zen-video-player" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-video-player&gt;</a>
+            <a routerLink="/media/zen-audio-player" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-audio-player&gt;</a>
+            <a routerLink="/media/zen-pdf-viewer" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-pdf-viewer&gt;</a>
+            <a routerLink="/media/zen-map-view" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-map-view&gt;</a>
+            <a routerLink="/media/zen-barcode-scanner" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-barcode-scanner&gt;</a>
+            <a routerLink="/media/zen-avatar-group" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-avatar-group&gt;</a>
+            <a routerLink="/media/zen-panorama" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-panorama&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۸. نمودار — Chart Components -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۸. نمودار — Chart</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/chart/zen-chart" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-chart&gt;</a>
+            <a routerLink="/chart/zen-sparkline" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-sparkline&gt;</a>
+            <a routerLink="/chart/zen-gauge" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-gauge&gt;</a>
+            <a routerLink="/chart/zen-heatmap" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-heatmap&gt;</a>
+          </div>
+        </div>
+
+        <!-- ۱۹. سرویس‌های بومی — Native APIs -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۱۹. سرویس‌های بومی — Native APIs</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/native/zen-auth" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenAuth</a>
+            <a routerLink="/native/zen-haptics" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenHaptics</a>
+            <a routerLink="/native/zen-media" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenMedia</a>
+            <a routerLink="/native/zen-device" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenDevice</a>
+            <a routerLink="/native/zen-nfc" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenNFC</a>
+            <a routerLink="/native/zen-bluetooth" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenBluetooth</a>
+          </div>
+        </div>
+
+        <!-- ۲۰. PWA و آفلاین -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۰. PWA و آفلاین</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/pwa/zen-pwa" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenPWA</a>
+            <a routerLink="/pwa/zen-offline-queue" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenOfflineQueue</a>
+            <a routerLink="/pwa/zen-cache-strategy" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenCacheStrategy</a>
+            <a routerLink="/pwa/zen-worker" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenWorker</a>
+          </div>
+        </div>
+
+        <!-- ۲۱. بین‌المللی‌سازی — I18n -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۱. بین‌المللی‌سازی — I18n</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/i18n/zen-i18n" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenI18n</a>
+            <a routerLink="/i18n/zen-persian-calendar" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenPersianCalendar</a>
+            <a routerLink="/i18n/zen-number-format" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenNumberFormat</a>
+          </div>
+        </div>
+
+        <!-- ۲۲. DevTools و تست -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۲. DevTools و تست</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/dev-testing/zen-dev-panel" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenDevPanel</a>
+            <a routerLink="/dev-testing/zen-test-utils" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenTestUtils</a>
+            <a routerLink="/dev-testing/zen-a11y-checker" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenA11yChecker</a>
+          </div>
+        </div>
+
+        <!-- ۲۳. یکپارچه‌سازی با Angular -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۳. یکپارچه‌سازی با Angular</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/angular/install-config" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">نصب و پیکربندی</a>
+            <a routerLink="/angular/component-usage" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">استفاده در کامپوننت</a>
+            <a routerLink="/angular/services-directives" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">سرویس‌ها و دایرکتیوها</a>
+          </div>
+        </div>
+
+        <!-- ۲۳.۵ موبایل بومی و DX -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۵. موبایل بومی (Mobile-Native)</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/mobile/zen-keyboard" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenKeyboard</a>
+            <a routerLink="/mobile/zen-safe-area" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenSafeArea</a>
+            <a routerLink="/mobile/zen-pull-guard" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenPullGuard</a>
+            <a routerLink="/mobile/zen-back-handler" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenBackHandler</a>
+            <a routerLink="/mobile/zen-orientation-manager" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ZenOrientationManager</a>
+          </div>
+        </div>
+
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۶. تجربه توسعه (DX)</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/dx/zen-page-state" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] font-mono text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">&lt;zen-page-state&gt;</a>
+            <a routerLink="/dx/overview" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">ابزارهای DX</a>
+            <a routerLink="/ecosystem/zen-ecosystem" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">اکوسیستم، پلاگین‌ها و بهینه‌سازی</a>
+          </div>
+        </div>
+
+        <!-- ۲۴. توکن‌های طراحی -->
+        <div class="flex flex-col mt-2">
+          <div class="flex items-center gap-2 px-3 py-2 hover:text-slate-900 dark:hover:text-slate-200 transition-colors text-sm cursor-pointer rounded hover:bg-slate-200/70 dark:hover:bg-[#27272A] font-medium text-slate-700 dark:text-slate-300">۲۴. توکن‌های طراحی</div>
+          <div class="mr-4 border-r border-slate-200 dark:border-[#27272A] space-y-1 mt-1 pr-3">
+            <a routerLink="/tokens/colors" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">رنگ‌ها</a>
+            <a routerLink="/tokens/typography" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">تایپوگرافی</a>
+            <a routerLink="/tokens/spacing" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">فاصله‌گذاری</a>
+            <a routerLink="/tokens/radius" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">شعاع گوشه</a>
+            <a routerLink="/tokens/shadows" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">سایه‌ها</a>
+            <a routerLink="/tokens/animations" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">انیمیشن</a>
+            <a routerLink="/tokens/theme" routerLinkActive="active-link" class="flex items-center gap-2 px-2 py-1.5 text-[13px] text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-slate-200 hover:bg-slate-200/60 dark:hover:bg-[#27272A]/50 transition-colors cursor-pointer rounded outline-none block">سفارشی‌سازی تم</a>
+          </div>
+        </div>
+      </nav>
+      
+      <div class="p-4 border-t border-slate-200 dark:border-[#27272A] mt-auto text-center shrink-0">
+        <div class="text-[10px] text-slate-500 dark:text-slate-600 tracking-widest uppercase">زنیث v2.4.0 پایدار</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="flex-1 min-w-0 max-w-full overflow-x-hidden flex flex-col relative bg-white dark:bg-[#09090B] transition-colors duration-300">
+      <!-- Top Header -->
+      <header class="h-16 md:h-24 border-b border-slate-200 dark:border-[#27272A] px-4 md:px-8 flex flex-col justify-center shrink-0 transition-colors">
+        <div class="flex items-center justify-between w-full h-full">
+          <div class="flex items-center gap-4">
+            <button (click)="toggleSidebar()" class="p-2 rounded flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#1A1A1D] text-slate-600 dark:text-slate-400 transition-colors focus:outline-none focus:ring-1 focus:ring-indigo-500/50">
+              <span class="material-icons text-xl leading-none">menu</span>
+            </button>
+            <h2 class="text-slate-800 dark:text-slate-100 font-medium text-lg hidden sm:block">پیش‌نمایش اجزای سیستم</h2>
+          </div>
+          <div class="flex items-center gap-4">
+            <button (click)="toggleTheme()" class="p-2 mr-2 rounded flex items-center justify-center hover:bg-slate-100 dark:hover:bg-[#1A1A1D] text-slate-600 dark:text-slate-400 transition-colors focus:outline-none">
+              <span class="material-icons text-[22px] leading-none">{{ isDarkMode() ? 'light_mode' : 'dark_mode' }}</span>
+            </button>
+            <span class="px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/20">آزمایشی</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content -->
+      <div class="flex-1 overflow-y-auto overflow-x-hidden p-4 md:p-8 relative z-0">
+        <div class="max-w-4xl mx-auto w-full">
+          <router-outlet></router-outlet>
+        </div>
+      </div>
+    </main>
+  </div>
+</zen-app>

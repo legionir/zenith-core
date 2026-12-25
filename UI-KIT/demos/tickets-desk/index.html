@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>میز پشتیبانی و تیکت‌ها | نمونهٔ Zenith UI Kit</title>
+  <link rel="stylesheet" href="./dist/app.css">
+  <script type="module" src="./dist/app.js"></script>
+</head>
+<body>
+  <div class="demo-shell">
+    <header class="demo-header">
+      <div>
+        <h1 class="demo-title">میز پشتیبانی و مدیریت تیکت‌ها</h1>
+        <p class="demo-subtitle">ثبت تیکت، تخصیص کارشناس، پاسخ‌گویی و تغییر وضعیت — داده‌ها با API شبیه‌سازی‌شدهٔ درون‌مرورگری (<span dir="ltr">@zenith/mock</span>) ذخیره می‌شوند.</p>
+      </div>
+      <zen-button id="new-ticket" variant="primary">تیکت جدید</zen-button>
+    </header>
+
+    <section id="stats" class="demo-stats" aria-label="آمار تیکت‌ها"></section>
+
+    <section class="demo-card demo-toolbar">
+      <div id="status-filters" class="demo-chip-group" role="group" aria-label="فیلتر وضعیت">
+        <button type="button" class="demo-chip-btn" data-ticket-status="all" aria-pressed="true">همه</button>
+        <button type="button" class="demo-chip-btn" data-ticket-status="open" aria-pressed="false">باز</button>
+        <button type="button" class="demo-chip-btn" data-ticket-status="in_progress" aria-pressed="false">در حال بررسی</button>
+        <button type="button" class="demo-chip-btn" data-ticket-status="resolved" aria-pressed="false">حل‌شده</button>
+        <button type="button" class="demo-chip-btn" data-ticket-status="closed" aria-pressed="false">بسته‌شده</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <label class="sr-only" for="priority-filter">فیلتر اولویت</label>
+        <select id="priority-filter" class="demo-field demo-field--inline">
+          <option value="">همهٔ اولویت‌ها</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="load-error" class="demo-error mb-3" role="alert" hidden></div>
+
+    <div class="flex items-center justify-between gap-2 px-1 pb-2">
+      <span id="result-count" class="demo-muted text-xs" aria-live="polite"></span>
+      <span class="demo-muted text-xs">فقط تیکت‌های بسته‌شده قابل حذف هستند</span>
+    </div>
+
+    <zen-data-table id="tickets-table" searchable sortable pagination page-size="8"></zen-data-table>
+  </div>
+
+  <zen-dialog id="new-ticket-dialog" title="ثبت تیکت جدید">
+    <form id="new-ticket-form" class="demo-form-grid demo-form-grid--single" novalidate>
+      <zen-input id="n-title" label="موضوع تیکت" placeholder="مثلاً خطا هنگام ثبت سفارش" required></zen-input>
+      <zen-input id="n-customer" label="نام مشتری" placeholder="مثلاً سعید محمدی" required></zen-input>
+      <zen-input id="n-phone" label="شمارهٔ تماس" placeholder="09121234567"></zen-input>
+      <zen-smart-select id="n-category" label="دسته‌بندی" placeholder="انتخاب دسته..." required></zen-smart-select>
+      <zen-smart-select id="n-priority" label="اولویت" placeholder="انتخاب اولویت..." required></zen-smart-select>
+      <div>
+        <label class="demo-label" for="n-desc">شرح مشکل <span class="text-rose-500">*</span></label>
+        <textarea id="n-desc" class="demo-field" rows="4" placeholder="جزئیات مشکل را بنویسید..."></textarea>
+        <div id="n-desc-error" class="text-[10px] text-rose-400 font-medium mt-1" hidden></div>
+      </div>
+      <div id="new-ticket-error" class="demo-error demo-span-2" role="alert" hidden></div>
+    </form>
+    <div slot="footer">
+      <zen-button id="cancel-new-ticket" variant="ghost">انصراف</zen-button>
+      <zen-button id="submit-new-ticket" variant="primary">ثبت تیکت</zen-button>
+    </div>
+  </zen-dialog>
+
+  <zen-dialog id="ticket-dialog" title="جزئیات تیکت">
+    <div id="ticket-detail"></div>
+    <div class="border-t border-[#27272A] pt-4 space-y-3">
+      <h4 class="text-xs font-bold text-slate-200">به‌روزرسانی تیکت</h4>
+      <div class="demo-form-grid demo-form-grid--single">
+        <zen-smart-select id="t-status" label="وضعیت" placeholder="انتخاب وضعیت..."></zen-smart-select>
+        <zen-smart-select id="t-priority" label="اولویت" placeholder="انتخاب اولویت..."></zen-smart-select>
+        <zen-smart-select id="t-assignee" label="کارشناس مسئول" placeholder="انتخاب کارشناس..."></zen-smart-select>
+      </div>
+      <div id="ticket-error" class="demo-error" role="alert" hidden></div>
+      <div class="flex justify-end pt-1">
+        <zen-button id="save-ticket" variant="primary" size="sm">ذخیره تغییرات</zen-button>
+      </div>
+    </div>
+    <div class="border-t border-[#27272A] pt-4 space-y-3">
+      <h4 class="text-xs font-bold text-slate-200">ارسال پاسخ</h4>
+      <div class="demo-form-grid demo-form-grid--single">
+        <zen-smart-select id="r-author" label="کارشناس پاسخ‌دهنده" placeholder="انتخاب کارشناس..."></zen-smart-select>
+        <div>
+          <label class="demo-label" for="r-body">متن پاسخ</label>
+          <textarea id="r-body" class="demo-field" rows="3" placeholder="پاسخ خود را بنویسید..."></textarea>
+          <div id="r-error" class="text-[10px] text-rose-400 font-medium mt-1" hidden></div>
+        </div>
+      </div>
+      <div class="flex justify-end pt-1">
+        <zen-button id="send-reply" variant="primary" size="sm">ارسال پاسخ</zen-button>
+      </div>
+    </div>
+  </zen-dialog>
+</body>
+</html>

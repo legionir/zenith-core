@@ -1,0 +1,147 @@
+@import url('https://cdn.jsdelivr.net/npm/vazirmatn@33.0.3/misc/UI-Farsi-Digits/Vazirmatn-UI-FD-font-face.css');
+@import url('https://fonts.googleapis.com/css2?family=Google+Sans+Code:ital,wght,MONO@0,300..800,1;1,300..800,1&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+@import "../zenith/ui-tokens.css";
+@import "prismjs/themes/prism-tomorrow.css";
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *, [data-theme="dark"], [data-theme="dark"] *));
+
+@theme {
+  --font-sans: "Vazirmatn UI FD", tahoma, sans-serif;
+  --font-mono: "Google Sans Code", monospace;
+}
+
+html,
+body {
+  max-width: 100%;
+  overflow-x: hidden;
+  background-color: var(--zen-surface);
+  color: var(--zen-text);
+}
+
+body,
+button,
+input,
+select,
+textarea {
+  font-family: "Vazirmatn UI FD", tahoma, sans-serif;
+}
+
+/* Strict LTR isolation for all code samples, identifiers, and monospace content */
+pre,
+code,
+kbd,
+samp,
+.font-mono {
+  font-family: "Google Sans Code", monospace !important;
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+code *,
+pre * {
+  font-family: inherit !important;
+  direction: ltr !important;
+}
+
+@layer components {
+  .active-link {
+    @apply !text-indigo-600 dark:!text-indigo-400 !font-medium bg-indigo-50 dark:bg-[#27272A]/80 relative;
+  }
+
+  .zen-surface-card {
+    background-color: var(--zen-surface-2);
+    border-color: var(--zen-border);
+    color: var(--zen-text);
+  }
+}
+
+/* Prism Overrides — both Dark and Light mode legible tokens */
+pre[class*="language-"],
+code[class*="language-"] {
+  font-family: "Google Sans Code", monospace !important;
+  background: transparent !important;
+  text-shadow: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  direction: ltr !important;
+  text-align: left !important;
+  unicode-bidi: isolate;
+}
+
+/* Mobile-native keyboard, safe-area & overscroll behavior (tokens sourced from zenith/ui-tokens.css) */
+
+zen-app {
+  overscroll-behavior: none;
+  display: block;
+  min-height: var(--zen-viewport-height);
+  width: 100%;
+  max-width: 100%;
+  overflow-x: hidden;
+}
+
+zen-page {
+  height: var(--zen-viewport-height);
+  padding-top: var(--zen-safe-top);
+  padding-bottom: var(--zen-safe-bottom);
+  box-sizing: border-box;
+}
+
+zen-navbar {
+  padding-top: var(--zen-safe-top);
+}
+
+zen-bottom-nav {
+  padding-bottom: var(--zen-safe-bottom);
+  transform: translateY(0);
+  transition: transform var(--zen-duration-normal) var(--zen-ease-out);
+}
+
+[keyboard-open] zen-bottom-nav {
+  transform: translateY(calc(100% + var(--zen-safe-bottom)));
+}
+
+zen-fab {
+  bottom: calc(
+    var(--zen-space-4) +
+    var(--zen-safe-bottom) +
+    var(--zen-keyboard-height)
+  );
+  transition: bottom var(--zen-duration-normal) var(--zen-ease-out);
+}
+
+zen-sheet {
+  padding-bottom: max(
+    var(--zen-safe-bottom),
+    var(--zen-keyboard-height)
+  );
+  transition: padding-bottom var(--zen-duration-normal) var(--zen-ease-out);
+}
+
+zen-scroll-area,
+zen-page[scroll],
+zen-sheet [data-scroll] {
+  overscroll-behavior: contain;
+  -webkit-overflow-scrolling: touch;
+}
+
+zen-pull-to-refresh {
+  overscroll-behavior-y: contain;
+}
+
+/* Route transition helpers */
+@keyframes zen-route-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.zen-route-enter {
+  animation: zen-route-enter var(--zen-duration-fast) var(--zen-ease-out);
+}

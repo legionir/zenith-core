@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="fa" dir="rtl" class="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>سامانهٔ پذیرش و نوبت‌دهی کلینیک | نمونهٔ Zenith UI Kit</title>
+  <link rel="stylesheet" href="./dist/app.css">
+  <script type="module" src="./dist/app.js"></script>
+</head>
+<body>
+  <div class="demo-shell">
+    <header class="demo-header">
+      <div>
+        <h1 class="demo-title">سامانهٔ پذیرش و نوبت‌دهی کلینیک</h1>
+        <p class="demo-subtitle">ثبت، لغو و پیگیری نوبت‌های چهار پزشک — داده‌ها با API شبیه‌سازی‌شدهٔ درون‌مرورگری (<span dir="ltr">@zenith/mock</span>) ذخیره می‌شوند.</p>
+      </div>
+      <zen-button id="new-appointment" variant="primary">ثبت نوبت جدید</zen-button>
+    </header>
+
+    <section id="stats" class="demo-stats" aria-label="آمار نوبت‌ها"></section>
+
+    <section class="demo-card demo-toolbar">
+      <div id="status-filters" class="demo-chip-group" role="group" aria-label="فیلتر وضعیت">
+        <button type="button" class="demo-chip-btn" data-status="all" aria-pressed="true">همه</button>
+        <button type="button" class="demo-chip-btn" data-status="scheduled" aria-pressed="false">در انتظار</button>
+        <button type="button" class="demo-chip-btn" data-status="done" aria-pressed="false">انجام‌شده</button>
+        <button type="button" class="demo-chip-btn" data-status="canceled" aria-pressed="false">لغوشده</button>
+      </div>
+      <div class="flex flex-wrap items-center gap-2">
+        <button type="button" id="only-today" class="demo-chip-btn" aria-pressed="false">فقط امروز</button>
+        <label class="sr-only" for="doctor-filter">فیلتر پزشک</label>
+        <select id="doctor-filter" class="demo-field demo-field--inline">
+          <option value="0">همهٔ پزشکان</option>
+        </select>
+      </div>
+    </section>
+
+    <div id="load-error" class="demo-error mb-3" role="alert" hidden></div>
+
+    <div class="flex items-center justify-between gap-2 px-1 pb-2">
+      <span id="result-count" class="demo-muted text-xs" aria-live="polite"></span>
+      <span class="demo-muted text-xs">مرتب‌سازی با کلیک روی سرستون‌ها</span>
+    </div>
+
+    <zen-data-table id="appointments-table" searchable sortable pagination page-size="8"></zen-data-table>
+  </div>
+
+  <zen-dialog id="booking-dialog" title="ثبت نوبت جدید">
+    <form id="booking-form" class="demo-form-grid demo-form-grid--single" novalidate>
+      <zen-input id="f-patient" label="نام بیمار" placeholder="مثلاً مریم رضایی" required></zen-input>
+      <zen-input id="f-phone" label="شمارهٔ موبایل" placeholder="09121234567" required></zen-input>
+      <zen-smart-select id="f-doctor" label="پزشک" placeholder="انتخاب پزشک..." searchable required></zen-smart-select>
+      <zen-date-picker id="f-date" label="تاریخ نوبت" placeholder="انتخاب تاریخ" required></zen-date-picker>
+      <zen-smart-select id="f-time" label="ساعت نوبت" placeholder="انتخاب ساعت..." required></zen-smart-select>
+      <zen-input id="f-reason" label="علت مراجعه" placeholder="اختیاری"></zen-input>
+      <div id="form-error" class="demo-error demo-span-2" role="alert" hidden></div>
+    </form>
+    <div slot="footer">
+      <zen-button id="cancel-booking" variant="ghost">انصراف</zen-button>
+      <zen-button id="submit-booking" variant="primary">ثبت نوبت</zen-button>
+    </div>
+  </zen-dialog>
+</body>
+</html>
