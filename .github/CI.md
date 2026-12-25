@@ -11,9 +11,9 @@ Library `engines >=18.19` is not a promise of Vitest 4/lint-staged 16 support on
 
 | Trigger                     | Notes                                              |
 | --------------------------- | -------------------------------------------------- |
-| Push to any branch          | Includes `v104` and feature branches               |
+| Push to `main`              | Merges to the default branch                       |
 | Push of a `v*` tag          | Also runs the `release` job                        |
-| Pull request                | Same checks as a branch push                       |
+| Pull request                | Feature-branch commits are checked here, not twice |
 | Manual                      | "Run workflow" button on the Actions tab           |
 
 Runs for the same ref are serialized and never cancelled (DEC-050): a cancelled

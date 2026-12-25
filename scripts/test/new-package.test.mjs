@@ -181,5 +181,5 @@ describe('new-package scaffold (#172, SPEC §6)', () => {
     const rootVersion = JSON.parse(readFileSync(join(ROOT, 'package.json'), 'utf8')).version;
     const peerViolations = checkPeerRule(join(ROOT, 'packages'), rootVersion);
     expect(peerViolations).toEqual([]);
-  });
+  }, 90_000); // Cold macOS CI builds 5 peer declarations + the scaffold before tsc (#14 DX).
 });

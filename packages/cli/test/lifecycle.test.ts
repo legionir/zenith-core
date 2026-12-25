@@ -36,12 +36,27 @@ function capture() {
   });
   return { stdout: () => stdout, stderr: () => stderr, envelope: () => JSON.parse(stdout) };
 }
-afterEach(() => {
+// Windows can keep a just-killed child's cwd locked past rmSync's own retry
+// budget (EBUSY/EPERM/ENOTEMPTY). Retry asynchronously for up to ~15s, then
+// rethrow so a real cleanup failure still fails the suite.
+async function removeDirectory(directory: string): Promise<void> {
+  for (let attempt = 0; attempt < 40; attempt++) {
+    try {
+      rmSync(directory, { recursive: true, force: true });
+      return;
+    } catch (error) {
+      const code = (error as NodeJS.ErrnoException).code;
+      if (code !== 'EBUSY' && code !== 'EPERM' && code !== 'ENOTEMPTY') throw error;
+      await new Promise((resolve) => setTimeout(resolve, 250));
+    }
+  }
+  rmSync(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
+}
+
+afterEach(async () => {
   vi.restoreAllMocks();
-  for (const directory of directories.splice(0))
-    // Windows can hold a just-killed child's cwd briefly (EBUSY).
-    rmSync(directory, { recursive: true, force: true, maxRetries: 20, retryDelay: 250 });
-});
+  for (const directory of directories.splice(0)) await removeDirectory(directory);
+}, 30_000);
 
 describe('CLI contract and JSON isolation', () => {
   it('registers all five real lifecycle commands without executing them', () => {

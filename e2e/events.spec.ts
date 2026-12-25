@@ -114,15 +114,20 @@ test('.throttle.150 passes the first pointerdown immediately and drops the burst
   page,
 }) => {
   await open(page);
-  const btn = page.locator('#throttle');
-  await btn.dispatchEvent('pointerdown');
-  expect((await log(page)).filter((e) => e === 'pointerdown:throttle')).toHaveLength(1);
-  await btn.dispatchEvent('pointerdown');
-  await btn.dispatchEvent('pointerdown');
-  expect((await log(page)).filter((e) => e === 'pointerdown:throttle')).toHaveLength(1);
+  // Dispatch the whole burst in one JS task so browser protocol latency between
+  // separate Playwright calls cannot stretch it past the 150 ms window (Firefox CI flake, DEC-062).
+  const immediate = await page.evaluate(() => {
+    const btn = document.getElementById('throttle');
+    for (let i = 0; i < 3; i++)
+      btn?.dispatchEvent(new PointerEvent('pointerdown', { bubbles: true }));
+    return window.__EVENTS_LOG__.filter((e) => e === 'pointerdown:throttle').length;
+  });
+  expect(immediate).toBe(1);
   // …and the trailing call lands once the window closes
   await expect
-    .poll(async () => (await log(page)).filter((e) => e === 'pointerdown:throttle').length)
+    .poll(async () => (await log(page)).filter((e) => e === 'pointerdown:throttle').length, {
+      timeout: 3000,
+    })
     .toBe(2);
 });
 
