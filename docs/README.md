@@ -142,7 +142,7 @@ Zen.start(document.getElementById('app')!, { count, double });
 | `npm run size` | size-limit gzip budgets (`.size-limit.json`) |
 | `npm run deps` | dependency-cruiser cycle/devDep gate (`.dependency-cruiser.cjs`) |
 
-CI (`.github/workflows/main.yml`) در هر پوش/PR هر gate را در یک job موازی جدا اجرا می‌کند: lint، format، typecheck، unit+coverage، audit، dependency-graph، build (Node 18/22)، publint، size-budget و browser-e2e؛ جزئیات در `.github/CI.md` و تصمیم در `docs/decisions/DEC-004-ci-pipeline.md` (همچنین DEC-003 و DEC-002).
+CI (`.github/workflows/main.yml`) روی push به `main`، تگ‌های `v*` و هر PR هر gate را در یک job موازی جدا اجرا می‌کند: lint، format، typecheck، unit+coverage، audit، dependency-graph، build (Node 18/22)، publint، size-budget و browser-e2e؛ جزئیات در `.github/CI.md` و تصمیم در `docs/decisions/DEC-004-ci-pipeline.md` (همچنین DEC-003 و DEC-002).
 
 ## 🤝 مشارکت
 برای گزارش باگ یا درخواست ویژگی از Issue Tracker استفاده کنید. راهنمای کامل
