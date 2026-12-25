@@ -175,6 +175,29 @@ export async function submitTodo() {
 
 ---
 
+## اجرای محلی دموها و تست‌های e2e — اول build کن
+
+دموها (`demos/*`، `dashboard`، `ecommerce-demo`) و fixtureهای Playwright از خروجی
+ساخته‌شدهٔ `packages/*/dist` بارگذاری می‌شوند. اگر تازه clone کرده‌اید یا پکیج‌ها را تغییر
+داده‌اید، **اول build کنید**:
+
+```bash
+npm ci
+npm run build                  # ضروری: dist همهٔ پکیج‌ها
+node scripts/e2e-server.mjs    # سرو ریشهٔ مخزن روی http://127.0.0.1:8089
+# سپس http://127.0.0.1:8089/demos/index.html را باز کنید
+```
+
+- بدون `npm run build`، صفحات دمو با ۴۰۴ روی `/packages/*/dist/...` یا صفحهٔ خالی روبه‌رو
+  می‌شوند و `scripts/build-demos.mjs` با «missing … built artifact(s) — run `npm run build`
+  first» شکست می‌خورد.
+- ساخت/دودآزمایی دموها: `npm run build:demos` و `npm run demos:smoke` (هر دو به build اولیه
+  نیاز دارند؛ برای `demos:smoke` می‌توانید `--stage <dir>` بدهید).
+- گیت دسترس‌پذیری همهٔ دموها: `npx playwright test e2e/axe.spec.ts --project=chromium`
+  (پیش‌نیاز: `npm run build` و نصب مرورگر Playwright).
+
+---
+
 ## گام‌های بعدی
 
 - [کتاب آشپزی (۱۰ دستورالعمل کاربردی) — `docs/COOKBOOK.md`](./COOKBOOK.md)

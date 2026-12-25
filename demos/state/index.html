@@ -103,12 +103,12 @@ const squared = computed(() =&gt; count.get() * count.get());</pre>
         <p class="desc">دو Signal جداگانه برای نام و نام خانوادگی. <code>fullName</code> یک <code>computed</code> است که از هر دو می‌خواند. inputs با <code>zen-model</code> دوطرفه متصل شده‌اند.</p>
         <div class="row">
           <div class="field" style="flex:1; min-width: 180px;">
-            <label>نام</label>
-            <input type="text" zen-model="$firstName">
+            <label for="firstName">نام</label>
+            <input id="firstName" type="text" zen-model="$firstName">
           </div>
           <div class="field" style="flex:1; min-width: 180px;">
-            <label>نام خانوادگی</label>
-            <input type="text" zen-model="$lastName">
+            <label for="lastName">نام خانوادگی</label>
+            <input id="lastName" type="text" zen-model="$lastName">
           </div>
         </div>
         <p style="margin-top:8px;">نام کامل: <strong id="fullNameDisplay"></strong></p>

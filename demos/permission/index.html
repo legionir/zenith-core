@@ -10,7 +10,7 @@
     :root {
       --bg-primary: #0a0e1f; --bg-secondary: #131830; --bg-card: rgba(28, 34, 64, 0.7);
       --border: rgba(99, 102, 241, 0.2); --border-strong: rgba(99, 102, 241, 0.4);
-      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #64748b;
+      --text-primary: #e2e8f0; --text-secondary: #94a3b8; --text-muted: #94a3b8;
       --accent: #6366f1; --accent-light: #818cf8;
       --gradient: linear-gradient(135deg, #6366f1 0%, #a855f7 50%, #ec4899 100%);
       --success: #10b981; --warning: #f59e0b; --danger: #ef4444;
@@ -28,11 +28,11 @@
     .card h2 { font-size: 1.1rem; margin-bottom: 12px; color: var(--accent-light); }
     .card p.desc { color: var(--text-secondary); font-size: 0.88rem; margin-bottom: 12px; }
     button { padding: 8px 16px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); cursor: pointer; font-family: inherit; font-size: 0.9rem; transition: all 0.2s; margin: 2px; }
-    button:hover { background: var(--accent); border-color: var(--accent); }
+    button:hover { background: #4f46e5; border-color: #4f46e5; }
     button.primary { background: var(--gradient); border: none; color: white; }
     button.danger { border-color: rgba(239, 68, 68, 0.5); color: #fca5a5; }
     button.danger:hover { background: rgba(239, 68, 68, 0.3); border-color: #ef4444; }
-    button.active { background: var(--accent); border-color: var(--accent); color: white; }
+    button.active { background: #4338ca; border-color: #4338ca; color: white; }
     input, textarea, select { padding: 8px 12px; border: 1px solid var(--border-strong); border-radius: 8px; background: var(--bg-secondary); color: var(--text-primary); font-family: inherit; font-size: 0.9rem; width: 100%; }
     .log { background: #0a0e1f; border: 1px solid var(--border); border-radius: 8px; padding: 12px; font-family: ui-monospace, monospace; font-size: 0.82rem; color: #4ade80; max-height: 240px; overflow-y: auto; direction: ltr; text-align: left; }
     .stat { display: inline-block; padding: 4px 12px; background: var(--bg-secondary); border: 1px solid var(--border); border-radius: 6px; font-size: 0.85rem; margin: 2px; }

@@ -72,7 +72,7 @@ npm ci && npm run build && npm run build:browser
 
 هر کلیک فقط گره‌های `<span>` وابسته را update می‌کند — نه کل درخت (این نمونه با Playwright هدلس روی باندل واقعی راستی‌آزمایی شده است). handlerها را با `Zen.action` ثبت کنید؛ `zen-action` فقط رجیستری اکشن‌ها را نگاه می‌کند. برای مسیر project-محور: `npx @zenith/cli create my-app` (scaffold) و `@zenith/vite-plugin` برای HMR.
 
-نمونه‌های کامل‌تر: [`demos/`](demos/index.html) — ۲۰ دموی تک‌پکیجی + [`ecommerce-demo/`](ecommerce-demo/index.html) و [`dashboard/`](dashboard/index.html) — فهرست ماشینی: [`demos/manifest.json`](demos/manifest.json)؛ ساخت و دودآزمایی: `npm run build:demos` و `npm run demos:smoke` (جزئیات: `scripts/build-demos.mjs`، #114) — توجه: دموها عمداً fixtureهای آموزشی XSS دارند؛ خارج از دامنهٔ امنیتی هستند ([SECURITY.md](SECURITY.md)).
+نمونه‌های کامل‌تر: [`demos/`](demos/index.html) — ۲۳ دموی زیر `demos/` (شامل helpdesk، clinic و warehouse) + [`ecommerce-demo/`](ecommerce-demo/index.html) و [`dashboard/`](dashboard/index.html) — فهرست ماشینی: [`demos/manifest.json`](demos/manifest.json)؛ **برای اجرای محلی دموها اول `npm run build` را اجرا کنید** (خروجی `packages/*/dist` لازم است)، سپس `node scripts/e2e-server.mjs` و بازکردن `http://127.0.0.1:8089/demos/index.html`؛ ساخت و دودآزمایی: `npm run build:demos` و `npm run demos:smoke` (جزئیات: `scripts/build-demos.mjs`، #114) — توجه: دموها عمداً fixtureهای آموزشی XSS دارند؛ خارج از دامنهٔ امنیتی هستند ([SECURITY.md](SECURITY.md)).
 
 ---
 

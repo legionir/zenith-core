@@ -59,6 +59,11 @@ const MANIFEST_REL = join('demos', 'manifest.json');
 const FONT_CDN_ALLOW =
   'https://cdn.jsdelivr.net/gh/rastikerdar/vazirmatn@v33.003/Vazirmatn-font-face.css';
 
+// Importmap tags may carry extra attributes or reorder them; never rely on the
+// exact `<script type="importmap">` spelling alone.
+const IMPORTMAP_SCRIPT_RE = /(<script\b[^>]*\btype=["']importmap["'][^>]*>)([\s\S]*?)(<\/script>)/;
+const IMPORTMAP_TAG_RE = /<script\b[^>]*\btype=["']importmap["'][^>]*>/;
+
 /** @internal */
 export function loadManifest(rootDir) {
   const raw = readFileSync(join(rootDir, MANIFEST_REL), 'utf8');
@@ -268,17 +273,23 @@ export function checkSourceImportClosure(rootDir) {
       const rel = `${scanRoot}/${file}`;
       const abs = join(rootDir, rel);
       const html = readFileSync(abs, 'utf8');
-      const mapMatch = html.match(
-        /<script\b[^>]*\btype=["']importmap["'][^>]*>([\s\S]*?)<\/script>/,
-      );
-      if (!mapMatch) continue;
-      let imports;
-      try {
-        imports = JSON.parse(mapMatch[1]).imports ?? {};
-      } catch {
-        problems.push(`${rel}: invalid importmap JSON`);
-        continue;
+      const mapMatch = html.match(IMPORTMAP_SCRIPT_RE);
+      let imports = {};
+      if (mapMatch) {
+        try {
+          imports = JSON.parse(mapMatch[2]).imports ?? {};
+        } catch {
+          problems.push(`${rel}: invalid importmap JSON`);
+          continue;
+        }
       }
+      const moduleScripts = [...html.matchAll(scriptRe)].filter(([, attrs]) =>
+        /\btype=["']module["']/.test(attrs),
+      );
+      // A page with no module script needs no importmap. A page WITH module
+      // scripts but no importmap must not be skipped: bare `@zenith/*` imports
+      // would fail to link when the source is served directly.
+      if (!mapMatch && moduleScripts.length === 0) continue;
       const resolveSpecifier = (spec) => {
         if (typeof imports[spec] === 'string') {
           return imports[spec].startsWith('/')
@@ -325,12 +336,11 @@ export function checkSourceImportClosure(rootDir) {
           }
         }
       };
-      for (const [, attrs, body] of html.matchAll(scriptRe)) {
-        if (!/\btype=["']module["']/.test(attrs)) continue;
+      for (const [, attrs, body] of moduleScripts) {
         const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/);
         if (srcMatch) {
           const src = srcMatch[1];
-          if (/^https?:/.test(src)) continue;
+          if (/^(?:https?:)?\/\//.test(src)) continue;
           const target = src.startsWith('/')
             ? join(rootDir, src.slice(1))
             : resolve(dirname(abs), src);
@@ -375,19 +385,43 @@ export function checkImportClosure(outDir, stagedRels) {
     if (!rel.endsWith('.html')) continue;
     const pagePath = join(outDir, rel);
     const html = readFileSync(pagePath, 'utf8');
-    const mapMatch = html.match(/<script type="importmap">([\s\S]*?)<\/script>/);
-    if (!mapMatch) continue;
-    const imports = JSON.parse(mapMatch[1]).imports ?? {};
+    const mapMatch = html.match(IMPORTMAP_SCRIPT_RE);
+    let imports = {};
+    if (mapMatch) {
+      try {
+        imports = JSON.parse(mapMatch[2]).imports ?? {};
+      } catch {
+        problems.push(`${rel}: invalid importmap JSON`);
+        continue;
+      }
+    }
     const pageDir = dirname(pagePath);
     const resolveSpecifier = (spec) => {
       if (imports[spec]) return resolve(pageDir, imports[spec]);
       const prefix = Object.keys(imports).find((k) => k.endsWith('/') && spec.startsWith(k));
       return prefix ? resolve(pageDir, imports[prefix] + spec.slice(prefix.length)) : undefined;
     };
-    const queue = [...html.matchAll(/<script type="module"[^>]*>([\s\S]*?)<\/script>/g)].map(
-      (m) => ({ code: m[1], from: rel, dir: pageDir }),
-    );
+    const queue = [];
     const seen = new Set();
+    for (const [, attrs, body] of html.matchAll(/<script\b([^>]*)>([\s\S]*?)<\/script>/g)) {
+      if (!/\btype=["']module["']/.test(attrs)) continue;
+      const srcMatch = attrs.match(/\bsrc=["']([^"']+)["']/);
+      if (srcMatch) {
+        const src = srcMatch[1];
+        if (/^(?:https?:)?\/\//.test(src)) continue;
+        const target = src.startsWith('/') ? resolve(outDir, src.slice(1)) : resolve(pageDir, src);
+        if (existsSync(target)) {
+          queue.push({
+            code: readFileSync(target, 'utf8'),
+            from: relative(outDir, target).split(sep).join('/'),
+            dir: dirname(target),
+          });
+        }
+        continue;
+      }
+      queue.push({ code: body, from: rel, dir: pageDir });
+    }
+    if (!mapMatch && queue.length === 0) continue;
     while (queue.length > 0) {
       const { code, from, dir } = queue.pop();
       for (const [, spec] of code.matchAll(specifierRe)) {
@@ -400,7 +434,7 @@ export function checkImportClosure(outDir, stagedRels) {
         seen.add(target);
         queue.push({
           code: readFileSync(target, 'utf8'),
-          from: relative(outDir, target),
+          from: relative(outDir, target).split(sep).join('/'),
           dir: dirname(target),
         });
       }
@@ -503,14 +537,11 @@ export function reachablePackageDirs(rootDir, map) {
 
 /** Merge the generated workspace map into a page's importmap (page entries win). @internal */
 export function completeImportMap(html, generated) {
-  return html.replace(
-    /(<script type="importmap">)([\s\S]*?)(<\/script>)/,
-    (whole, open, body, close) => {
-      const own = JSON.parse(body).imports ?? {};
-      const merged = { imports: { ...generated, ...own } };
-      return `${open}\n${JSON.stringify(merged, null, 2)}\n${close}`;
-    },
-  );
+  return html.replace(IMPORTMAP_SCRIPT_RE, (whole, open, body, close) => {
+    const own = JSON.parse(body).imports ?? {};
+    const merged = { imports: { ...generated, ...own } };
+    return `${open}\n${JSON.stringify(merged, null, 2)}\n${close}`;
+  });
 }
 
 /**
@@ -530,7 +561,7 @@ export function syncSourceImportMaps(rootDir) {
       const rel = `${scanRoot}/${file}`;
       const abs = join(rootDir, rel);
       const html = readFileSync(abs, 'utf8');
-      if (!html.includes('<script type="importmap">')) continue;
+      if (!IMPORTMAP_TAG_RE.test(html)) continue;
       let updated;
       try {
         updated = completeImportMap(html, generated);
@@ -583,7 +614,7 @@ export function stageDemos(rootDir, outDir, references) {
       if (rel.endsWith('.html')) {
         const abs = join(outDir, rel);
         const html = readFileSync(abs, 'utf8');
-        if (html.includes('<script type="importmap">')) {
+        if (IMPORTMAP_TAG_RE.test(html)) {
           writeFileSync(abs, completeImportMap(html, generatedMap));
         }
       }

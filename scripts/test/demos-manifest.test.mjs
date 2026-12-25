@@ -6,7 +6,9 @@ import {
   loadManifest,
   auditDemos,
   checkSourceImportClosure,
+  checkImportClosure,
   completeImportMap,
+  syncSourceImportMaps,
   reachablePackageDirs,
   workspaceImportMap,
   relToRoot,
@@ -82,6 +84,106 @@ describe('demos manifest and demo-site contract (#114)', () => {
       });
       expect(completed).toContain('@zenith/state/internal');
       expect(completed).toContain('"@zenith/state": "/packages/state/dist/index.js"');
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('reports bare specifiers on source pages that have module scripts but no importmap', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'zenith-import-nomap-'));
+    try {
+      mkdirSync(join(tmp, 'demos', 'nomap'), { recursive: true });
+      mkdirSync(join(tmp, 'demos', 'plain'), { recursive: true });
+      writeFileSync(
+        join(tmp, 'demos', 'nomap', 'index.html'),
+        '<!doctype html><script type="module">import { signal } from "@zenith/state"; console.log(signal);</script>',
+      );
+      writeFileSync(
+        join(tmp, 'demos', 'plain', 'index.html'),
+        '<p>plain</p><script>console.log(1)</script>',
+      );
+      expect(checkSourceImportClosure(tmp)).toEqual([
+        'demos/nomap/index.html: @zenith/state (imported by demos/nomap/index.html)',
+      ]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('staged closure follows external module scripts and respects extra importmap attributes', () => {
+    const tmp = mkdtempSync(join(tmpdir(), 'zenith-staged-closure-'));
+    try {
+      mkdirSync(join(tmp, 'src'), { recursive: true });
+      mkdirSync(join(tmp, 'packages', 'state', 'dist'), { recursive: true });
+      writeFileSync(
+        join(tmp, 'packages', 'state', 'dist', 'index.js'),
+        'export const state = 1;\n',
+      );
+      writeFileSync(
+        join(tmp, 'src', 'app.js'),
+        "import { state } from '@zenith/state';\nconsole.log(state);\n",
+      );
+      const pagePath = join(tmp, 'index.html');
+      writeFileSync(
+        pagePath,
+        '<script type="module" src="/src/app.js"></script>' +
+          '<script defer data-x="1" type=\'importmap\'>{"imports":{}}</script>',
+      );
+      const bad = checkImportClosure(tmp, ['index.html']);
+      expect(bad).toEqual(['index.html: @zenith/state (imported by src/app.js)']);
+
+      writeFileSync(join(tmp, 'nomap.html'), '<script type="module" src="/src/app.js"></script>');
+      expect(checkImportClosure(tmp, ['nomap.html'])).toEqual([
+        'nomap.html: @zenith/state (imported by src/app.js)',
+      ]);
+
+      writeFileSync(
+        pagePath,
+        '<script type="module" src="/src/app.js"></script>' +
+          '<script defer data-x="1" type=\'importmap\'>' +
+          '{"imports":{"@zenith/state":"./packages/state/dist/index.js"}}</script>',
+      );
+      expect(checkImportClosure(tmp, ['index.html'])).toEqual([]);
+    } finally {
+      rmSync(tmp, { recursive: true, force: true });
+    }
+  });
+
+  it('merges and syncs importmaps written with reordered or extra attributes', () => {
+    const html =
+      '<script type="module" src="/app.js"></script>' +
+      '<script defer data-x="1" type=\'importmap\'>{"imports":{"@zenith/state":"/packages/state/dist/index.js"}}</script>';
+    const completed = completeImportMap(html, {
+      '@zenith/state': '/packages/state/dist/other.js',
+      '@zenith/cache': '/packages/cache/dist/index.js',
+    });
+    expect(completed).toContain('<script defer data-x="1" type=\'importmap\'>');
+    expect(completed).toContain('"@zenith/state": "/packages/state/dist/index.js"');
+    expect(completed).toContain('"@zenith/cache": "/packages/cache/dist/index.js"');
+    expect(completed).toContain('<script type="module" src="/app.js"></script>');
+
+    const tmp = mkdtempSync(join(tmpdir(), 'zenith-sync-map-'));
+    try {
+      mkdirSync(join(tmp, 'demos', 'sample'), { recursive: true });
+      for (const [slug, name] of [
+        ['state', '@zenith/state'],
+        ['cache', '@zenith/cache'],
+      ]) {
+        mkdirSync(join(tmp, 'packages', slug, 'dist'), { recursive: true });
+        writeFileSync(
+          join(tmp, 'packages', slug, 'package.json'),
+          JSON.stringify({ name, exports: { '.': './dist/index.js' } }),
+        );
+        writeFileSync(join(tmp, 'packages', slug, 'dist', 'index.js'), 'export {};\n');
+      }
+      const page = join(tmp, 'demos', 'sample', 'index.html');
+      writeFileSync(page, html);
+      expect(syncSourceImportMaps(tmp)).toEqual(['demos/sample/index.html']);
+      const synced = readFileSync(page, 'utf8');
+      expect(synced).toContain('"@zenith/cache": "/packages/cache/dist/index.js"');
+      expect(synced).toContain("type='importmap'");
+      expect(syncSourceImportMaps(tmp)).toEqual([]);
+      expect(workspaceImportMap(tmp)['@zenith/cache']).toBe('/packages/cache/dist/index.js');
     } finally {
       rmSync(tmp, { recursive: true, force: true });
     }
