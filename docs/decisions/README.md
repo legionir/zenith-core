@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-062** — تعداد تصمیم‌ها: **62** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-064** — تعداد تصمیم‌ها: **64** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -70,14 +70,19 @@
 | DEC-060 | [`DEC-060-intl-a11y-component-labels.md`](./DEC-060-intl-a11y-component-labels.md) | ممیزی a11y بین‌المللی کامپوننت‌ها و برچسب‌های قابل‌بومی‌سازی |
 | DEC-061 | [`DEC-061-axe-all-demos-importmap-closure-build-guide.md`](./DEC-061-axe-all-demos-importmap-closure-build-guide.md) | پوشش کامل axe دموها، سخت‌ترسازی closure importmap و راهنمای «اول build کن» |
 | DEC-062 | [`DEC-062-ci-single-run-and-flaky-tests.md`](./DEC-062-ci-single-run-and-flaky-tests.md) | یک‌بار اجرای CI روی هر commit (push فقط main/tags) و پایدارسازی تست‌های فلِیک |
+| DEC-063 | [`DEC-063-data-table-core-subpath.md`](./DEC-063-data-table-core-subpath.md) | هستهٔ خالص data-table و زیرمسیر @zenith/data-table/core |
+| DEC-064 | [`DEC-064-dec-scaffold-auto-max.md`](./DEC-064-dec-scaffold-auto-max.md) | اسکفولد DEC و شمارش خودکار سقف تصمیم‌ها |
 
 ## قواعد ثبت
 
-1. شماره بعدی = بزرگ‌ترین شمارهٔ موجود + ۱؛ شمارهٔ تکراری خطاست
-   (`scripts/test/rfc-decisions.test.mjs`).
-2. قالب: تیتر `# DEC-NNN: …` و بخش‌های `## زمینه`، `## گزینه‌ها`،
+1. برای تصمیم جدید `npm run new:decision -- "<title>" --slug <slug>` (اسکریپت
+   `scripts/new-decision.mjs`) فایل MADR را با شمارهٔ بعدی می‌سازد، بند
+   `docs/progress/PROGRESS.md` را می‌افزاید و همین فهرست را بازتولید می‌کند.
+2. شماره بعدی = بزرگ‌ترین شمارهٔ موجود + ۱؛ شمارهٔ تکراری یا جاافتاده خطاست
+   (`scripts/test/rfc-decisions.test.mjs`؛ سقف از دیسک مشتق می‌شود و دستی نیست).
+3. قالب: تیتر `# DEC-NNN: …` و بخش‌های `## زمینه`، `## گزینه‌ها`،
    `## تصمیم و دلیل`، `## پیامدها` (+ لینک issueهای تحت‌تأثیر).
-3. تصمیم‌های جزئی در پیام کامیت کافی است؛ فقط تصمیم معماری/قرارداد DEC می‌گیرد
+4. تصمیم‌های جزئی در پیام کامیت کافی است؛ فقط تصمیم معماری/قرارداد DEC می‌گیرد
    (AGENT-INSTRUCTIONS §4).
-4. هر DEC جدید باید در این فهرست دیده شود و در `docs/progress/PROGRESS.md`
+5. هر DEC جدید باید در این فهرست دیده شود و در `docs/progress/PROGRESS.md`
    شرح داده شود.

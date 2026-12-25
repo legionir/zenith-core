@@ -107,6 +107,7 @@ export const PUBLIC_SUBPATHS = {
   ],
   '@zenith/mock': ['worker'],
   '@zenith/schema': ['zod', 'json-schema', 'attr'],
+  '@zenith/data-table': ['core'],
   '@zenith/storage': ['signal'],
   '@zenith/realtime': ['testing', 'legacy'],
   '@zenith/analytics': ['legacy'],

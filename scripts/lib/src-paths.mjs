@@ -44,6 +44,8 @@ export const SRC_PATHS = {
   '@zenith/schema/json-schema': ['../packages/schema/src/json-schema.ts'],
   // #120 — مسیر مشترک خواندن attribute (بودجهٔ ۴KB باندل اصلی، DEC-036 پیوست الف).
   '@zenith/schema/attr': ['../packages/schema/src/attr.ts'],
+  // DX item 11 (DEC-063) — هستهٔ خالص data-table بدون @zenith/state.
+  '@zenith/data-table/core': ['../packages/data-table/src/core.ts'],
   '@zenith/storage/signal': ['../packages/storage/src/signal.ts'],
   // #57 — ورودی dual برنامهٔ CLI (بدون side-effectِ runCli ورودی اصلی).
   '@zenith/cli/program': ['../packages/cli/src/program.ts'],

@@ -36,6 +36,7 @@ export interface CrudEngineConfig {
             label: string;
         }>;
     }>;
+    labels?: Partial<CrudLabels>;
     maxRetries?: number;
     pageSize?: number;
     permission?: string;
@@ -56,6 +57,19 @@ export interface CrudEngineConfig {
         action: string;
         permission?: string;
     }>;
+}
+
+// @public
+export interface CrudLabels {
+    actionsColumn: string;
+    allOption: string;
+    countLabel: string;
+    empty: string;
+    next: string;
+    pageLabel: string;
+    previous: string;
+    searchLabel: string;
+    searchPlaceholder: string;
 }
 
 export { getResource }

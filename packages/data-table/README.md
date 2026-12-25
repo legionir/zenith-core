@@ -41,6 +41,75 @@ import {
 } from '@zenith/data-table';
 ```
 
+### زیرمسیر `@zenith/data-table/core` (منطق خالص، بدون `@zenith/state`)
+
+اگر فقط به فیلتر/مرتب‌سازی/صفحه‌بندی/CSV/پاک‌سازی وضعیت نیاز دارید و موتور واکنشی نمی‌خواهید، از زیرمسیر `@zenith/data-table/core` استفاده کنید (DEC-063). این هستهٔ بدون سیگنال است، `@zenith/state` را import نمی‌کند و سطح API و بودجهٔ 4 KB ریشهٔ پکیج را تغییر نمی‌دهد:
+
+```ts test
+import {
+  applyFilters,
+  sortRows,
+  paginate,
+  toCsv,
+  sanitizeState,
+  compareValues,
+  type TableCsvColumn,
+  type TableColumnRef,
+} from '@zenith/data-table/core';
+
+interface Product {
+  id: string;
+  name: string;
+  quantity: number;
+}
+
+const rows: Product[] = [
+  { id: 'p1', name: 'کابل', quantity: 12 },
+  { id: 'p2', name: 'سوئیچ', quantity: 3 },
+];
+
+const columns: TableColumnRef[] = [
+  { key: 'id' },
+  { key: 'name' },
+  { key: 'quantity' },
+];
+
+const filtered: Product[] = applyFilters(rows, {
+  globalSearch: 'کابل',
+  filters: [{ key: 'quantity', value: '5', operator: 'greaterThan' }],
+  columns,
+});
+const sorted: Product[] = sortRows(filtered, {
+  sorts: [{ key: 'quantity', direction: 'desc' }],
+  columns,
+});
+const page = paginate(sorted, { page: 1, pageSize: 25 });
+
+const csvColumns: TableCsvColumn[] = [
+  { key: 'id', title: 'کد' },
+  { key: 'name', title: 'نام' },
+  { key: 'quantity', title: 'تعداد' },
+];
+const csv: string = toCsv(page.pageData, { columns: csvColumns, bom: true });
+
+const state = sanitizeState(
+  { page: 1, pageSize: 25, sort: [{ key: 'quantity', direction: 'desc' }] },
+  { columns, pageSizes: [10, 25, 50, 100] },
+);
+const ordered: number = compareValues(1, 2); // < 0
+
+export const coreExample = { filtered, sorted, page, csv, state, ordered };
+```
+
+| تابع | امضا (options-object) | نکته |
+|---|---|---|
+| `applyFilters` | `(rows, { globalSearch?, filters?, columns })` | جست‌وجوی سراسری فقط با عبارت غیرخالی؛ فیلترهای ستونی AND با ۶ عملگر (پیش‌فرض `contains`) |
+| `sortRows` | `(rows, { sorts?, columns })` | چندستونه و پایدار؛ `compareValues` (null اول، عدد با اختلاف، بقیه `localeCompare`) |
+| `paginate` | `(rows, { page?, pageSize? })` | پیش‌فرض `page: 1`, `pageSize: 10`؛ `page` به `[1, totalPages]` clamp می‌شود |
+| `toCsv` | `(rows, { columns, bom?, separator?, includeHeaders? })` | پیش‌فرض `bom: true`, `separator: ','`, `includeHeaders: true`؛ escape کامل |
+| `sanitizeState` | `(state, { columns, pageSizes? })` | فیلدهای ناشناخته/نامعتبر/اپراتور غیرمجاز حذف می‌شوند؛ خروجی `DataTableState` |
+| `compareValues` | `(a, b) => number` | مقایسهٔ قطعی مقادیر (همان موتور `sortRows`) |
+
 ## شروع سریع
 
 ```ts test

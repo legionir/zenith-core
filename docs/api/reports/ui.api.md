@@ -238,8 +238,10 @@ export interface DatePickerConfig {
     min?: string;
     // (undocumented)
     name?: string;
+    nextMonthLabel?: string;
     // (undocumented)
     nonce?: string;
+    previousMonthLabel?: string;
     // (undocumented)
     range?: boolean;
     // (undocumented)

@@ -54,7 +54,9 @@ export function clearRegistry(): void;
 
 // @public
 export class Computed<T> implements ReadonlySignal<T> {
-    constructor(computation: () => T);
+    constructor(computation: () => T, options?: {
+        owner?: Owner | null;
+    });
     dispose(): void;
     // (undocumented)
     get(): T;
@@ -67,7 +69,9 @@ export class Computed<T> implements ReadonlySignal<T> {
 }
 
 // @public
-export function computed<T>(computation: () => T): ReadonlySignal<T>;
+export function computed<T>(computation: () => T, options?: {
+    owner?: Owner | null;
+}): ReadonlySignal<T>;
 
 // @public
 export function createAsync<T>(fn: (ctx: AsyncComputeContext) => Promise<T> | T, options?: AsyncOptions<T>): AsyncSignal<T>;

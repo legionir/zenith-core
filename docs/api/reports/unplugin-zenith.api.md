@@ -96,7 +96,7 @@ export interface HtmlSourceMap {
 }
 
 // @public
-export const PLUGIN_VERSION = "2.0.0";
+export const PLUGIN_VERSION = "2.0.0-rc.1";
 
 // @public (undocumented)
 export const resolveCompileOptions: (opts?: unknown) => Required<CompileOptions>;
