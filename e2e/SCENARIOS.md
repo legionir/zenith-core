@@ -25,14 +25,17 @@ packed from the same checkout → `npm install` → `npm run build`.
 | helpdesk demo | `e2e/helpdesk.spec.ts` (×7, DEC-055) | mock-API login (manager/agent); ticket list filters/paging/search + realtime; create → reply → close; virtualized replies (ticket 1007); reports/charts + theme/locale; agent gating with real 403/409; wrong password 401 + logout |
 | clinic demo | `e2e/clinic.spec.ts` (×5, DEC-057) | Jalali calendar + `zen-date-picker`; booking validation and doctor/patient conflict; alternative slots; cancel; feature flags (reminder gating via action middleware, summary, extended hours); analytics consent, locale and theme |
 | warehouse demo | `e2e/warehouse.spec.ts` (×5, DEC-057) | reactive data table with global search + column filters; multi-column sort; pagination and page size; bulk selection/export CSV & JSON; state save/restore/reset; column visibility, feature flags, analytics consent and locale |
+| همهٔ دموها (۲۵ ورودی manifest + فهرست) | `e2e/axe.spec.ts` (۲۷ صفحه، DEC-061) | گیت خودکار axe-core با تگ‌های WCAG 2.0/2.1/2.2 A+AA روی هر ۲۵ دموی `demos/manifest.json`، `/demos/index.html` و `/e2e/fixture.html`؛ هر نقض `serious`/`critical` شکست می‌دهد (allowlist عمداً خالی) و تست خودآزمون، نقض عمدی را تأیید می‌کند |
 
 ## Deliberate non-coverage (not claimed)
 
-- `demos/*` (23 integration showcases, including the helpdesk, clinic and
-  warehouse demos covered by their own rows above): HTTP-level build + source
-  importmap closure + smoke
-  (`scripts/build-demos.mjs`, `demos` CI job, #114, DEC-056). Full interaction
-  flows for the remaining single-feature demos are out of scope for #33.
+- `demos/*` (23 integration showcases under `demos/`, including the helpdesk,
+  clinic and warehouse demos covered by their own rows above) and the two root
+  demos (`ecommerce-demo`, `dashboard`): automated axe gate over every manifest
+  demo (`e2e/axe.spec.ts`, DEC-061), HTTP-level build + source importmap
+  closure + smoke (`scripts/build-demos.mjs`, `demos` CI job, #114, DEC-056).
+  Full interaction flows for the remaining single-feature demos are out of
+  scope for #33.
 - The ecommerce demo is guest checkout by design (client-side inventory, no
   auth concept — see its README scope limitations); login/RBAC is covered by
   the dashboard rows, not by inventing a login the demo does not have.
@@ -42,12 +45,21 @@ packed from the same checkout → `npm install` → `npm run build`.
 
 ## Running
 
+**اول build کن:** دموها و fixtureهای e2e از خروجی `packages/*/dist` بارگذاری
+می‌شوند. بعد از clone یا هر تغییر پکیج، قبل از سرو مستقیم یا هر تست Playwright
+`npm run build` را اجرا کنید؛ وگرنه `/packages/*/dist/...` خطای ۴۰۴ می‌دهد
+(`scripts/build-demos.mjs` هم با «missing … built artifact(s) — run `npm run build`
+first» شکست می‌خورد). برای دیدن فهرست دموها: `npm run build && node
+scripts/e2e-server.mjs` و بازکردن `http://127.0.0.1:8089/demos/index.html`.
+
 ```bash
 npm run build
 node scripts/build-template-fixtures.mjs --out e2e/template-apps
 ZENITH_TEMPLATE_APPS=e2e/template-apps ZENITH_E2E_NO_SERVER=1 npx playwright test \
   e2e/templates-matrix.spec.ts e2e/ecommerce.spec.ts e2e/dashboard-rbac.spec.ts \
   --project=chromium
+# گیت axe همهٔ دموها (پس از npm run build):
+npx playwright test e2e/axe.spec.ts --project=chromium
 ```
 
 Without fixtures the matrix spec fails closed (it throws the builder command);

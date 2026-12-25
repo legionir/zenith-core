@@ -4,7 +4,7 @@
 `node scripts/generate-dec-index.mjs` برای بازتولید و `npm run check:dec-index` برای اطمینان از
 هم‌گامیِ فهرست با پوشه (هر دو در CI از طریق `scripts/test/rfc-decisions.test.mjs`).
 
-آخرین شماره: **DEC-060** — تعداد تصمیم‌ها: **60** (بدون شمارهٔ تکراری).
+آخرین شماره: **DEC-061** — تعداد تصمیم‌ها: **61** (بدون شمارهٔ تکراری).
 
 | # | فایل | عنوان |
 |---|------|-------|
@@ -68,6 +68,7 @@
 | DEC-058 | [`DEC-058-dx-console-url-e2e-server-build-cwd.md`](./DEC-058-dx-console-url-e2e-server-build-cwd.md) | اصلاحات DX ابزار تست و ساخت — URL خطای کنسول، مسیر ویندوزی سرور e2e و ریشهٔ `build-package` |
 | DEC-059 | [`DEC-059-computed-ownership-and-flag-override-pattern.md`](./DEC-059-computed-ownership-and-flag-override-pattern.md) | مالکیت صریح computed در `@zenith/state` و الگوی رسمی override پرچم‌ها |
 | DEC-060 | [`DEC-060-intl-a11y-component-labels.md`](./DEC-060-intl-a11y-component-labels.md) | ممیزی a11y بین‌المللی کامپوننت‌ها و برچسب‌های قابل‌بومی‌سازی |
+| DEC-061 | [`DEC-061-axe-all-demos-importmap-closure-build-guide.md`](./DEC-061-axe-all-demos-importmap-closure-build-guide.md) | پوشش کامل axe دموها، سخت‌ترسازی closure importmap و راهنمای «اول build کن» |
 
 ## قواعد ثبت
 

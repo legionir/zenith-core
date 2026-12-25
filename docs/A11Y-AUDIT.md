@@ -28,10 +28,17 @@
 
 ## تست خودکار axe-core در e2e (#99)
 
-- `e2e/axe.spec.ts` با `@axe-core/playwright` (تگ‌های `wcag2a/2aa/21a/21aa/22aa`) روی دموها
-  (`demos/*`، `ecommerce-demo`، `dashboard`) و fixture کامپوننت‌ها اجرا می‌شود و در CI روی
-  Chromium/Firefox/WebKit است؛ گزارش HTML به‌صورت artifact `playwright-report` منتشر می‌شود.
+- `e2e/axe.spec.ts` با `@axe-core/playwright` (تگ‌های `wcag2a/2aa/21a/21aa/22aa`) روی **همهٔ**
+  ۲۵ دموی `demos/manifest.json` (۲۳ دموی زیر `demos/` + `ecommerce-demo` + `dashboard`)،
+  فهرست `/demos/index.html` و fixture کامپوننت‌ها (`/e2e/fixture.html`) — در مجموع ۲۷ صفحه —
+  اجرا می‌شود و در CI روی Chromium/Firefox/WebKit است؛ گزارش HTML به‌صورت artifact
+  `playwright-report` منتشر می‌شود. هم‌گامی `PAGES` با manifest و فایل‌های دیسک با تست
+  نگهبان در `scripts/test/e2e-scenarios.test.mjs` تضمین می‌شود (DEC-061).
 - آستانه: هر نقض با impact برابر `serious` یا `critical` تست را می‌شکند.
 - استثنا فقط در `e2e/a11y-allowlist.ts` و با دلیل مکتوب؛ فهرست عمداً خالی است.
 - یک تست خودآزمون نقض عمدی (`button-name`، `image-alt`) را تزریق می‌کند تا ثابت شود گیت پوچ عبور نمی‌کند.
 - هر صفحه حداقل تعداد المان رندرشده دارد تا «صفحهٔ خالی» به‌عنوان موفقیت حساب نشود.
+- در پوشش کامل DEC-061، نقض‌های واقعی صفحات جامانده رفع شد: کنتراست `--text-muted`
+  (روی پس‌زمینهٔ تیره به `#94a3b8`)، رنگ دکمه‌های primary/accent و badgeها، `label`/`for`
+  برای ورودی‌های `zen-model` دموی state و `tabindex="0"` + `role="region"` + `aria-label`
+  برای ناحیهٔ اسکرول‌شوندهٔ لاگ دموی security.

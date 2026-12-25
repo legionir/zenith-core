@@ -1,6 +1,7 @@
 import { describe, it, expect } from 'vitest';
 import { existsSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { loadManifest } from '../build-demos.mjs';
 
 const ROOT = process.cwd();
 const read = (rel) => readFileSync(join(ROOT, rel), 'utf8');
@@ -59,6 +60,23 @@ describe('template/demo e2e scenario coverage (#33)', () => {
     }
     // id 3 (stock 0) is the out-of-stock negative control.
     expect(inventory[1]).toMatch(/\b3: 0\b/);
+  });
+
+  it('keeps the axe gate PAGES list in sync with every manifest demo and on-disk page', () => {
+    const spec = read('e2e/axe.spec.ts');
+    const pagesBlock = spec.match(/const PAGES[^=]*=\s*\[([\s\S]*?)\];/);
+    expect(pagesBlock, 'PAGES array').not.toBeNull();
+    const entries = [...pagesBlock[1].matchAll(/\['([^']+)',\s*(\d+)\]/g)];
+    const axePages = entries.map((m) => m[1]);
+    for (const [, , min] of entries) expect(Number(min)).toBeGreaterThanOrEqual(1);
+    const manifest = loadManifest(ROOT);
+    const expected = ['/demos/index.html', ...manifest.demos.map((d) => `/${d.path}`)];
+    expect(axePages).toEqual(expect.arrayContaining(['/e2e/fixture.html', ...expected]));
+    expect(new Set(axePages).size).toBe(axePages.length);
+    for (const page of axePages) {
+      expect(existsSync(join(ROOT, page.slice(1))), page).toBe(true);
+    }
+    expect(read('e2e/SCENARIOS.md')).toMatch(/e2e\/axe\.spec\.ts/);
   });
 
   it('documents the deliberate non-coverage instead of claiming it', () => {
