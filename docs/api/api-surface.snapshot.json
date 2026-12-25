@@ -2191,6 +2191,116 @@
       }
     ]
   },
+  "@zenith/data-table/core": {
+    "slug": "data-table",
+    "subpath": "core",
+    "target": "browser",
+    "entry": "src/core.ts",
+    "exports": [
+      {
+        "name": "applyFilters",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ColumnFilter",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "ColumnSort",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "compareValues",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "DataTableState",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "paginate",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "sanitizeState",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "sortRows",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TableColumnRef",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TableCsvColumn",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TableCsvOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TableFilterOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TablePageOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TablePageResult",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TableSortOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "TableStateSanitizeOptions",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
+        "name": "toCsv",
+        "kind": "function",
+        "tag": "public",
+        "deprecated": false
+      }
+    ]
+  },
   "@zenith/dependency-graph": {
     "slug": "dependency-graph",
     "target": "universal",

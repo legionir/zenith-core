@@ -34,6 +34,7 @@
     "traceability": "node scripts/check-traceability.mjs",
     "peer:single-instance": "node scripts/peer-single-instance.mjs",
     "new:package": "node scripts/new-package.mjs",
+    "new:decision": "node scripts/new-decision.mjs",
     "test:leak": "vitest run packages/runtime/test/memory-leak-harness.test.ts",
     "pack:audit": "node scripts/pack-audit.mjs",
     "bench": "node scripts/bench.mjs",

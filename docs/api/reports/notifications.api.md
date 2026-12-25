@@ -113,6 +113,7 @@ interface Notification_2 {
     // (undocumented)
     createdAt: number;
     dismissible: boolean;
+    dismissLabel?: string;
     // (undocumented)
     duration: number;
     // (undocumented)
@@ -180,6 +181,7 @@ export interface NotifyOptions {
     deduplicate?: boolean;
     // (undocumented)
     dismissible?: boolean;
+    dismissLabel?: string;
     // (undocumented)
     duration?: number;
     maxVisible?: number;

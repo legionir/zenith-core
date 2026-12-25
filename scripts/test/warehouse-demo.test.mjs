@@ -2,6 +2,7 @@
 // stock status/value KPIs, filter/sort/paginate parity with @zenith/data-table,
 // CSV escaping/BOM and table-state sanitization.
 import { describe, expect, it } from 'vitest';
+import * as core from '@zenith/data-table/core';
 import {
   CATEGORIES,
   ROW_COUNT,
@@ -34,6 +35,15 @@ const COLUMNS = [
 ];
 
 describe('warehouse demo — pure logic', () => {
+  it('re-exports the shared pure helpers from @zenith/data-table/core (one implementation)', () => {
+    expect(applyFilters).toBe(core.applyFilters);
+    expect(compareValues).toBe(core.compareValues);
+    expect(paginate).toBe(core.paginate);
+    expect(sanitizeState).toBe(core.sanitizeState);
+    expect(sortRows).toBe(core.sortRows);
+    expect(toCsv).toBe(core.toCsv);
+  });
+
   it('builds a deterministic dataset of 240 well-formed rows', () => {
     const rows = buildRows();
     expect(rows).toHaveLength(ROW_COUNT);
@@ -158,23 +168,28 @@ describe('warehouse demo — pure logic', () => {
 
   it('sorts single and multiple columns with nulls first', () => {
     const rows = buildRows();
-    const asc = sortRows(rows, [{ key: 'quantity', direction: 'asc' }], COLUMNS);
+    const asc = sortRows(rows, {
+      sorts: [{ key: 'quantity', direction: 'asc' }],
+      columns: COLUMNS,
+    });
     expect(asc).toHaveLength(240);
     for (let i = 1; i < asc.length; i += 1) {
       expect(asc[i - 1].quantity).toBeLessThanOrEqual(asc[i].quantity);
     }
-    const desc = sortRows(rows, [{ key: 'unitPrice', direction: 'desc' }], COLUMNS);
+    const desc = sortRows(rows, {
+      sorts: [{ key: 'unitPrice', direction: 'desc' }],
+      columns: COLUMNS,
+    });
     for (let i = 1; i < desc.length; i += 1) {
       expect(desc[i - 1].unitPrice).toBeGreaterThanOrEqual(desc[i].unitPrice);
     }
-    const multi = sortRows(
-      rows,
-      [
+    const multi = sortRows(rows, {
+      sorts: [
         { key: 'category', direction: 'asc' },
         { key: 'quantity', direction: 'desc' },
       ],
-      COLUMNS,
-    );
+      columns: COLUMNS,
+    });
     for (let i = 1; i < multi.length; i += 1) {
       const prev = multi[i - 1];
       const curr = multi[i];
@@ -182,7 +197,7 @@ describe('warehouse demo — pure logic', () => {
       expect(cmp).toBeLessThanOrEqual(0);
       if (cmp === 0) expect(prev.quantity).toBeGreaterThanOrEqual(curr.quantity);
     }
-    expect(sortRows(rows, [], COLUMNS)).toEqual(rows);
+    expect(sortRows(rows, { sorts: [], columns: COLUMNS })).toEqual(rows);
     expect(compareValues(null, 1)).toBe(-1);
     expect(compareValues(null, null)).toBe(0);
     expect(compareValues(1, null)).toBe(1);
@@ -190,20 +205,27 @@ describe('warehouse demo — pure logic', () => {
 
   it('paginates and clamps out-of-range pages', () => {
     const rows = buildRows();
-    const first = paginate(rows, 1, 25);
+    const first = paginate(rows, { page: 1, pageSize: 25 });
     expect(first.pageData).toHaveLength(25);
     expect(first.totalRows).toBe(240);
     expect(first.totalPages).toBe(10);
     expect(first.pageData[0]).toBe(rows[0]);
 
-    const last = paginate(rows, 10, 25);
+    const last = paginate(rows, { page: 10, pageSize: 25 });
     expect(last.pageData).toHaveLength(15);
     expect(last.pageData[last.pageData.length - 1]).toBe(rows[239]);
 
-    expect(paginate(rows, 99, 25).page).toBe(10);
-    expect(paginate(rows, -3, 25).page).toBe(1);
-    expect(paginate(rows, 2, 100)).toMatchObject({ totalPages: 3, pageSize: 100 });
-    expect(paginate([], 5, 10)).toMatchObject({ totalPages: 1, page: 1, pageData: [] });
+    expect(paginate(rows, { page: 99, pageSize: 25 }).page).toBe(10);
+    expect(paginate(rows, { page: -3, pageSize: 25 }).page).toBe(1);
+    expect(paginate(rows, { page: 2, pageSize: 100 })).toMatchObject({
+      totalPages: 3,
+      pageSize: 100,
+    });
+    expect(paginate([], { page: 5, pageSize: 10 })).toMatchObject({
+      totalPages: 1,
+      page: 1,
+      pageData: [],
+    });
   });
 
   it('exports CSV with BOM, quoting and escaping', () => {
@@ -214,18 +236,18 @@ describe('warehouse demo — pure logic', () => {
       { key: 'quantity', title: 'تعداد' },
       { key: 'note', title: 'یادداشت' },
     ];
-    const csv = toCsv(rows, cols);
+    const csv = toCsv(rows, { columns: cols });
     expect(csv.startsWith('\uFEFF')).toBe(true);
     const lines = csv.slice(1).split('\n');
     // header + 2 physical lines because the note contains a newline inside quotes
     expect(lines[0]).toBe('کد,نام,تعداد,یادداشت');
     expect(csv).toContain('"کالای ""ویژه"", تست"');
     expect(csv).toContain('"خط\nدوم"');
-    expect(toCsv(rows, cols, { bom: false }).startsWith('\uFEFF')).toBe(false);
-    expect(toCsv(rows, cols, { includeHeaders: false, bom: false }).split('\n')[0]).toContain(
-      'W-1',
-    );
-    expect(toCsv(rows, cols, { separator: ';', bom: false }).split('\n')[0]).toBe(
+    expect(toCsv(rows, { columns: cols, bom: false }).startsWith('\uFEFF')).toBe(false);
+    expect(
+      toCsv(rows, { columns: cols, includeHeaders: false, bom: false }).split('\n')[0],
+    ).toContain('W-1');
+    expect(toCsv(rows, { columns: cols, separator: ';', bom: false }).split('\n')[0]).toBe(
       'کد;نام;تعداد;یادداشت',
     );
   });

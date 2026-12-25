@@ -28,6 +28,11 @@ export function setNestedValue(obj: object, input: { path: string; value: unknow
   if (lastKey) write(current, lastKey, value);
 }
 
+/**
+ * Deterministic table ordering: nullish first, numeric subtraction for numbers,
+ * locale-aware string comparison otherwise.
+ * @public
+ */
 export function compareValues(a: unknown, b: unknown): number {
   if (a == null && b == null) return 0;
   if (a == null) return -1;

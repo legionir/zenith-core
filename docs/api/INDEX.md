@@ -84,6 +84,7 @@
 | `@zenith/auth/internal` | `universal` | 3 | [auth--internal.md](./auth--internal.md) |
 | `@zenith/cache/internal` | `universal` | 1 | [cache--internal.md](./cache--internal.md) |
 | `@zenith/cli/program` | `node` | 2 | [cli--program.md](./cli--program.md) |
+| `@zenith/data-table/core` | `browser` | 17 | [data-table--core.md](./data-table--core.md) |
 | `@zenith/devtools-core/internal` | `universal` | 3 | [devtools-core--internal.md](./devtools-core--internal.md) |
 | `@zenith/errors/internal` | `universal` | 8 | [errors--internal.md](./errors--internal.md) |
 | `@zenith/expressions/internal` | `universal` | 5 | [expressions--internal.md](./expressions--internal.md) |

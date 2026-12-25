@@ -22,9 +22,10 @@ a11y، تم و i18n فارسی/انگلیسی.
   `getState`/`loadState` همه از موتور خود پکیج می‌آیند.
 - **دیتاست مصنوعی است** (`src/logic.js`): ۲۴۰ ردیف قطعی با PRNG mulberry32
   (seed ثابت) از ۶ دسته و ۴ انبار؛ هیچ backend یا دادهٔ واقعی وجود ندارد. توابع
-  `applyFilters`/`sortRows`/`paginate`/`toCsv`/`sanitizeState` منطق خالص و
-  هم‌معنا با موتور جدول‌اند و در `scripts/test/warehouse-demo.test.mjs` تست
-  می‌شوند.
+  `applyFilters`/`sortRows`/`paginate`/`toCsv`/`sanitizeState`/`compareValues`
+  از زیرمسیر `@zenith/data-table/core` re-export می‌شوند (DEC-063) و همان
+  پیاده‌سازی موتور جدول‌اند؛ در `scripts/test/warehouse-demo.test.mjs` تست
+  می‌شوند (از جمله تست هویت re-export).
 - **ذخیره‌سازی** فقط `localStorage` مرورگر است: «ذخیرهٔ وضعیت» خروجی
   `table.getState()` را نگه می‌دارد و «بازیابی» آن را با `sanitizeState` پاک‌سازی
   و روی جدول اعمال می‌کند؛ «بازنشانی» جدول را به حالت اول برمی‌گرداند بدون

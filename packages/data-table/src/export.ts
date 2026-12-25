@@ -1,4 +1,5 @@
 import type { CsvExportOptions, DataTableApi } from './types';
+import { toCsv } from './core';
 import { getNestedValue, downloadFile } from './values';
 /** Export from live owner views; construction does not read them. @internal */
 export function createTableExports<T>(
@@ -23,37 +24,14 @@ export function createTableExports<T>(
     }
 
     const rows = selectedOnly ? selectedRowData.get() : filteredData.get();
-
-    const escapeCell = (raw: unknown): string => {
-      const str = String(raw ?? '');
-      if (
-        str.includes('"') ||
-        str.includes(separator) ||
-        str.includes('\n') ||
-        str.includes('\r')
-      ) {
-        return `"${str.replace(/"/g, '""')}"`;
-      }
-      return str;
-    };
-
-    const lines: string[] = [];
-    if (includeHeaders) {
-      lines.push(cols.map((c) => escapeCell(c.title)).join(separator));
-    }
-    for (const row of rows) {
-      lines.push(
-        cols
-          .map((col) => {
-            const value = getNestedValue(row, col.dataIndex || col.key);
-            return escapeCell(value);
-          })
-          .join(separator),
-      );
-    }
-
-    const body = lines.join('\n');
-    const output = bom ? `\uFEFF${body}` : body;
+    // createTableExports is generic over unconstrained T (DataTableApi<T>);
+    // rows are object records in practice and getNestedValue accepts unknown.
+    const output = toCsv(rows as readonly object[], {
+      columns: cols,
+      bom,
+      separator,
+      includeHeaders,
+    });
     if (download) {
       downloadFile(output, { filename, type: 'text/csv;charset=utf-8;' });
     }

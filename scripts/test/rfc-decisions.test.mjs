@@ -38,15 +38,16 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
     expect(text).toMatch(/#\d{2,3}/);
   });
 
-  it('DEC numbering has no duplicates and reaches 044', () => {
+  it('DEC numbering has no duplicates, is contiguous 1..max and reaches 044 (max derived from disk)', () => {
     const files = readdirSync(DEC).filter((f) => /^DEC-\d{3}-/.test(f));
     const nums = files.map((f) => parseInt(f.slice(4, 7), 10));
     expect(new Set(nums).size).toBe(nums.length);
-    expect(Math.max(...nums)).toBe(62); // DEC-062 (یک‌بار اجرای CI روی push main/tags + پایدارسازی فلِیک‌ها)؛ DEC-061 (پوشش کامل axe دموها + closure importmap + راهنمای اول build کن)؛ DEC-060 (ممیزی a11y بین‌المللی کامپوننت‌ها و برچسب‌های قابل‌بومی‌سازی)؛ DEC-059 (مالکیت صریح computed + الگوی override پرچم‌ها)؛ DEC-058 (DX: URL خطای کنسول، مسیر ویندوزی e2e-server، ریشهٔ build-package)؛ DEC-057 (دموهای کلینیک نوبت‌دهی و پنل انبار/لجستیک)؛ قبلاً DEC-056 (همگام‌سازی importmap سورس دموها + گیت closure سورس)؛ DEC-055 (دموی helpdesk با API ماک، بدون publish)؛ DEC-054 (هم‌روندی attwAll + headroom تایم‌اوت)؛ DEC-053 (حذف سقف محیط‌وابستهٔ reproPct + summarizePasses)؛ DEC-052 (لِگ macOS روی pool اینتل)؛ DEC-051 (فاصله‌های #186 + صف macOS)؛ DEC-050 (هم‌روندی CI)؛ DEC-049 (بستن شاهددار اپیک‌ها)؛ DEC-048 (RC lane)؛ DEC-044/DEC-045 (lockstep release + note-only); DEC-046 (in-repo triage); DEC-047 (branch protection)
-    // #13: DEC-040 secure development toolchain
-    // #86: DEC-039 (روش‌شناسی بنچمارک + گیت بازتولیدپذیری); #67: DEC-038 (extension message schema + nonce CSP); #142/#120+#118: DEC-037 (public subpath table + global-reset placement); #55: DEC-036 (options-object/positional freeze); #119: DEC-035 (unique export names); #74: DEC-034 (exports shape); #94: DEC-033 (telemetry); #116: DEC-032 (cleanup protocol); #115: DEC-031; #145: DEC-030; #142: DEC-029
+    // DX item 12: max is derived from the files on disk (no manual ceiling to bump
+    // for every new DEC); contiguity 1..max and the >= 044 floor remain enforced.
+    const max = Math.max(...nums);
+    expect(max).toBeGreaterThanOrEqual(44);
     // پوشه باید دقیقاً از ۱ تا max پیوسته باشد (شمارهٔ جاافتاده = تصمیم گم‌شده).
-    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: 62 }, (_, i) => i + 1));
+    expect(nums.sort((a, b) => a - b)).toEqual(Array.from({ length: max }, (_, i) => i + 1));
   });
 
   it('DEC-062 records single-run CI triggers and the flake fixes (Windows/macOS/Firefox)', () => {
@@ -74,6 +75,42 @@ describe('RFC #175 — eight open design decisions are closed with ADRs', () => 
     const ciDocs = readFileSync(join(ROOT, '.github/CI.md'), 'utf8');
     expect(ciDocs).toContain('| Push to `main`');
     expect(ciDocs).not.toContain('| Push to any branch');
+  });
+
+  it('DEC-063 records the @zenith/data-table/core public subpath and pure shared helpers', () => {
+    const path = join(DEC, 'DEC-063-data-table-core-subpath.md');
+    expect(existsSync(path), path).toBe(true);
+    const text = readFileSync(path, 'utf8');
+    expect(text).toMatch(/^# DEC-\d+: /m);
+    expect(text).toMatch(/## زمینه/);
+    expect(text).toMatch(/## گزینه‌ها/);
+    expect(text).toMatch(/## تصمیم و دلیل/);
+    expect(text).toMatch(/## پیامدها/);
+    expect(text).toContain('@zenith/data-table/core');
+    expect(text).toContain('core.ts');
+    expect(text).toContain('compareValues');
+    expect(text).toContain('PUBLIC_SUBPATHS');
+    expect(text).toContain('4 KB');
+    expect(text).toContain('sanitizeState');
+    expect(text).toContain('demos/warehouse/src/logic.js');
+  });
+
+  it('DEC-064 records the DEC scaffold and derived decision-number ceiling', () => {
+    const path = join(DEC, 'DEC-064-dec-scaffold-auto-max.md');
+    expect(existsSync(path), path).toBe(true);
+    const text = readFileSync(path, 'utf8');
+    expect(text).toMatch(/^# DEC-\d+: /m);
+    expect(text).toMatch(/## زمینه/);
+    expect(text).toMatch(/## گزینه‌ها/);
+    expect(text).toMatch(/## تصمیم و دلیل/);
+    expect(text).toMatch(/## پیامدها/);
+    expect(text).toContain('scripts/new-decision.mjs');
+    expect(text).toContain('new:decision');
+    expect(text).toContain('createDecision');
+    expect(text).toContain('parseDecisionArgs');
+    expect(text).toContain('nextDecisionNumber');
+    expect(text).toContain('rfc-decisions.test.mjs');
+    expect(text).toContain('generate-dec-index.mjs');
   });
 
   it('DEC-061 records the full-demo axe gate, importmap closure and build guide', () => {

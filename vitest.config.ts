@@ -78,6 +78,11 @@ const alias: AliasEntry[] = [
     find: /^@zenith\/storage\/signal$/,
     replacement: join(packagesDir, 'storage/src/signal.ts'),
   },
+  // DX item 11 (DEC-063) — هستهٔ خالص data-table (@zenith/data-table/core).
+  {
+    find: /^@zenith\/data-table\/core$/,
+    replacement: join(packagesDir, 'data-table/src/core.ts'),
+  },
   // #57 — ورودی dual برنامهٔ CLI (بدون side-effectِ runCli ورودی اصلی).
   {
     find: /^@zenith\/cli\/program$/,
