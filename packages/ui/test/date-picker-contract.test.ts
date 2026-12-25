@@ -372,6 +372,25 @@ it('does not emit stale canonical/legacy changes after input reconfigures the ca
   expect(el.calendar).toBe('jalali');
   expect(events).toEqual([]);
 });
+it('localizes the month navigation accessible names through attributes and options', () => {
+  const el = picker({
+    calendar: 'gregorian',
+    locale: 'en',
+    value: '2024-02-15',
+    'previous-month-label': 'Mois précédent',
+    'next-month-label': 'Mois suivant',
+  });
+  expect(el.shadowRoot!.querySelector('[data-nav="previous"]')!.getAttribute('aria-label')).toBe(
+    'Mois précédent',
+  );
+  expect(el.shadowRoot!.querySelector('[data-nav="next"]')!.getAttribute('aria-label')).toBe(
+    'Mois suivant',
+  );
+  const defaults = picker({ calendar: 'gregorian', locale: 'en', value: '2024-02-15' });
+  expect(
+    defaults.shadowRoot!.querySelector('[data-nav="previous"]')!.getAttribute('aria-label'),
+  ).toBe('Previous month');
+});
 it('rejects unknown JavaScript options without owning an undefined attribute', () => {
   const el = picker({ value: '1403/02/10', undefined: 'authored' });
   expect(() => createDatePicker(el, Object.assign({ locale: 'fa' }, { typo: true }))).toThrow();

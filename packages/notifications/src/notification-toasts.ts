@@ -155,6 +155,7 @@ export function notify(message: string, options: NotifyOptions = {}): string {
     position: options.position || defaultOptions.position || DEFAULTS.position,
     persistent: options.persistent || false,
     dismissible: options.dismissible ?? defaultOptions.dismissible ?? DEFAULTS.dismissible,
+    dismissLabel: options.dismissLabel ?? defaultOptions.dismissLabel,
     actions: options.actions,
     createdAt: Date.now(),
     role: isUrgent ? 'alert' : 'status',

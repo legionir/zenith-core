@@ -76,9 +76,9 @@ npm ci && npm run build && npm run build:browser
 
 ---
 
-## 📦 پکیج‌ها (۶۳)
+## 📦 پکیج‌ها (۶۴ پکیج + ۲ ابزار)
 
-لایه‌ها طبق [ARCHITECTURE.md §۱](ARCHITECTURE.md). تا پیش از انتشار رسمی npm (#66) همهٔ پکیج‌ها از راه source ورک‌اسپیس و باندل‌های مرورگری در دسترس‌اند.
+لایه‌ها طبق [ARCHITECTURE-LAYERS.md](docs/ARCHITECTURE-LAYERS.md) (منبع حقیقت: `scripts/architecture-layers.json`). تا پیش از انتشار رسمی npm (#66) همهٔ پکیج‌ها از راه source ورک‌اسپیس و باندل‌های مرورگری در دسترس‌اند.
 
 | پکیج | لایه | نقش | README |
 | --- | --- | --- | --- |
@@ -91,7 +91,7 @@ npm ci && npm run build && npm run build:browser
 | [`@zenith/storage`](packages/storage) | L0 | لایهٔ واحد ذخیره‌سازی (local/session/memory/cookie/indexeddb) + ttl/migrate/sync بین‌تب (#145) | [📄](packages/storage/README.md) |
 | [`@zenith/logger`](packages/logger) | L0 | لاگر مرکزی: سطوح، sinkها، redact، deprecate (ZEN-DEPR) | [📄](packages/logger/README.md) |
 | [`@zenith/security`](packages/security) | L0 | sanitizer، CSP، TrustedTypes | [📄](packages/security/README.md) |
-| [`@zenith/i18n`](packages/i18n) | L0 | ارقام فارسی/عربی، تقویم جلالی | [📄](packages/i18n/README.md) |
+| [`@zenith/i18n`](packages/i18n) | L2 | ارقام فارسی/عربی، فرمت‌کننده‌ها، جهت‌بندی و تقویم جلالی (re-export از `@zenith/jalali`) | [📄](packages/i18n/README.md) |
 | [`@zenith/state`](packages/state) | L1 | signal / computed / effect / batch | [📄](packages/state/README.md) |
 | [`@zenith/devtools-core`](packages/devtools-core) | L1 | پروتکل، RingBuffer و گراف واکنشی DevTools بدون وابستگی به DOM (#147) | [📄](packages/devtools-core/README.md) |
 | [`@zenith/expressions`](packages/expressions) | L1 | evaluator امن عبارت‌ها (بدون `eval`) | [📄](packages/expressions/README.md) |
@@ -154,16 +154,25 @@ npm ci && npm run build && npm run build:browser
 ## 🧆 معماری در یک نگاه
 
 ```
-L4 ویژگی‌های سطح‌بالا   crud · stateful · devtools · service-worker · testing
-L3 رانتایم DOM / SSR    runtime · ssr
-L2 سرویس‌ها و ویژگی‌ها  router · events · components · resource · data · http · actions
-                        auth · permission · store · form · notifications · error-boundary
-                        suspense · transition · virtual-list · data-table
-L1 هستهٔ reactive       state · expressions · dependency-graph
-L0 بنیاد                scheduler · errors · security · i18n
+L5 چتر یکپارچه          zenith
+L4 یکپارچه‌ها / تست     stateful · crud · service-worker · devtools · testing · mock
+                        adapter-node · adapter-edge · ssg
+L3 رانتایم DOM / SSR    runtime-core · runtime · ssr
+L2 سرویس‌ها و قابلیت‌ها  router · events · components · resource · data · http · actions
+                        auth · auth-oauth · permission · store · form · notifications
+                        error-boundary · suspense · transition · virtual-list · data-table
+                        i18n · a11y · head · ui · realtime · analytics · theme
+                        feature-flags · charts · icons
+L1 هستهٔ reactive       state · expressions · dependency-graph · devtools-core
+L0 بنیاد                errors · shared · logger · cache · jalali · storage · schema
+                        scheduler · security
+Tooling (ساخت و DX)     compiler · vite-plugin · unplugin-zenith · codemod · cli
+                        language-server · templates · create-zenith · eslint-plugin
+                        testing-e2e
+ابزارها (tools/)        vscode-extension · devtools-extension
 ```
 
-هر لایه فقط به لایه‌های پایین‌تر وابسته است (gate خودکار: `npm run deps`)؛ چرخه‌های شناخته‌شده و بدهی فنی در [ARCHITECTURE.md §۴](ARCHITECTURE.md) و issueهای #49/#25 ردگیری می‌شوند.
+هر لایه فقط به لایه‌های پایین‌تر وابسته است (gate خودکار: `npm run deps`)؛ جزئیات قواعد و وابستگی‌های حذف‌شده در [ARCHITECTURE-LAYERS.md](docs/ARCHITECTURE-LAYERS.md) و [ARCHITECTURE-GRAPH.md](docs/ARCHITECTURE-GRAPH.md) آمده است.
 
 ---
 

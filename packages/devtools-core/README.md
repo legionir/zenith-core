@@ -1,96 +1,333 @@
 # @zenith/devtools-core
 
-هستهٔ یکپارچهٔ L1 برای ابزارهای توسعهٔ Zenith (SPEC §۲.۷ / `#147`).
+هستهٔ یکپارچهٔ ابزارهای توسعه (DevTools) — رجیستری واحد Signal با شناسهٔ رشته‌ای، Timeline، Time-travel (`snapshot`/`restore`/`replay`)، گراف زمان اجرا (`RuntimeGraph`) و رجیستری پنل‌ها. لایهٔ L1 (SPEC §۲.۷)، ESM.
 
-چرخهٔ `state ↔ devtools` را می‌شکند و دو رجیستری موازی پیشین (`state/registry.ts` و `devtools/api.ts`) را در یک رجیستری با شناسهٔ رشته‌ای واحد، Timeline، Time-travel (`snapshot`/`restore`/`replay`)، گراف زمان اجرا (`RuntimeGraph`) و رجیستری پنل (`registerCache`/`registerStore`/`registerApp`) یکی می‌کند.
+## ویژگی‌ها
 
-## نصب و راه‌اندازی
+- **یک رجیستری واحد:** اتصال به `@zenith/state` از تنها hook `setSignalObserver`؛ شناسه‌های `sig-1`، `sig-2`، ... با `WeakRef` و ثبت مقدار/زمان/subscriber.
+- **Timeline:** ثبت تغییرات state با فیلتر `redact`، `sampleRate` و کنترل `captureValues`؛ `onStateChange` برای اشتراک زنده.
+- **Time-travel:** `snapshot()`، `restore(snap)` و `replay(from, to, { speed })` با اعتبارسنجی شکل Snapshot و محافظت از بازپخش هم‌زمان.
+- **گراف زمان اجرا:** کلاس `RuntimeGraph` (+ نمونهٔ سراسری `runtimeGraph`) برای گره‌های `signal`/`effect`/`directive`/`dom` و یال‌های `read-by`/`drives`/`updates`؛ سقف ۵۰۰ گره به‌ازای هر نوع.
+- **رجیستری پنل:** `registerDevtoolsCache`، `registerDevtoolsStore`، `registerApp` و `getRegistered*`.
+- **Hook نسخه‌دار:** `globalThis.__ZENITH_DEVTOOLS_HOOK__` با `{ version, emit, on }` و خطاهای `ZEN-2401`/`ZEN-2402`.
+- **سیاست SSR:** در context مربوط به SSR در Node، نصب و ثبت‌ها no-op هستند و state سراسری realm را تغییر نمی‌دهند.
+- **گزینه‌ها با schema:** `devtoolsCoreOptionsSchema` / `DEVTOOLS_CORE_DEFAULTS` / `resolveDevtoolsCoreOptions`.
+
+## نصب و ورود
+
+```bash
+npm install @zenith/devtools-core
+```
 
 ```ts
 import {
   installDevtoolsCore,
+  registerSignal,
+  nameSignal,
+  recordStateChange,
   getAllSignals,
+  getSignalInfo,
   getTimeline,
+  getStateTimeline,
+  onStateChange,
+  clearRegistry,
+  clearDevtoolsRegistry,
   snapshot,
   restore,
+  replay,
+  hook,
+  assertHookVersion,
+  DEVTOOLS_HOOK_VERSION,
+  DEVTOOLS_CORE_DEFAULTS,
+  devtoolsCoreOptionsSchema,
+  resolveDevtoolsCoreOptions,
+  registerDevtoolsCache,
+  getRegisteredCaches,
+  registerDevtoolsStore,
+  getRegisteredStores,
+  registerApp,
+  getRegisteredApps,
+  RuntimeGraph,
+  DependencyGraph,
+  runtimeGraph,
+  graph,
+  getRuntimeGraph,
+  clearRuntimeGraph,
+  getDependencyGraph,
+  clearDependencyGraph,
+  recordRead,
+  recordWrite,
+  recordDomUpdate,
+  type DevtoolsCoreOptions,
+  type UntypedSignal,
+  type SignalInfo,
+  type StateChange,
+  type Snapshot,
+  type SnapshotSignalEntry,
+  type ZenithDevtoolsCoreHook,
+  type GraphNode,
+  type GraphEdge,
+  type GraphSnapshot,
+  type GraphSignalOptions,
+  type GraphDirectiveOptions,
+  type GraphNodeType,
+  type GraphEdgeType,
 } from '@zenith/devtools-core';
-
-const devtools = installDevtoolsCore({ maxTimelineEntries: 1000 });
-// در پایان چرخهٔ عمر:
-devtools.dispose();
 ```
 
-## Readable inspection and scoped installation (unvalidated candidate)
+## شروع سریع
 
-`UntypedSignal<T = unknown>` is a readable inspection capability. Registration,
-naming and event recording accept that actual capability without claiming a
-writable nominal Signal. Explicit generic arguments still check the readable
-value type. Weak references retain the original object; time-travel writes remain
-an explicit dynamic boundary that can reject missing/readonly setters.
+```ts test
+import {
+  installDevtoolsCore,
+  registerSignal,
+  nameSignal,
+  recordStateChange,
+  getAllSignals,
+  getSignalInfo,
+  getTimeline,
+  onStateChange,
+  clearDevtoolsRegistry,
+  snapshot,
+  restore,
+  replay,
+  hook,
+  assertHookVersion,
+  DEVTOOLS_HOOK_VERSION,
+  DEVTOOLS_CORE_DEFAULTS,
+  devtoolsCoreOptionsSchema,
+  resolveDevtoolsCoreOptions,
+  registerDevtoolsCache,
+  getRegisteredCaches,
+  registerDevtoolsStore,
+  getRegisteredStores,
+  registerApp,
+  getRegisteredApps,
+  RuntimeGraph,
+  runtimeGraph,
+  getRuntimeGraph,
+  clearRuntimeGraph,
+  recordRead,
+  type DevtoolsCoreOptions,
+  type UntypedSignal,
+  type SignalInfo,
+  type StateChange,
+  type Snapshot,
+  type GraphSnapshot,
+  type GraphNode,
+} from '@zenith/devtools-core';
+import { signal } from '@zenith/state';
+import type { Cleanup, Disposable } from '@zenith/shared';
 
-Inspection and event/hook callbacks are untracked. Registration has reentry and
-reset-generation guards; listener tokens cannot remove a later registration of
-the same callback. Snapshot dispatch defers additions and observes removals.
-Native hook invocation does not cast a narrow callback into an unknown-input one.
+const options: DevtoolsCoreOptions = {
+  enabled: true,
+  maxTimelineEntries: 1000,
+  redact: ['token', 'password'],
+  sampleRate: 1,
+  captureValues: true,
+};
+const resolved: Required<DevtoolsCoreOptions> = resolveDevtoolsCoreOptions(options);
+const installation: Disposable = installDevtoolsCore(options);
 
-Multiple live installations can share the hook: disposing an older installation
-must not unpublish the hook used by another. Every installation still needs its
-own disposal. Configuration remains realm-global; this change does **not** promise
-independent per-install configuration or restoration of an earlier external hook.
-A newer external hook is not deleted by an older local disposer.
+const count = signal(0);
+const countView: UntypedSignal<number> = count;
+const id: string = registerSignal(countView, 'count');
+nameSignal(countView, 'counter');
 
-State host policy now blocks realm-global Devtools capture in Node SSR, including
-route construction and prepass before a Document exists. Installing inside such
-a scope is a no-op and does not change the outside configuration. This consumes
-the new `@zenith/state/internal` entry: compatibility with already-published old
-State releases is **not** claimed. Peer ranges must be reconciled by the approved
-release plan; the current changeset is a proposal, not publication approval.
+const change: StateChange | undefined = recordStateChange(countView, 0, 1);
+const timeline: StateChange[] = getTimeline(10);
+const signals: SignalInfo[] = getAllSignals();
+const info: SignalInfo | undefined = getSignalInfo(id);
+const releaseChange = onStateChange((entry) => { void entry.newValue; });
+releaseChange();
 
-Readonly/generic, recursive/reset/listener, installation, real SSR privacy and
-both State-format load-order consumer fixtures are authored, **not run**. This is
-not evidence of passing package/type/size/security/release gates.
+// Time-travel:
+const snap: Snapshot = snapshot();
+restore(snap);
+await replay(0, 1, { speed: 2 });
 
-The same request policy now also excludes Core hook/state subscriptions, panel
-App/cache/store registration/reads and snapshot/restore/replay. No-op registrations
-return a shared cleanup rather than retaining request closures. Outside panels use
-installation tokens, including same-value replacement/reset; old payloads are
-released when replaced/cleared. Explicit **internal process reset** remains global.
+// رجیستری پنل‌ها:
+const releaseCache = registerDevtoolsCache('fetch', { size: 0 });
+const releaseStore = registerDevtoolsStore('cart', {});
+const releaseApp = registerApp('main', {});
+const caches: ReadonlyMap<string, unknown> = getRegisteredCaches();
+const stores: ReadonlyMap<string, unknown> = getRegisteredStores();
+const apps: ReadonlyMap<string, unknown> = getRegisteredApps();
+releaseCache();
+releaseStore();
+releaseApp();
 
-Restore now constructs a concrete validated Snapshot instead of asserting that
-unknown input already had that type. Missing legacy timelineLength normalizes to
-zero; provided timeline length must be a nonnegative safe integer and optional
-names must be strings. Unknown extra metadata is not forwarded as typed hook data.
-This decoder validates snapshot shape, **not each Signal<T>'s value domain**;
-time-travel remains an explicit caller-owned dynamic mutation boundary. Readonly/
-unsupported setters are skipped. Native getter/clone effects are not undone.
-Snapshot reads are untracked. Time-travel operations use tokens and an epoch:
-reset invalidates sleeping replay, overlap cannot prematurely unmute capture, and
-native getter resets prevent stale writes/events. Existing replay pacing is kept.
-Disposing then explicitly re-inspecting an actual raw Signal allocates a fresh ID;
-raw Signals are not revoked. Invalid hook installation does not apply its config.
-These behavior/decoder fixtures are authored, not executed or release-approved.
+// Hook نسخه‌دار:
+assertHookVersion(hook.version);
+const releaseHook = hook.on('signal:create', (signalInfo) => { void signalInfo.id; });
+releaseHook();
 
-### Graph boundary and options candidate
-
-```ts
+// گراف محلی:
 const local = new RuntimeGraph();
 local.addSignal('count', { name: 'count', value: 1 });
+local.addSignal('legacy', 'legacy', 2);
+local.addEffect('fx', ['count']);
 local.addDirective('text', {
-  directiveType: 'zen-text', elementSelector: '#count', expression: '$count',
+  directiveType: 'zen-text',
+  elementSelector: '#count',
+  expression: '$count',
 });
+local.addDom('dom', 'h1');
+local.recordRead('count', 'fx');
+local.recordWrite('fx', 'text');
+local.recordDomUpdate('text', 'dom');
+const localGraph: GraphSnapshot = local.getGraph();
+local.removeNode('dom');
+local.clear();
+
+// گراف سراسری:
+runtimeGraph.addSignal('global-count', { name: 'global-count', value: 0 });
+recordRead('global-count', 'fx');
+const globalGraph: GraphSnapshot = getRuntimeGraph();
+clearRuntimeGraph();
+
+clearDevtoolsRegistry();
+installation.dispose();
+
+const node: GraphNode | undefined = localGraph.nodes[0];
+export const summary = {
+  resolved,
+  id,
+  change,
+  timeline,
+  signals,
+  info,
+  caches,
+  stores,
+  apps,
+  localGraph,
+  globalGraph,
+  node,
+  hookVersion: DEVTOOLS_HOOK_VERSION,
+  defaults: DEVTOOLS_CORE_DEFAULTS,
+  schema: devtoolsCoreOptionsSchema,
+  extra: [] as Cleanup[],
+};
 ```
 
-Legacy positional forms remain deprecated (101–102). The exported `runtimeGraph`
-/ `graph` is realm-global and obeys native SSR/explicit-disable policy; explicit
-local instances remain caller-owned, without implicit request disposal. Snapshots
-copy metadata/dependency arrays but preserve opaque value identity. Kind changes
-remove old data/edges; edge identities do not collide on `|` in user IDs. Per-kind
-node limits remain 500. Untracked getter capture drops work invalidated by reset.
-Unknown legacy hooks are natively checked/invoked without fabricated interface or
-result casts. Reentrant forwarding is bounded. Explicit process reset clears the
-singleton even in a muted scope; it is not a request-scoped API.
+## گزینه‌ها (`DevtoolsCoreOptions`)
 
-Graph/options/native bridge/duplicate-module telemetry and 100-render SSR privacy
-fixtures are written, **not run**. Constructor/duplicate Core module identity and
-package/type/size/peer-floor acceptance remain open. Internal source-only reset /
-policy helpers are not new public exports; existing root internal bridges remain.
+| گزینه | نوع | پیش‌فرض | توضیح |
+|---|---|---|---|
+| `enabled` | `boolean` | `true` (یا `__ZENITH_DEV__ !== false` اگر صریح داده نشود) | فعال بودن ردیابی؛ `false` ⇒ no-op |
+| `maxTimelineEntries` | `number` (int ≥ 1) | `1000` | سقف طول Timeline |
+| `redact` | `string[]` | `['token', 'password', 'authorization', 'secret', 'cookie']` | کلیدهایی که در مقادیر آبجکت پوشانده می‌شوند |
+| `sampleRate` | `number` (۰..۱) | `1` | نرخ نمونه‌برداری تغییرات |
+| `captureValues` | `boolean` | `true` | ذخیرهٔ مقدار کامل یا خلاصهٔ نوع/اندازه |
+
+`DEVTOOLS_CORE_DEFAULTS` فریز است؛ `devtoolsCoreOptionsSchema` از `@zenith/schema` است و `resolveDevtoolsCoreOptions(opts?)` گزینه‌ها را حل می‌کند.
+
+## نصب و چرخهٔ عمر
+
+```ts
+installDevtoolsCore(opts?: DevtoolsCoreOptions): Disposable
+```
+
+- در SSR (یا `enabled: false`) نصب no-op است و `dispose` خالی برمی‌گردد.
+- چند نصب زنده می‌توانند hook را به اشتراک بگذارند؛ dispose نصب قدیمی‌تر، hook مورد استفادهٔ نصب دیگر را حذف نمی‌کند.
+- تنظیمات سطح realm است؛ هر نصب dispose مستقل خودش را نیاز دارد.
+- `assertHookVersion(version, expected = DEVTOOLS_HOOK_VERSION)` ناسازگاری نسخه را `ZEN-2401` می‌کند.
+
+## رجیستری Signal و Timeline
+
+| نماد | امضا | توضیح |
+|---|---|---|
+| `hook` | `ZenithDevtoolsCoreHook` | `{ version, emit(event, payload), on(event, handler) => Cleanup }` |
+| `registerSignal` | `<T>(sig: UntypedSignal<T>, name?: string) => string` | ثبت و برگشت شناسهٔ `sig-N` (در نبود ردیابی `''`) |
+| `nameSignal` | `<T>(sig: UntypedSignal<T>, name: string) => void` | نام‌گذاری سیگنال |
+| `recordStateChange` | `<T>(sig, oldValue, newValue) => StateChange \| undefined` | ثبت تغییر در Timeline (با اعمال `sampleRate`/`redact`)؛ در حین restore ثبت نمی‌شود |
+| `getAllSignals` | `() => SignalInfo[]` | فهرست سیگنال‌های ثبت‌شده |
+| `getSignalInfo` | `(id: string) => SignalInfo \| undefined` | اطلاعات یک سیگنال |
+| `getTimeline` | `(limit?: number) => StateChange[]` | رخدادهای Timeline (اختیاری محدود به `limit`) |
+| `getStateTimeline` | alias `getTimeline` | — |
+| `onStateChange` | `(cb: (change: StateChange) => void) => Cleanup` | اشتراک زندهٔ تغییرات |
+| `clearRegistry` / `clearDevtoolsRegistry` | `() => void` | پاک‌سازی رجیستری |
+
+انواع:
+- `UntypedSignal<T> = { get(): T; peek?(): T; subscriberCount?: number }` — نمای فقط‌خواندنی برای بازرسی، نه ادعای `Signal` قابل‌نوشتن.
+- `SignalInfo = { id, name?, value, subscriberCount, computed, createdAt, signalRef }`
+- `StateChange = { id, signalId, signalName?, oldValue, newValue, timestamp }`
+- `Snapshot = { version, timestamp, signals: Record<string, { name?, value }>, timelineLength }`
+
+## Time-travel
+
+| نماد | امضا | توضیح |
+|---|---|---|
+| `snapshot` | `() => Snapshot` | عکس فوری از سیگنال‌های زنده |
+| `restore` | `(input: unknown) => void` | اعتبارسنجی و بازگردانی Snapshot؛ شکل نامعتبر ⇒ `ZEN-2402`؛ setterهای readonly/ناموجود رد می‌شوند |
+| `replay` | `(from: number, to: number, opts?: { speed?: number }) => Promise<void>` | بازپخش رخدادهای Timeline بازهٔ `[from, to]` با سرعت `speed` (پیش‌فرض ۱، باید عدد متناهی > 0 باشد) |
+
+- `restore` شکل Snapshot را اعتبارسنجی می‌کند نه دامنهٔ مقدار هر `Signal<T>` را؛ نوشتن در حین time-travel مرز پویای مالکیت فراخوان است.
+- `replay` با token و epoch محافظت می‌شود؛ reset بازپخش خواب‌رفته را باطل می‌کند و هم‌پوشانی نمی‌تواند capture را زودهنگام از mute خارج کند.
+
+## گراف زمان اجرا (`RuntimeGraph`)
+
+```ts
+new RuntimeGraph()
+```
+
+| عضو | امضا | توضیح |
+|---|---|---|
+| `addSignal` | `(id, options: GraphSignalOptions)` یا `(id, name, value)` | افزودن گره signal (`{ name?, value? }`) |
+| `addEffect` | `(id: string, deps?: string[]) => void` | افزودن گره effect با وابستگی‌ها |
+| `addDirective` | `(id, options: GraphDirectiveOptions)` | افزودن گره directive (`{ directiveType, elementSelector, expression? }`) |
+| `addDom` | `(id: string, domTag: string) => void` | افزودن گره DOM |
+| `recordRead` | `(signalId, effectId) => void` | یال `read-by` |
+| `recordWrite` | `(effectId, directiveId) => void` | یال `drives` |
+| `recordDomUpdate` | `(directiveId, nodeId) => void` | یال `updates` |
+| `removeNode` | `(id: string) => void` | حذف گره و یال‌های متصل |
+| `getGraph` | `() => GraphSnapshot` | `{ nodes, edges, generatedAt, counts }` (کپی) |
+| `clear` | `() => void` | پاک‌سازی کامل |
+
+سقف هر نوع گره `500` است (`MAX_NODES_PER_TYPE`)؛ تغییر نوع یک id داده/یال‌های قدیمی را حذف می‌کند و شناسهٔ یال‌ها با `|` در idهای کاربر تصادم نمی‌کند.
+
+| نماد سراسری | توضیح |
+|---|---|
+| `runtimeGraph` / `graph` | نمونهٔ سراسری realm (تحت سیاست SSR/explicit-disable) |
+| `getRuntimeGraph` / `getDependencyGraph` | `GraphSnapshot` سراسری |
+| `clearRuntimeGraph` / `clearDependencyGraph` | پاک‌سازی گراف سراسری |
+| `recordRead` / `recordWrite` / `recordDomUpdate` | ثبت یال روی گراف سراسری |
+| `DependencyGraph` | نام مستعار `RuntimeGraph` |
+
+انواع: `GraphNodeType = 'signal' \| 'effect' \| 'directive' \| 'dom'`، `GraphEdgeType = 'read-by' \| 'drives' \| 'updates'`، `GraphNode = { id, type, label, value?, deps?, directiveType?, elementSelector?, expression?, domTag?, createdAt }`، `GraphEdge = { from, to, type }`.
+
+## رجیستری پنل‌ها
+
+| نماد | امضا | توضیح |
+|---|---|---|
+| `registerDevtoolsCache` | `(name: string, cache: unknown) => Cleanup` | ثبت کش در پنل devtools |
+| `getRegisteredCaches` | `() => ReadonlyMap<string, unknown>` | کپی نگاشت کش‌ها |
+| `registerDevtoolsStore` | `(name: string, store: unknown) => Cleanup` | ثبت store |
+| `getRegisteredStores` | `() => ReadonlyMap<string, unknown>` | کپی نگاشت storeها |
+| `registerApp` | `(name: string, app: unknown) => Cleanup` | ثبت App |
+| `getRegisteredApps` | `() => ReadonlyMap<string, unknown>` | کپی نگاشت Appها |
+| `registerCache` | منسوخ (`ZEN-DEPR-042`) | جانشین: `registerDevtoolsCache` |
+| `registerStore` | منسوخ (`ZEN-DEPR-043`) | جانشین: `registerDevtoolsStore` |
+
+در scope SSR، ثبت/خواندن پنل‌ها no-op است و Cleanup مشترک خالی برمی‌گردد (closure مربوط به درخواست نگه داشته نمی‌شود).
+
+## خطاها و هشدارها
+
+| کد | معنا |
+|---|---|
+| `ZEN-2401` | عدم تطابق نسخهٔ hook (`assertHookVersion`) |
+| `ZEN-2402` | Snapshot نامعتبر در `restore` |
+| `ZEN-DEPR-042` | `registerCache` منسوخ (جانشین: `registerDevtoolsCache`) |
+| `ZEN-DEPR-043` | `registerStore` منسوخ (جانشین: `registerDevtoolsStore`) |
+
+## مستندات مرتبط
+
+- [`@zenith/state`](../state/README.md) — `setSignalObserver` و signalها
+- [`@zenith/dependency-graph`](../dependency-graph/README.md) — گراف وابستگی‌های سطح بالاتر
+- [`@zenith/devtools`](../devtools/README.md) — پنل و یکپارچه‌سازی DevTools
+- [`@zenith/schema`](../schema/README.md) — `devtoolsCoreOptionsSchema`
+- [README ریشه](../../README.md)
+
+## مجوز
+
+MIT

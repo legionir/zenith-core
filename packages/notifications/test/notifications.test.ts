@@ -154,6 +154,22 @@ describe('#132 — ARIA (role/aria-live/aria-atomic)', () => {
     expect(close.getAttribute('aria-label')).toBe('بستن اعلان');
   });
 
+  it('dismissLabel سفارشی روی دکمهٔ بستن می‌نشیند و پیش‌فرض فارسی حفظ می‌شود', () => {
+    notify('اول', { type: 'info' });
+    notify('دوم', { type: 'info', dismissLabel: 'Dismiss' });
+    const toasts = getVisibleNotifications();
+    expect(
+      renderAccessibleToast(toasts[0]!)
+        .querySelector('button.zen-toast-close')!
+        .getAttribute('aria-label'),
+    ).toBe('بستن اعلان');
+    expect(
+      renderAccessibleToast(toasts[1]!)
+        .querySelector('button.zen-toast-close')!
+        .getAttribute('aria-label'),
+    ).toBe('Dismiss');
+  });
+
   it('خروجی DOM اعلان و دیالوگ در audit دسترس‌پذیری نقض serious ندارد (axe)', () => {
     notify('ذخیره شد', { type: 'success' });
     notify('خطای شبکه', { type: 'error' });

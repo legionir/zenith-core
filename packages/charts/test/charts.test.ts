@@ -93,6 +93,30 @@ describe('@zenith/charts (#169)', () => {
     expect(el.innerHTML).toBe('');
   });
 
+  it('processChart برچسب استاندارد aria-label را پیش از پیش‌فرض انگلیسی به‌کار می‌برد', () => {
+    const el = document.createElement('div');
+    el.setAttribute('zen-chart', '$rows');
+    el.setAttribute('zen-chart-type', 'bar');
+    el.setAttribute('aria-label', 'فروش فصلی');
+    document.body.appendChild(el);
+    const dispose = processChart(el, '$rows', { rows: [...DATA] } as Record<string, never>);
+    expect(el.innerHTML).toContain('aria-label="فروش فصلی"');
+    expect(el.innerHTML).not.toContain('aria-label="Chart"');
+    dispose();
+
+    const preferred = document.createElement('div');
+    preferred.setAttribute('zen-chart', '$rows');
+    preferred.setAttribute('zen-chart-type', 'bar');
+    preferred.setAttribute('zen-chart-aria-label', 'فروش ویژه');
+    preferred.setAttribute('aria-label', 'فروش فصلی');
+    document.body.appendChild(preferred);
+    const disposePreferred = processChart(preferred, '$rows', {
+      rows: [...DATA],
+    } as Record<string, never>);
+    expect(preferred.innerHTML).toContain('aria-label="فروش ویژه"');
+    disposePreferred();
+  });
+
   it('DEFAULTS منجمد است و شامل مقادیر بند spec است', () => {
     expect(Object.isFrozen(DEFAULTS)).toBe(true);
     expect(DEFAULTS.height).toBe(300);

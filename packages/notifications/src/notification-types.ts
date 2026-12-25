@@ -34,6 +34,8 @@ export interface Notification {
   ariaAtomic: boolean;
   /** #132: آیا دکمهٔ بستن داشته باشد (از `DEFAULTS.dismissible`). */
   dismissible: boolean;
+  /** DEC-060: accessible name (aria-label) for the close button; localized by the app. */
+  dismissLabel?: string;
   /** #132: تعداد ادغام‌های تکراری (۱ = بدون ادغام). */
   count: number;
   /** #132: کاربر prefers-reduced-motion را درخواست کرده است. */
@@ -48,6 +50,8 @@ export interface NotifyOptions {
   position?: NotificationPosition;
   persistent?: boolean;
   dismissible?: boolean;
+  /** DEC-060: accessible name (aria-label) for the close button (default: `بستن اعلان`). */
+  dismissLabel?: string;
   actions?: Array<{ label: string; onClick: () => void }>;
   /** #132: حداکثر تعداد اعلان‌های هم‌زمان قابل‌نمایش (بقیه در صف قرار می‌گیرند) */
   maxVisible?: number;

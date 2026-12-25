@@ -1,73 +1,254 @@
 # @zenith/mock
 
-Universal, owner-scoped REST/WebSocket mocking. No patch, listener or timer at import.
-The testing package's legacy `mockFetch/mockHttp` facade uses this engine.
+شبیه‌سازی HTTP/WebSocket برای تست و توسعه — `fetch` و `WebSocket` را در مرز شبکه جایگزین می‌کند، بدون دست‌زدن به کلاینت. لایهٔ L1، ESM.
 
-```ts
-import { createMockServer, rest, respond, ws } from '@zenith/mock';
-const socket = ws.link('ws://localhost/events');
-socket.on('connection', ({ client }) => client.send('ready'));
-const server = createMockServer([
-  rest.get('/users/:id', ({ params }) => respond({ json: { id: params.id } })),
-  socket,
-], { onUnhandledRequest: 'error', record: true });
-server.listen();
-// tests
-server.close();
+## ویژگی‌ها
+
+- **Handlerهای REST:** `rest.get/post/put/patch/delete/head/options/all` با الگوی رشته‌ای (`/users/:id`) یا `RegExp`.
+- **پاسخ‌های ساده:** `respond({ status, headers, json, text })` یا برگرداندن `Response` خام.
+- **Passthrough:** `passthrough()` / `PASSTHROUGH` برای عبور درخواست به `fetch` واقعی (مثلاً در حالت `onUnhandledRequest: 'bypass'`).
+- **تأخیر و زمان:** `latency` عددی یا بازهٔ `[start, end]` با `random` و `clock` تزریق‌پذیر (`delay(ms, { signal?, clock? })`).
+- **WebSocket:** `ws.link(url)` با رویداد `connection` و کلاینت `{ send, close, addEventListener, removeEventListener }`.
+- **دو روش نصب:** `installFetchMock(server, ...)` در Node/تست‌ها یا `setupWorker(server, options)` با worker bundle (`@zenith/mock/worker`).
+- **گزینه‌های معتبر با schema:** `mockOptions` / `mockOptionsSchema` (`@zenith/schema`) و گزینه‌های نامعتبر با `TypeError` رد می‌شوند.
+- **ثبت تمیز:** `calls` فقط `{ method, route, status }` را نگه می‌دارد — بدون header، query، body یا payload پاسخ.
+
+## نصب و ورود
+
+```bash
+npm install @zenith/mock
 ```
 
-`use()` prepends overrides; `reset()` restores initial handlers, clears records and
-closes mock sockets. `close/dispose` restore original globals even when nested owners
-close out of order, and preserve unrelated patches installed by other code.
-`installFetchMock(server, options?)` supports explicit target ownership. Use
-`server.handle(request, originalFetch)` without global patching when possible.
+```ts
+import {
+  createMockServer,
+  rest,
+  respond,
+  passthrough,
+  delay,
+  PASSTHROUGH,
+  ws,
+  installFetchMock,
+  setupWorker,
+  DEFAULTS,
+  mockOptions,
+  mockOptionsSchema,
+  type MockWorkerOptions,
+  type MockResolver,
+  type MockRequestContext,
+  type MockResponseOptions,
+  type RestHandler,
+  type MockClock,
+  type SocketHandler,
+  type MockSocketClient,
+  type MockHandler,
+  type MockOptions,
+  type MockCall,
+  type MockServer,
+  type FetchMockOptions,
+} from '@zenith/mock';
+```
 
-Unhandled requests default to `ZEN-2530`; warn/bypass delegate to the captured original
-fetch. `passthrough()` is explicit. `context.respond()` enforces one response per request
-(`ZEN-2531`); returning a different response after calling it is also rejected.
-Latency accepts a fixed value/range with injected random/clock. Abort cancels delay and
-non-cooperative pending resolver waits. Recording is opt-in and bounded (1000 by default),
-with method, matched handler pattern and status only: never headers, query, params or bodies.
-Legacy testing call recording intentionally preserves its existing explicit test API.
+## شروع سریع
 
-For browser interception copy `dist/worker.js` to a same-origin public URL and call
-`setupWorker(server, {url:'/zenith-mock-sw.js'})`. This registers an actual module Service
-Worker, relays requests over MessagePorts, and bypasses via worker-native fetch; returned
-cleanup detaches this client, not other clients' registration. Do not deploy the mock
-worker in production. Service Workers do not intercept WS; the same owner installs the
-WebSocket test transport in the page.
+```ts test
+import {
+  createMockServer,
+  rest,
+  respond,
+  passthrough,
+  delay,
+  PASSTHROUGH,
+  ws,
+  installFetchMock,
+  setupWorker,
+  DEFAULTS,
+  mockOptions,
+  mockOptionsSchema,
+  type MockOptions,
+  type MockResolver,
+  type MockRequestContext,
+  type RestHandler,
+  type MockServer,
+  type SocketHandler,
+  type MockSocketClient,
+  type MockHandler,
+  type MockWorkerOptions,
+  type FetchMockOptions,
+} from '@zenith/mock';
 
-Unit/integration/worker implementation is written; real browser SW, HTTP/resource,
-pack/target and all final acceptance gates have not yet been executed.
+const options: MockOptions = {
+  onUnhandledRequest: 'error', // 'error' | 'warn' | 'bypass'
+  baseURL: 'http://localhost',
+  latency: [10, 40],
+  record: true,
+  maxCalls: 1000,
+  random: () => 0.5,
+  onWarning: (message) => { void message; },
+};
+const validated: MockOptions = mockOptions.resolve(options);
 
-## Lifecycle and browser leases (candidate continuation)
+const listResolver: MockResolver = async ({ params, url, respond: reply }) => {
+  await delay(10);
+  return reply({ status: 200, json: { items: [], page: params.page, href: url.href } });
+};
 
-`DEFAULTS`, `mockOptionsSchema` and `mockOptions` expose the runtime-validated
-configuration. Defaults are error-on-unhandled, `http://localhost`, zero latency,
-recording disabled and at most 1000 call records. Latency/ranges are milliseconds
-bounded by native timeout capacity; callbacks/clocks are validated without calling
-or freezing them. Invalid configuration fails before transport installation.
+const handlers: RestHandler[] = [
+  rest.get('/users', listResolver),
+  rest.get('/users/:id', ({ params }) => respond({ json: { id: params.id } })),
+  rest.post('/users', ({ request }) => respond({ status: 201, json: { created: true, url: request.url } })),
+  rest.put('/users/:id', () => passthrough()),
+  rest.patch('/users/:id', () => new Response('ok', { status: 200 })),
+  rest.delete('/users/:id', () => respond({ status: 204 })),
+  rest.head('/users', () => respond({ status: 200 })),
+  rest.options('/users', () => respond({ status: 204 })),
+  rest.all('/fallback', () => PASSTHROUGH),
+];
 
-Worker protocol v2 gives every installation its own session and routes each
-client's requests to its most recent active session. Closing an older server does
-not stop a newer one; closing the newest reveals any remaining older session.
-Cleanup cancels in-flight ports and pending setup as well as page socket leases;
-it never unregisters a registration belonging to other clients. Setup waits for
-its own registration's activation, not an unrelated `container.ready` worker.
-`activationTimeout` defaults to 5000 ms per wait, and `signal` cancels setup and the
-resulting lease. Page hide releases that page's lease. Copy the matching worker
-bundle together with the client; older protocol handshakes fail explicitly.
+const socketHandler: SocketHandler = ws.link('ws://localhost/chat');
+const offSocket = socketHandler.on('connection', ({ client, url }) => {
+  client.send(`connected:${url}`);
+  client.addEventListener('message', (event) => {
+    void event;
+  });
+  return () => undefined;
+});
+offSocket();
 
-`close()` rejects new dispatch/handle calls until a fresh `listen()` lease reopens
-the server. `reset()` aborts the prior generation before clearing calls and handlers.
-`handle()` preserves POST bodies inspected by a passthrough resolver, forwards an
-abortable request, and observes late fallback rejections after close/reset. Socket
-patterns support ws/wss origins; callback registrations have independent leases,
-and warn mode never puts the URL into the warning message.
+const server: MockServer = createMockServer(handlers, validated);
+const cleanupListen = server.listen();
 
-The existing `demos/resource` CRUD backend now consumes this public engine rather
-than replacing `window.fetch` with response-shaped objects. Its teardown disposes
-the Resource and backend; browser fixtures also import this same demo backend.
-New worker-lifecycle, descriptor-restoration, HTTP/body, socket and public Realtime
-consumer fixtures are authored **but unexecuted**. Protocol, stricter validation,
-API/pack, actual browser behavior and release acceptance remain final gates.
+// شبیه‌سازی یک درخواست بدون fetch واقعی:
+const response = await server.dispatch(new Request('http://localhost/users?page=2'));
+if (response === PASSTHROUGH) {
+  // درخواست به fetch واقعی می‌رسد
+} else {
+  const same: boolean = response instanceof Response;
+  void same;
+}
+const handled: Response = await server.handle(new Request('http://localhost/users', { method: 'POST' }));
+
+// ثبت handler جدید (اولویت با handlerهای تازه — prepend):
+server.use(rest.get('/health', () => respond({ json: { ok: true } })));
+const calls: readonly { method: string; route: string; status?: number }[] = server.calls;
+
+// جایگزینی/بازنشانی:
+server.reset();
+server.close();
+server.dispose();
+
+// نصب روی fetch:
+const fetchOptions: FetchMockOptions = {
+  target: globalThis,
+  onRequest: (_request) => { /* اختیاری */ },
+};
+const uninstall = installFetchMock(server, fetchOptions);
+uninstall();
+
+// نصب روی worker (کلاینت/مرورگر):
+const workerOptions: MockWorkerOptions = {
+  url: '/mockServiceWorker.js',
+  activationTimeout: 5000,
+};
+const workerCleanup: Promise<() => void> = setupWorker(server, workerOptions);
+void workerCleanup;
+
+const summary = {
+  handled,
+  calls,
+  cleanupListen,
+  defaults: DEFAULTS,
+  valid: mockOptionsSchema,
+  extra: rest,
+  types: null as unknown as MockHandler | MockRequestContext | MockSocketClient,
+};
+export { summary };
+```
+
+## API
+
+### `createMockServer(initial?, options?) => MockServer`
+
+| عضو | امضا | توضیح |
+|---|---|---|
+| `baseURL` | `readonly string` | آدرس پایهٔ حل مسیرها |
+| `listen` | `() => Cleanup` | نصب fetch + sockets؛ idempotent |
+| `close` | `() => void` | حذف نصب |
+| `use` | `(...handlers: MockHandler[]) => void` | افزودن handler؛ handler جدیدتر اولویت دارد (prepend) |
+| `reset` | `() => void` | پاک‌کردن handlerهای اضافه‌شده در runtime و وضعیت |
+| `calls` | `readonly MockCall[]` | لاگ فریزشده از `{ method, route, status? }` |
+| `dispatch` | `(request: Request) => Promise<Response \| typeof PASSTHROUGH>` | حل درخواست بدون fetch واقعی |
+| `handle` | `(request: Request, fallback?: typeof fetch) => Promise<Response>` | حل یا forwarding به fetch |
+| `installSockets` | `(target?: typeof globalThis) => Cleanup` | جایگزینی `WebSocket` هدف |
+| `dispose` | `() => void` | آزادسازی کامل (idempotent) |
+
+### `MockOptions`
+
+| گزینه | نوع | پیش‌فرض | توضیح |
+|---|---|---|---|
+| `onUnhandledRequest` | `'error' \| 'warn' \| 'bypass'` | `'error'` | رفتار با درخواست بی‌handler (`error` ⇒ `ZEN-2530`، `warn` هشدار، `bypass` عبور به fetch اصلی) |
+| `baseURL` | `string` | `'http://localhost'` | آدرس پایه (باید URL معتبر باشد) |
+| `latency` | `number \| readonly [number, number]` | `0` | تأخیر ms؛ بازه باید `0 ≤ start ≤ end ≤ 2147483647` باشد (وگرنه `TypeError('Invalid mock latency.')`) |
+| `record` | `boolean` | `false` | ثبت `calls` |
+| `maxCalls` | `number` (int ≥ 1) | `1000` | سقف `calls` (قدیمی‌ها حذف می‌شوند) |
+| `random` | `() => number` | `Math.random` | منبع تصادفی برای latency بازه‌ای |
+| `clock` | `MockClock` (`{ setTimeout, clearTimeout }`) | `globalThis` | ساعت تزریقی |
+| `onWarning` | `(message: string) => void` | — | دریافت هشدارها |
+
+`DEFAULTS = { onUnhandledRequest: 'error', baseURL: 'http://localhost', latency: 0, record: false, maxCalls: 1000 }`. گزینه‌های نامعتبر `TypeError('Invalid mock options.')` می‌دهند.
+
+### `rest` و resolver
+
+```ts
+rest = { get, post, put, patch, delete, head, options, all }
+// هر متد: (url: string | RegExp, resolver: MockResolver) => RestHandler
+
+type MockResolver = (
+  context: MockRequestContext,
+) => Response | typeof PASSTHROUGH | void | Promise<Response | typeof PASSTHROUGH | void>;
+```
+
+`MockRequestContext = { request, params, url, signal, respond(options?) }`.
+
+| نماد | امضا | توضیح |
+|---|---|---|
+| `respond` | `(options?: MockResponseOptions) => Response` | `MockResponseOptions = { status?=200, headers?, json?, text? }`؛ `json` و `text` هم‌زمان مجاز نیستند؛ `json` ⇒ `Content-Type: application/json` |
+| `passthrough` | `() => typeof PASSTHROUGH` | عبور به fetch واقعی |
+| `delay` | `(ms: number, options?: { signal?: AbortSignal; clock?: MockClock }) => Promise<void>` | انتظار قابل‌لغو |
+| `PASSTHROUGH` | unique symbol | نشانهٔ عبور |
+
+### WebSocket: `ws.link(url) => SocketHandler`
+
+| عضو | امضا | توضیح |
+|---|---|---|
+| `on` | `('connection', (info: { client: MockSocketClient; url: string }) => Cleanup) => Cleanup` | ثبت listener اتصال |
+| `MockSocketClient` | `{ send(data), close(), addEventListener(type, listener), removeEventListener(type, listener) }` | کلاینت شبیه‌سازی‌شده |
+
+### نصب
+
+| نماد | امضا | توضیح |
+|---|---|---|
+| `installFetchMock` | `(server: MockServer, options?: FetchMockOptions) => Cleanup` | `FetchMockOptions = { target?: typeof globalThis; onRequest?: (request: Request) => void }` |
+| `setupWorker` | `(server: MockServer, options?: MockWorkerOptions) => Promise<Cleanup>` | فعال‌سازی با Service Worker؛ باگ‌اندل worker در `@zenith/mock/worker` (`./dist/worker.js`) |
+| `mockOptionsSchema` | `Schema<MockOptions>` | schema از `@zenith/schema` |
+| `mockOptions` | `{ schema, DEFAULTS, resolve }` | حل و اعتبارسنجی گزینه‌ها |
+
+`MockWorkerOptions = { url?, scope?, serviceWorker?, activationTimeout?=5000, signal? }`. پروتکل worker نسخهٔ ۲ است.
+
+## خطاها
+
+| کد | معنا |
+|---|---|
+| `ZEN-2530` | درخواست بی‌handler در حالت `onUnhandledRequest: 'error'` |
+| `ZEN-2531` | `context.respond()` بیش از یک بار صدا زده شد یا `Response` متفاوت بعد از آن برگردانده شد |
+
+## مستندات مرتبط
+
+- [`@zenith/schema`](../schema/README.md) — `mockOptionsSchema`
+- [`@zenith/data`](../data/README.md) — لایهٔ fetch که در تست‌ها با mock جایگزین می‌شود
+- [`@zenith/testing`](../testing/README.md) — اجرای تست‌ها با سرور mock
+- [README ریشه](../../README.md)
+
+## مجوز
+
+MIT

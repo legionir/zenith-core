@@ -1,195 +1,436 @@
 # @zenith/data-table
 
-Advanced reactive data table for Zenith with sorting, filtering, pagination, selection, inline editing, and export.
+موتور حالت واکنشی برای جدول داده: مرتب‌سازی (تک‌ستونی/چندستونی)، فیلتر ستونی و جست‌وجوی سراسری، صفحه‌بندی، انتخاب ردیف، ویرایش درون‌خطی با `onSave`، خروجی CSV/JSON، پنجرهٔ مجازی‌سازی ردیف‌ها و رندرگر ARIA Grid برای ناوبری کیبوردی. وابستگی‌ها: `@zenith/errors`، `@zenith/schema`؛ peer: `@zenith/state ^2.0.0-rc.1`.
 
-## Installation
+> این پکیج **موتور وضعیت و منطق جدول** است، نه یک کامپوننت UI کامل. `renderAriaGrid` یک رندرگر حداقلی ARIA Grid (متن سلول‌ها + ناوبری کیبورد) رسم می‌کند؛ فیلدهای `render`، `editor`/`editorOptions`، `group`/`columnGroups`، `width`/`align`/`className`، `sortable`/`filterable` و `editing.mode` در سورس فعلی فقط **متادیتا** هستند و توسط `renderAriaGrid` اعمال نمی‌شوند. برای رندر کامل (سلکتور ویرایشگر، تابع `render`، گروه ستون‌ها) باید لایهٔ UI خود را روی همین API بسازید.
+
+## ویژگی‌ها
+
+- **Signals واقعی:** `data`، `columns`، `sortState`، `columnFilters`، `globalSearch`، `currentPage`، `pageSize`، `selectedRows`، `editingCell` نوشتنی‌اند و مشتقات (`filteredData`، `pageData`، `visibleColumns`، `totalRows`، `totalPages`، `selectedRowData`، `virtualWindow`) `computed` هستند.
+- **دسترسی به مسیر تودرتو:** `dataIndex` (یا خود `key`) با نقطه (`profile.active`) هم در فیلتر/مرتب‌سازی/خروجی و هم به‌صورت بازگشتی در `saveEditing` کار می‌کند.
+- **مرتب‌سازی:** چرخهٔ `asc → desc → null` با `sort(key)` یا تنظیم مستقیم جهت با `sort(key, direction)`؛ حالت `multiColumn` چند کلید را نگه می‌دارد.
+- **فیلتر:** ۶ عملگر (`contains` پیش‌فرض، `equals`، `startsWith`، `endsWith`، `greaterThan`، `lessThan`) با مقایسهٔ رشته‌ای (case-insensitive)؛ عملگرهای عددی با `Number()` مقایسه می‌کنند.
+- **صفحه‌بندی:** `goToPage` مقدار را در بازهٔ `1..totalPages` محدود می‌کند؛ `setPageSize`/`setData`/`setColumnFilter`/`clearFilters` صفحه را به ۱ برمی‌گردانند.
+- **انتخاب ردیف:** حالت `single` یا `multiple` (پیش‌فرض)؛ `selectAll` فقط ردیف‌های صفحهٔ جاری را در حالت `multiple` انتخاب می‌کند.
+- **ویرایش درون‌خطی:** `startEditing(rowKey, columnKey)` → `saveEditing(value)` که مسیر `dataIndex || key` را به‌صورت تودرتو در ردیف می‌نویسد، `onSave(row, changes)` را صدا می‌زند و سپس `editingCell` را پاک می‌کند.
+- **خروجی:** `exportCsv(options)` رشتهٔ CSV امن (escape کامل، BOM اختیاری، انتخاب ستون/ردیف) برمی‌گرداند و با `download: true` دانلود می‌کند؛ `exportToCSV` و `exportToJSON` مستقیماً دانلود می‌کنند.
+- **مجازی‌سازی:** `virtual` با `rowHeight`/`overscan`/`viewportHeight` و `setScrollTop`؛ در حالت فعال روی `filteredData` کار می‌کند (صفحه‌بندی را نادیده می‌گیرد).
+- **ARIA Grid:** `renderAriaGrid(container)` با `role="grid"`، `aria-rowcount/colcount`، `aria-sort`، قلاب `aria-selected` و ناوبری جهت‌دار (RTL-aware) با کلیدهای جهت‌نما؛ خروجی `Cleanup` دارد.
+
+## نصب و ورود
 
 ```bash
 npm install @zenith/data-table
+npm install @zenith/state   # peer
 ```
 
-## Usage
+```ts
+import {
+  createDataTable,
+  DEFAULTS,
+  type ColumnDef,
+  type DataTableOptions,
+  type DataTableApi,
+  type DataTableState,
+  type DataTableVirtualWindow,
+  type CsvExportOptions,
+  type ColumnFilter,
+  type ColumnFilterOptions,
+  type ColumnSort,
+  type SortDirection,
+} from '@zenith/data-table';
+```
 
-### Basic Setup
+## شروع سریع
 
-```typescript
-import { createDataTable } from '@zenith/data-table';
-import type { ColumnDef } from '@zenith/data-table';
+```ts test
+import {
+  createDataTable,
+  DEFAULTS,
+  type ColumnDef,
+  type DataTableOptions,
+  type DataTableApi,
+  type DataTableState,
+  type DataTableVirtualWindow,
+  type CsvExportOptions,
+  type ColumnSort,
+  type ColumnFilter,
+  type SortDirection,
+} from '@zenith/data-table';
+
+interface User {
+  id: number;
+  name: string;
+  email: string;
+  role: 'admin' | 'user';
+  profile: { active: boolean };
+  createdAt: string;
+}
 
 const columns: ColumnDef<User>[] = [
   { key: 'id', title: 'ID', sortable: true, width: 80, align: 'center' },
   { key: 'name', title: 'Name', sortable: true, filterable: true, editable: true, editor: 'text' },
   { key: 'email', title: 'Email', sortable: true, filterable: true },
-  {
-    key: 'role',
-    title: 'Role',
-    sortable: true,
-    filterable: true,
-    editable: true,
-    editor: 'select',
-    editorOptions: [
-      { label: 'Admin', value: 'admin' },
-      { label: 'User', value: 'user' },
-      { label: 'Guest', value: 'guest' },
-    ],
-  },
+  { key: 'role', title: 'Role', filterable: true, editable: true, editor: 'select' },
+  { key: 'profile.active', title: 'Active', dataIndex: 'profile.active' },
   {
     key: 'status',
     title: 'Status',
-    sortable: true,
-    render: (value) => (value === 'active' ? '✅ Active' : '❌ Inactive'),
-  },
-  {
-    key: 'createdAt',
-    title: 'Created',
-    sortable: true,
-    render: (value) => new Date(value).toLocaleDateString('fa-IR'),
+    render: (value) => (value ? 'فعال' : 'غیرفعال'),
   },
 ];
 
-const usersTable = createDataTable<User>({
+const seed: User[] = [
+  { id: 1, name: 'علی', email: 'ali@example.com', role: 'admin', profile: { active: true }, createdAt: '2024-01-01' },
+  { id: 2, name: 'سارا', email: 'sara@example.com', role: 'user', profile: { active: false }, createdAt: '2024-02-01' },
+];
+
+const options: DataTableOptions<User> = {
   columns,
-  data: [],
+  data: seed,
   rowKey: 'id',
   pagination: { enabled: true, pageSize: 25, pageSizeOptions: [10, 25, 50, 100] },
-  sorting: { enabled: true, multiColumn: true },
+  sorting: { enabled: true, multiColumn: true, initial: [{ key: 'name', direction: 'asc' }] },
   filtering: { enabled: true, globalSearch: true },
   selection: { enabled: true, mode: 'multiple' },
   editing: {
     enabled: true,
     mode: 'cell',
     onSave: async (row, changes) => {
-      await api.updateUser(row.id, changes);
+      void row;
+      void changes;
     },
   },
-});
+  virtual: { rowHeight: 40, overscan: 5, viewportHeight: 400 },
+};
 
-// Load data
-async function loadUsers() {
-  const { data } = await http.get<User[]>('/api/users');
-  usersTable.setData(data);
+const table: DataTableApi<User> = createDataTable<User>(options);
+
+// ── داده ──
+const allUsers: User[] = table.data.get();
+const filtered: User[] = table.filteredData.get();
+const page: User[] = table.pageData.get();
+table.setData(seed);
+table.updateRow(1, { name: 'علی رضایی' });
+table.appendRows([seed[0]!]);
+table.removeRows([2]);
+
+// ── ستون‌ها ──
+const visibleColumns: ColumnDef<User>[] = table.visibleColumns.get();
+table.toggleColumn('email');
+table.toggleColumn('email', true);
+table.toggleColumn('role', false);
+
+// ── مرتب‌سازی ──
+const sorts: ColumnSort[] = table.sortState.get();
+table.sort('name'); // چرخه: asc → desc → null
+table.sort('createdAt', 'desc');
+table.sort('createdAt', null); // حذف مرتب‌سازی این ستون
+table.clearSort();
+const dir: SortDirection = 'asc';
+
+// ── فیلتر و جست‌وجو ──
+const filters: ColumnFilter[] = table.columnFilters.get();
+table.globalSearch.set('ali');
+table.setColumnFilter('role', { value: 'admin', operator: 'equals' });
+table.setColumnFilter('email', { value: 'example.com' }); // operator پیش‌فرض: contains
+table.clearFilters();
+
+// ── صفحه‌بندی ──
+const totalRows: number = table.totalRows.get();
+const totalPages: number = table.totalPages.get();
+table.goToPage(2);
+table.nextPage();
+table.previousPage();
+table.setPageSize(50);
+
+// ── انتخاب ──
+table.toggleRowSelection(1);
+const selected: Set<unknown> = table.selectedRows.get();
+const selectedData: User[] = table.selectedRowData.get();
+const isSelected: boolean = table.isRowSelected(1);
+table.selectAll();
+table.clearSelection();
+
+// ── ویرایش ──
+table.startEditing(1, 'name');
+const editing: { rowKey: unknown; columnKey: string } | null = table.editingCell.get();
+const saving: Promise<void> = table.saveEditing('علی');
+table.cancelEditing();
+
+// ── خروجی ──
+const csvOptions: CsvExportOptions = {
+  filename: 'users.csv',
+  includeHeaders: true,
+  separator: ',',
+  bom: true,
+  columns: ['id', 'name'],
+  selectedOnly: true,
+  download: false,
+};
+const csv: string = table.exportCsv(csvOptions);
+table.exportToCSV('users.csv', { includeHeaders: true, separator: ';' });
+table.exportToJSON('users.json');
+
+// ── مجازی‌سازی ──
+const win: DataTableVirtualWindow<User> = table.virtualWindow.get();
+const startIndex: number = win.startIndex;
+const visibleRows: User[] = win.visibleRows;
+table.setScrollTop(120);
+
+// ── ARIA Grid ──
+if (typeof document !== 'undefined') {
+  const disposeGrid: () => void = table.renderAriaGrid(document.body);
+  disposeGrid();
+}
+
+// ── وضعیت ──
+const state: DataTableState = table.getState();
+table.loadState(state);
+table.reset();
+
+export const quickStart = {
+  allUsers,
+  filtered,
+  page,
+  visibleColumns,
+  sorts,
+  dir,
+  filters,
+  totalRows,
+  totalPages,
+  selected,
+  selectedData,
+  isSelected,
+  editing,
+  saving,
+  csv,
+  startIndex,
+  visibleRows,
+  state,
+  defaults: DEFAULTS,
+};
+```
+
+## API
+
+### داده و ستون‌ها
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `data` | `Signal<T[]>` | دادهٔ خام؛ `setData` آن را جایگزین و صفحه را ۱ می‌کند |
+| `filteredData` | `ReadonlySignal<T[]>` | نتیجهٔ فیلترها + مرتب‌سازی |
+| `pageData` | `ReadonlySignal<T[]>` | برش صفحهٔ جاری (در حالت `pagination.enabled: false` همان `filteredData`) |
+| `setData(data)` | `void` | جایگزینی داده و بازگشت به صفحهٔ ۱ |
+| `updateRow(key, changes)` | `void` | ادغام سطحی `changes` در ردیفی که `rowKey` آن برابر `key` است |
+| `appendRows(rows)` | `void` | افزودن ردیف به انتها |
+| `removeRows(keys)` | `void` | حذف ردیف‌ها و پاک‌کردن آن‌ها از انتخاب |
+| `columns` | `Signal<ColumnDef<T>[]>` | تعریف ستون‌ها |
+| `visibleColumns` | `ReadonlySignal<ColumnDef<T>[]>` | ستون‌های غیرمخفی (بر اساس `hiddenColumns` داخلی؛ `toggleColumn` آن را تغییر می‌دهد) |
+| `toggleColumn(key, visible?)` | `void` | بدون آرگومان: مخفی/نمایان؛ با `visible`: نمایش یا مخفی‌سازی صریح |
+
+> `rowKey` به‌صورت مستقیم با `Reflect.get(row, rowKey)` خوانده می‌شود (نه مسیر تودرتو). اگر کلید ردیف شما در فیلد تودرتو است، آن را در سطح ردیف کپی کنید.
+
+### مرتب‌سازی
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `sortState` | `Signal<ColumnSort[]>` | آرایهٔ `{ key, direction }` |
+| `sort(key, direction?)` | `void` | بدون `direction`: چرخهٔ `asc → desc → null`؛ با `direction`: تنظیم/حذف (`null`). در `multiColumn: false` فقط همین ستون می‌ماند؛ در `multiColumn: true` بقیه حفظ می‌شوند |
+| `clearSort()` | `void` | پاک‌کردن همهٔ مرتب‌سازی‌ها |
+| `sorting.initial` | `ColumnSort[]` | مرتب‌سازی آغازین |
+
+- اگر `sorting.enabled` برابر `false` باشد، `sort` کاری نمی‌کند و مرتب‌سازی در `filteredData` اعمال نمی‌شود.
+- مقایسهٔ مقادیر: `null/undefined` اول، اعداد با اختلاف عددی، بقیه با `String(a).localeCompare(String(b))`.
+
+### فیلتر و جست‌وجو
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `globalSearch` | `Signal<string>` | جست‌وجوی case-insensitive در همهٔ ستون‌ها (فقط وقتی `filtering.globalSearch` روشن باشد) |
+| `columnFilters` | `Signal<ColumnFilter[]>` | فیلترهای فعال ستون‌ها |
+| `setColumnFilter(key, { value, operator? })` | `void` | شکل canonical؛ `operator` پیش‌فرض `'contains'`؛ مقدار خالی/فاصله فیلتر آن ستون را حذف می‌کند |
+| `setColumnFilter(key, value, operator?)` | `void` | **منسوخ** (`ZEN-DEPR-089`)؛ به شکل آبجکتی مهاجرت کنید |
+| `clearFilters()` | `void` | پاک‌کردن فیلترهای ستونی و `globalSearch` و بازگشت به صفحهٔ ۱ |
+
+عملگرها: `contains` (پیش‌فرض)، `equals`، `startsWith`، `endsWith`، `greaterThan`، `lessThan`.
+
+- همهٔ مقایسه‌ها روی `String(value ?? '')` و lowercase انجام می‌شوند؛ `greaterThan`/`lessThan` هر دو طرف را با `Number()` تبدیل می‌کنند.
+- `filtering.enabled: false` باعث می‌شود `setColumnFilter` عملاً فیلتری اضافه نکند (و `globalSearch` هم در صورت `globalSearch: false` بی‌اثر است).
+- فیلترهای ستونی با `every` ترکیب می‌شوند (AND).
+- `ColumnDef.filterable` و `sortable` در موتور فعلی بررسی نمی‌شوند؛ محدودیت را در لایهٔ UI اعمال کنید.
+
+### صفحه‌بندی
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `currentPage` | `Signal<number>` | صفحهٔ جاری (از ۱) |
+| `pageSize` | `Signal<number>` | اندازهٔ صفحه؛ تغییر با `setPageSize` صفحه را به ۱ برمی‌گرداند |
+| `totalRows` | `ReadonlySignal<number>` | تعداد ردیف‌های فیلترشده |
+| `totalPages` | `ReadonlySignal<number>` | حداقل ۱؛ در `pagination.enabled: false` همیشه ۱ |
+| `goToPage(page)` | `void` | محدودسازی به بازهٔ `1..totalPages` |
+| `nextPage()` / `previousPage()` | `void` | یک صفحه جلو/عقب با همان محدودسازی |
+| `setPageSize(size)` | `void` | اندازهٔ صفحه و بازگشت به صفحهٔ ۱ |
+
+### انتخاب
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `selectedRows` | `Signal<Set<unknown>>` | مجموعهٔ کلید ردیف‌ها |
+| `selectedRowData` | `ReadonlySignal<T[]>` | ردیف‌های انتخاب‌شده از دادهٔ خام (به ترتیب `data`) |
+| `isRowSelected(key)` | `boolean` | بررسی انتخاب |
+| `toggleRowSelection(key)` | `void` | در `single` فقط همین کلید (پاک‌سایرین)؛ در `multiple` تغییر وضعیت؛ اگر `selection.enabled` خاموش باشد no-op |
+| `selectAll()` | `void` | فقط در `multiple`: انتخاب ردیف‌های `pageData` جاری |
+| `clearSelection()` | `void` | پاک‌کردن انتخاب |
+
+### ویرایش درون‌خطی
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `editingCell` | `Signal<{ rowKey: unknown; columnKey: string } \| null>` | سلول در حال ویرایش |
+| `startEditing(rowKey, columnKey)` | `void` | فقط اگر `editing.enabled` روشن باشد |
+| `cancelEditing()` | `void` | بستن بدون ذخیره |
+| `saveEditing(value)` | `Promise<void>` | نوشتن مقدار در مسیر `dataIndex \|\| key` (با ساخت آبجکت برای مسیرهای تودرتوی ناموجود)، `updateRow`، فراخوانی `editing.onSave(row, changes)` و بستن `editingCell` |
+
+- اگر `editing.onSave` خطا پرتاب کند، `editingCell` بسته نمی‌شود و خطا به فراخواننده می‌رسد.
+- مقدار ویرایش‌شده `unknown` است؛ پیش از استفاده در UI آن را narrow کنید.
+
+### خروجی
+
+| عضو | امضا | پیش‌فرض‌ها | توضیح |
+|---|---|---|---|
+| `exportCsv` | `(options?: CsvExportOptions) => string` | `filename: 'data.csv'`, `includeHeaders: true`, `separator: ','`, `bom: false`, `selectedOnly: false`, `download: false` | ستون‌ها از `visibleColumns` (و در صورت `columns` فیلترشده)؛ ردیف‌ها از `filteredData` یا `selectedRowData`؛ escape کامل `"`/جداکننده/خط جدید |
+| `exportToCSV` | `(filename?: string, options?: { includeHeaders?: boolean; separator?: string }) => void` | `filename: 'data.csv'`, `includeHeaders: true`, `separator: ','` | خطی و مستقیم در مرورگر دانلود می‌کند (خروج `document` = no-op)؛ بدون BOM |
+| `exportToJSON` | `(filename?: string) => void` | `filename: 'data.json'` | `JSON.stringify(filteredData, null, 2)` و دانلود در مرورگر |
+
+> برای نمایش صحیح فارسی در Excel از `exportCsv({ bom: true, download: true })` استفاده کنید.
+
+### مجازی‌سازی و ARIA Grid
+
+| عضو | نوع | توضیح |
+|---|---|---|
+| `virtual` (گزینه) | `boolean \| { rowHeight?: number; overscan?: number; viewportHeight?: number }` | پیش‌فرض‌های داخلی: `rowHeight: 40`, `overscan: 5`, `viewportHeight: 400` |
+| `virtualWindow` | `ReadonlySignal<DataTableVirtualWindow<T>>` | `{ startIndex, endIndex, offsetTop, totalHeight, visibleRows }` |
+| `setScrollTop(scrollTop)` | `void` | مقدار را حداقل صفر می‌کند |
+| `renderAriaGrid(container)` | `(container: HTMLElement) => () => void` | رندر یک‌بار مصرف ARIA Grid روی کانتینر و بازگرداندن `Cleanup` برای حذف listener کیبورد |
+
+- با `virtual: false` (پیش‌فرض): `virtualWindow` همان `pageData` است با `startIndex: 0`, `endIndex: pageData.length`, `totalHeight: pageData.length * 40`.
+- با `virtual` فعال: پنجره روی **`filteredData`** محاسبه می‌شود (صفحه‌بندی در این حالت نادیده گرفته می‌شود): `startIndex = max(0, floor(scrollTop/rowHeight) - overscan)`، `endIndex = min(total, floor(scrollTop/rowHeight) + ceil(viewportHeight/rowHeight) + overscan)`.
+- `renderAriaGrid` یک snapshot از وضعیت فعلی می‌سازد (به سیگنال‌ها subscribe نمی‌کند)؛ برای به‌روزرسانی مجدداً صدا بزنید. ویژگی‌ها: `role="grid"`، `aria-rowcount` (تعداد کل ردیف‌ها)، `aria-colcount`، `aria-sort` روی هدرهای `sortable`، `aria-selected` روی ردیف، `aria-rowindex`/`aria-colindex` و tabindex چرخشی روی سلول‌ها با کلیدهای جهت‌نما (چپ/راست با تشخیص `dir` از صفت/inherited/computed style).
+- در `renderAriaGrid` محتوای سلول‌ها با `getNestedValue` خوانده و `String(value ?? '')` نوشته می‌شود؛ `render` سفارشی و ویرایشگرها رندر نمی‌شوند.
+
+### وضعیت
+
+| عضو | امضا | توضیح |
+|---|---|---|
+| `getState()` | `() => DataTableState` | `{ sort, filters, globalSearch, page, pageSize, selectedRows, hiddenColumns }` (سریال‌پذیر) |
+| `loadState(state)` | `(state: DataTableState) => void` | بازگردانی فیلدها؛ برای `page`/`pageSize` فقط مقدار truthy اعمال می‌شود |
+| `reset()` | `void` | پاک‌کردن sort/filters/globalSearch/selectedRows/hiddenColumns/editingCell و بازگشت `page` به ۱ و `pageSize` به مقدار `pagination.pageSize` |
+
+> `reset()` داده (`data`) و تعریف ستون‌ها (`columns`) را تغییر نمی‌دهد.
+
+## گزینه‌های `DataTableOptions<T>`
+
+| گزینه | نوع | پیش‌فرض واقعی | توضیح |
+|---|---|---|---|
+| `columns` | `ColumnDef<T>[]` | — (الزامی) | تعریف ستون‌ها |
+| `data` | `T[]` | `[]` | دادهٔ اولیه (کپی سطحی) |
+| `rowKey` | `string` | `'id'` | نام فیلد یکتای ردیف |
+| `pagination` | `{ enabled: boolean; pageSize: number; pageSizeOptions?: number[] }` | `{ enabled: true, pageSize: 10, pageSizeOptions: [10, 25, 50, 100] }` | اگر خود آبجکت `pagination` ندهید همین پیش‌فرض کامل اعمال می‌شود |
+| `sorting` | `{ enabled: boolean; multiColumn?: boolean; initial?: ColumnSort[] }` | `{ enabled: true, multiColumn: false }` | مرتب‌سازی پیش‌فرض روشن است |
+| `filtering` | `{ enabled: boolean; globalSearch?: boolean }` | `{ enabled: true, globalSearch: true }` | فیلتر و جست‌وجوی سراسری روشن |
+| `selection` | `{ enabled: boolean; mode?: 'single' \| 'multiple' }` | `{ enabled: false, mode: 'multiple' }` | انتخاب ردیف |
+| `editing` | `{ enabled: boolean; mode?: 'cell' \| 'row'; onSave?: (row: T, changes: Partial<T>) => Promise<void> \| void }` | `{ enabled: false, mode: 'cell' }` | `mode` فعلاً فقط متادیتا است؛ ذخیره همیشه یک سلول را مینویسد |
+| `virtual` | `boolean \| { rowHeight?: number; overscan?: number; viewportHeight?: number }` | خاموش | پیش‌فرض‌های داخلی `40`/`5`/`400` |
+| `columnGroups` | `Array<{ title: string; columns: string[] }>` | — | در نوع پذیرفته شده اما موتور/رندرگر فعلی آن را مصرف نمی‌کند |
+
+### `ColumnDef<T>`
+
+| فیلد | نوع | پیش‌فرض | توضیح |
+|---|---|---|---|
+| `key` | `string` | — | کلید یکتا (الزامی) |
+| `title` | `string` | — | عنوان هدر (الزامی) |
+| `dataIndex` | `string` | همان `key` | مسیر مقدار با نقطه (`a.b`) |
+| `render` | `(value: unknown, row: T, index: number) => string \| HTMLElement` | — | تابع رندر سفارشی (فقط برای لایهٔ UI؛ در `renderAriaGrid` استفاده نمی‌شود) |
+| `sortable` | `boolean` | — | راهنمای UI؛ در موتور اعمال نمی‌شود (برای `aria-sort` در `renderAriaGrid` بررسی می‌شود) |
+| `filterable` | `boolean` | — | راهنمای UI؛ موتور همهٔ ستون‌ها را در صورت وجود فیلتر بررسی می‌کند |
+| `width` | `string \| number` | — | راهنمای UI |
+| `align` | `'left' \| 'center' \| 'right'` | — | راهنمای UI |
+| `editable` | `boolean` | — | راهنمای UI |
+| `editor` | `'text' \| 'number' \| 'select' \| 'checkbox' \| 'date'` | — | راهنمای UI برای انتخاب ویرایشگر |
+| `editorOptions` | `Array<{ label: string; value: unknown }>` | — | راهنمای UI برای `editor: 'select'` |
+| `hidden` | `boolean` | — | در `visibleColumns` بررسی نمی‌شود؛ برای مخفی‌سازی از `toggleColumn` استفاده کنید |
+| `group` | `string` | — | راهنمای گروه‌بندی ستون |
+| `className` | `string` | — | راهنمای UI |
+
+### `ColumnFilterOptions` / `ColumnFilter`
+
+```ts
+interface ColumnFilterOptions {
+  value: string;
+  operator?: 'contains' | 'equals' | 'startsWith' | 'endsWith' | 'greaterThan' | 'lessThan';
+}
+interface ColumnFilter extends ColumnFilterOptions {
+  key: string;
 }
 ```
 
-### Common Operations
+ورودی canonical `setColumnFilter` با schema اعتبارسنجی می‌شود؛ `value` باید رشته باشد و `operator` فقط یکی از ۶ مقدار بالا.
 
-```typescript
-// Global search
-usersTable.globalSearch.set('Ali');
+### `CsvExportOptions`
 
-// Column filter
-usersTable.setColumnFilter('role', 'admin', 'equals');
+| گزینه | نوع | پیش‌فرض | توضیح |
+|---|---|---|---|
+| `filename` | `string` | `'data.csv'` | نام فایل (فقط با `download: true`) |
+| `includeHeaders` | `boolean` | `true` | ردیف عنوان ستون‌ها |
+| `separator` | `string` | `','` | جداکننده |
+| `bom` | `boolean` | `false` | افزودن `\uFEFF` برای فارسی در Excel |
+| `columns` | `string[]` | همهٔ ستون‌های قابل‌مشاهده | انتخاب کلید ستون‌ها |
+| `selectedOnly` | `boolean` | `false` | فقط ردیف‌های انتخاب‌شده |
+| `download` | `boolean` | `false` | دانلود فایل در مرورگر |
 
-// Sorting
-usersTable.sort('createdAt', 'desc');
-usersTable.clearSort();
+### `DEFAULTS` (نکتهٔ صداقت)
 
-// Pagination
-usersTable.nextPage();
-usersTable.goToPage(3);
-usersTable.setPageSize(50);
-
-// Selection
-usersTable.selectAll();
-usersTable.toggleRowSelection(123);
-const selected = usersTable.selectedRowData.get();
-
-// Inline editing
-usersTable.startEditing(123, 'name');
-await usersTable.saveEditing('Ali Rezaei');
-usersTable.cancelEditing();
-
-// Export
-usersTable.exportToCSV('users.csv');
-usersTable.exportToJSON('users.json');
-
-// State persistence
-const state = usersTable.getState();
-localStorage.setItem('tableState', JSON.stringify(state));
-usersTable.loadState(JSON.parse(savedState));
-
-// Reset
-usersTable.reset();
-```
-
-## API Reference
-
-### Data
-
-- `data` — Raw data Signal
-- `filteredData` — Data after filtering/sorting (ReadonlySignal)
-- `pageData` — Current page data (ReadonlySignal)
-- `setData(data)` — Set new data
-- `updateRow(key, changes)` — Update a single row
-- `appendRows(rows)` — Append rows
-- `removeRows(keys)` — Remove rows by key
-
-### Columns
-
-- `columns` — Column definitions Signal
-- `visibleColumns` — Non-hidden columns (ReadonlySignal)
-- `toggleColumn(key, visible?)` — Toggle column visibility
-
-### Sorting
-
-- `sortState` — Current sort state Signal
-- `sort(key, direction?)` — Sort by column
-- `clearSort()` — Clear all sorts
-
-### Filtering
-
-- `globalSearch` — Global search text Signal
-- `columnFilters` — Column filters Signal
-- `setColumnFilter(key, value, operator?)` — Set column filter
-- `clearFilters()` — Clear all filters
-
-### Pagination
-
-- `currentPage` — Current page Signal
-- `pageSize` — Page size Signal
-- `totalPages` — Total pages (ReadonlySignal)
-- `totalRows` — Total rows (ReadonlySignal)
-- `goToPage(page)` — Go to specific page
-- `nextPage()` / `previousPage()` — Navigate pages
-- `setPageSize(size)` — Change page size
-
-### Selection
-
-- `selectedRows` — Selected row keys Signal
-- `selectedRowData` — Selected row data (ReadonlySignal)
-- `isRowSelected(key)` — Check if row is selected
-- `toggleRowSelection(key)` — Toggle row selection
-- `selectAll()` — Select all visible rows
-- `clearSelection()` — Clear selection
-
-### Editing
-
-- `editingCell` — Currently editing cell Signal
-- `startEditing(rowKey, columnKey)` — Start editing
-- `cancelEditing()` — Cancel editing
-- `saveEditing(value)` — Save edited value
-
-### Export
-
-- `exportToCSV(filename?, options?)` — Export to CSV
-- `exportToJSON(filename?)` — Export to JSON
-
-### State
-
-- `getState()` — Get serializable state
-- `loadState(state)` — Restore state
-- `reset()` — Reset to defaults
-
-### Candidate API migration (unvalidated)
-
-Column filters accept one validated configuration object:
+`DEFAULTS` صادرشده از ریشهٔ پکیج یک آبجکت منجمد نمادین قدیمی است:
 
 ```ts
-table.setColumnFilter('role', { value: 'admin', operator: 'equals' });
+{ pageSize: 10, initialPage: 1, selectable: false, multiSort: false }
 ```
 
-The former `(key, value, operator?)` overload remains as a deprecated bridge
-(`ZEN-DEPR-089`). Cell/editor values and dynamic row keys are `unknown`; narrow
-cell values before using them as a particular type. Concrete row types remain
-inferred from `data`, including named interfaces. These are candidate source
-contract changes, not a released API or a passing validation result.
+این آبجکت با قرارداد واقعی `createDataTable` **یکی نیست**: `initialPage` در `DataTableOptions` وجود ندارد، `selectable`/`multiSort` نام واقعی گزینه‌ها نیستند (`selection.enabled`/`sorting.multiColumn`)، و پیش‌فرض واقعی `sorting.enabled`/`filtering.enabled` روشن است. برای مقادیر معتبر به جدول `DataTableOptions` بالا و پیش‌فرض‌های داخل `createDataTable` تکیه کنید.
+
+## نمونهٔ رندر ARIA Grid
+
+```ts
+const table = createDataTable<User>({ columns, data: users, rowKey: 'id' });
+const container = document.getElementById('users-grid')!;
+const dispose = table.renderAriaGrid(container);
+// در پایان عمر ویو:
+dispose();
+```
+
+```html
+<div id="users-grid" dir="rtl" tabindex="0"></div>
+```
+
+## خطاها و مهاجرت
+
+| مورد | توضیح |
+|---|---|
+| `ZEN-DEPR-089` | فراخوانی شکل قدیمی `setColumnFilter(key, value, operator?)`؛ به `setColumnFilter(key, { value, operator })` مهاجرت کنید |
+| ValueError اسکیما | `setColumnFilter(key, options)` ورودی نامعتبر (مثلاً `value` غیررشته یا `operator` خارج از enum) را رد می‌کند |
+| `TypeError` در `saveEditing` | نوشتن روی مسیر تودرتوی غیرقابل‌نوشتن (مقدار اولیه/پریمیتیو) خطای `Cannot assign ...` می‌دهد |
+
+## مستندات مرتبط
+
+- [`@zenith/state`](../state/README.md) — `signal`/`computed`/`Signal`
+- [`@zenith/schema`](../schema/README.md) — `defineOptions` و `s.object`
+- [`@zenith/errors`](../errors/README.md) — `deprecate` و `ZEN-DEPR-089`
+- [`@zenith/a11y`](../a11y/README.md) — الگوهای ARIA و ناوبری کیبورد
+- [`@zenith/virtual-list`](../virtual-list/README.md) — مجازی‌سازی فهرست‌ها
+- [docs/OPTIONS-REFERENCE.md](../../docs/OPTIONS-REFERENCE.md) — مرجع تولیدشدهٔ گزینه‌ها
+- [README ریشه](../../README.md)
+
+## مجوز
+
+MIT

@@ -1950,6 +1950,12 @@
         "deprecated": false
       },
       {
+        "name": "CrudLabels",
+        "kind": "interface",
+        "tag": "public",
+        "deprecated": false
+      },
+      {
         "name": "getResource",
         "kind": "function",
         "tag": "public",

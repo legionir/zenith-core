@@ -2,7 +2,13 @@
 // @vitest-environment jsdom
 /* global document, localStorage */
 import { describe, it, expect, beforeEach } from 'vitest';
-import { createTheme, themeInitScript, themePlugin } from '../src/index';
+import {
+  createTheme,
+  themeInitScript,
+  themePlugin,
+  setActiveTheme,
+  processThemeToggle,
+} from '../src/index';
 import { flushSync } from '@zenith/scheduler';
 
 describe('@zenith/theme (#161)', () => {
@@ -66,5 +72,37 @@ describe('@zenith/theme (#161)', () => {
     flushSync();
     expect(document.cookie).toMatch(/zen\.theme=dark/);
     theme.dispose();
+  });
+
+  it('processThemeToggle برچسب نویسنده، aria-labelledby یا متن مرئی را بازنویسی نمی‌کند', () => {
+    const theme = createTheme({ defaultMode: 'light' });
+    setActiveTheme(theme);
+    const cleanups: Array<() => void> = [];
+    try {
+      const labelled = document.createElement('button');
+      labelled.setAttribute('aria-label', 'Dark mode');
+      cleanups.push(processThemeToggle(labelled, ''));
+      expect(labelled.getAttribute('aria-label')).toBe('Dark mode');
+      expect(labelled.getAttribute('aria-pressed')).toBe('false');
+
+      const labelledBy = document.createElement('button');
+      labelledBy.setAttribute('aria-labelledby', 'heading');
+      cleanups.push(processThemeToggle(labelledBy, ''));
+      expect(labelledBy.hasAttribute('aria-label')).toBe(false);
+
+      const text = document.createElement('button');
+      text.textContent = 'تم';
+      cleanups.push(processThemeToggle(text, ''));
+      expect(text.hasAttribute('aria-label')).toBe(false);
+
+      const bare = document.createElement('button');
+      cleanups.push(processThemeToggle(bare, ''));
+      expect(bare.getAttribute('aria-label')).toBe('تغییر تم');
+      expect(bare.getAttribute('aria-pressed')).toBe('false');
+    } finally {
+      cleanups.forEach((fn) => fn());
+      setActiveTheme(null);
+      theme.dispose();
+    }
   });
 });

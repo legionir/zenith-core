@@ -4,25 +4,53 @@ Zenith یک فریم‌ورک فرانت‌اند نوآورانه با رویک
 
 ## 📖 فهرست مستندات API
 
-### هسته اصلی
-- [Reactivity API (signal, effect, computed, createRoot)](./api/state.md)
-- [مدیریت خطای یکپارچه](./api/error-management.md)
-- [Scheduler و زمان‌بندی](./api/scheduler.md)
+مرجع تفصیلی هر پکیج در `docs/api/<package>.md` (تولیدشده از روی TSDoc سورس) قرار دارد؛ جدول زیر مسیرهای اصلی را بر اساس لایه دسته‌بندی می‌کند.
 
-### زمان اجرا و رندر
-- [Runtime API (Zen.start, Zen.stop)](./api/runtime.md)
-- [SSR و Hydration](./api/ssr.md)
-- [DevTools داخلی](./api/devtools.md)
+### L0 — بنیاد
+- [errors](./api/errors.md) · [shared](./api/shared.md) · [logger](./api/logger.md) · [cache](./api/cache.md)
+- [scheduler](./api/scheduler.md) · [security](./api/security.md) · [schema](./api/schema.md)
+- [storage](./api/storage.md) · [jalali](./api/jalali.md)
 
-### ماژول‌های کاربردی
-- [فرم (createForm)](./api/form.md)
-- [روتر](./api/router.md)
+### L1 — Reactivity و Core AST
+- [state — signal / computed / effect / batch / createRoot](./api/state.md)
+- [expressions — evaluator امن بدون eval](./api/expressions.md)
+- [dependency-graph](./api/dependency-graph.md) · [devtools-core](./api/devtools-core.md)
 
-### ابزارهای توسعه
-- [ابزارهای تست‌پذیری](./api/testing.md)
+### L2 — سرویس‌ها و قابلیت‌ها
+- [router](./api/router.md) · [events](./api/events.md) · [actions](./api/actions.md) · [components](./api/components.md)
+- [resource](./api/resource.md) · [data](./api/data.md) · [http](./api/http.md)
+- [auth](./api/auth.md) · [auth-oauth](./api/auth-oauth.md) · [permission](./api/permission.md)
+- [store](./api/store.md) · [form](./api/form.md) · [notifications](./api/notifications.md) · [error-boundary](./api/error-boundary.md)
+- [suspense](./api/suspense.md) · [transition](./api/transition.md) · [virtual-list](./api/virtual-list.md) · [data-table](./api/data-table.md)
+- [i18n](./api/i18n.md) · [a11y](./api/a11y.md) · [head](./api/head.md) · [ui](./api/ui.md)
+- [realtime](./api/realtime.md) · [analytics](./api/analytics.md) · [theme](./api/theme.md)
+- [feature-flags](./api/feature-flags.md) · [charts](./api/charts.md) · [icons](./api/icons.md)
+
+### L3 — Runtime و SSR
+- [runtime-core — createApp، چرخهٔ عمر، provide/inject](./api/runtime-core.md)
+- [runtime — Zen.start / Zen.stop، دایرکتیوها، hydration](./api/runtime.md)
+- [ssr — renderToString، renderToStream، renderToReadableStream، hydrate](./api/ssr.md)
+
+### L4 — یکپارچه‌ها و تست
+- [stateful](./api/stateful.md) · [crud](./api/crud.md) · [service-worker](./api/service-worker.md)
+- [devtools](./api/devtools.md) · [testing](./api/testing.md) · [mock](./api/mock.md)
+- [adapter-node](./api/adapter-node.md) · [adapter-edge](./api/adapter-edge.md) · [ssg](./api/ssg.md)
+
+### L5 — چتر یکپارچه
+- [zenith — createZenith و پریست‌های minimal / spa / full](./api/zenith.md)
+
+### Tooling
+- [compiler](./api/compiler.md) · [vite-plugin](./api/vite-plugin.md) · [unplugin-zenith](./api/unplugin-zenith.md)
+- [cli](./api/cli.md) · [codemod](./api/codemod.md) · [templates](./api/templates.md) · [create-zenith](./api/create-zenith.md)
+- [language-server](./api/language-server.md) · [eslint-plugin](./api/eslint-plugin.md)
+- [testing-e2e](./api/testing-e2e.md) · [devtools-extension/README](../tools/devtools-extension/README.md) · [vscode-extension/README](../tools/vscode-extension/README.md)
+
+### مدیریت خطا و مفاهیم
+- [error-management — مدیریت خطای یکپارچه](./api/error-management.md) · [ERROR-CODES](./ERROR-CODES.md) · [docs/errors](./errors/README.md)
+- [API-CONVENTIONS](./API-CONVENTIONS.md) · [ATTRIBUTE-GRAMMAR](./ATTRIBUTE-GRAMMAR.md) · [OPTIONS-REFERENCE](./OPTIONS-REFERENCE.md)
 
 ### مرجع کامل
-- [فهرست کامل API پکیج‌ها (تولیدشده، `#103`)](./api/INDEX.md)
+- [فهرست کامل API پکیج‌ها (تولیدشده، `#103`)](./api/INDEX.md) — شامل زیرمسیرها و نوع‌های داخلی/عمومی هر پکیج
 - [نسخهٔ وب مرجع API (TypeDoc، روی Pages)](https://legionir.github.io/zenith-core/api/)
 
 ### قراردادها
@@ -42,12 +70,14 @@ Zenith یک فریم‌ورک فرانت‌اند نوآورانه با رویک
 
 ## 🚀 شروع سریع
 
-> **حداقل نسخهٔ Node:** `>=18.19` (تمام ۶۳ پکیج npm‌نشدهٔ ورک‌اسپیس + ریشه؛ DEC-007، #141/#142/#143/#144/#146).
+> **حداقل نسخهٔ Node:** `>=18.19` (تمام ۶۴ پکیج npm‌نشدهٔ ورک‌اسپیس + ریشه؛ DEC-007، #141/#142/#143/#144/#146).
 > `process.getBuiltinModule` برای ایزولاسیون per-request روتر در SSR به همین
 > نسخه نیاز دارد. CI روی ماتریس Node 18 (به‌عنوان کف) و 22 (LTS) اجرا می‌شود.
 
+> **نصب:** تا انتشار رسمی پکیج‌ها روی npm (#66) از سورس ورک‌اسپیس (`npm ci && npm run build && npm run build:browser`) یا `npm link` پکیج‌ها/باندل‌های مرورگری استفاده کنید. پس از انتشار، نام پکیج‌های اصلی `@zenith/state` و `@zenith/runtime` (و پکیج چتر `zenith`) خواهد بود.
+
 ```bash
-# نصب پکیج‌های اصلی
+# پس از انتشار npm: نصب پکیج‌های اصلی
 npm install @zenith/state @zenith/runtime
 ```
 
@@ -66,8 +96,8 @@ effect(() => {
   console.log(`Count: ${count.get()}, Double: ${double.get()}`);
 });
 
-// راه‌اندازی اپلیکیشن
-Zen.start('#app', { count, double });
+// راه‌اندازی اپلیکیشن (root یک HTMLElement است، نه selector رشته‌ای)
+Zen.start(document.getElementById('app')!, { count, double });
 ```
 
 ## 🧠 مفاهیم کلیدی

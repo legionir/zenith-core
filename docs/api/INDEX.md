@@ -21,7 +21,7 @@
 | `@zenith/compiler` | `universal` | 22 | [compiler.md](./compiler.md) |
 | `@zenith/components` | `browser` | 23 | [components.md](./components.md) |
 | `@zenith/create-zenith` | `node` | 15 | [create-zenith.md](./create-zenith.md) |
-| `@zenith/crud` | `universal` | 6 | [crud.md](./crud.md) |
+| `@zenith/crud` | `universal` | 7 | [crud.md](./crud.md) |
 | `@zenith/data` | `universal` | 21 | [data.md](./data.md) |
 | `@zenith/data-table` | `browser` | 12 | [data-table.md](./data-table.md) |
 | `@zenith/dependency-graph` | `universal` | 5 | [dependency-graph.md](./dependency-graph.md) |

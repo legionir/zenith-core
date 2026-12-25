@@ -15,10 +15,14 @@ npm install
 npm run dev
 ```
 
-یا نصب مستقیم در پروژهٔ موجود:
+یا نصب مستقیم در پروژهٔ موجود (نام پکیج چتر `zenith` است؛ تا انتشار رسمی npm طبق #66 از `npm link`/سورس ورک‌اسپیس استفاده کنید):
 
 ```bash
-npm install @zenith/zenith @zenith/state @zenith/runtime
+# پکیج چتر (شامل هسته و state)
+npm install zenith
+
+# یا نصب مجزای پکیج‌های اصلی:
+# npm install @zenith/state @zenith/runtime
 ```
 
 ### ۲. اولین برنامهٔ واکنشی (`index.html` + `main.ts`)
@@ -28,7 +32,7 @@ npm install @zenith/zenith @zenith/state @zenith/runtime
 <div id="app" dir="rtl">
   <h1 zen-text="$title"></h1>
   <p>تعداد کلیک: <strong zen-text="$count"></strong></p>
-  <button zen-on:click="increment()">افزایش +۱</button>
+  <button zen-action="increment">افزایش +۱</button>
 </div>
 ```
 
@@ -43,13 +47,19 @@ const app = createApp({
   state: {
     title: 'خوش آمدید به Zenith!',
     count,
-    increment: () => count.set(count.get() + 1),
   },
 });
 
-// mount یک المان می‌گیرد (Cleanup برمی‌گرداند؛ جایگزینِ Zen.start(selector, state))
+// اکشن‌ها با app.action (یا Zen.action) ثبت می‌شوند و zen-action با نام آن‌ها صدا زده می‌شود
+app.action('increment', () => {
+  count.set(count.get() + 1);
+});
+
+// mount یک HTMLElement می‌گیرد و Cleanup برمی‌گرداند (جایگزینِ Zen.start(element, state))
 const unmount = app.mount(document.getElementById('app')!);
 ```
+
+> دایرکتیو رویداد در runtime فرم `zen-action` / `zen-action:<event>.<modifier>` است (مثلاً `zen-action:click.prevent="save"`). `zen-on` فقط در parity کامپایلر دیده می‌شود و در runtime پیاده‌سازی نشده است.
 
 ---
 
@@ -94,7 +104,7 @@ export const stopLog = effect(() => {
     <span zen-text="$today"></span>
   </header>
 
-  <form zen-on:submit.prevent="addTodo()">
+  <form zen-action:submit.prevent="addTodo">
     <input
       type="text"
       zen-model="$draft"
@@ -117,6 +127,8 @@ export const stopLog = effect(() => {
   </ul>
 </main>
 ```
+
+> `addTodo` در قالب بالا یک اکشن است: آن را با `app.action('addTodo', ...)` (یا `Zen.action('addTodo', ...)`) ثبت کنید تا `zen-action:submit.prevent` آن را صدا بزند.
 
 ### گام ۳: اعتبارسنجی فرم و اعلان دسترس‌پذیر (`@zenith/form` + `@zenith/notifications`)
 
