@@ -78,7 +78,7 @@
     "@zenith/expressions": "2.0.0-rc.1",
     "@zenith/logger": "2.0.0-rc.1",
     "@zenith/schema": "2.0.0-rc.1",
-    "unplugin": "^3.4.0"
+    "unplugin": "^3.8.0"
   },
   "peerDependencies": {
     "@zenith/state": "^2.0.0-rc.1",
