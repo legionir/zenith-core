@@ -90,7 +90,7 @@
     "@vitest/coverage-v8": "^4.1.11",
     "@vue/reactivity": "^3.5.47",
     "ajv": "^8.20.0",
-    "dependency-cruiser": "^16.10.4",
+    "dependency-cruiser": "^18.9.1",
     "esbuild": "^0.28.1",
     "eslint": "^9.39.4",
     "globals": "^15.15.0",
