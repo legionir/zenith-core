@@ -34,8 +34,8 @@ jobs:
     name: Lint (ESLint)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -47,8 +47,8 @@ jobs:
     name: Format (Prettier)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -59,8 +59,8 @@ jobs:
     name: Type-check
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -72,8 +72,8 @@ jobs:
     name: Unit tests + coverage
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -99,7 +99,7 @@ jobs:
           exit $code
       - name: Upload coverage
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: coverage
           path: coverage/
@@ -118,8 +118,8 @@ jobs:
         # `Unit tests (macos-15-intel)` شد.
         os: [windows-latest, macos-15-intel]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -141,8 +141,8 @@ jobs:
       matrix:
         vite: [6, 7]
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -156,8 +156,8 @@ jobs:
     name: Performance benchmark (#84)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -169,8 +169,8 @@ jobs:
     name: Dependency audit (prod + dev) & Secret Scan
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -195,7 +195,7 @@ jobs:
         run: npm run license:check
       - name: Upload SBOM
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: sbom
           path: sbom.json
@@ -205,13 +205,13 @@ jobs:
     name: Secret scan (Gitleaks)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
         with:
           fetch-depth: 0
-      - uses: gitleaks/gitleaks-action@v2
+      - uses: gitleaks/gitleaks-action@v3
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - uses: actions/setup-node@v6
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
       - run: node scripts/secret-scan.mjs
@@ -220,8 +220,8 @@ jobs:
     name: Dependency graph
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -233,7 +233,7 @@ jobs:
       - name: Generate dependency graph (SVG)
         run: npm run deps:graph
       - name: Upload dependency graph
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: dependency-graph
           path: artifacts/dependency-graph.svg
@@ -295,8 +295,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -304,7 +304,7 @@ jobs:
       # #82: cache خروجی build برای تسریع CI؛ روی miss بیلد کامل اجرا می‌شود.
       - name: Restore dist cache (#82)
         id: dist
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             packages/*/dist
@@ -339,15 +339,15 @@ jobs:
     name: Build and package editor/browser tools (#51)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
       - run: npm ci
       - run: npm run build:tools
       - run: npm run package:tools
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         with:
           name: editor-browser-tools
           path: artifacts/tools/*
@@ -359,8 +359,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -368,7 +368,7 @@ jobs:
       # #82: cache خروجی build برای تسریع CI؛ روی miss بیلد کامل اجرا می‌شود.
       - name: Restore dist cache (#82)
         id: dist
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             packages/*/dist
@@ -386,8 +386,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -415,8 +415,8 @@ jobs:
     runs-on: ubuntu-24.04 # TEMP: Playwright 1.56.1 has no chromium build for ubuntu 26.04
     needs: build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -424,7 +424,7 @@ jobs:
       # #82: cache خروجی build برای تسریع CI؛ روی miss بیلد کامل اجرا می‌شود.
       - name: Restore dist cache (#82)
         id: dist
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             packages/*/dist
@@ -484,7 +484,7 @@ jobs:
           exit $code
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: playwright-report
           path: playwright-report/
@@ -495,8 +495,8 @@ jobs:
     runs-on: ubuntu-latest
     needs: build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -504,7 +504,7 @@ jobs:
       # #82: cache خروجی build برای تسریع CI؛ روی miss بیلد کامل اجرا می‌شود.
       - name: Restore dist cache (#82)
         id: dist
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             packages/*/dist
@@ -517,7 +517,7 @@ jobs:
       # manifest. شکست هر دمو (لینک/ایمپورت خراب، dist جاافتاده، 404) job را می‌شکند.
       - name: Build, stage and smoke every demo in the manifest
         run: npm run demos:smoke -- --stage demo-dist
-      - uses: actions/upload-artifact@v6
+      - uses: actions/upload-artifact@v7
         with:
           name: demo-site
           path: demo-dist/
@@ -528,8 +528,8 @@ jobs:
     runs-on: ubuntu-24.04 # TEMP: Playwright 1.56.1 has no chromium build for ubuntu 26.04
     needs: build
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -537,7 +537,7 @@ jobs:
       # #82: cache خروجی build برای تسریع CI؛ روی miss بیلد کامل اجرا می‌شود.
       - name: Restore dist cache (#82)
         id: dist
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: |
             packages/*/dist
@@ -574,7 +574,7 @@ jobs:
           ZENITH_TEMPLATE_APPS=e2e/template-apps ZENITH_E2E_NO_SERVER=1 npx playwright test e2e/templates-matrix.spec.ts e2e/ecommerce.spec.ts e2e/dashboard-rbac.spec.ts --project=chromium
       - name: Upload Playwright report
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: templates-e2e-report
           path: playwright-report/
@@ -590,9 +590,9 @@ jobs:
         # Node 20 LTS, and Node 22 active LTS.
         node: ['18.19', '20', '22']
     steps:
-      - uses: actions/checkout@v6
+      - uses: actions/checkout@v7
       - name: Set up Node ${{ matrix.node }}
-        uses: actions/setup-node@v6
+        uses: actions/setup-node@v7
         with:
           node-version: ${{ matrix.node }}
           cache: npm
@@ -626,7 +626,7 @@ jobs:
       # Bundles land under artifacts/packages/<name>/dist/ plus a manifest.json
       # index. Download them from the run's Artifacts section.
       - name: Upload bundles
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: zenith-bundles-node${{ matrix.node }}
           path: artifacts/
@@ -637,8 +637,8 @@ jobs:
     name: Declaration API contracts (#38/#56)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v6
-      - uses: actions/setup-node@v6
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: '22'
           cache: npm
@@ -655,7 +655,7 @@ jobs:
         continue-on-error: true # TEMP: non-blocking until the 3+ positional-arg signatures are refactored
       - name: Upload API review evidence
         if: always()
-        uses: actions/upload-artifact@v6
+        uses: actions/upload-artifact@v7
         with:
           name: declaration-api-reports
           path: artifacts/api-reports/
@@ -692,14 +692,14 @@ jobs:
       contents: write
     steps:
       - name: Download bundles
-        uses: actions/download-artifact@v7
+        uses: actions/download-artifact@v8
         with:
           name: zenith-bundles-node22
           path: artifacts
       - name: Create tarball
         run: tar -czf "zenith-bundles-${GITHUB_REF_NAME}.tar.gz" -C artifacts .
       - name: Attach to release
-        uses: softprops/action-gh-release@v2
+        uses: softprops/action-gh-release@v3
         with:
           files: zenith-bundles-*.tar.gz
           # DEC-048: تگ پیش‌انتشار (v2.0.0-rc.1) باید prerelease بماند و «Latest release» نشود.
